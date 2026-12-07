@@ -29,11 +29,14 @@ WIP
 
 ## Performance
 
-WIP
+This port is design around stock Dev OC, which is `1244/460/1331`. You don't need to change any settings in sys-clk or Horizon OC since it already asks for those frequencies when it boots up.
+For now, race FPS reaches 27.8 max, with an average of 23.4 FPS.
 
 ## Overclocking
 
-WIP
+You WILL need to overclock your console to be able to play the game on a dock. The following content will help you get that configured.
+Why overclocking is needed? that's because docked resolution is 1080p, assuming you are using a TV that is not from the cretaceous period.
+1080p renders around 4 times as many pixels compared to 720p. I wouldn't call that using it while docked is stupid cause not everyone has an old 360 around.
 
 </div>
 
@@ -55,7 +58,7 @@ These guides explain how to do it:
 
 | Mode | CPU | GPU | Memory |
 | --- | --- | --- | --- |
-| Handheld | ---- MHz | ---- MHz | ---- MHz |
+| Handheld | 1224 MHz | 460 MHz | 1331 MHz |
 | Handheld (Mariko Only*) | ---- MHz | ---- MHz | ---- MHz |
 | Docked** (Safe for all) | ---- MHz | ---- MHz | ---- MHz |
 | Docked** (Mariko Only) | ---- MHz | ---- MHz | ---- MHz |
@@ -74,11 +77,11 @@ Here you will learn about the relative progress of the game.
 | Component | Status | Note |
 | --- | --- | --- |
 | Renderer | Complete | Completed in v0.0.8 |
-| Audio | 65% | Needs timing corrections | 
+| Audio | 75% | Needs timing corrections | 
 | Controls | Complete | Completed in v0.0.9 |
 | Graphics | 80% | Needs complete validation of assets |
-| Gameplay | 25% | Needs more tests|
-| Performance | 66% | Game reaches about 17 minimum but steady. Needs atleast 27 |
+| Gameplay | 65% | Needs more tests |
+| Performance | 80% | Game reaches about 23 minimum but steady. Needs atleast 27 |
 | Extras | 0% | FSR and keybind configurator |
 
 <div align="left">
