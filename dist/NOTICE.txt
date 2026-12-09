@@ -1,0 +1,9 @@
+ProStreet NX Installer is distributed under GNU GPL version 3. See LICENSE.
+
+The XDVDFS reader, ZIP64 writer, and streaming-download service worker were
+adapted from Wivi2013/mcla-nx at commit 3e10e12322a7bd6a315f6a5c1779a07aaea0f9b6.
+https://github.com/Wivi2013/mcla-nx/tree/3e10e12322a7bd6a315f6a5c1779a07aaea0f9b6
+
+The HTML, CSS and JavaScript on this site are the source files. The installer
+does not include any ProStreet disc data or port binaries.
+

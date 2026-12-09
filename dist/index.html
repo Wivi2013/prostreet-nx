@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install the ProStreet NX port using your own Xbox 360 disc image.">
+  <title>ProStreet NX Installer</title>
+  <link href="styles.css" rel="stylesheet">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <span class="mark" aria-hidden="true">///</span>
+      <span>PROSTREET<span class="nx"> NX</span></span>
+      <a href="#help">Install help</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="layout">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="title-block">
+          <h1 id="page-title">ProStreet <strong>NX</strong></h1>
+          <p class="subtitle">Switch installer</p>
+          <p>Use your own Xbox 360 disc image. The installer downloads the ProStreet NX build automatically and reads your disc on this device.</p>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="setup-title">
+        <div class="panel-head">
+          <h2 id="setup-title">Set up your install</h2>
+          <fieldset id="mode" disabled>
+            <legend class="visually-hidden">Installation type</legend>
+            <label><input type="radio" name="mode" value="install" checked><span>New install</span></label>
+            <label><input type="radio" name="mode" value="update"><span>Update</span></label>
+          </fieldset>
+        </div>
+        <div class="file-row" id="disc-row">
+          <label for="disc">Xbox 360 disc image</label>
+          <input type="file" id="disc" accept=".iso" disabled aria-describedby="disc-state">
+          <p class="file-state" id="disc-state" aria-live="polite">Select your ProStreet ISO.</p>
+        </div>
+        <div class="file-row">
+          <a class="release-link" href="https://github.com/Wivi2013/prostreet-nx/releases">ProStreet NX release</a>
+          <p class="file-state" id="payload-state" aria-live="polite">Checking for a build…</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="sd" disabled>Write to SD card</button>
+          <button type="button" id="zip" class="secondary" disabled>Save as ZIP</button>
+        </div>
+        <p id="output-help" class="file-state">Select the SD card root, or save a ZIP to extract there.</p>
+        <div class="transfer" id="transfer" hidden>
+          <label for="progress" class="visually-hidden">Transfer progress</label>
+          <progress id="progress" max="1" value="0"></progress>
+          <button type="button" id="cancel" class="text-button">Cancel</button>
+          <p id="transfer-file" class="file-state"></p>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <noscript>The installer needs JavaScript to read your disc and write the files.</noscript>
+      </section>
+    </div>
+    <section id="help" class="help" aria-labelledby="help-title">
+      <h2 id="help-title">Install help</h2>
+      <details>
+        <summary>Where does the installer put the files?</summary>
+        <p>Choose the SD card root when writing directly. For ZIP output, extract the archive to the SD card root with a ZIP64-compatible tool. The homebrew app will be at <code>switch/prostreet-nx/nfsps.nro</code>.</p>
+      </details>
+      <details>
+        <summary>How do I launch the game?</summary>
+        <p>Create a forwarder with Sphaira with 4 CPU cores and 39 bit memory addressing</p>
+      </details>
+      <details>
+        <summary>What does Update replace?</summary>
+        <p>Update replaces the NRO and its shader pack. It preserves the disc files, saves, and existing <code>nfsps.toml</code>.</p>
+      </details>
+      <details>
+        <summary>Why isn’t direct SD writing available?</summary>
+        <p>Use desktop Chrome or Edge for direct SD access. ZIP is also available in browsers that support streaming downloads from a service worker.</p>
+      </details>
+    </section>
+    <footer><a href="https://wivi2013.github.io/mcla-nx/">MCLA NX installer</a><a href="LICENSE">GPL-3.0</a></footer>
+  </main>
+</body>
+</html>
