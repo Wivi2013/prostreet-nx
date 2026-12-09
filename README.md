@@ -42,6 +42,12 @@ The game folder should look like this at the end
       nfsps.toml                    (game settings/debug options)
 ```
 
+## In-game Quick Settings menu
+
+You can quickly access a quick settings overlay to change some stuff in real time! Press L and + together and it will open the following:
+<img src="misc/settings_menu.png" alt="The settings menu" width="50%">
+
+These settings are changed at the time you apply and get saved on the configuration file. So every time you open the game, it will be configured just as it was last time you played.
 ## Performance
 
 This port is design around stock Dev OC, which is `1244/460/1331`. You don't need to change any settings in sys-clk or Horizon OC since it already asks for those frequencies when it boots up.
@@ -100,7 +106,7 @@ Here you will learn about the relative progress of the game.
 | Graphics | Complete | Completed in v0.9.1 |
 | Gameplay | 65% | Needs more tests |
 | Performance | 95% | CPU time needs cutting |
-| Extras | 0% | FSR and keybind configurator |
+| Extras | 68% | FSR cuz why not |
 
 <div align="left">
 
