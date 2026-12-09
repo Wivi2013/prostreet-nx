@@ -1,9 +1,0 @@
-[project]
-name = "nfsps"
-sdk_version = "0.10.0"
-game_root = "assets"
-
-[entrypoint]
-file_path = "assets/default.xex"
-out_directory_path = "generated/default"
-includes = ["config/functions.toml", "config/recovered_thunks.toml", "config/recovered_callbacks.toml", "config/performance_hooks.toml", "config/codegen_performance.toml"]
