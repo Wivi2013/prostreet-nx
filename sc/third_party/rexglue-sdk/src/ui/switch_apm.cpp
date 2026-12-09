@@ -339,11 +339,13 @@ extern "C" void RexSwitchApmAplicar(void) {
     return;   
   }
   g_hecho.store(true, std::memory_order_relaxed);
+  const u32 cpu_hz = g_cpu_pedido_hz.load(std::memory_order_relaxed);
+
+  const u32 cpu_antes_de_apm = cpu_hz && mhz > 0 ? rex::ui::switch_sysclk::LeerCpuActual() : 0;
   if (mhz > 0) {
     AplicarGpu(modo, mhz);
   }
-   
-  rex::ui::switch_sysclk::PedirCpuInicial(g_cpu_pedido_hz.load(std::memory_order_relaxed));
+  rex::ui::switch_sysclk::PedirCpuInicial(cpu_hz, cpu_antes_de_apm);
   g_en_curso.store(false);
 }
 

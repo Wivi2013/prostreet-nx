@@ -58,6 +58,7 @@ class SwitchInputDriver final : public InputDriver {
    
   Slot* FindSlot(DeviceId id);
   void Poll(size_t index);
+  X_RESULT SendVibration(Slot& slot, uint16_t left, uint16_t right);
    
   void DispatchMenuShortcuts(Slot& slot, uint64_t held);
 

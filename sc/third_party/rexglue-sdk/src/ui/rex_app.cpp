@@ -269,6 +269,11 @@ bool ReXApp::ConstructRuntime(const PathConfig& paths) {
     auto* input_sys = static_cast<rex::input::InputSystem*>(runtime_->input_system());
     if (input_sys) {
       input_sys->SetActiveCallback([this]() {
+#if REX_PLATFORM_SWITCH
+        if (CapturesGamepad()) {
+          return false;
+        }
+#endif
         if (!debug_overlay_ && !console_overlay_ && !settings_overlay_ && !achievements_overlay_)
           return true;
 #if REX_PLATFORM_SWITCH

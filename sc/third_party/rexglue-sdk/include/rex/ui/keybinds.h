@@ -71,6 +71,9 @@ void RegisterBind(std::string_view name, std::string_view default_key, std::stri
 void UnregisterBind(std::string_view name);
 
  
+bool InvokeBind(std::string_view name);
+
+
 
 
 

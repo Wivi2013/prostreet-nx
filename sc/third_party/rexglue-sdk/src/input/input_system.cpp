@@ -11,6 +11,7 @@
 
 #include <chrono>
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 
 #include <rex/dbg.h>
@@ -38,12 +39,25 @@ REXCVAR_DEFINE_STRING(input_backend, "sdl", "Input", "Input backend: sdl, xinput
 #endif
 
 REXCVAR_DEFINE_BOOL(guide_button, false, "Input", "Enable guide button pass-through");
-REXCVAR_DEFINE_BOOL(input_vibracion, false, "Input",
-                    "Vibracion del mando (desactivada por defecto: a los mandos solo llega "
-                    "vibracion cero). true = la vibracion del juego");
 namespace rex::input {
 
 namespace {
+
+std::atomic<bool> g_vibration_enabled{false};
+const rex::cvar::FlagRegistrar g_vibration_flag({
+    .name = "input_vibracion",
+    .type = rex::cvar::FlagType::Boolean,
+    .category = "Input",
+    .description = "Controller rumble",
+    .setter = [](std::string_view value) {
+      g_vibration_enabled.store(rex::string::from_string<bool>(value, false), std::memory_order_relaxed);
+      return true;
+    },
+    .getter = [] { return IsVibrationEnabled() ? "true" : "false"; },
+    .command_callback = {},
+    .constraints = {},
+    .default_value = "false",
+});
 
  
 
@@ -51,6 +65,10 @@ namespace {
 constexpr uint32_t kSyntheticOrdinal = UINT32_MAX;
 
 }   
+
+bool IsVibrationEnabled() {
+  return g_vibration_enabled.load(std::memory_order_relaxed);
+}
 
 InputSystem::InputSystem(rex::ui::Window* window) : window_(window) {}
 
@@ -300,12 +318,14 @@ X_RESULT InputSystem::SetState(uint32_t user_index, X_INPUT_VIBRATION* vibration
   bool any_synthetic = false;
   bool pad_rumbled = false;
   X_RESULT pad_error = X_ERROR_DEVICE_NOT_CONNECTED;
+#if !REX_PLATFORM_SWITCH
    
 
   X_INPUT_VIBRATION sin_vibracion{};
-  if (!REXCVAR_GET(input_vibracion)) {
+  if (!IsVibrationEnabled()) {
     vibration = &sin_vibracion;
   }
+#endif
   for (DeviceId id : ids) {
     auto* driver = DriverForDevice(id);
     const DeviceInfo* info = DeviceInfoFor(id);

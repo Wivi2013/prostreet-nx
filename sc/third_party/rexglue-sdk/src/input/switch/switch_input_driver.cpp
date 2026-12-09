@@ -17,6 +17,7 @@
 
 #include <rex/chrono/clock.h>
 #include <rex/cvar.h>
+#include <rex/input/flags.h>
 #include <rex/logging.h>
 #include <rex/ui/keybinds.h>
 #include <rex/ui/ui_event.h>
@@ -24,15 +25,55 @@
 
 #include <switch.h>
 
- 
+namespace rex::input {
+namespace {
+
+std::atomic<bool> g_button_layout_by_position{false};
+const rex::cvar::FlagRegistrar g_button_layout_flag({
+    .name = "input_xbox_layout",
+    .type = rex::cvar::FlagType::Boolean,
+    .category = "Input",
+    .description = "Match face button positions to an Xbox pad. Off matches Switch button labels.",
+    .setter = [](std::string_view value) {
+      g_button_layout_by_position.store(rex::string::from_string<bool>(value, false),
+                                        std::memory_order_relaxed);
+      return true;
+    },
+    .getter = [] { return SwitchButtonLayoutByPosition() ? "true" : "false"; },
+    .command_callback = {},
+    .constraints = {},
+    .default_value = "false",
+});
+
+std::atomic<double> g_stick_deadzone{0.0};
+std::atomic<double> g_stick_anti_deadzone{0.0};
+std::atomic<double> g_stick_outer_deadzone{0.0};
+std::atomic<double> g_stick_curve{1.0};
+
+rex::cvar::FlagRegistrar RegisterStickOption(const char* name, const char* description,
+                                             std::atomic<double>& option, double min, double max) {
+  return rex::cvar::FlagRegistrar({
+      .name = name,
+      .type = rex::cvar::FlagType::Double,
+      .category = "Input",
+      .description = description,
+      .setter = [&option](std::string_view value) {
+        double parsed;
+        if (!rex::cvar::ParseDouble(value, parsed)) {
+          return false;
+        }
+        option.store(parsed, std::memory_order_relaxed);
+        return true;
+      },
+      .getter = [&option] { return std::to_string(option.load(std::memory_order_relaxed)); },
+      .command_callback = {},
+      .constraints = {.min = min, .max = max, .allowed_values = {}, .custom_validator = {}},
+      .default_value = std::to_string(option.load(std::memory_order_relaxed)),
+  });
+}
 
 
 
-REXCVAR_DEFINE_BOOL(input_xbox_layout, false, "Input",
-                    "Face buttons by position, as on an Xbox pad (the bottom button, B, acts as A). "
-                    "false = by letter: A accepts and B goes back");
-
- 
 
 
 
@@ -42,23 +83,30 @@ REXCVAR_DEFINE_BOOL(input_xbox_layout, false, "Input",
 
 
 
+const auto g_stick_deadzone_flag = RegisterStickOption("input_left_stick_deadzone",
+    "Left stick: fraction of the travel ignored around the centre, so a resting stick "
+    "sends 0. Needed with an anti dead zone (0.05-0.08); 0 = none",
+    g_stick_deadzone, 0.0, 0.5);
+const auto g_stick_anti_deadzone_flag = RegisterStickOption("input_left_stick_anti_deadzone",
+    "Left stick: output where the travel starts, past the dead zone. Set it near the "
+    "game's own dead zone (about 0.2-0.24) so small corrections steer; 0 = none",
+    g_stick_anti_deadzone, 0.0, 0.9);
+const auto g_stick_outer_deadzone_flag = RegisterStickOption("input_left_stick_outer_deadzone",
+    "Left stick: fraction of the travel at the edge that already counts as fully "
+    "pushed, for sticks that never report the full range; 0 = none",
+    g_stick_outer_deadzone, 0.0, 0.5);
+const auto g_stick_curve_flag = RegisterStickOption("input_left_stick_curve",
+    "Left stick: response curve over the travel. 1 = linear, above 1 = finer near the "
+    "centre, below 1 = quicker near the centre",
+    g_stick_curve, 0.2, 4.0);
 
-REXCVAR_DEFINE_DOUBLE(input_left_stick_deadzone, 0.0, "Input",
-                      "Left stick: fraction of the travel ignored around the centre, so a resting stick "
-                      "sends 0. Needed with an anti dead zone (0.05-0.08); 0 = none")
-    .range(0.0, 0.5);
-REXCVAR_DEFINE_DOUBLE(input_left_stick_anti_deadzone, 0.0, "Input",
-                      "Left stick: output where the travel starts, past the dead zone. Set it near the "
-                      "game's own dead zone (about 0.2-0.24) so small corrections steer; 0 = none")
-    .range(0.0, 0.9);
-REXCVAR_DEFINE_DOUBLE(input_left_stick_outer_deadzone, 0.0, "Input",
-                      "Left stick: fraction of the travel at the edge that already counts as fully "
-                      "pushed, for sticks that never report the full range; 0 = none")
-    .range(0.0, 0.5);
-REXCVAR_DEFINE_DOUBLE(input_left_stick_curve, 1.0, "Input",
-                      "Left stick: response curve over the travel. 1 = linear, above 1 = finer near the "
-                      "centre, below 1 = quicker near the centre")
-    .range(0.2, 4.0);
+}
+
+bool SwitchButtonLayoutByPosition() {
+  return g_button_layout_by_position.load(std::memory_order_relaxed);
+}
+
+}
 
 namespace rex::ui {
  
@@ -175,8 +223,10 @@ struct StickResponse {
 };
 
 StickResponse LeftStickResponse() {
-  return {REXCVAR_GET(input_left_stick_deadzone), REXCVAR_GET(input_left_stick_anti_deadzone),
-          REXCVAR_GET(input_left_stick_outer_deadzone), REXCVAR_GET(input_left_stick_curve)};
+  return {g_stick_deadzone.load(std::memory_order_relaxed),
+          g_stick_anti_deadzone.load(std::memory_order_relaxed),
+          g_stick_outer_deadzone.load(std::memory_order_relaxed),
+          g_stick_curve.load(std::memory_order_relaxed)};
 }
 
 bool IsIdentity(const StickResponse& r) {
@@ -256,6 +306,7 @@ struct SwitchInputDriver::Slot {
 
 
   uint64_t menu_shortcuts = 0;
+  uint64_t suppressed_quick_settings_buttons = 0;
 
    
   uint64_t key_buttons = 0;
@@ -342,6 +393,8 @@ void SwitchInputDriver::Poll(size_t index) {
       slot.state = {};
       slot.state_changed = true;
       slot.key_buttons = 0;
+      slot.menu_shortcuts = 0;
+      slot.suppressed_quick_settings_buttons = 0;
       slot.repeat_state = RepeatState::kIdle;
       slot.vibration_count = 0;
     } else {
@@ -352,12 +405,27 @@ void SwitchInputDriver::Poll(size_t index) {
     return;
   }
 
-  const uint64_t held = padGetButtons(&slot.pad);
-  DispatchMenuShortcuts(slot, held);
+  if (slot.vibration_count && (slot.vibration_left || slot.vibration_right) &&
+      !IsVibrationEnabled()) {
+    SendVibration(slot, 0, 0);
+  }
+
+  constexpr uint64_t kQuickSettingsButtons = HidNpadButton_L | HidNpadButton_Plus;
+  const uint64_t physical_buttons = padGetButtons(&slot.pad);
+  DispatchMenuShortcuts(slot, physical_buttons);
+  if ((physical_buttons & kQuickSettingsButtons) == kQuickSettingsButtons &&
+      slot.suppressed_quick_settings_buttons != kQuickSettingsButtons) {
+    slot.suppressed_quick_settings_buttons = kQuickSettingsButtons;
+    if (auto* window = ventana_ui_.load(std::memory_order_acquire)) {
+      window->app_context().CallInUIThreadDeferred([] { rex::ui::InvokeBind("bind_quick_settings"); });
+    }
+  }
+  slot.suppressed_quick_settings_buttons &= physical_buttons;
+  const uint64_t held = physical_buttons & ~slot.suppressed_quick_settings_buttons;
   X_INPUT_GAMEPAD gamepad{};
   uint16_t buttons = 0;
   const auto& frontales =
-      REXCVAR_GET(input_xbox_layout) ? kFrontalesPorPosicion : kFrontalesPorLetra;
+      SwitchButtonLayoutByPosition() ? kFrontalesPorPosicion : kFrontalesPorLetra;
   for (const ButtonMapping& mapping : frontales) {
     if (held & mapping.npad) {
       buttons |= mapping.xinput;
@@ -630,33 +698,40 @@ X_RESULT SwitchInputDriver::SetDeviceVibration(DeviceId id, X_INPUT_VIBRATION* v
     slot->vibration_npad_id = npad_id;
     slot->vibration_style = style;
     slot->vibration_count = count;
+    slot->vibration_left = 0;
+    slot->vibration_right = 0;
     slot->vibration_sent = false;   
   }
 
+  if (!IsVibrationEnabled()) {
+    return SendVibration(*slot, 0, 0);
+  }
+  return SendVibration(*slot, uint16_t(vibration->left_motor_speed),
+                       uint16_t(vibration->right_motor_speed));
+}
+
+X_RESULT SwitchInputDriver::SendVibration(Slot& slot, uint16_t left, uint16_t right) {
    
-  const uint16_t izquierdo = uint16_t(vibration->left_motor_speed);
-  const uint16_t derecho = uint16_t(vibration->right_motor_speed);
-  if (slot->vibration_sent && slot->vibration_left == izquierdo &&
-      slot->vibration_right == derecho) {
+  if (slot.vibration_sent && slot.vibration_left == left && slot.vibration_right == right) {
     return X_ERROR_SUCCESS;
   }
 
    
 
   HidVibrationValue value{};
-  value.amp_low = float(uint16_t(vibration->left_motor_speed)) / 65535.0f;
+  value.amp_low = float(left) / 65535.0f;
   value.freq_low = 160.0f;
-  value.amp_high = float(uint16_t(vibration->right_motor_speed)) / 65535.0f;
+  value.amp_high = float(right) / 65535.0f;
   value.freq_high = 320.0f;
   std::array<HidVibrationValue, 2> values = {value, value};
-  if (R_FAILED(hidSendVibrationValues(slot->vibration_handles.data(), values.data(),
-                                      slot->vibration_count))) {
-    slot->vibration_sent = false;   
+  if (R_FAILED(hidSendVibrationValues(slot.vibration_handles.data(), values.data(),
+                                      slot.vibration_count))) {
+    slot.vibration_sent = false;
     return X_ERROR_FUNCTION_FAILED;
   }
-  slot->vibration_sent = true;
-  slot->vibration_left = izquierdo;
-  slot->vibration_right = derecho;
+  slot.vibration_sent = true;
+  slot.vibration_left = left;
+  slot.vibration_right = right;
   return X_ERROR_SUCCESS;
 }
 

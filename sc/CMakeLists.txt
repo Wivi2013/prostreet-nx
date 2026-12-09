@@ -69,7 +69,8 @@ if(REXGLUE_PLATFORM_SWITCH)
         src/native/render_tiling_hooks.cpp
         src/native/shader_library.cpp src/native/vulkan_pipeline_probe.cpp
         src/native/pipeline_probe_exit.c)
-    target_sources(nfsps PRIVATE src/native/frame_gpu.cpp src/native/frame_processor.cpp)
+    target_sources(nfsps PRIVATE src/native/frame_gpu.cpp src/native/frame_processor.cpp
+        src/nfsps_quick_settings.cpp)
     set_property(SOURCE src/native/frame_processor.cpp APPEND PROPERTY INCLUDE_DIRECTORIES
         "${REXSDK_DIR}/thirdparty/xxHash")
     set_property(SOURCE src/native/graphics.cpp APPEND PROPERTY INCLUDE_DIRECTORIES

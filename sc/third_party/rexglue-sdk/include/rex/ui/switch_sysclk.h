@@ -28,14 +28,18 @@ void SeguirModo(bool sobremesa_efectivo, bool sobremesa_real);
 void Habilitar(bool habilitado);
 
  
+uint32_t LeerCpuActual();
 
-void PedirCpuInicial(uint32_t hz);
+
+
+void PedirCpuInicial(uint32_t hz, uint32_t antes_de_apm);
 
 #else
 
 inline void SeguirModo(bool, bool) {}
 inline void Habilitar(bool) {}
-inline void PedirCpuInicial(uint32_t) {}
+inline uint32_t LeerCpuActual() { return 0; }
+inline void PedirCpuInicial(uint32_t, uint32_t) {}
 
 #endif   
 

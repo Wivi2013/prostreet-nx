@@ -9,13 +9,15 @@
 #include <rex/logging.h>
 #include <rex/filesystem.h>
 #if REX_PLATFORM_SWITCH
+#include <atomic>
+#include <rex/ui/keybinds.h>
 #include "native/graphics.h"
+#include "nfsps_quick_settings.h"
+#if defined(NFSPS_MWPORT)
+#include "mwport/nfsmw_ajustes_graficos.h"
+#include "mwport/nfsmw_nativo_sistema.h"
 #endif
-
-namespace nfsmw::ajustes {
- 
-void AplicarRelojesConsola();
-}   
+#endif
 
 namespace nfsps {
  
@@ -35,6 +37,7 @@ class NfspsApp : public rex::ReXApp {
   void OnPostSetup() override {
     nfsps::RegisterMergedEntries();
 #if REX_PLATFORM_SWITCH && defined(NFSPS_MWPORT)
+    nfsmw::ajustes::VigilarAjustesEnVivo();
     nfsmw::ajustes::AplicarRelojesConsola();
 #endif
   }
@@ -65,6 +68,31 @@ class NfspsApp : public rex::ReXApp {
   }
 
 #if REX_PLATFORM_SWITCH
+  void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override {
+    rex::ui::RegisterBind("bind_quick_settings", "F6", "Toggle quick settings", [this, drawer] {
+      if (quick_settings_) {
+        quick_settings_->RequestClose();
+        return;
+      }
+      bool native_graphics = false;
+#if defined(NFSPS_MWPORT)
+      native_graphics = nfsmw::nativo::Activo();
+#endif
+      quick_settings_ = new nfsps::QuickSettingsDialog(drawer, config_path(), native_graphics, [this] {
+        quick_settings_ = nullptr;
+        quick_settings_open_.store(false, std::memory_order_relaxed);
+      });
+      quick_settings_open_.store(true, std::memory_order_relaxed);
+    });
+  }
+
+  void OnShutdown() override {
+    rex::ui::UnregisterBind("bind_quick_settings");
+    delete quick_settings_;
+    quick_settings_ = nullptr;
+    quick_settings_open_.store(false, std::memory_order_relaxed);
+  }
+
   void OnConfigurePaths(rex::PathConfig& paths) override {
     auto root = rex::filesystem::GetExecutableFolder();
     if (root.empty()) root = "/switch/nfsps";
@@ -75,6 +103,15 @@ class NfspsApp : public rex::ReXApp {
       paths.cache_root = root / "cache";
     if (paths.metadata_root.empty()) paths.metadata_root = root / "metadata";
   }
+
+ protected:
+  bool CapturesGamepad() const override {
+    return quick_settings_open_.load(std::memory_order_relaxed);
+  }
+
+ private:
+  nfsps::QuickSettingsDialog* quick_settings_ = nullptr;
+  std::atomic<bool> quick_settings_open_{false};
 #endif
 
    

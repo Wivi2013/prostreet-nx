@@ -208,6 +208,17 @@ void UnregisterBind(std::string_view name) {
   }
 }
 
+bool InvokeBind(std::string_view name) {
+  std::lock_guard lock(g_binds_mutex);
+  for (const auto& entry : g_binds) {
+    if (entry.name == name && entry.callback) {
+      entry.callback();
+      return true;
+    }
+  }
+  return false;
+}
+
 bool ProcessKeyEvent(KeyEvent& e) {
   std::lock_guard lock(g_binds_mutex);
   for (auto& entry : g_binds) {

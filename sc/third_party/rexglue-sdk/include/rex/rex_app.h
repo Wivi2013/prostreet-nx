@@ -107,6 +107,11 @@ class ReXApp : public ui::WindowedApp, public ui::WindowListener, public ui::Win
    
   virtual void OnCreateDialogs(ui::ImGuiDrawer* drawer) { (void)drawer; }
 
+#if REX_PLATFORM_SWITCH
+  virtual bool CapturesGamepad() const { return false; }
+  const std::filesystem::path& config_path() const { return config_path_; }
+#endif
+
    
   virtual void OnShutdown() {}
 

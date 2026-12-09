@@ -239,6 +239,4 @@ nfsps_cubemap_faces_per_frame = 2
 nfsps_shadow_update_every = 1
 nfsps_nativo_profundidad_inicial_lejos = true
 
-nfsmw_nativo_diag_reutilizar = false
-nfsmw_nativo_diag_memoria_subida = false
 present_perfil_pintado = false

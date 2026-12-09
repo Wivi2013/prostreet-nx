@@ -16,3 +16,10 @@
 REXCVAR_DECLARE(bool, guide_button);
 REXCVAR_DECLARE(std::string, hid_mappings_file);
 REXCVAR_DECLARE(std::string, input_backend);
+
+namespace rex::input {
+bool IsVibrationEnabled();
+#if REX_PLATFORM_SWITCH
+bool SwitchButtonLayoutByPosition();
+#endif
+}

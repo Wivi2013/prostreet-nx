@@ -46,6 +46,7 @@
 
 #include <switch.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <cstring>
@@ -59,6 +60,9 @@ constexpr unsigned kModulos = 3;
 constexpr unsigned kPerfiles = 5;   
 constexpr unsigned kPerfilSobremesa = 4;
 constexpr unsigned kPerfilPortatil = 0;
+constexpr unsigned kPerfilCargando = 1;
+constexpr unsigned kPerfilUsb = 2;
+constexpr unsigned kPerfilOficial = 3;
 
  
 
@@ -185,7 +189,7 @@ Result PonerOverride(uint32_t modulo, uint32_t hz) {
   return serviceDispatchIn(&g_servicio, kOrdenOverride, args);
 }
 
-Result PonerCpuClkrst(uint32_t hz, uint32_t* anterior = nullptr) {
+Result AccederCpuClkrst(uint32_t hz, uint32_t* anterior = nullptr) {
   Result rc = clkrstInitialize();
   if (R_FAILED(rc)) {
     return rc;
@@ -199,7 +203,7 @@ Result PonerCpuClkrst(uint32_t hz, uint32_t* anterior = nullptr) {
         rc = MAKERESULT(Module_Libnx, LibnxError_BadInput);
       }
     }
-    if (R_SUCCEEDED(rc)) {
+    if (R_SUCCEEDED(rc) && hz != 0) {
       rc = clkrstSetClockRate(&ses, hz);
     }
     clkrstCloseSession(&ses);
@@ -308,8 +312,29 @@ bool Abrir() {
   return true;
 }
 
- 
+uint32_t MhzDelPerfil(const ListaPerfiles& lista, unsigned perfil, unsigned modulo) {
+  const uint32_t especifico = lista.mhz[perfil][modulo];
+  if (especifico || (perfil != kPerfilUsb && perfil != kPerfilOficial)) {
+    return especifico;
+  }
+  const uint32_t cargando = lista.mhz[kPerfilCargando][modulo];
+  return cargando ? cargando : lista.mhz[kPerfilPortatil][modulo];
+}
 
+unsigned PerfilPortatilActual() {
+  PsmChargerType cargador = PsmChargerType_Unconnected;
+  if (R_SUCCEEDED(psmInitialize())) {
+    psmGetChargerType(&cargador);
+    psmExit();
+  }
+  if (cargador == PsmChargerType_EnoughPower) {
+    return kPerfilOficial;
+  }
+  if (cargador == PsmChargerType_LowPower) {
+    return kPerfilUsb;
+  }
+  return kPerfilPortatil;
+}
 
 
 void LeerPerfil(unsigned perfil, uint32_t salida[kModulos]) {
@@ -321,7 +346,7 @@ void LeerPerfil(unsigned perfil, uint32_t salida[kModulos]) {
   ListaPerfiles lista{};
   if (tid && R_SUCCEEDED(PedirPerfiles(tid, &lista))) {
     for (unsigned m = 0; m < kModulos; ++m) {
-      salida[m] = lista.mhz[perfil][m];
+      salida[m] = MhzDelPerfil(lista, perfil, m);
     }
   }
   bool falta = false;
@@ -337,7 +362,7 @@ void LeerPerfil(unsigned perfil, uint32_t salida[kModulos]) {
   if (R_SUCCEEDED(PedirPerfiles(kPerfilGlobal, &global))) {
     for (unsigned m = 0; m < kModulos; ++m) {
       if (!salida[m]) {
-        salida[m] = global.mhz[perfil][m];
+        salida[m] = MhzDelPerfil(global, perfil, m);
       }
     }
   }
@@ -406,7 +431,7 @@ void SoltarAlSalir(bool fatal) {
     } else {
       ApmPerformanceMode modo = ApmPerformanceMode_Invalid;
       if (R_SUCCEEDED(apmGetPerformanceMode(&modo)) && modo == ApmPerformanceMode_Normal) {
-        rc = PonerCpuClkrst(g_cpu_anterior_hz);
+        rc = AccederCpuClkrst(g_cpu_anterior_hz);
       }
     }
     if (!fatal) {
@@ -462,12 +487,36 @@ void Habilitar(bool habilitado) {
   }
 }
 
-void PedirCpuInicial(uint32_t hz) {
+uint32_t LeerCpuActual() {
+  uint32_t actual = 0;
+  return R_SUCCEEDED(AccederCpuClkrst(0, &actual)) ? actual : 0;
+}
+
+void PedirCpuInicial(uint32_t hz, uint32_t antes_de_apm) {
   Cerrojo cerrojo;
   if (!hz || g_finalizando || g_cpu_inicial || g_cpu_anterior_hz != 0) {
     return;
   }
+  ApmPerformanceMode modo = ApmPerformanceMode_Invalid;
+  if (R_FAILED(apmGetPerformanceMode(&modo)) || modo != ApmPerformanceMode_Normal) {
+    return;
+  }
+  const uint32_t actual = std::max(antes_de_apm, LeerCpuActual());
+  if (!actual || actual >= hz) {
+    std::fprintf(stderr, "[relojes] CPU inicial: lectura %u kHz, objetivo %u kHz; se omite la solicitud\n",
+                 actual / 1000u, hz / 1000u);
+    return;
+  }
   const bool sysmodulo = Abrir();
+  if (sysmodulo) {
+    uint32_t perfil[kModulos]{};
+    LeerPerfil(PerfilPortatilActual(), perfil);
+    if (uint64_t(perfil[0]) * 1000000u >= hz) {
+      std::fprintf(stderr, "[relojes] CPU inicial: perfil %u MHz, objetivo %u kHz; se respeta el perfil\n",
+                   perfil[0], hz / 1000u);
+      return;
+    }
+  }
    
   const Result rc_salida = appletLockExit();
   if (R_FAILED(rc_salida)) {
@@ -475,7 +524,7 @@ void PedirCpuInicial(uint32_t hz) {
     return;
   }
   uint32_t anterior = 0;
-  const Result rc = sysmodulo ? PonerOverride(0, hz) : PonerCpuClkrst(hz, &anterior);
+  const Result rc = sysmodulo ? PonerOverride(0, hz) : AccederCpuClkrst(hz, &anterior);
   if (R_FAILED(rc)) {
     std::fprintf(stderr, "[relojes] solicitud inicial de CPU rechazada (0x%X)\n", unsigned(rc));
     appletUnlockExit();
