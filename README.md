@@ -149,5 +149,3 @@ The entire [Horizon OC dev team and discord server](https://github.com/Horizon-O
 No affiliation with Electronic Arts, EA Black Box or Nintendo. "Need For Speed" and "Need For Speed: Pro Street" are trademarks of Electronic Arts.
 This repository contains no assets or program code from the original game. Users must provide their own legally obtained copy. 
 Running homebrew requires custom firmware, which is against Nintendo's TOS. Doing so risks a ban on your console. You have been warned.
-
-Source code will be released when I get the time to get everything sorted. You don't wanna see how much of a mess this thing is right now.
