@@ -1,0 +1,9 @@
+ 
+#pragma once
+
+#include "ppc_config.h"
+#include <rex/ppc.h>
+
+## for func in functions
+DECLARE_REX_FUNC({{ func.name }});
+## endfor

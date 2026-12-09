@@ -1,0 +1,8 @@
+ 
+
+#pragma once
+
+ 
+
+#include "{{ project }}_pch.h"
+#include "{{ project }}_funcs.h"

@@ -1,0 +1,31 @@
+ 
+
+
+
+#pragma once
+
+#include <rex/rex_app.h>
+
+class {{ names.pascal_case }}App : public rex::ReXApp {
+ public:
+  using rex::ReXApp::ReXApp;
+
+  static std::unique_ptr<rex::ui::WindowedApp> Create(
+      rex::ui::WindowedAppContext& ctx) {
+    return std::unique_ptr<{{ names.pascal_case }}App>(new {{ names.pascal_case }}App(ctx, "{{ names.snake_case }}",
+        PPCImageConfig));
+  }
+
+   
+
+
+
+
+
+
+
+
+
+
+
+};

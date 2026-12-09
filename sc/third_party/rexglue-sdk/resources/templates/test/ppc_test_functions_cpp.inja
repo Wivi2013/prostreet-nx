@@ -1,0 +1,14 @@
+ 
+
+
+#include "ppc_config.h"
+#include <rex/ppc.h>
+#include <rex/logging.h>   
+
+ 
+## for func in functions
+DECLARE_REX_FUNC({{ func.name }});
+## endfor
+
+ 
+{{ functions_code }}
