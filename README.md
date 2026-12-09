@@ -73,8 +73,8 @@ These guides explain how to do it:
 | --- | --- | --- | --- |
 | Handheld | 1224 MHz | 460 MHz | 1331 MHz |
 | Handheld (Mariko Only*) | 1581 MHz | 460 MHz | 1600 MHz |
-| Docked** (Safe for all) | 1785 MHz | 768 MHz | 1600 MHz |
-| Docked** (Mariko Only) | 1921 MHz | 921 MHz | 2133 MHz |
+| Docked (Safe for all) | 1785 MHz | 768 MHz | 1600 MHz |
+| Docked (Mariko Only) | 1921 MHz | 921 MHz | 2133 MHz |
 
 <div align="left">
 
