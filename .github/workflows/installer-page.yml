@@ -1,0 +1,77 @@
+name: Publish the ProStreet NX installer
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - dist/**
+      - release_payload.py
+      - .github/workflows/installer-pages.yml
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: prostreet-installer-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Stage the installer and newest published build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp -r dist _site
+          touch _site/.nojekyll
+          mkdir release-assets
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '
+            [.[] | select(.draft == false) |
+              (.assets | map(.name)) as $names |
+              {
+                tag: .tag_name,
+                loose: ($names | contains(["nfsps.nro", "nfsps.toml", "nfsps_shaders.nfsp"])),
+                zip: ($names | map(select(ascii_downcase | endswith(".zip"))) |
+                  (map(select(ascii_downcase == "prostreet-nx.zip"))[0] //
+                    if length == 1 then .[0] else null end))
+              } | select(.loose or .zip != null)][0] // empty')
+          if [[ -z "$release" ]]; then
+            echo "No release includes the installer build yet."
+            exit 0
+          fi
+          tag=$(jq -r '.tag' <<< "$release")
+          if [[ $(jq -r '.loose' <<< "$release") == true ]]; then
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir release-assets \
+              --pattern nfsps.nro --pattern nfsps.toml --pattern nfsps_shaders.nfsp
+            python3 release_payload.py stage release-assets "$tag" _site
+          else
+            asset=$(jq -r '.zip' <<< "$release")
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --output release-assets/prostreet-nx.zip \
+              --pattern "$asset"
+            python3 release_payload.py stage release-assets/prostreet-nx.zip "$tag" _site
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
