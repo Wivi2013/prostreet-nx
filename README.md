@@ -23,7 +23,12 @@ WIP
 ```text
 /switch/nfsps-ns/
   game_root/                    (the game itself)
-  nfsps-nx.nro                  (the executable)
+      Movies/                   (in-game cutscenes)
+      NFS/                      (Game assets)
+      default.xex               (360 executable)
+  shaders/
+      nfsps_shaders.nfsp        (pre-decompiled shading data)
+  nfsps.nro                     (the executable)
   nfsps.toml                    (game settings/debug options)
 ```
 
