@@ -28,29 +28,30 @@ The game the runs directly with shaders compiled specifically for the Switch, us
 
 4: Extract the contents of the .zip and move them to the root of your Switch's SD card.
 
+The game folder should look like this at the end
+
 ```text
-/switch/nfsps-ns/
-  game_root/                    (the game itself)
-      Movies/                   (in-game cutscenes)
-      NFS/                      (Game assets)
-      default.xex               (360 executable)
-  shaders/
-      nfsps_shaders.nfsp        (pre-decompiled shading data)
-  nfsps.nro                     (the executable)
-  nfsps.toml                    (game settings/debug options)
+/switch/prostreet-nx/
+      game_root/                    (the game itself)
+          Movies/                   (in-game cutscenes)
+          NFS/                      (Game assets)
+          default.xex               (360 executable)
+      shaders/
+          nfsps_shaders.nfsp        (pre-decompiled shading data)
+      nfsps.nro                     (the executable)
+      nfsps.toml                    (game settings/debug options)
 ```
 
 ## Performance
 
 This port is design around stock Dev OC, which is `1244/460/1331`. You don't need to change any settings in sys-clk or Horizon OC since it already asks for those frequencies when it boots up.
-For now, race FPS reaches dips from 23 in the start but averages 29 FPS in general with such clocks.
+For now, race FPS reaches dips from 21 in the start but averages 29 FPS in general with such clocks.
+60 FPS is achievable with overclocks! Read the next section to learn more about it
 
 ## Overclocking
 
-You WILL need to overclock your console to be able to play the game on a dock. The following content will help you get that configured.
-Why overclocking is needed? that's because docked resolution is 1080p, assuming you are using a TV that is not from the cretaceous period.
-1080p renders around 4 times as many pixels compared to 720p. I wouldn't call that using it while docked is stupid cause not everyone has an old 360 around.
-
+You WILL need to overclock your console to be able to play the game in 60 FPS. The following content will help you get that configured.
+Why overclocking is needed? It is because at 60 FPS, it is pushing double the frames the 360 originally made.
 </div>
 
 > [!CAUTION]
@@ -70,17 +71,21 @@ These guides explain how to do it:
 <div align="center">
 
 | Mode | CPU | GPU | Memory |
-| --- | --- | --- | --- |
+| --- | --- | --- | --- | --- |
 | Handheld | 1224 MHz | 460 MHz | 1331 MHz |
 | Handheld (Mariko Only*) | 1581 MHz | 460 MHz | 1600 MHz |
 | Docked (Safe for all) | 1785 MHz | 768 MHz | 1600 MHz |
-| Docked (Mariko Only) | 1921 MHz | 921 MHz | 2133 MHz |
+| Docked 60 (Erista Max) | 2091 MHz | 921 MHz | 1866 MHz |
+| Docked 60 (Mariko Only) | 2091 MHz | 998 MHz | 2133 MHz | 
 
 <div align="left">
 
 `Erista = V1. Mariko = V2/Lite/OLED`
-
-*Erista can work with these settings but you need to properly undervolt the console.
+Make sure to read the guides to learn about the limits of your hardware!
+DO NOT reuse configurations from other people, specially if they undervolted their console. That skews power consumption, which means
+that their limits might be too much for your console. The limits I listed in this repository are based on stock operations on consoles
+that had no undervolt to speak of, which means they are the worst case scenario you can get. With undervolt, expect better results and
+able to reach higher frequencies without hitting the limits.
 
 ## Progress
 
@@ -98,6 +103,39 @@ Here you will learn about the relative progress of the game.
 | Extras | 0% | FSR and keybind configurator |
 
 <div align="left">
+
+## Building yourself
+
+Install Git, Python 3.10 or newer, CMake 3.25 or newer, Ninja, and devkitPro's Switch toolchain with libnx, switch-tools, switch-zlib, switch-libexpat, and switch-libzstd. 
+The verified toolchain uses devkitA64 GCC 15.2, binutils 2.45.1, and libnx 4.12.0.
+
+- On Windows, install Visual Studio 2022 Build Tools with the C++ desktop workload and LLVM Clang. Run the commands in an x64 Developer Command Prompt with `clang`, `clang++`, 
+native Windows CMake, and native Ninja on PATH. If devkitPro's MSYS2 tools come first, pass the native tools with `--cmake PATH` and `--ninja PATH`.
+
+- On Linux or WSL, install Clang 20 and the host X11 and Wayland development packages used by ReXGlue. See the [host dependency list](https://github.com/StevensND/nfsmw-nx/blob/900e8bdcb73467922da3cb66593d619640de115b/docs/building-linux.md).
+
+Restore the pinned SDK libraries and build the Horizon NVK driver, or use a compatible SDK built from the same Mesa revision and patch.
+
+```sh
+python scripts/fetch_dependencies.py
+python scripts/fetch_dependencies.py --mesa
+```
+
+The second command checks out `third_party/mesa-switch` and applies the bundled driver patch. Build that checkout using the 
+[Mesa Switch build instructions](https://github.com/danfromtico/mesa-switch/tree/1a8c1a66d6fd8d65f10107c4627ffc3606ba5631) on Windows/MSYS2. On Linux or WSL, use the 
+[Horizon driver procedure](https://github.com/StevensND/nfsmw-nx/blob/900e8bdcb73467922da3cb66593d619640de115b/docs/building-linux.md#5-build-the-graphics-driver) 
+with the prepared checkout. The SDK path is the resulting `opt/devkitpro/portlibs/switch` directory containing `lib/libvulkan.a`.
+
+Run the build from the source directory. Paths can point to any installation.
+
+```sh
+python scripts/build_switch.py --xex /path/to/default.xex --devkitpro /path/to/devkitpro --nvk /path/to/opt/devkitpro/portlibs/switch --jobs 4
+```
+
+The script builds the bundled host recompiler, generates C++ locally, and writes `out/switch/nfsps.nro`. Omit `--xex` if your executable is at `assets/default.xex`. 
+The supported executable has title ID `45410822` and SHA-256 `4f8b623a2a1ed06555b57da4e70411574ac962bce4b81bb100629ecc518275c2`.
+
+Use `--lto` for optional link-time optimization. The public workflow builds from fresh codegen and does not require a captured PGO profile or a preexisting ProStreet ELF.
 
 ## Credits:
 The entire [Horizon OC dev team and discord server](https://github.com/Horizon-OC/Horizon-OC) for helping me through the whole process.
