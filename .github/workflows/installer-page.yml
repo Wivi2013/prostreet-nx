@@ -1,4 +1,4 @@
-name: Publish the ProStreet NX installer
+name: ProStreet NX installer
 
 on:
   release:
@@ -9,7 +9,7 @@ on:
     paths:
       - dist/**
       - release_payload.py
-      - .github/workflows/installer-pages.yml
+      - .github/workflows/installer-page.yml
 
 permissions:
   contents: read
@@ -17,11 +17,23 @@ permissions:
   id-token: write
 
 concurrency:
-  group: prostreet-installer-pages
+  group: ${{ github.event_name == 'release' && 'prostreet-installer-release' || 'prostreet-installer-pages' }}
   cancel-in-progress: true
 
 jobs:
+  release:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the Pages deployment on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run installer-page.yml --repo "$GITHUB_REPOSITORY" --ref main
+
   build:
+    if: github.event_name != 'release' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
