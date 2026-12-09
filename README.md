@@ -45,6 +45,7 @@ The game folder should look like this at the end
 ## In-game Quick Settings menu
 
 You can quickly access a quick settings overlay to change some stuff in real time! Press L and + together and it will open the following:
+
 <img src="misc/settings_menu.png" alt="The settings menu" width="50%">
 
 These settings are changed at the time you apply and get saved on the configuration file. So every time you open the game, it will be configured just as it was last time you played.
