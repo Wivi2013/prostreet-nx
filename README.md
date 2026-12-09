@@ -71,12 +71,12 @@ These guides explain how to do it:
 <div align="center">
 
 | Mode | CPU | GPU | Memory |
-| --- | --- | --- | --- | --- |
+| --- | --- | --- | --- |
 | Handheld | 1224 MHz | 460 MHz | 1331 MHz |
 | Handheld (Mariko Only*) | 1581 MHz | 460 MHz | 1600 MHz |
 | Docked (Safe for all) | 1785 MHz | 768 MHz | 1600 MHz |
 | Docked 60 (Erista Max) | 2091 MHz | 921 MHz | 1866 MHz |
-| Docked 60 (Mariko Only) | 2091 MHz | 998 MHz | 2133 MHz | 
+| Docked 60 (Mariko Only) | 2091 MHz | 998 MHz | 2133 MHz  
 
 <div align="left">
 
