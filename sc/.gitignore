@@ -1,0 +1,15 @@
+/assets/
+/generated/
+/out/
+/pgo/
+/third_party/mesa-switch/
+/third_party/rexglue-sdk/out/
+__pycache__/
+*.nro
+*.nacp
+*.gcda
+*.gcno
+*.nfsp
+*.npsl
+*.npsgpu
+*.log

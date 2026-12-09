@@ -1,0 +1,15 @@
+ 
+ 
+ 
+[[midasm_hook]]
+address = 0x8225CBCC
+name = "nfsps_worker_poll_zero"
+registers = ["r11"]
+after_instruction = true
+
+ 
+ 
+[[midasm_hook]]
+address = 0x82853F08
+name = "nfsps_graphics_poll_backoff"
+registers = []

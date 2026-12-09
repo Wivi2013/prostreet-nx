@@ -1,0 +1,244 @@
+log_level = "error"
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+nfsps_renderer = "mw"
+
+ 
+ 
+ 
+nfsps_fast_texture_detile = true
+
+ 
+ 
+ 
+nfsps_texture_epoch_invalidate_state = false
+
+ 
+ 
+ 
+ 
+nfsps_defer_coherent_resolves = true
+
+ 
+ 
+ 
+nfsps_defer_cpu_color_resolves = true
+
+ 
+ 
+nfsps_draws_per_batch = 512
+
+ 
+nfsps_coalesce_render_passes = true
+
+ 
+nfsps_overlap_submissions = true
+
+ 
+nfsps_batch_resolves = true
+
+ 
+ 
+nfsps_worker_wait = true
+
+ 
+nfsps_graphics_wait_backoff = true
+ 
+nfsps_frame_wait_sleep_us = 100
+ 
+ 
+nfsps_worker_queue_wait_us = 50
+nfsps_texture_check_backoff = true
+nfsps_texture_check_max_swaps = 32
+nfsps_texture_check_max_ms = 1000
+ 
+nfsps_texture_write_pages = true
+ 
+nfsps_vertex_float_to_integer = true
+ 
+nfsps_mw_vertex_float_to_integer = true
+ 
+ 
+ 
+ 
+nfsps_audio_resampler_native = 3
+nfsps_audio_filter_native = 3
+nfsps_audio_gain_native = 3
+nfsps_audio_mix_native = 3
+ 
+ 
+nfsps_audio_iirbank_native = 3
+nfsps_audio_section_native = 3
+nfsps_audio_adpcm_native = 3
+ 
+nfsps_audio_ramp_native = 3
+nfsps_audio_fetch_native = 3
+ 
+ 
+nfsps_audio_lanestep_native = 3
+ 
+nfsps_memcpy_native = true
+ 
+ 
+ 
+ 
+nfsps_audio_float = true
+ 
+ 
+nfsps_audio_core_priority = 45
+ 
+ 
+audio_switch_esperar_ms = 15
+ 
+ 
+audio_switch_cadencia_360 = true
+ 
+ 
+ 
+audio_switch_saltar_silencio_insertado = false
+ 
+ 
+ 
+ 
+nfsps_audio_server_wait_ms = 30
+ 
+ 
+audio_switch_tramas_en_cola = 16
+ 
+ 
+ 
+ 
+audio_xma_kick_sin_cerrojo = true
+ 
+ 
+audio_xma_reinicio_rapido = true
+audio_xma_aviso_unico = true
+audio_xma_prioridad = 45
+ 
+ 
+ 
+video_fps_cap = 30
+ 
+ 
+ 
+video_fps_cap_movie = 60
+ 
+ 
+ 
+ 
+nfsmw_switch_gpu_mhz = 460
+nfsmw_switch_cpu_mhz = 1224
+ 
+ 
+nfsps_vp6_native = true
+ 
+ 
+nfsmw_nativo_diag_lectores_s = 0
+ 
+ 
+nfsps_nativo_diag_hueco = false
+ 
+ 
+ 
+nfsps_nativo_rampa_texel = true
+ 
+ 
+nfsps_nativo_podar_salidas_vs = true
+ 
+ 
+nfsps_nativo_swap_sin_vblank = true
+ 
+ 
+nfsps_nativo_conversion_neon = true
+ 
+ 
+ 
+ 
+present_esperar_adquisicion_en_cpu = true
+ 
+ 
+ 
+ 
+ 
+ 
+nfsmw_nativo_estadisticas_pipeline = false
+ 
+ 
+ 
+ 
+nfsmw_nativo_sombras_escala = 100
+ 
+ 
+ 
+ 
+ 
+nfsps_nativo_alto_destinos_color = ""
+nfsmw_nativo_intercambiar_color = false
+ 
+ 
+ 
+nfsps_vertex_single_pass = true
+ 
+nfsps_shadow_skip_alpha_tested = true
+ 
+nfsps_cube_from_gpu_surfaces = true
+ 
+ 
+nfsps_target_keep_spare = true
+ 
+ 
+nfsps_wait_submit_only = true
+ 
+nfsps_wait_poll_us = 100
+ 
+ 
+ 
+nfsps_texture_cache_entries = 1024
+nfsps_texture_cache_mb = 128
+nfsps_texture_update_in_place = true
+ 
+nfsps_defer_msaa_color_resolves = true
+ 
+nfsps_defer_depth_resolves = true
+ 
+nfsps_pipelined_readbacks = true
+ 
+nfsps_resolve_kick_wait = true
+ 
+nfsps_helper_threads = 2
+ 
+nfsps_resolve_writeback = 0
+ 
+ 
+ 
+nfsps_gpu_only_depth_resolves = true
+ 
+ 
+ 
+nfsps_gpu_surface_check_per_swap = true
+
+ 
+ 
+ 
+ 
+nfsps_render_single_tile = true
+
+nfsmw_nativo_profundidad_perezosa = false
+
+ 
+ 
+ 
+nfsps_cubemap_faces_per_frame = 2
+ 
+ 
+nfsps_shadow_update_every = 1
+nfsps_nativo_profundidad_inicial_lejos = true
+
+nfsmw_nativo_diag_reutilizar = false
+nfsmw_nativo_diag_memoria_subida = false
+present_perfil_pintado = false

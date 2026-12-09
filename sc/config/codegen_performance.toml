@@ -1,0 +1,32 @@
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+cr_as_local = true
+xer_as_local = true
+ctr_as_local = true
+non_volatile_as_local = true
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+[rexcrt]
+memmove = 0x82A28150
+memset = 0x82A28680
