@@ -19,8 +19,8 @@ export async function loadRelease() {
   return release;
 }
 
-export async function downloadBuild(release, update, signal) {
-  const files = await Promise.all(filenames.slice(0, update ? 2 : 3).map(async (name) => {
+export async function downloadBuild(release, signal) {
+  const files = await Promise.all(filenames.map(async (name) => {
     const response = await fetch('payload/' + release.id + '/' + name, { signal });
     if (!response.ok) throw new Error('Could not download ' + name + ' (HTTP ' + response.status + ').');
     const bytes = await response.blob();
@@ -29,4 +29,3 @@ export async function downloadBuild(release, update, signal) {
   }));
   return readBuild(files);
 }
-
