@@ -70,21 +70,24 @@ export async function readBuild(files) {
     }
     selected.set(name, file);
   }
-  if (!selected.has(nro) || !selected.has(shader)) throw new Error('Select both nfsps.nro and nfsps_shaders.nfsp.');
+  for (const name of [nro, shader, config]) {
+    if (!selected.has(name)) throw new Error('The release is missing ' + name + '.');
+  }
   await Promise.all([
     verifyMagic(selected.get(nro), 16, 'NRO0'),
     verifyMagic(selected.get(shader), 0, 'NFSSPV\0\0'),
   ]);
-  return {
-    runtime: [entry('shaders/' + shader, selected.get(shader)), entry(nro, selected.get(nro))],
-    config: selected.has(config) ? entry(config, selected.get(config)) : null,
-  };
+  return [
+    entry('shaders/' + shader, selected.get(shader)),
+    entry(nro, selected.get(nro)),
+    entry(config, selected.get(config)),
+  ];
 }
 
 export function installEntries(build, disc, update) {
-  if (update) return build.runtime;
-  if (!disc || !build.config) throw new Error('A new install requires a disc image and nfsps.toml.');
-  return [...disc, ...build.runtime, build.config];
+  if (update) return build;
+  if (!disc) throw new Error('A new install requires a disc image.');
+  return [...disc, ...build];
 }
 
 export async function writeZip(entries, write, signal, onFile, onBytes) {
@@ -129,4 +132,3 @@ export async function writeDirectory(entries, root, signal, onFile, onBytes) {
     }
   }
 }
-
