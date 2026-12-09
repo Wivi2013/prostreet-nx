@@ -34,13 +34,13 @@ function refresh() {
   sd.disabled = Boolean(job) || !ready || !directoryPicker;
   zip.disabled = Boolean(job) || !ready || (!filePicker && !workerDownload);
   const installHelp = 'Select the SD card root, or save a ZIP to extract there.';
-  const updateHelp = 'Update replaces the NRO and shader pack using the available build.';
+  const updateHelp = 'Update replaces the NRO, shader pack, and nfsps.toml with the files from this release.';
   const browserHelp = 'Direct SD access needs desktop Chrome or Edge. Save as ZIP in this browser.';
   const unavailableHelp = 'Use desktop Chrome or Edge to write this installation.';
-  byId('output-help').textContent = !directoryPicker
+  const outputHelp = !directoryPicker
     ? (filePicker || workerDownload ? browserHelp : unavailableHelp)
-    : (update ? updateHelp : installHelp);
-
+    : installHelp;
+  byId('output-help').textContent = update ? updateHelp + ' ' + outputHelp : outputHelp;
 }
 
 mode.addEventListener('change', () => {
@@ -87,7 +87,7 @@ async function checkInstallFolder(root, update) {
     if (error.name !== 'NotFoundError') throw error;
   }
   if (update && !hasInstall) throw new Error('Select the SD card root of an existing ProStreet NX install.');
-  if (!update && hasInstall) throw new Error('This SD card already has a ProStreet NX configuration. Select Update to keep it.');
+  if (!update && hasInstall) throw new Error('This SD card already has ProStreet NX. Select Update.');
 }
 
 async function saveFile(name) {
@@ -223,7 +223,7 @@ async function run(target) {
     show(currentFile, 'Downloading ' + release.version + '…');
     cancellation.disabled = false;
     transfer.hidden = false;
-    const build = await downloadBuild(release, update, signal);
+    const build = await downloadBuild(release, signal);
     const entries = installEntries(build, discEntries, update);
     if (!root && !sink) sink = await downloadFile(filename, controller);
     progress.max = entries.reduce((total, item) => total + item.size, 0);
@@ -243,8 +243,10 @@ async function run(target) {
       signal.throwIfAborted();
       await sink.close();
     }
-    show(output, root ? 'Files written. See Install help to create the Sphaira forwarder.'
-      : 'ZIP written. Extract it to the root of your Switch SD card.', 'ok');
+    show(output, root
+      ? (update ? 'Update written to the SD card.' : 'Files written. See Install help to create the Sphaira forwarder.')
+      : (update ? 'ZIP written. Extract it to the SD card root and allow it to replace the existing files.'
+        : 'ZIP written. Extract it to the root of your Switch SD card.'), 'ok');
   } catch (error) {
     if (sink) await Promise.resolve(sink.abort(error)).catch(() => {});
     const partial = root && bytes ? ' Earlier files are still on the SD card.' : '';
