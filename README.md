@@ -18,7 +18,14 @@ The game the runs directly with shaders compiled specifically for the Switch, us
 > [!NOTE]
 > The only version supported is the Need For Speed Pro Street USA and EUR in .iso format.
 
-WIP
+1: Open the [installer page](https://wivi2013.github.io/prostreet-nx/) made specifically for this port.
+
+2: Press `Browse` and navigate to where your legal dump of Need For Speed Pro Street is located.
+
+3: Press `Save as ZIP` then let the the browser do its thing. It will then download the recompiled game with everything you need for the port to run on your Switch.
+  3.1: You can alternatively plug your console's SD card or console itself (in Hekate UMS mode), select `Write to SD` and then select your SD card's root folder. You can step next step if you done that.
+
+4: Extract the contents of the .zip and move them to the root of your Switch's SD card.
 
 ```text
 /switch/nfsps-ns/
@@ -35,7 +42,7 @@ WIP
 ## Performance
 
 This port is design around stock Dev OC, which is `1244/460/1331`. You don't need to change any settings in sys-clk or Horizon OC since it already asks for those frequencies when it boots up.
-For now, race FPS reaches 27.8 max, with an average of 23.4 FPS.
+For now, race FPS reaches dips from 23 in the start but averages 29 FPS in general with such clocks.
 
 ## Overclocking
 
@@ -64,9 +71,9 @@ These guides explain how to do it:
 | Mode | CPU | GPU | Memory |
 | --- | --- | --- | --- |
 | Handheld | 1224 MHz | 460 MHz | 1331 MHz |
-| Handheld (Mariko Only*) | ---- MHz | ---- MHz | ---- MHz |
-| Docked** (Safe for all) | ---- MHz | ---- MHz | ---- MHz |
-| Docked** (Mariko Only) | ---- MHz | ---- MHz | ---- MHz |
+| Handheld (Mariko Only*) | 1581 MHz | 460 MHz | 1600 MHz |
+| Docked** (Safe for all) | 1785 MHz | 768 MHz | 1600 MHz |
+| Docked** (Mariko Only) | 1921 MHz | 921 MHz | 2133 MHz |
 
 <div align="left">
 
@@ -82,11 +89,11 @@ Here you will learn about the relative progress of the game.
 | Component | Status | Note |
 | --- | --- | --- |
 | Renderer | Complete | Completed in v0.0.8 |
-| Audio | 75% | Needs timing corrections | 
+| Audio | Complete | Completed in v0.9.2 | 
 | Controls | Complete | Completed in v0.0.9 |
-| Graphics | 80% | Needs complete validation of assets |
+| Graphics | Complete | Completed in v0.9.1 |
 | Gameplay | 65% | Needs more tests |
-| Performance | 80% | Game reaches about 23 minimum but steady. Needs atleast 27 |
+| Performance | 95% | CPU time needs cutting |
 | Extras | 0% | FSR and keybind configurator |
 
 <div align="left">
