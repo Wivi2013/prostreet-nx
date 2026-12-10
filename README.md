@@ -24,7 +24,7 @@ The game the runs directly with shaders compiled specifically for the Switch, us
 
 3: Press `Save as ZIP` then let the the browser do its thing. It will then download the recompiled game with everything you need for the port to run on your Switch.
   
-  3.1: You can alternatively plug your console's SD card or console itself (in Hekate UMS mode), select `Write to SD` and then select your SD card's root folder. You can step next step if you done that.
+  3.1: You can alternatively plug your console's SD card or console itself (in Hekate UMS mode), select `Write to SD` and then select your SD card's root folder. You can skip next step if you done that.
 
 4: Extract the contents of the .zip and move them to the root of your Switch's SD card.
 
@@ -49,6 +49,7 @@ You can quickly access a quick settings overlay to change some stuff in real tim
 <img src="misc/settings_menu.png" alt="The settings menu" width="50%">
 
 These settings are changed at the time you apply and get saved on the configuration file. So every time you open the game, it will be configured just as it was last time you played.
+
 ## Performance
 
 This port is design around stock Dev OC, which is `1244/460/1331`. You don't need to change any settings in sys-clk or Horizon OC since it already asks for those frequencies when it boots up.
@@ -145,6 +146,7 @@ The supported executable has title ID `45410822` and SHA-256 `4f8b623a2a1ed06555
 Use `--lto` for optional link-time optimization. The public workflow builds from fresh codegen and does not require a captured PGO profile or a preexisting ProStreet ELF.
 
 ## Credits:
+
 The entire [Horizon OC dev team and discord server](https://github.com/Horizon-OC/Horizon-OC) for helping me through the whole process.
 
 [ChanseyIsTheBest](https://github.com/ChanseyIsTheBest) for his amazing ports which I was able to learn a lot from to optimize ports.
