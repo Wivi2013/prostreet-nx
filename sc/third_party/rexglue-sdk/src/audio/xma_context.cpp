@@ -35,6 +35,10 @@
 #include <rex/cvar.h>
 #include <rex/filesystem.h>
 
+#if REX_PLATFORM_SWITCH
+#include <arm_neon.h>
+#endif
+
 extern "C" {
 #if REX_COMPILER_MSVC
 #pragma warning(push)
@@ -1284,6 +1288,34 @@ void XmaContext::ConvertFrame(const uint8_t** samples, bool is_two_channel,
       out_mm = _mm_shuffle_epi8(out_mm, shufmask);
        
       _mm_storeu_si128(reinterpret_cast<__m128i*>(&out[i]), out_mm);
+    }
+  }
+#elif REX_PLATFORM_SWITCH
+  static_assert(kSamplesPerFrame % 8 == 0);
+  const auto* left = reinterpret_cast<const float*>(samples[0]);
+  const auto minimum = vdupq_n_f32(-1.0f);
+  const auto maximum = vdupq_n_f32(1.0f);
+  const auto gain = vdupq_n_f32(scale);
+  const auto convert_four = [=](const float* input) {
+    const auto lanes = vld1q_f32(input);
+
+    const auto bounded = vminq_f32(vbslq_f32(vcgtq_f32(lanes, minimum), lanes, minimum), maximum);
+    return vmovn_s32(vcvtq_s32_f32(vmulq_f32(bounded, gain)));
+  };
+  const auto convert_eight = [=](const float* input) {
+    const auto pcm = vcombine_s16(convert_four(input), convert_four(input + 4));
+    return vreinterpretq_s16_u8(vrev16q_u8(vreinterpretq_u8_s16(pcm)));
+  };
+
+  if (is_two_channel) {
+    const auto* right = reinterpret_cast<const float*>(samples[1]);
+    for (uint32_t i = 0; i < kSamplesPerFrame; i += 8) {
+      const int16x8x2_t pcm = {{convert_eight(left + i), convert_eight(right + i)}};
+      vst2q_s16(out + i * 2, pcm);
+    }
+  } else {
+    for (uint32_t i = 0; i < kSamplesPerFrame; i += 8) {
+      vst1q_s16(out + i, convert_eight(left + i));
     }
   }
 #else

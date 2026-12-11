@@ -47,32 +47,40 @@ REX_EXTERN(__imp__sub_82856CD8);
 
 namespace {
 template <typename Ctx>
-[[gnu::always_inline]] inline void Anotar(nfsmw::nativo::FuncionDibujo funcion, const Ctx& ctx,
+[[gnu::always_inline]] inline bool Anotar(nfsmw::nativo::FuncionDibujo funcion, const Ctx& ctx,
                                           const uint8_t* base) {
-  nfsmw::nativo::AnotarDibujo(funcion, base, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32);
+  return nfsmw::nativo::AnotarDibujo(funcion, base, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32);
 }
 }   
 
 REX_EXTERN(sub_828572B8) {   
-  Anotar(nfsmw::nativo::FuncionDibujo::kVertices, ctx, base);
+  const bool pendiente = Anotar(nfsmw::nativo::FuncionDibujo::kVertices, ctx, base);
   __imp__sub_828572B8(ctx, base);
-  nfsmw::nativo::TerminarDibujo();
+  if (pendiente) {
+    nfsmw::nativo::TerminarDibujo();
+  }
 }
 
 REX_EXTERN(sub_828576A0) {   
-  Anotar(nfsmw::nativo::FuncionDibujo::kIndexados, ctx, base);
+  const bool pendiente = Anotar(nfsmw::nativo::FuncionDibujo::kIndexados, ctx, base);
   __imp__sub_828576A0(ctx, base);
-  nfsmw::nativo::TerminarDibujo();
+  if (pendiente) {
+    nfsmw::nativo::TerminarDibujo();
+  }
 }
 
 REX_EXTERN(sub_828567E0) {   
-  Anotar(nfsmw::nativo::FuncionDibujo::kVerticesUP, ctx, base);
+  const bool pendiente = Anotar(nfsmw::nativo::FuncionDibujo::kVerticesUP, ctx, base);
   __imp__sub_828567E0(ctx, base);
-  nfsmw::nativo::TerminarDibujo();
+  if (pendiente) {
+    nfsmw::nativo::TerminarDibujo();
+  }
 }
 
 REX_EXTERN(sub_82856CD8) {   
-  Anotar(nfsmw::nativo::FuncionDibujo::kIndexadosUP, ctx, base);
+  const bool pendiente = Anotar(nfsmw::nativo::FuncionDibujo::kIndexadosUP, ctx, base);
   __imp__sub_82856CD8(ctx, base);
-  nfsmw::nativo::TerminarDibujo();
+  if (pendiente) {
+    nfsmw::nativo::TerminarDibujo();
+  }
 }

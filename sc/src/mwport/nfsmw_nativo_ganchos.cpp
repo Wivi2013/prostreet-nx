@@ -81,8 +81,14 @@ std::atomic<uint64_t> g_conocidos_ps{0};
 std::atomic<uint32_t> g_avisos{0};
 
 RegistroDibujo g_cola[kTamanoCola];
-std::atomic<uint32_t> g_escritura{0};
-std::atomic<uint32_t> g_lectura{0};
+
+
+struct alignas(64) CursorDibujos {
+  std::atomic<uint32_t> publicado{0};
+  uint32_t remoto = 0;
+};
+CursorDibujos g_productor;
+CursorDibujos g_consumidor;
 std::atomic<uint64_t> g_perdidos{0};
 
 uint32_t LeerBE(const uint8_t* p) {
@@ -157,14 +163,17 @@ bool DibujoEnMarcador() {
 
  
 void EncolarDibujo(const RegistroDibujo& registro) {
-  const uint32_t escritura = g_escritura.load(std::memory_order_relaxed);
+  const uint32_t escritura = g_productor.publicado.load(std::memory_order_relaxed);
   const uint32_t siguiente = (escritura + 1) & (kTamanoCola - 1);
-  if (siguiente == g_lectura.load(std::memory_order_acquire)) {
-    g_perdidos.fetch_add(1, std::memory_order_relaxed);
-    return;
+  if (siguiente == g_productor.remoto) {
+    g_productor.remoto = g_consumidor.publicado.load(std::memory_order_acquire);
+    if (siguiente == g_productor.remoto) {
+      g_perdidos.fetch_add(1, std::memory_order_relaxed);
+      return;
+    }
   }
   g_cola[escritura] = registro;
-  g_escritura.store(siguiente, std::memory_order_release);
+  g_productor.publicado.store(siguiente, std::memory_order_release);
 }
 
 void ApagarDibujo() {
@@ -275,10 +284,10 @@ void ActivarGanchos(ShadersNativos* shaders) {
   }
 }
 
-void AnotarDibujo(FuncionDibujo funcion, const uint8_t* base, uint32_t dispositivo, uint32_t r4,
+bool AnotarDibujo(FuncionDibujo funcion, const uint8_t* base, uint32_t dispositivo, uint32_t r4,
                   uint32_t r5, uint32_t r6, uint32_t r7, uint16_t vegetacion) {
   if (!dispositivo || !g_shaders.load(std::memory_order_relaxed)) {
-    return;
+    return false;
   }
   RegistroDibujo registro;
   registro.vs = LeerBE(base + dispositivo + kDispositivoVs);
@@ -332,9 +341,10 @@ void AnotarDibujo(FuncionDibujo funcion, const uint8_t* base, uint32_t dispositi
     if ((++g_i_dibujos & 4095) == 0) {
       InformeDibujo();
     }
-    return;
+    return true;
   }
   EncolarDibujo(registro);
+  return false;
 }
 
 bool TomarDibujoEnCurso(RegistroDibujo& registro) {
@@ -440,12 +450,15 @@ bool LeerInstantanea(uint64_t secuencia, InstantaneaEspejo& salida) {
 }
 
 bool SacarDibujo(RegistroDibujo& registro) {
-  const uint32_t lectura = g_lectura.load(std::memory_order_relaxed);
-  if (lectura == g_escritura.load(std::memory_order_acquire)) {
-    return false;
+  const uint32_t lectura = g_consumidor.publicado.load(std::memory_order_relaxed);
+  if (lectura == g_consumidor.remoto) {
+    g_consumidor.remoto = g_productor.publicado.load(std::memory_order_acquire);
+    if (lectura == g_consumidor.remoto) {
+      return false;
+    }
   }
   registro = g_cola[lectura];
-  g_lectura.store((lectura + 1) & (kTamanoCola - 1), std::memory_order_release);
+  g_consumidor.publicado.store((lectura + 1) & (kTamanoCola - 1), std::memory_order_release);
   return true;
 }
 

@@ -3447,9 +3447,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (constantes_vs_generacion_ != p.generacion_constantes_vs ||
         constantes_vs_epoca_ != epoca_subida_ || bytes_vs > constantes_vs_bytes_) {
        
-      ++resubidas_vs_[constantes_vs_generacion_ != p.generacion_constantes_vs ? 0
-                      : constantes_vs_epoca_ != epoca_subida_                 ? 1
-                                                                              : 2];
+      if (medir_set4_) {
+        ++resubidas_vs_[constantes_vs_generacion_ != p.generacion_constantes_vs ? 0
+                        : constantes_vs_epoca_ != epoca_subida_                 ? 1
+                                                                                : 2];
+      }
        
       Reservar(usar_ubo_ ? std::max<VkDeviceSize>(bytes_vs, kUboBytesVs) : bytes_vs, usar_ubo_ ? alineacion_ubo_ : 16,
                constantes_vs_offset_);
@@ -3462,9 +3464,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         ps ? std::min<uint32_t>(ps->constantes_bytes, kRegistrosConstantes * 4) : 0;
     if (ps && (constantes_ps_generacion_ != p.generacion_constantes_ps ||
                constantes_ps_epoca_ != epoca_subida_ || bytes_ps > constantes_ps_bytes_)) {
-      ++resubidas_ps_[constantes_ps_generacion_ != p.generacion_constantes_ps ? 0
-                      : constantes_ps_epoca_ != epoca_subida_                 ? 1
-                                                                              : 2];
+      if (medir_set4_) {
+        ++resubidas_ps_[constantes_ps_generacion_ != p.generacion_constantes_ps ? 0
+                        : constantes_ps_epoca_ != epoca_subida_                 ? 1
+                                                                                : 2];
+      }
       Reservar(usar_ubo_ ? std::max<VkDeviceSize>(bytes_ps, kUboBytesPs) : bytes_ps, usar_ubo_ ? alineacion_ubo_ : 16,
                constantes_ps_offset_);
       std::memcpy(subida_datos_ + constantes_ps_offset_, r + kRegConstantesPs, bytes_ps);
@@ -3472,7 +3476,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       constantes_ps_epoca_ = epoca_subida_;
       constantes_ps_bytes_ = bytes_ps;
     }
-    CopiaComposicionTratada(ps, r, bytes_ps);   
+    if (ps && ps->shader && ps->shader->huella == kHuellaComposicion) {
+      CopiaComposicionTratada(r, bytes_ps);
+    }
 
     Etapa(4, marca);
      
@@ -3568,24 +3574,19 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     VkDeviceSize offset_compartidas;
      
 
-
-
-
-
-
-
-
-
-
+    const bool compartidas_con_cache = compartidas_aparte_ && usar_ubo_;
     ++compartidas_miradas_;
     const auto t_compartidas =
         cronometrar_ ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
     if (compartidas_epoca_ == epoca_subida_ &&
-        std::memcmp(compartidas, compartidas_previas_, sizeof(compartidas)) == 0) {
+        std::memcmp(compartidas, compartidas_con_cache
+                                    ? compartidas_datos_ + compartidas_offset_
+                                    : reinterpret_cast<const uint8_t*>(compartidas_previas_),
+                    sizeof(compartidas)) == 0) {
       offset_compartidas = compartidas_offset_;   
     } else {
       ++compartidas_cambiadas_;
-      if (compartidas_aparte_ && usar_ubo_) {
+      if (compartidas_con_cache) {
          
         offset_compartidas = (compartidas_usado_ + alineacion_ubo_ - 1) & ~(alineacion_ubo_ - 1);
         compartidas_usado_ = offset_compartidas + kUboBytesCompartidas;
@@ -3594,8 +3595,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         Reservar(usar_ubo_ ? kUboBytesCompartidas : kPalabrasCompartidas * 4, usar_ubo_ ? alineacion_ubo_ : 16,
                  offset_compartidas);
         std::memcpy(subida_datos_ + offset_compartidas, compartidas, sizeof(compartidas));
+        std::memcpy(compartidas_previas_, compartidas, sizeof(compartidas));
       }
-      std::memcpy(compartidas_previas_, compartidas, sizeof(compartidas));
       compartidas_offset_ = offset_compartidas;
       compartidas_epoca_ = epoca_subida_;
     }
@@ -4031,16 +4032,21 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           usar_ubo_ ? std::array<uint32_t, 3>{uint32_t(constantes_vs_offset_), uint32_t(constantes_ps_offset_),
                                               uint32_t(offset_compartidas)}
                     : std::array<uint32_t, 3>{0, 0, 0};
-      ++set4_dibujos_;   
-      if (!ubo_enlazado_ || ranura_ubo_enlazada_ != ranura_actual_ || offsets_ubo != offsets_ubo_enlazados_) {
+      if (medir_set4_) {
+        ++set4_dibujos_;
+      }
+      const bool primer_enlace = !ubo_enlazado_ || ranura_ubo_enlazada_ != ranura_actual_;
+      if (primer_enlace || offsets_ubo != offsets_ubo_enlazados_) {
          
 
-        if (!ubo_enlazado_ || ranura_ubo_enlazada_ != ranura_actual_) {
-          ++set4_primeros_;
-        } else {
-          ++set4_cambios_[(offsets_ubo[0] != offsets_ubo_enlazados_[0] ? 1u : 0u) |
-                          (offsets_ubo[1] != offsets_ubo_enlazados_[1] ? 2u : 0u) |
-                          (offsets_ubo[2] != offsets_ubo_enlazados_[2] ? 4u : 0u)];
+        if (medir_set4_) {
+          if (primer_enlace) {
+            ++set4_primeros_;
+          } else {
+            ++set4_cambios_[(offsets_ubo[0] != offsets_ubo_enlazados_[0] ? 1u : 0u) |
+                            (offsets_ubo[1] != offsets_ubo_enlazados_[1] ? 2u : 0u) |
+                            (offsets_ubo[2] != offsets_ubo_enlazados_[2] ? 4u : 0u)];
+          }
         }
         NFSMW_SUB(2, dfn_.vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_pipeline_, 4, 1,
                                                   &sets_ubo_[ranura_actual_], 3, offsets_ubo.data()));
@@ -4723,6 +4729,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
 
   void InformeSet4() {
+    medir_set4_ = InformeInfoHabilitado();
+    if (!medir_set4_) {
+      set4_informe_ = {};
+      return;
+    }
     const auto ahora = std::chrono::steady_clock::now();
     if (ahora - set4_informe_ < std::chrono::seconds(10)) {
       return;
@@ -4744,7 +4755,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           pct(set4_cambios_[2]), pct(set4_cambios_[4]), pct(set4_cambios_[3]), pct(set4_cambios_[5]),
           pct(set4_cambios_[6]), pct(set4_cambios_[7]), pct(set4_primeros_), resubidas_vs_[0], resubidas_vs_[1],
           resubidas_vs_[2], resubidas_ps_[0], resubidas_ps_[1], resubidas_ps_[2]);
+    }
 #if REX_PLATFORM_SWITCH
+    if (primera || (set4_dibujos_ && enlaces)) {
       if (NvkSwitchSet4* const nvk = &nvk_switch_set4; nvk != nullptr && nvk->version == 1) {
         const uint64_t cuentas[9] = {__atomic_load_n(&nvk->total.enlaces_diferencia, __ATOMIC_RELAXED),
                                      __atomic_load_n(&nvk->total.enlaces_completos, __ATOMIC_RELAXED),
@@ -4760,20 +4773,21 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           d[i] = cuentas[i] - set4_nvk_previo_[i];
           set4_nvk_previo_[i] = cuentas[i];
         }
-        const char* const estado = __atomic_load_n(&nvk->apagado, __ATOMIC_RELAXED) != 0 ? "APAGADO por la guardia"
-                                   : __atomic_load_n(&nvk->entorno, __ATOMIC_RELAXED) == 0
-                                       ? "apagado por NVK_SWITCH_DYN_UBO_DELTA"
-                                   : !set4_pedido_ ? "apagado por el cvar"
-                                                   : "encendido";
-        NFSMW_INFORME_ANILLO(
-            "[nativo] C6 set 4 por diferencias (NVK, {}): {} enlaces por diferencias y {} enteros; {:.2f} escrituras "
-            "a la tabla raiz por enlace (antes 4) con {:.2f} palabras; cbufs ensuciados {} y sin ensuciar {} ({:.1f} % "
-            "menos); guardia: {} cbufs comprobados ({} dibujos por el camino nuevo), {} diferencias",
-            estado, d[0], d[1], d[0] ? double(d[2]) / double(d[0]) : 0.0, d[0] ? double(d[3]) / double(d[0]) : 0.0,
-            d[4], d[5], d[4] + d[5] ? 100.0 * double(d[5]) / double(d[4] + d[5]) : 0.0, d[7], d[6], d[8]);
+        if (!primera) {
+          const char* const estado =
+              __atomic_load_n(&nvk->apagado, __ATOMIC_RELAXED) != 0 ? "APAGADO por la guardia"
+              : __atomic_load_n(&nvk->entorno, __ATOMIC_RELAXED) == 0 ? "apagado por NVK_SWITCH_DYN_UBO_DELTA"
+              : !set4_pedido_ ? "apagado por el cvar" : "encendido";
+          NFSMW_INFORME_ANILLO(
+              "[nativo] C6 set 4 por diferencias (NVK, {}): {} enlaces por diferencias y {} enteros; {:.2f} escrituras "
+              "a la tabla raiz por enlace (antes 4) con {:.2f} palabras; cbufs ensuciados {} y sin ensuciar {} ({:.1f} % "
+              "menos); guardia: {} cbufs comprobados ({} dibujos por el camino nuevo), {} diferencias",
+              estado, d[0], d[1], d[0] ? double(d[2]) / double(d[0]) : 0.0, d[0] ? double(d[3]) / double(d[0]) : 0.0,
+              d[4], d[5], d[4] + d[5] ? 100.0 * double(d[5]) / double(d[4] + d[5]) : 0.0, d[7], d[6], d[8]);
+        }
       }
-#endif
     }
+#endif
     set4_cambios_.fill(0);
     set4_primeros_ = 0;
     set4_dibujos_ = 0;
@@ -8164,11 +8178,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
 
 
-  [[gnu::noinline]] void CopiaComposicionTratada(const EntradaShader* ps, const uint32_t* r,
-                                                 uint32_t bytes_ps) noexcept {
-    if (!ps || !ps->shader || ps->shader->huella != kHuellaComposicion) {
-      return;
-    }
+  [[gnu::noinline]] void CopiaComposicionTratada(const uint32_t* r, uint32_t bytes_ps) noexcept {
     const int modo = nfsmw::ajustes::TratamientoVisual();
      
     static std::atomic<int> modo_anotado{-1};
@@ -8592,7 +8602,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
    
 
   void MedirMemoriaSubida() {
-    if (!REXCVAR_GET(nfsmw_nativo_diag_memoria_subida)) {
+    if (!REXCVAR_GET(nfsmw_nativo_diag_memoria_subida) || !InformeInfoHabilitado()) {
       return;
     }
     constexpr VkDeviceSize kBytes = VkDeviceSize(8) << 20;
@@ -9885,7 +9895,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
   bool DiagReutilizar() {
     if (diag_reutilizar_ < 0) {
-      diag_reutilizar_ = REXCVAR_GET(nfsmw_nativo_diag_reutilizar) ? 1 : 0;
+      diag_reutilizar_ = REXCVAR_GET(nfsmw_nativo_diag_reutilizar) && InformeInfoHabilitado() ? 1 : 0;
       REXLOG_INFO("[nativo] C3: medida de texturas nuevas con el contenido de otra viva "
                   "(nfsmw_nativo_diag_reutilizar) = {}",
                   diag_reutilizar_ ? "SI (solo cuenta: no cambia nada)" : "no");
@@ -13110,6 +13120,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint32_t ranura_ubo_enlazada_ = UINT32_MAX;
   std::array<uint32_t, 3> offsets_ubo_enlazados_{};
    
+  bool medir_set4_ = false;
   std::array<uint64_t, 8> set4_cambios_{};   
   uint64_t set4_primeros_ = 0;               
   uint64_t set4_dibujos_ = 0;

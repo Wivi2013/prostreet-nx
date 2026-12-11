@@ -61,8 +61,8 @@ REXCVAR_DEFINE_INT32(nfsmw_switch_gpu_mhz, 460, "Graficos",
 
 
 REXCVAR_DEFINE_INT32(nfsmw_switch_cpu_mhz, 1224, "Graficos",
-                     "Switch: solicitud inicial de CPU en portatil (0 = desactivada, 1020 o 1224 MHz). "
-                     "Se pide una vez, luego el overlay puede cambiarla y al salir se suelta. Log [relojes]")
+                     "Switch: objetivo inicial de CPU en portatil (0 = desactivado, 1020 o 1224 MHz). "
+                     "Se respeta un perfil o reloj vigente igual o mayor. El override propio se suelta al salir.")
     .allowed({"0", "1020", "1224"});
 
 REXCVAR_DEFINE_BOOL(nfsmw_switch_ram_1600, false, "Graficos",

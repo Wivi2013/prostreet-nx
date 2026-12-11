@@ -202,7 +202,8 @@ const ShadersNativos* BibliotecaActiva();
 
  
 
-void AnotarDibujo(FuncionDibujo funcion, const uint8_t* base, uint32_t dispositivo, uint32_t r4,
+
+bool AnotarDibujo(FuncionDibujo funcion, const uint8_t* base, uint32_t dispositivo, uint32_t r4,
                   uint32_t r5, uint32_t r6, uint32_t r7, uint16_t vegetacion = 0);
 
  

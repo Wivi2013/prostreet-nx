@@ -6,6 +6,8 @@ from pathlib import Path
 import shutil
 import subprocess
 
+from optimize_switch_codegen import optimize_generated_sources
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SDK = ROOT / "third_party/rexglue-sdk"
@@ -91,6 +93,7 @@ def main():
     if not recompiler.is_file():
         parser.error(f"The host recompiler was not found: {recompiler}")
     run(recompiler, "codegen", ROOT / "nfsps_manifest.toml")
+    optimize_generated_sources(ROOT / "generated/default")
     build = ROOT / "out/switch"
     run(cmake, "-S", ROOT, "-B", build, "-G", "Ninja", *ninja_flags, "-DCMAKE_BUILD_TYPE=Release",
         f"-DCMAKE_TOOLCHAIN_FILE={ROOT / 'cmake/switch-devkitA64.cmake'}", f"-DDEVKITPRO={kit}",

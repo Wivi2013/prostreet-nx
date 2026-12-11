@@ -10,15 +10,19 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <cstring>
 #include <string>
 #include <tuple>
+#include <utility>
 
 #include <rex/chrono/clock.h>
 #include <rex/cvar.h>
 #include <rex/input/flags.h>
+#include <rex/input/state_merge.h>
 #include <rex/logging.h>
+#include <rex/thread/timer_queue.h>
 #include <rex/ui/keybinds.h>
 #include <rex/ui/ui_event.h>
 #include <rex/ui/virtual_key.h>
@@ -43,6 +47,28 @@ const rex::cvar::FlagRegistrar g_button_layout_flag({
     .command_callback = {},
     .constraints = {},
     .default_value = "false",
+});
+
+std::atomic<int32_t> g_rumble_intensity{25};
+const rex::cvar::FlagRegistrar g_rumble_intensity_flag({
+    .name = "input_rumble_intensity",
+    .type = rex::cvar::FlagType::Int32,
+    .category = "Input",
+    .description = "Controller rumble intensity in percent (5 to 100 in steps of 5).",
+    .setter = [](std::string_view value) {
+      int32_t percent = 0;
+      const auto end = value.data() + value.size();
+      const auto [ptr, ec] = std::from_chars(value.data(), end, percent);
+      if (ec != std::errc() || ptr != end || percent % 5 != 0) {
+        return false;
+      }
+      g_rumble_intensity.store(percent, std::memory_order_relaxed);
+      return true;
+    },
+    .getter = [] { return std::to_string(g_rumble_intensity.load(std::memory_order_relaxed)); },
+    .command_callback = {},
+    .constraints = {.min = 5, .max = 100, .allowed_values = {}, .custom_validator = {}},
+    .default_value = "25",
 });
 
 std::atomic<double> g_stick_deadzone{0.0};
@@ -125,6 +151,30 @@ constexpr uint32_t kRepeatRateMs = 100;
  
 
 constexpr uint64_t kDeviceIdTag = 0x4E5800;   
+
+enum class RumbleActivity { Idle, Held, Engaged };
+
+struct RumbleInput {
+  PadState pad{};
+  bool stick_active = false;
+
+  RumbleActivity Sample() {
+    padUpdate(&pad);
+
+    constexpr uint64_t kPhysicalButtons = (uint64_t{1} << 16) - 1;
+    const auto left = padGetStickPos(&pad, 0);
+    const auto right = padGetStickPos(&pad, 1);
+    const bool stick = std::max({std::abs(left.x), std::abs(left.y),
+                                 std::abs(right.x), std::abs(right.y)}) >= kThumbDeadzone;
+    const bool engaged = (padGetButtonsDown(&pad) & kPhysicalButtons) || (stick && !stick_active);
+    stick_active = stick;
+    if (engaged) {
+      return RumbleActivity::Engaged;
+    }
+    return stick || (padGetButtons(&pad) & kPhysicalButtons) ? RumbleActivity::Held
+                                                           : RumbleActivity::Idle;
+  }
+};
 
 struct ButtonMapping {
   uint64_t npad;
@@ -316,6 +366,13 @@ struct SwitchInputDriver::Slot {
 
    
 
+  RumbleInput external_rumble_input;
+  RumbleInput handheld_rumble_input;
+  bool tracking_both_rumble_inputs = false;
+  HidNpadIdType rumble_target = HidNpadIdType_No1;
+
+
+
   HidNpadIdType vibration_npad_id = HidNpadIdType_No1;
   uint32_t vibration_style = 0;
   int vibration_count = 0;
@@ -329,12 +386,20 @@ struct SwitchInputDriver::Slot {
   bool vibration_sent = false;
   uint16_t vibration_left = 0;
   uint16_t vibration_right = 0;
+  int32_t vibration_intensity = 0;
+  HidNpadIdType preview_target = HidNpadIdType_No1;
+  uint16_t preview_restore_left = 0;
+  uint16_t preview_restore_right = 0;
+  bool preview_restore_pending = false;
 };
 
 SwitchInputDriver::SwitchInputDriver(rex::ui::Window* window, size_t window_z_order)
     : InputDriver(window, window_z_order) {}
 
 SwitchInputDriver::~SwitchInputDriver() {
+  if (auto timer = preview_timer_.lock()) {
+    timer->Disarm();
+  }
   if (!initialized_) {
     return;
   }
@@ -381,7 +446,7 @@ X_STATUS SwitchInputDriver::Setup() {
   return X_STATUS_SUCCESS;
 }
 
-void SwitchInputDriver::Poll(size_t index) {
+void SwitchInputDriver::Poll(size_t index, PollMode mode) {
   Slot& slot = *slots_[index];
   padUpdate(&slot.pad);
 
@@ -397,17 +462,63 @@ void SwitchInputDriver::Poll(size_t index) {
       slot.suppressed_quick_settings_buttons = 0;
       slot.repeat_state = RepeatState::kIdle;
       slot.vibration_count = 0;
+      slot.preview_restore_pending = false;
+      slot.tracking_both_rumble_inputs = false;
+      slot.rumble_target = slot.npad_id;
     } else {
       slot.id = DeviceId::kInvalid;
+      if (preview_slot_ == &slot) {
+        preview_slot_ = nullptr;
+      }
     }
   }
   if (!connected) {
     return;
   }
 
-  if (slot.vibration_count && (slot.vibration_left || slot.vibration_right) &&
-      !IsVibrationEnabled()) {
-    SendVibration(slot, 0, 0);
+  if (index == 0) {
+    const bool handheld = padIsHandheld(&slot.pad);
+    const bool external = padIsNpadActive(&slot.pad, slot.npad_id);
+    if (!handheld || !external) {
+      slot.tracking_both_rumble_inputs = false;
+      slot.rumble_target = handheld ? HidNpadIdType_Handheld : slot.npad_id;
+    } else if (mode == PollMode::GuestInput) {
+      if (!slot.tracking_both_rumble_inputs) {
+        slot.external_rumble_input = {};
+        slot.handheld_rumble_input = {};
+        padInitialize(&slot.external_rumble_input.pad, slot.npad_id);
+        padInitialize(&slot.handheld_rumble_input.pad, HidNpadIdType_Handheld);
+        slot.tracking_both_rumble_inputs = true;
+      }
+      const auto external_activity = slot.external_rumble_input.Sample();
+      const auto handheld_activity = slot.handheld_rumble_input.Sample();
+      if (external_activity > handheld_activity) {
+        slot.rumble_target = slot.npad_id;
+      } else if (handheld_activity > external_activity) {
+        slot.rumble_target = HidNpadIdType_Handheld;
+      }
+    }
+  }
+
+  if (slot.vibration_count) {
+    if (!padIsNpadActive(&slot.pad, slot.vibration_npad_id)) {
+      slot.vibration_count = 0;
+      slot.preview_restore_pending = false;
+    } else if (slot.preview_restore_pending) {
+      RestoreVibrationAfterPreview(slot);
+    } else if (slot.vibration_left || slot.vibration_right) {
+      const auto target = preview_slot_ == &slot ? slot.preview_target : slot.rumble_target;
+      if (slot.vibration_npad_id != target || !IsVibrationEnabled()) {
+        SendVibration(slot, 0, 0);
+      } else if (mode != PollMode::Vibration &&
+                 slot.vibration_intensity != g_rumble_intensity.load(std::memory_order_relaxed)) {
+        SendVibration(slot, slot.vibration_left, slot.vibration_right);
+      }
+    }
+  }
+
+  if (mode == PollMode::Vibration) {
+    return;
   }
 
   constexpr uint64_t kQuickSettingsButtons = HidNpadButton_L | HidNpadButton_Plus;
@@ -558,12 +669,12 @@ void SwitchInputDriver::DispatchMenuShortcuts(Slot& slot, uint64_t held) {
                                    : (slot.menu_shortcuts & ~capture_bit);
 }
 
-SwitchInputDriver::Slot* SwitchInputDriver::FindSlot(DeviceId id) {
+SwitchInputDriver::Slot* SwitchInputDriver::FindSlot(DeviceId id, PollMode mode) {
   const size_t index = static_cast<uint64_t>(id) & 0xFF;
   if (id == DeviceId::kInvalid || index >= kSlotCount) {
     return nullptr;
   }
-  Poll(index);
+  Poll(index, mode);
   Slot* slot = slots_[index].get();
   return slot->connected && slot->id == id ? slot : nullptr;
 }
@@ -603,7 +714,7 @@ void SwitchInputDriver::EnumerateDevices(std::vector<DeviceInfo>& out) {
 
 X_RESULT SwitchInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state) {
   std::lock_guard<std::mutex> lock(mutex_);
-  Slot* slot = FindSlot(id);
+  Slot* slot = FindSlot(id, PollMode::GuestInput);
   if (!slot) {
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
@@ -653,18 +764,139 @@ X_RESULT SwitchInputDriver::GetDeviceCapabilities(DeviceId id, uint32_t flags,
   return X_ERROR_SUCCESS;
 }
 
+void SwitchInputDriver::PreviewRumble(int direction) {
+  CancelRumblePreview();
+  std::lock_guard<std::mutex> lock(mutex_);
+  if (!initialized_ || !IsVibrationEnabled()) {
+    return;
+  }
+
+  Slot* selected = nullptr;
+  HidNpadIdType target = HidNpadIdType_No1;
+  const uint64_t button = direction < 0 ? HidNpadButton_Left : HidNpadButton_Right;
+  for (size_t i = 0; i < slots_.size(); ++i) {
+    Poll(i, PollMode::Vibration);
+    Slot& slot = *slots_[i];
+    if (!slot.connected) {
+      continue;
+    }
+    if (!selected) {
+      selected = &slot;
+      target = slot.rumble_target;
+    }
+    if (!direction) {
+      break;
+    }
+    const auto pressed = [&](HidNpadIdType id) {
+      if (!padIsNpadActive(&slot.pad, id)) {
+        return false;
+      }
+      PadState physical{};
+      padInitialize(&physical, id);
+      padUpdate(&physical);
+      return (padGetButtons(&physical) & button) != 0;
+    };
+    const auto alternate = slot.rumble_target == HidNpadIdType_Handheld ? slot.npad_id
+                                                                      : HidNpadIdType_Handheld;
+    if (pressed(slot.rumble_target)) {
+      selected = &slot;
+      target = slot.rumble_target;
+      break;
+    }
+    if (i == 0 && pressed(alternate)) {
+      selected = &slot;
+      target = alternate;
+      break;
+    }
+  }
+  if (!selected || selected->preview_restore_pending) {
+    return;
+  }
+  Slot& slot = *selected;
+  if (slot.vibration_count && slot.vibration_npad_id != target &&
+      (slot.vibration_left || slot.vibration_right) &&
+      SendVibration(slot, 0, 0) != X_ERROR_SUCCESS) {
+    return;
+  }
+
+  using rex::thread::TimerQueueWaitItem;
+  preview_timer_ = rex::thread::QueueTimerOnce(
+      [this](void*) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        FinishRumblePreview();
+      },
+      nullptr, TimerQueueWaitItem::clock::now() + std::chrono::milliseconds(120));
+  slot.preview_target = target;
+  slot.preview_restore_left = slot.vibration_count ? slot.vibration_left : 0;
+  slot.preview_restore_right = slot.vibration_count ? slot.vibration_right : 0;
+  preview_slot_ = &slot;
+  if (ApplyVibration(slot, UINT16_MAX, UINT16_MAX) != X_ERROR_SUCCESS ||
+      !slot.vibration_count || slot.vibration_npad_id != target) {
+    preview_slot_ = nullptr;
+  }
+}
+
+void SwitchInputDriver::CancelRumblePreview() {
+
+  if (auto timer = preview_timer_.lock()) {
+    timer->Disarm();
+  }
+  preview_timer_.reset();
+  std::lock_guard<std::mutex> lock(mutex_);
+  FinishRumblePreview();
+}
+
+void SwitchInputDriver::FinishRumblePreview() {
+  if (auto* slot = std::exchange(preview_slot_, nullptr); slot && slot->vibration_count) {
+    RestoreVibrationAfterPreview(*slot);
+  }
+}
+
+void SwitchInputDriver::RestoreVibrationAfterPreview(Slot& slot) {
+  const bool restore = slot.vibration_npad_id == slot.rumble_target && IsVibrationEnabled();
+  slot.preview_restore_pending = SendVibration(slot, restore ? slot.preview_restore_left : 0,
+                                               restore ? slot.preview_restore_right : 0) !=
+                                 X_ERROR_SUCCESS;
+}
+
 X_RESULT SwitchInputDriver::SetDeviceVibration(DeviceId id, X_INPUT_VIBRATION* vibration) {
   std::lock_guard<std::mutex> lock(mutex_);
-  Slot* slot = FindSlot(id);
+  Slot* slot = FindSlot(id, PollMode::Vibration);
   if (!slot) {
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
-  HidNpadIdType npad_id = slot->npad_id;
+  const uint16_t left = uint16_t(vibration->left_motor_speed);
+  const uint16_t right = uint16_t(vibration->right_motor_speed);
+  if (preview_slot_ == slot) {
+    slot->preview_restore_left = left;
+    slot->preview_restore_right = right;
+    return X_ERROR_SUCCESS;
+  }
+  if (slot->preview_restore_pending) {
+    slot->preview_restore_left = left;
+    slot->preview_restore_right = right;
+  }
+  const auto result = ApplyVibration(*slot, left, right);
+  if (result == X_ERROR_SUCCESS) {
+    slot->preview_restore_pending = false;
+  }
+  return result;
+}
+
+X_RESULT SwitchInputDriver::ApplyVibration(Slot& slot, uint16_t left, uint16_t right) {
+  if (!IsVibrationEnabled() || (!left && !right)) {
+    if (slot.vibration_count &&
+        (!slot.vibration_sent || slot.vibration_left || slot.vibration_right)) {
+      return SendVibration(slot, 0, 0);
+    }
+    return X_ERROR_SUCCESS;
+  }
+
+  const HidNpadIdType npad_id = preview_slot_ == &slot ? slot.preview_target : slot.rumble_target;
   uint32_t style = 0;
   int count = 0;
-  if (slot->npad_id == HidNpadIdType_No1 && slot->pad.active_handheld) {
-    npad_id = HidNpadIdType_Handheld;
+  if (npad_id == HidNpadIdType_Handheld) {
     style = HidNpadStyleTag_NpadHandheld;
     count = 2;
   } else {
@@ -687,41 +919,45 @@ X_RESULT SwitchInputDriver::SetDeviceVibration(DeviceId id, X_INPUT_VIBRATION* v
     }
   }
 
-  if (!slot->vibration_count || slot->vibration_npad_id != npad_id ||
-      slot->vibration_style != style) {
-    Result rc = hidInitializeVibrationDevices(slot->vibration_handles.data(), count, npad_id,
-                                              static_cast<HidNpadStyleTag>(style));
-    if (R_FAILED(rc)) {
-      slot->vibration_count = 0;
+  if (!slot.vibration_count || slot.vibration_npad_id != npad_id ||
+      slot.vibration_style != style) {
+
+
+    if (slot.vibration_count && slot.vibration_npad_id != npad_id &&
+        (slot.vibration_left || slot.vibration_right)) {
       return X_ERROR_FUNCTION_FAILED;
     }
-    slot->vibration_npad_id = npad_id;
-    slot->vibration_style = style;
-    slot->vibration_count = count;
-    slot->vibration_left = 0;
-    slot->vibration_right = 0;
-    slot->vibration_sent = false;   
+    Result rc = hidInitializeVibrationDevices(slot.vibration_handles.data(), count, npad_id,
+                                              static_cast<HidNpadStyleTag>(style));
+    if (R_FAILED(rc)) {
+      slot.vibration_count = 0;
+      return X_ERROR_FUNCTION_FAILED;
+    }
+    slot.vibration_npad_id = npad_id;
+    slot.vibration_style = style;
+    slot.vibration_count = count;
+    slot.vibration_left = 0;
+    slot.vibration_right = 0;
+    slot.vibration_sent = false;
   }
 
-  if (!IsVibrationEnabled()) {
-    return SendVibration(*slot, 0, 0);
-  }
-  return SendVibration(*slot, uint16_t(vibration->left_motor_speed),
-                       uint16_t(vibration->right_motor_speed));
+  return SendVibration(slot, left, right);
 }
 
 X_RESULT SwitchInputDriver::SendVibration(Slot& slot, uint16_t left, uint16_t right) {
-   
-  if (slot.vibration_sent && slot.vibration_left == left && slot.vibration_right == right) {
+  const int32_t intensity = left || right ? g_rumble_intensity.load(std::memory_order_relaxed) : 0;
+  if (slot.vibration_sent && slot.vibration_left == left && slot.vibration_right == right &&
+      slot.vibration_intensity == intensity) {
     return X_ERROR_SUCCESS;
   }
 
    
 
+  const float scale = static_cast<float>(intensity) / 100.0f;
   HidVibrationValue value{};
-  value.amp_low = float(left) / 65535.0f;
+  value.amp_low = (float(left) / 65535.0f) * scale;
   value.freq_low = 160.0f;
-  value.amp_high = float(right) / 65535.0f;
+  value.amp_high = (float(right) / 65535.0f) * scale;
   value.freq_high = 320.0f;
   std::array<HidVibrationValue, 2> values = {value, value};
   if (R_FAILED(hidSendVibrationValues(slot.vibration_handles.data(), values.data(),
@@ -732,6 +968,7 @@ X_RESULT SwitchInputDriver::SendVibration(Slot& slot, uint16_t left, uint16_t ri
   slot.vibration_sent = true;
   slot.vibration_left = left;
   slot.vibration_right = right;
+  slot.vibration_intensity = intensity;
   return X_ERROR_SUCCESS;
 }
 
@@ -742,7 +979,7 @@ X_RESULT SwitchInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
     return X_ERROR_BAD_ARGUMENTS;
   }
   std::lock_guard<std::mutex> lock(mutex_);
-  Slot* slot = FindSlot(id);
+  Slot* slot = FindSlot(id, PollMode::GuestInput);
   if (!slot) {
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }

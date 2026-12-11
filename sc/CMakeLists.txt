@@ -70,7 +70,7 @@ if(REXGLUE_PLATFORM_SWITCH)
         src/native/shader_library.cpp src/native/vulkan_pipeline_probe.cpp
         src/native/pipeline_probe_exit.c)
     target_sources(nfsps PRIVATE src/native/frame_gpu.cpp src/native/frame_processor.cpp
-        src/nfsps_quick_settings.cpp)
+        src/nfsps_quick_settings.cpp src/nfsps_guest_draw_fetch.cpp)
     set_property(SOURCE src/native/frame_processor.cpp APPEND PROPERTY INCLUDE_DIRECTORIES
         "${REXSDK_DIR}/thirdparty/xxHash")
     set_property(SOURCE src/native/graphics.cpp APPEND PROPERTY INCLUDE_DIRECTORIES
@@ -110,6 +110,7 @@ if(REXGLUE_PLATFORM_SWITCH)
         set_property(SOURCE src/nfsps_vp6_diagnostics.cpp src/nfsps_worker_wait.cpp src/nfsps_audio_leaves.cpp
             src/nfsps_audio_float.cpp src/nfsps_audio_server.cpp
             src/native/shader_hooks.cpp src/native/render_tiling_hooks.cpp src/mwport/nfsps_mw_hooks.cpp
+            src/nfsps_guest_draw_fetch.cpp
             "${REXGLUE_ENTRYPOINT_INCLUDE_DIR}/nfsps_init.cpp"
             "${REXGLUE_ENTRYPOINT_INCLUDE_DIR}/nfsps_register.cpp"
             APPEND PROPERTY COMPILE_OPTIONS -fno-lto)
@@ -163,8 +164,8 @@ if(REXGLUE_PLATFORM_SWITCH)
             "-Wl,--section-ordering-file,${CMAKE_CURRENT_SOURCE_DIR}/config/function_order.ld")
         set_property(TARGET nfsps APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/config/function_order.ld")
     endif()
-    rexglue_switch_add_nro(nfsps NAME "ProStreet-NX"
-        AUTHOR "Wivi2013" VERSION "0.1.0")
+    rexglue_switch_add_nro(nfsps NAME "Need For Speed: ProStreet"
+        AUTHOR "Wivi2013" VERSION "0.11.1")
 endif()
 
 if(WIN32)

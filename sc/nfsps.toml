@@ -240,3 +240,12 @@ nfsps_shadow_update_every = 1
 nfsps_nativo_profundidad_inicial_lejos = true
 
 present_perfil_pintado = false
+
+vulkan_native_shader_features = true
+input_vibracion = true
+input_rumble_intensity = 25
+input_xbox_layout = true
+nfsmw_antialiasing = "fxaa"
+nfsmw_resplandor_cielo = "suave"
+nfsmw_tratamiento_visual = "apagado"
+nfsps_guest_fetch_fast = false

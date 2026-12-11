@@ -10,6 +10,7 @@
 #include <rex/filesystem.h>
 #if REX_PLATFORM_SWITCH
 #include <atomic>
+#include <rex/input/input_system.h>
 #include <rex/ui/keybinds.h>
 #include "native/graphics.h"
 #include "nfsps_quick_settings.h"
@@ -81,7 +82,7 @@ class NfspsApp : public rex::ReXApp {
       quick_settings_ = new nfsps::QuickSettingsDialog(drawer, config_path(), native_graphics, [this] {
         quick_settings_ = nullptr;
         quick_settings_open_.store(false, std::memory_order_relaxed);
-      });
+      }, static_cast<rex::input::InputSystem*>(runtime()->input_system()));
       quick_settings_open_.store(true, std::memory_order_relaxed);
     });
   }

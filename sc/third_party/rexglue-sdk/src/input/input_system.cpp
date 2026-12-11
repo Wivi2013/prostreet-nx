@@ -379,6 +379,26 @@ X_RESULT InputSystem::GetKeystroke(uint32_t user_index, uint32_t flags,
   return any_connected ? X_ERROR_EMPTY : X_ERROR_DEVICE_NOT_CONNECTED;
 }
 
+#if REX_PLATFORM_SWITCH
+void InputSystem::PreviewRumble(int direction) {
+  for (const auto& driver : drivers_) {
+    if (auto* pad = dynamic_cast<nx::SwitchInputDriver*>(driver.get())) {
+      pad->PreviewRumble(direction);
+      return;
+    }
+  }
+}
+
+void InputSystem::CancelRumblePreview() {
+  for (const auto& driver : drivers_) {
+    if (auto* pad = dynamic_cast<nx::SwitchInputDriver*>(driver.get())) {
+      pad->CancelRumblePreview();
+      return;
+    }
+  }
+}
+#endif
+
 std::unique_ptr<InputSystem> CreateDefaultInputSystem(bool tool_mode) {
   auto input = std::make_unique<InputSystem>(nullptr);
 

@@ -18,6 +18,8 @@
 #include <utility>
 #include <vector>
 
+#include "nfsmw_informe_diferido.h"
+
 namespace rex::memory {
 class Memory;
 }
@@ -348,9 +350,7 @@ extern std::atomic<uint32_t> g_sincronizaciones_anillo;
 
 
 
-void InformeDiferido(std::string linea);
 
- 
-#define NFSMW_INFORME_ANILLO(...) ::nfsmw::nativo::InformeDiferido(fmt::format(__VA_ARGS__))
+#define NFSMW_INFORME_ANILLO(...) NFSMW_INFORME_DIFERIDO(__VA_ARGS__)
 
 }   

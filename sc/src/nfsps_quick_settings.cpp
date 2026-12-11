@@ -11,6 +11,7 @@
 
 #include <imgui.h>
 #include <rex/cvar.h>
+#include <rex/input/input_system.h>
 
 namespace nfsps {
 namespace {
@@ -20,7 +21,7 @@ struct Choice {
   const char* label;
 };
 
-enum class Unit { None, Fps, Percent, Multiplier };
+enum class Unit { None, Fps, Percent, WholePercent, Multiplier };
 
 struct Setting {
   const char* key;
@@ -47,6 +48,7 @@ constexpr Setting kSettings[] = {
     {"video_fps_cap", "Gameplay frame cap", kGameplayCaps, Unit::Fps},
     {"video_fps_cap_movie", "Cutscene frame cap", kCutsceneCaps, Unit::Fps},
     {"input_vibracion", "Rumble", kRumble},
+    {"input_rumble_intensity", "Rumble Intensity", {}, Unit::WholePercent, 5},
     {"input_xbox_layout", "Button layout", kLayouts},
     {"input_left_stick_deadzone", "Inner dead zone", {}, Unit::Percent, 0.01},
     {"input_left_stick_anti_deadzone", "Anti-dead zone", {}, Unit::Percent, 0.01},
@@ -65,8 +67,8 @@ constexpr Setting kSettings[] = {
     {"nfsmw_posproceso_vineta", "Vignette"},
     {"nfsmw_posproceso_lineas", "Scanlines"},
 };
-constexpr std::size_t kCommonRows = 8;
-constexpr std::size_t kPresetRows = 12;
+constexpr std::size_t kCommonRows = 9;
+constexpr std::size_t kPresetRows = 13;
 
 std::span<const Setting> VisibleSettings(bool native_graphics) {
   if (!native_graphics) {
@@ -90,6 +92,9 @@ std::string DisplayValue(const Setting& setting) {
   }
   if (setting.unit == Unit::Fps) {
     return value + " FPS";
+  }
+  if (setting.unit == Unit::WholePercent) {
+    return value + "%";
   }
   double number;
   if (setting.step > 0 && rex::cvar::ParseDouble(value, number)) {
@@ -128,6 +133,9 @@ bool CycleValue(const Setting& setting, int direction) {
       return false;
     }
     const double next = std::clamp(number + direction * setting.step, *options.min, *options.max);
+    if (setting.unit == Unit::WholePercent) {
+      return rex::cvar::SetFlagByName(setting.key, std::format("{:.0f}", next));
+    }
     return rex::cvar::SetFlagByName(setting.key, std::format("{:.6f}", next));
   }
   if (options.allowed_values.empty()) {
@@ -147,11 +155,18 @@ constexpr ImVec4 kSelected{0.36f, 0.27f, 0.13f, 1.0f};
 
 QuickSettingsDialog::QuickSettingsDialog(rex::ui::ImGuiDrawer* drawer,
                                          std::filesystem::path config_path, bool native_graphics,
-                                         std::function<void()> on_close)
+                                         std::function<void()> on_close, rex::input::InputSystem* input)
     : ImGuiDialog(drawer),
       config_path_(std::move(config_path)),
       native_graphics_(native_graphics),
-      on_close_(std::move(on_close)) {}
+      on_close_(std::move(on_close)),
+      input_(input) {}
+
+QuickSettingsDialog::~QuickSettingsDialog() {
+  if (input_) {
+    input_->CancelRumblePreview();
+  }
+}
 
 void QuickSettingsDialog::RequestClose() {
   closing_ = true;
@@ -191,6 +206,20 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
     ImGui::Separator();
 
     const auto settings = VisibleSettings(native_graphics_);
+    const auto adjust = [&](const Setting& setting, int step, int controller_direction) -> const char* {
+      const bool preview = input_ && setting.unit == Unit::WholePercent;
+      const std::string before = preview ? rex::cvar::GetFlagByName(setting.key) : std::string{};
+      if (!CycleValue(setting, step)) {
+        return "Could not change setting";
+      }
+      if (preview && rex::cvar::GetFlagByName(setting.key) != before) {
+        input_->PreviewRumble(controller_direction);
+      } else if (input_ && std::string_view(setting.key) == "input_vibracion" &&
+                 rex::cvar::GetFlagByName(setting.key) == "false") {
+        input_->CancelRumblePreview();
+      }
+      return nullptr;
+    };
     const std::size_t previous_selection = selected_;
     selected_ = std::min(selected_, settings.size() - 1);
     if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp)) {
@@ -201,7 +230,7 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
     const int direction = int(ImGui::IsKeyPressed(ImGuiKey_GamepadDpadRight)) -
                           int(ImGui::IsKeyPressed(ImGuiKey_GamepadDpadLeft));
     if (direction != 0) {
-      status_ = CycleValue(settings[selected_], direction) ? nullptr : "Could not change setting";
+      status_ = adjust(settings[selected_], direction, direction);
     }
     const float row_height = ImGui::GetTextLineHeightWithSpacing();
     const float chrome_height = 2.0f * ImGui::GetStyle().WindowPadding.y +
@@ -219,7 +248,7 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
         const float right = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x;
         if (ImGui::Selectable(setting.label, selected_ == i)) {
           selected_ = i;
-          status_ = CycleValue(setting, 1) ? nullptr : "Could not change setting";
+          status_ = adjust(setting, 1, 0);
         }
         if (follow_selection && i == selected_ &&
             (ImGui::GetItemRectMin().y < list_top || ImGui::GetItemRectMax().y > list_bottom)) {

@@ -17,6 +17,10 @@
 
 #include <rex/input/input_driver.h>
 
+namespace rex::thread {
+struct TimerQueueWaitItem;
+}
+
 namespace rex::input::nx {
 
  
@@ -42,6 +46,9 @@ class SwitchInputDriver final : public InputDriver {
   X_RESULT GetDeviceKeystroke(DeviceId id, uint32_t flags,
                               X_INPUT_KEYSTROKE* out_keystroke) override;
 
+  void PreviewRumble(int direction);
+  void CancelRumblePreview();
+
    
 
 
@@ -56,14 +63,20 @@ class SwitchInputDriver final : public InputDriver {
   struct Slot;
 
    
-  Slot* FindSlot(DeviceId id);
-  void Poll(size_t index);
+  enum class PollMode { Refresh, GuestInput, Vibration };
+  Slot* FindSlot(DeviceId id, PollMode mode = PollMode::Refresh);
+  void Poll(size_t index, PollMode mode = PollMode::Refresh);
+  X_RESULT ApplyVibration(Slot& slot, uint16_t left, uint16_t right);
   X_RESULT SendVibration(Slot& slot, uint16_t left, uint16_t right);
+  void FinishRumblePreview();
+  void RestoreVibrationAfterPreview(Slot& slot);
    
   void DispatchMenuShortcuts(Slot& slot, uint64_t held);
 
   std::mutex mutex_;
   std::array<std::unique_ptr<Slot>, kSlotCount> slots_;
+  Slot* preview_slot_ = nullptr;
+  std::weak_ptr<rex::thread::TimerQueueWaitItem> preview_timer_;
   uint32_t connection_counter_ = 0;
   bool initialized_ = false;
   std::atomic<rex::ui::Window*> ventana_ui_{nullptr};
