@@ -84,10 +84,13 @@ export async function readBuild(files) {
   ];
 }
 
+// Empty folder for the user's original DLC packages; existing contents are kept.
+const dlcFolder = { path: base + 'DLC/', size: 0, directory: true };
+
 export function installEntries(build, disc, update) {
-  if (update) return build;
+  if (update) return [...build, dlcFolder];
   if (!disc) throw new Error('A new install requires a disc image.');
-  return [...disc, ...build];
+  return [...disc, ...build, dlcFolder];
 }
 
 export async function writeZip(entries, write, signal, onFile, onBytes) {
@@ -97,7 +100,8 @@ export async function writeZip(entries, write, signal, onFile, onBytes) {
   });
   for (const item of entries) {
     onFile(item.path);
-    await zip.addFile(item.path, item.size, item.read(), onBytes);
+    if (item.directory) await zip.addDirectory(item.path);
+    else await zip.addFile(item.path, item.size, item.read(), onBytes);
   }
   await zip.finish();
 }
@@ -116,6 +120,7 @@ export async function writeDirectory(entries, root, signal, onFile, onBytes) {
       if (!folders.has(path)) folders.set(path, await folder.getDirectoryHandle(part, { create: true }));
       folder = folders.get(path);
     }
+    if (item.directory) continue;
     const handle = await folder.getFileHandle(name, { create: true });
     const writer = await handle.createWritable();
     try {

@@ -105,6 +105,12 @@ export class ZipWriter {
     this.entries.push({ nameBytes, crc, size, start });
   }
 
+  // An empty folder: a zero-length entry whose name ends in '/'.
+  async addDirectory(name) {
+    await this.addFile(name.endsWith('/') ? name : name + '/', 0, [], null);
+    this.entries[this.entries.length - 1].directory = true;
+  }
+
   async finish() {
     const cdStart = this.offset;
     for (const e of this.entries) {
@@ -125,7 +131,7 @@ export class ZipWriter {
       v.setUint16(32, 0, true);
       v.setUint16(34, 0, true);
       v.setUint16(36, 0, true);
-      v.setUint32(38, (0o100644 << 16) >>> 0, true);
+      v.setUint32(38, e.directory ? ((0o040755 << 16) | 0x10) >>> 0 : (0o100644 << 16) >>> 0, true);
       v.setUint32(42, 0xFFFFFFFF, true);
       c.buf.set(e.nameBytes, 46);
       const x = 46 + e.nameBytes.length;
