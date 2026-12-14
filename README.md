@@ -28,6 +28,10 @@ The game the runs directly with shaders compiled specifically for the Switch, us
 
 4: Extract the contents of the .zip and move them to the root of your Switch's SD card.
 
+5: Create a forwarder for the game with Sphaira. Set address space to 39 Bit and 4 CPU cores.
+
+6: Play the game (optional).
+
 The game folder should look like this at the end
 
 ```text
@@ -106,8 +110,9 @@ Here you will learn about the relative progress of the game.
 | Audio | Complete | Completed in v0.9.2 | 
 | Controls | Complete | Completed in v0.0.9 |
 | Graphics | Complete | Completed in v0.9.1 |
-| Gameplay | 65% | Needs more tests |
+| Gameplay | 90% | Needs more tests |
 | Performance | 95% | CPU time needs cutting |
+| TU 2 + DLC | 80% | DLCs work perfectly. Needs optimization |
 | Extras | 68% | FSR cuz why not |
 
 <div align="left">
