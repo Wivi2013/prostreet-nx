@@ -48,6 +48,10 @@
 REXCVAR_DEFINE_STRING(content_backup_root, "", "Kernel",
                       "Carpeta donde dejar una copia de cada guardado, con una subcarpeta por perfil. "
                       "Vacia = no se copia nada");
+REXCVAR_DEFINE_STRING(dlc_root, "", "Kernel",
+                      "Folder with original Xbox 360 DLC package files (LIVE/PIRS), mounted "
+                      "read-only without extracting. Empty = the app default (ProStreet: the DLC "
+                      "folder next to the NRO); a missing folder disables it");
 
 namespace rex {
 namespace system {
@@ -211,7 +215,32 @@ ContentPackage::ContentPackage(KernelState* kernel_state, const std::string_view
   fs->RegisterSymbolicLink(root_name_ + ":", device_path_);
 }
 
+ContentPackage::ContentPackage(KernelState* kernel_state, const std::string_view root_name,
+                               const XCONTENT_AGGREGATE_DATA& data,
+                               const std::filesystem::path& stfs_file, uint32_t license)
+    : kernel_state_(kernel_state),
+      root_name_(root_name),
+      package_path_(stfs_file),
+      license_(license),
+      stfs_file_(true) {
+  device_path_ = fmt::format("\\Device\\Content\\{0}\\", ++content_device_id_);
+  content_data_ = data;
+
+  auto device = std::make_unique<rex::filesystem::StfsContainerDevice>(device_path_, stfs_file);
+  mounted_ = device->Initialize();
+  if (!mounted_) {
+    REXSYS_WARN("[dlc] could not mount {}", rex::path_to_utf8(stfs_file));
+    return;
+  }
+  auto fs = kernel_state_->file_system();
+  fs->RegisterDevice(std::move(device));
+  fs->RegisterSymbolicLink(root_name_ + ":", device_path_);
+}
+
 ContentPackage::~ContentPackage() {
+  if (!mounted_) {
+    return;
+  }
   auto fs = kernel_state_->file_system();
   fs->UnregisterSymbolicLink(root_name_ + ":");
   fs->UnregisterDevice(device_path_);
@@ -242,6 +271,104 @@ ContentManager::ContentManager(KernelState* kernel_state, const std::filesystem:
     : kernel_state_(kernel_state), root_path_(root_path) {}
 
 ContentManager::~ContentManager() = default;
+
+const std::vector<ContentManager::DlcPackage>& ContentManager::DlcPackages() {
+  std::call_once(dlc_scan_once_, [this] {
+    const std::string cvar_root = REXCVAR_GET(dlc_root);
+    const std::filesystem::path root = cvar_root.empty() ? dlc_root_ : rex::to_path(cvar_root);
+    if (root.empty()) {
+      return;
+    }
+    std::error_code ec;
+    if (!std::filesystem::is_directory(root, ec)) {
+      REXSYS_INFO("[dlc] no DLC folder at {}", rex::path_to_utf8(root));
+      return;
+    }
+
+     
+    std::vector<std::filesystem::path> candidates;
+    for (const auto& f : rex::filesystem::ListFiles(root)) {
+      if (f.type == rex::filesystem::FileInfo::Type::kFile) {
+        if (f.total_size >= sizeof(rex::filesystem::StfsHeader)) {
+          candidates.push_back(root / f.name);
+        }
+        continue;
+      }
+      for (const auto& g : rex::filesystem::ListFiles(root / f.name)) {
+        if (g.type == rex::filesystem::FileInfo::Type::kFile &&
+            g.total_size >= sizeof(rex::filesystem::StfsHeader)) {
+          candidates.push_back(root / f.name / g.name);
+        }
+      }
+    }
+
+    for (const auto& path : candidates) {
+      auto header = rex::filesystem::StfsContainerDevice::ReadPackageHeader(path);
+      if (!header) {
+        continue;   
+      }
+      const auto& meta = header->metadata;
+      if (meta.content_type != XContentType::kMarketplaceContent) {
+        REXSYS_INFO("[dlc] skipping {}: content type {:08X} is not DLC", rex::path_to_utf8(path),
+                    uint32_t(meta.content_type.get()));
+        continue;
+      }
+      const std::string file_name = rex::path_to_utf8(path.filename());
+
+      DlcPackage pkg;
+      pkg.path = path;
+      pkg.data.device_id = static_cast<uint32_t>(DummyDeviceId::HDD);
+      pkg.data.content_type = XContentType::kMarketplaceContent;
+      pkg.data.xuid = 0;
+      pkg.data.title_id = meta.execution_info.title_id;
+       
+
+      pkg.data.set_file_name(file_name);
+      auto display = meta.display_name(rex::system::XLanguage::kEnglish);
+      pkg.data.set_display_name(display.empty() ? rex::path_to_utf16(path.filename()) : display);
+      for (const auto& lic : header->header.licenses) {
+        if (lic.license_flags) {
+          pkg.license |= lic.license_bits;
+        }
+      }
+
+      const bool duplicate = std::any_of(
+          dlc_packages_.cbegin(), dlc_packages_.cend(), [&pkg](const DlcPackage& other) {
+            return other.data.title_id == pkg.data.title_id &&
+                   other.data.file_name() == pkg.data.file_name();
+          });
+      if (duplicate) {
+        REXSYS_WARN("[dlc] skipping {}: another package has the same name",
+                    rex::path_to_utf8(path));
+        continue;
+      }
+      REXSYS_INFO("[dlc] {:08X} «{}» license {:#x} from {}", uint32_t(pkg.data.title_id),
+                  rex::string::to_utf8(pkg.data.display_name()), pkg.license,
+                  rex::path_to_utf8(path));
+      dlc_packages_.push_back(std::move(pkg));
+    }
+    REXSYS_INFO("[dlc] {} package(s) in {}", dlc_packages_.size(), rex::path_to_utf8(root));
+  });
+  return dlc_packages_;
+}
+
+const ContentManager::DlcPackage* ContentManager::FindDlcPackage(
+    const XCONTENT_AGGREGATE_DATA& data) {
+  if (data.content_type != XContentType::kMarketplaceContent) {
+    return nullptr;
+  }
+  uint32_t title_id = data.title_id;
+  if (title_id == kCurrentlyRunningTitleId) {
+    title_id = kernel_state_->title_id();
+  }
+  const std::string file_name = data.file_name();
+  for (const auto& pkg : DlcPackages()) {
+    if (pkg.data.title_id == title_id && pkg.data.file_name() == file_name) {
+      return &pkg;
+    }
+  }
+  return nullptr;
+}
 
 std::filesystem::path ContentManager::ResolvePackageRoot(uint64_t xuid, XContentType content_type,
                                                          uint32_t title_id) {
@@ -330,6 +457,26 @@ std::vector<XCONTENT_AGGREGATE_DATA> ContentManager::ListContent(uint32_t device
 
    
 
+  if (content_type == XContentType::kMarketplaceContent && xuid == 0) {
+    for (const auto& pkg : DlcPackages()) {
+      if (pkg.data.title_id != title_id) {
+        continue;
+      }
+      const std::string name = pkg.data.file_name();
+      const bool extracted =
+          std::any_of(result.cbegin(), result.cend(), [&name](const XCONTENT_AGGREGATE_DATA& d) {
+            return d.file_name() == name;
+          });
+      if (!extracted) {
+        XCONTENT_AGGREGATE_DATA content_data = pkg.data;
+        content_data.device_id = device_id;
+        result.emplace_back(std::move(content_data));
+      }
+    }
+  }
+
+   
+
 
   REXSYS_INFO("[guardado] listar tipo {:08X} en {}: {} entrada(s)", uint32_t(content_type),
               rex::path_to_utf8(package_root), result.size());
@@ -345,6 +492,11 @@ std::unique_ptr<ContentPackage> ContentManager::ResolvePackage(
     const std::string_view root_name, uint64_t xuid, const XCONTENT_AGGREGATE_DATA& data) {
   auto package_path = ResolvePackagePath(xuid, data);
   if (!std::filesystem::exists(package_path)) {
+    if (const DlcPackage* dlc = FindDlcPackage(data)) {
+      auto package =
+          std::make_unique<ContentPackage>(kernel_state_, root_name, data, dlc->path, dlc->license);
+      return package->mounted() ? std::move(package) : nullptr;
+    }
     return nullptr;
   }
   auto package = std::make_unique<ContentPackage>(kernel_state_, root_name, data, package_path);
@@ -353,7 +505,7 @@ std::unique_ptr<ContentPackage> ContentManager::ResolvePackage(
 
 bool ContentManager::ContentExists(uint64_t xuid, const XCONTENT_AGGREGATE_DATA& data) {
   auto path = ResolvePackagePath(xuid, data);
-  return std::filesystem::exists(path);
+  return std::filesystem::exists(path) || FindDlcPackage(data) != nullptr;
 }
 
 X_RESULT ContentManager::WriteContentHeaderFile(uint64_t xuid, XCONTENT_AGGREGATE_DATA data,
@@ -470,20 +622,32 @@ X_RESULT ContentManager::OpenContent(const std::string_view root_name, uint64_t 
   }
 
   auto package_path = ResolvePackagePath(xuid, data);
+  std::unique_ptr<ContentPackage> package;
   if (!std::filesystem::exists(package_path)) {
-    REXSYS_WARN("[guardado] abrir «{}»: no existe {}", data.file_name(),
-                rex::path_to_utf8(package_path));
-    return X_ERROR_FILE_NOT_FOUND;
+    const DlcPackage* dlc = FindDlcPackage(data);
+    if (!dlc) {
+      REXSYS_WARN("[guardado] abrir «{}»: no existe {}", data.file_name(),
+                  rex::path_to_utf8(package_path));
+      return X_ERROR_FILE_NOT_FOUND;
+    }
+    package = std::make_unique<ContentPackage>(kernel_state_, root_name, data, dlc->path,
+                                               dlc->license);
+    if (!package->mounted()) {
+      return X_ERROR_FUNCTION_FAILED;
+    }
+    REXSYS_INFO("[dlc] open «{}» (root {}) from {}", data.file_name(), root_name,
+                rex::path_to_utf8(dlc->path));
+  } else {
+     
+
+
+    REXSYS_INFO("[guardado] abrir «{}» (raiz {}) en {} -> {}", data.file_name(), root_name,
+                rex::path_to_utf8(package_path), QueHayDentro(package_path));
+    package = ResolvePackage(root_name, xuid, data);
+    assert_not_null(package);
+    package->LoadPackageLicenseMask(ResolvePackageHeaderPath(
+        data.file_name(), xuid, kernel_state_->title_id(), data.content_type));
   }
-   
-
-
-  REXSYS_INFO("[guardado] abrir «{}» (raiz {}) en {} -> {}", data.file_name(), root_name,
-              rex::path_to_utf8(package_path), QueHayDentro(package_path));
-  auto package = ResolvePackage(root_name, xuid, data);
-  assert_not_null(package);
-  package->LoadPackageLicenseMask(ResolvePackageHeaderPath(
-      data.file_name(), xuid, kernel_state_->title_id(), data.content_type));
   content_license = package->GetPackageLicense();
 
   {
@@ -510,8 +674,14 @@ X_RESULT ContentManager::CloseContent(const std::string_view root_name) {
    
   const std::filesystem::path ruta = package->package_path();
   const std::string nombre = package->GetPackageContentData().file_name();
+  const bool stfs_file = package->is_stfs_file();
   delete package;   
 
+  if (stfs_file) {
+     
+    REXSYS_INFO("[dlc] close «{}» (root {})", nombre, root_name);
+    return X_ERROR_SUCCESS;
+  }
   REXSYS_INFO("[guardado] cerrar «{}» (raiz {}) en {} -> {}", nombre, root_name,
               rex::path_to_utf8(ruta), QueHayDentro(ruta));
   CopiaParaElUsuario(nombre, ruta);

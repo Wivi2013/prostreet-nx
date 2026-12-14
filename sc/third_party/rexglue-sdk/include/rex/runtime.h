@@ -72,6 +72,8 @@ struct RuntimeConfig {
   std::function<std::unique_ptr<system::IInputSystem>(bool tool_mode)> input_factory;
   std::function<void(Runtime*, system::KernelState*)> kernel_init;
   bool tool_mode = false;
+  std::string required_executable_patch;
+  uint32_t expected_executable_version = 0;
 };
 
  
@@ -192,6 +194,8 @@ class Runtime {
   ui::Window* display_window_ = nullptr;
   ui::ImGuiDrawer* imgui_drawer_ = nullptr;
   bool tool_mode_ = false;
+  std::string required_executable_patch_;
+  uint32_t expected_executable_version_ = 0;
   PPCCodegenFlags codegen_flags_{};
   bool setup_complete_ = false;
 

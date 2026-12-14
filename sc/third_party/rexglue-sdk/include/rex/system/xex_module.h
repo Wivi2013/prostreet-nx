@@ -157,7 +157,7 @@ class XexModule : public Module {
   uint32_t GetProcAddress(uint16_t ordinal) const;
   uint32_t GetProcAddress(const std::string_view name) const;
 
-  int ApplyPatch(XexModule* module);
+  int ApplyPatch(XexModule* module, bool require_matching_source = false);
   bool Load(const std::string_view name, const std::string_view path, const void* xex_addr,
             size_t xex_length);
   bool LoadContinue();

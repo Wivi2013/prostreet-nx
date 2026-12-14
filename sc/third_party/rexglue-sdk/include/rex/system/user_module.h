@@ -43,6 +43,8 @@ class UserModule : public XModule {
     kModuleFormatElf,
   };
 
+  bool is_xex() const { return module_format_ == kModuleFormatXex; }
+
   const rex::runtime::XexModule* xex_module() const {
     assert_true(module_format_ == kModuleFormatXex);
     return reinterpret_cast<rex::runtime::XexModule*>(processor_module_);
@@ -62,7 +64,7 @@ class UserModule : public XModule {
   uint32_t entry_point() const { return entry_point_; }
   uint32_t stack_size() const { return stack_size_; }
 
-  X_STATUS LoadFromFile(const std::string_view path);
+  X_STATUS LoadFromFile(std::string_view path, std::string_view required_patch = {});
   X_STATUS LoadFromMemory(const void* addr, const size_t length);
   X_STATUS Unload();
 

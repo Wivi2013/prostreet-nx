@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from optimize_switch_codegen import optimize_generated_sources
+from stage_title_update import stage_update
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +39,17 @@ def prepare_xex(source):
             shutil.copyfile(source, destination)
 
 
+def prepare_title_update(source):
+    # Code generation loads assets/default.xex with its sibling TU2 patch (0.0.2.11); the NRO embeds the
+    # four title update files from out/romfs/update.
+    update = ROOT / "out/romfs/update"
+    stage_update(source.resolve() if source else Path(), update)
+    patch = ROOT / "assets/default.xexp"
+    if not patch.is_file() or patch.read_bytes() != (update / "default.xexp").read_bytes():
+        shutil.copyfile(update / "default.xexp", patch)
+    return update.parent
+
+
 def build_recompiler(cmake, ninja_flags, jobs, cc, cxx):
     host = ROOT / "out/host"
     march = "-march=x86-64-v2" if WINDOWS else "-march=x86-64-v3"
@@ -55,6 +66,7 @@ def build_recompiler(cmake, ninja_flags, jobs, cc, cxx):
 def main():
     parser = argparse.ArgumentParser(description="Generate and build ProStreet NX for Nintendo Switch.")
     parser.add_argument("--xex", type=Path)
+    parser.add_argument("--tu", type=Path, help="Your Title Update 2 package.")
     parser.add_argument("--devkitpro", type=Path, default=os.environ.get("DEVKITPRO", "/opt/devkitpro"))
     parser.add_argument("--nvk", type=Path, default=os.environ.get("REXGLUE_SWITCH_NVK_SDK"))
     parser.add_argument("--rexglue", type=Path, help="Use an already built copy of the bundled host recompiler.")
@@ -88,17 +100,17 @@ def main():
     if not (SDK / "thirdparty/xxHash/xxhash.h").is_file():
         parser.error("Run scripts/fetch_dependencies.py first.")
     prepare_xex(args.xex)
+    romfs = prepare_title_update(args.tu)
     recompiler = (args.rexglue.resolve() if args.rexglue else
                   build_recompiler(cmake, ninja_flags, args.jobs, args.cc, args.cxx))
     if not recompiler.is_file():
         parser.error(f"The host recompiler was not found: {recompiler}")
     run(recompiler, "codegen", ROOT / "nfsps_manifest.toml")
-    optimize_generated_sources(ROOT / "generated/default")
     build = ROOT / "out/switch"
     run(cmake, "-S", ROOT, "-B", build, "-G", "Ninja", *ninja_flags, "-DCMAKE_BUILD_TYPE=Release",
         f"-DCMAKE_TOOLCHAIN_FILE={ROOT / 'cmake/switch-devkitA64.cmake'}", f"-DDEVKITPRO={kit}",
         f"-DREXGLUE_SWITCH_NVK_SDK={args.nvk.resolve()}", "-DREXGLUE_BUILD_TESTS=OFF",
-        f"-DNFSPS_SWITCH_LTO={'ON' if args.lto else 'OFF'}")
+        f"-DNFSPS_TU2_ROMFS={romfs}", f"-DNFSPS_SWITCH_LTO={'ON' if args.lto else 'OFF'}")
     if not args.configure_only:
         run(cmake, "--build", build, "--target", "nfsps", "--parallel", args.jobs)
         print(build / "nfsps.nro")

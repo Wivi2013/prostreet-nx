@@ -599,17 +599,35 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSTFS() {
        
 
 
-
       if (entry->attributes() & system::X_FILE_ATTRIBUTE_NORMAL) {
         uint32_t block_index = dir_entry.start_block_number();
         size_t remaining_size = dir_entry.length;
+         
+
+
+        size_t blocks_read = 0;
+         
+
+
+        const bool contiguous = dir_entry.flags.contiguous;
         while (remaining_size && block_index != kEndOfChain) {
           size_t block_size = std::min(static_cast<size_t>(kBlockSize), remaining_size);
           size_t offset = BlockToOffsetSTFS(block_index);
-          entry->block_list_.push_back({0, offset, block_size});
+          auto& list = entry->block_list_;
+          if (!list.empty() && list.back().length % kBlockSize == 0 &&
+              list.back().offset + list.back().length == offset) {
+            list.back().length += block_size;
+          } else {
+            list.push_back({0, offset, block_size});
+          }
+          ++blocks_read;
           remaining_size -= block_size;
-          auto block_hash = GetBlockHash(block_index);
-          block_index = block_hash->level0_next_block();
+          if (contiguous) {
+            ++block_index;
+          } else {
+            auto block_hash = GetBlockHash(block_index);
+            block_index = block_hash->level0_next_block();
+          }
         }
 
         if (remaining_size) {
@@ -624,11 +642,11 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSTFS() {
 
          
 
-        if (entry->block_list_.size() != dir_entry.allocated_data_blocks()) {
+        if (blocks_read != dir_entry.allocated_data_blocks()) {
           REXFS_WARN(
               "STFS failed to read correct block-chain for entry {}, read {} "
               "blocks, expected {}",
-              entry->name_, entry->block_list_.size(), dir_entry.allocated_data_blocks());
+              entry->name_, blocks_read, dir_entry.allocated_data_blocks());
           assert_always();
         }
       }

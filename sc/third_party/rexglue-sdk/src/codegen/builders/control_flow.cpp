@@ -99,6 +99,7 @@ bool build_blr(BuilderContext& ctx) {
 bool build_blrl(BuilderContext& ctx) {
    
   ctx.println("\t{{ auto old_lr = ctx.lr;");
+  ctx.emit_non_argument_handover();
   if (!ctx.config().skipLr)
     ctx.println("\tctx.lr = 0x{:X};", ctx.base + 4);
   ctx.println("\tREX_CALL_INDIRECT_FUNC(uint32_t(old_lr)); }}");
@@ -191,6 +192,7 @@ bool build_bctr(BuilderContext& ctx) {
 }
 
 bool build_bctrl(BuilderContext& ctx) {
+  ctx.emit_non_argument_handover();
   if (!ctx.config().skipLr)
     ctx.println("\tctx.lr = 0x{:X};", ctx.base + 4);
   ctx.println("\tREX_CALL_INDIRECT_FUNC({}.u32);", ctx.ctr());

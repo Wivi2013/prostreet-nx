@@ -40,10 +40,10 @@ void RememberShaderCreation(const uint8_t* base, uint32_t object, const void* en
 
 }   
 
-REX_EXTERN(__imp__sub_828572B8);
-REX_EXTERN(__imp__sub_828576A0);
-REX_EXTERN(__imp__sub_828567E0);
-REX_EXTERN(__imp__sub_82856CD8);
+REX_EXTERN(__imp__sub_82879A18);
+REX_EXTERN(__imp__sub_82879E00);
+REX_EXTERN(__imp__sub_82878F40);
+REX_EXTERN(__imp__sub_82879438);
 
 namespace {
 template <typename Ctx>
@@ -53,33 +53,33 @@ template <typename Ctx>
 }
 }   
 
-REX_EXTERN(sub_828572B8) {   
+REX_EXTERN(sub_82879A18) {   
   const bool pendiente = Anotar(nfsmw::nativo::FuncionDibujo::kVertices, ctx, base);
-  __imp__sub_828572B8(ctx, base);
+  __imp__sub_82879A18(ctx, base);
   if (pendiente) {
     nfsmw::nativo::TerminarDibujo();
   }
 }
 
-REX_EXTERN(sub_828576A0) {   
+REX_EXTERN(sub_82879E00) {   
   const bool pendiente = Anotar(nfsmw::nativo::FuncionDibujo::kIndexados, ctx, base);
-  __imp__sub_828576A0(ctx, base);
+  __imp__sub_82879E00(ctx, base);
   if (pendiente) {
     nfsmw::nativo::TerminarDibujo();
   }
 }
 
-REX_EXTERN(sub_828567E0) {   
+REX_EXTERN(sub_82878F40) {   
   const bool pendiente = Anotar(nfsmw::nativo::FuncionDibujo::kVerticesUP, ctx, base);
-  __imp__sub_828567E0(ctx, base);
+  __imp__sub_82878F40(ctx, base);
   if (pendiente) {
     nfsmw::nativo::TerminarDibujo();
   }
 }
 
-REX_EXTERN(sub_82856CD8) {   
+REX_EXTERN(sub_82879438) {   
   const bool pendiente = Anotar(nfsmw::nativo::FuncionDibujo::kIndexadosUP, ctx, base);
-  __imp__sub_82856CD8(ctx, base);
+  __imp__sub_82879438(ctx, base);
   if (pendiente) {
     nfsmw::nativo::TerminarDibujo();
   }

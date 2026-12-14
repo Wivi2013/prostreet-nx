@@ -18,7 +18,7 @@
 #include <rex/system/function_dispatcher.h>
 
 namespace {
-constexpr uint32_t kMergedEntries[] = {0x824B57E8};
+constexpr uint32_t kMergedEntries[] = {0x824C32B0};
 }   
 
 namespace nfsps {

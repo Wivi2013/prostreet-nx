@@ -113,6 +113,7 @@ struct BuilderContext {
 
 
   bool localizeNonVolatiles() const;
+  bool localizeNonArguments() const;
 
    
 
@@ -245,6 +246,7 @@ struct BuilderContext {
 
 
   void emit_call_sharing_registers(const std::string& call, bool copyBack, const char* indent);
+  void emit_non_argument_handover();
 
    
   bool localizesAnything() const;

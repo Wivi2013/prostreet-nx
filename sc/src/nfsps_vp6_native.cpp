@@ -56,9 +56,9 @@ REXCVAR_DEFINE_BOOL(nfsps_vp6_native, true, "Video",
                     "Decode the VP6 cutscenes with FFmpeg instead of the game's recompiled decoder (which plays the "
                     "6 Mbit/s attract movie at ~0.6x speed and cuts its sound). false = the game's decoder");
 
-REX_EXTERN(__imp__sub_8283ACB0);
-REX_EXTERN(sub_8283C4D0);   
-REX_EXTERN(sub_8283C0D8);   
+REX_EXTERN(__imp__sub_8285D410);
+REX_EXTERN(sub_8285EC30);   
+REX_EXTERN(sub_8285E838);   
 
 namespace {
 
@@ -307,7 +307,7 @@ bool Decode(PPCContext& ctx, uint8_t* base) {
   Store32(base, decoder + kBytes, 4);
   Store32(base, decoder + kPacketWord, __builtin_bswap32(first));
   ctx.r3.u64 = decoder;
-  sub_8283C4D0(ctx, base);
+  sub_8285EC30(ctx, base);
   if (ctx.r3.u32 == 0) {
     g_stats.header_failed.fetch_add(1, std::memory_order_relaxed);
     ctx.r3.s64 = -1;
@@ -353,7 +353,7 @@ bool Decode(PPCContext& ctx, uint8_t* base) {
     stream->game_only = true;
     ctx.r3.u64 = decoder;
     ctx.r4.u64 = packet;
-    __imp__sub_8283ACB0(ctx, base);
+    __imp__sub_8285D410(ctx, base);
     return true;
   }
 
@@ -369,7 +369,7 @@ bool Decode(PPCContext& ctx, uint8_t* base) {
   Store32(base, decoder + kSpare, 0);
   ctx.r3.u64 = Load32(base, decoder + kBorderContext);
   ctx.r4.u64 = next;
-  sub_8283C0D8(ctx, base);
+  sub_8285E838(ctx, base);
   if (*Guest(base, decoder + kIntraFlag) == 0 || Load32(base, decoder + kGoldenRefresh) != 0) {
     Store32(base, decoder + kSpare, Load32(base, decoder + kGolden));
     Store32(base, decoder + kGolden, next);

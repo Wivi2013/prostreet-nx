@@ -8,6 +8,11 @@ project(nfsps LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+if(NFSPS_TU2_ROMFS AND NOT DEFINED REXGLUE_ARTIFACT_ROOT)
+    set(REXGLUE_ARTIFACT_ROOT "${CMAKE_BINARY_DIR}/sdk-artifacts" CACHE PATH
+        "Isolated TU2 SDK build outputs")
+endif()
+
 if(REXGLUE_PLATFORM_SWITCH AND NOT REXSDK_DIR)
     set(REXSDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/rexglue-sdk"
         CACHE PATH "Pinned SDK source for the Switch cross build" FORCE)
@@ -44,6 +49,7 @@ set(NFSPS_SOURCES
     src/nfsps_audio_server.cpp
     src/nfsps_pgo.cpp
     src/nfsps_merged_entries.cpp
+    src/nfsps_collision_native.cpp
 )
 
 if(WIN32)
@@ -164,8 +170,17 @@ if(REXGLUE_PLATFORM_SWITCH)
             "-Wl,--section-ordering-file,${CMAKE_CURRENT_SOURCE_DIR}/config/function_order.ld")
         set_property(TARGET nfsps APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/config/function_order.ld")
     endif()
+    set(NFSPS_TU2_ROMFS "" CACHE PATH "Title update files embedded in the NRO (staged by scripts/build_switch.py)")
+    foreach(_file default.xexp 50BOOST.BIN NAMES.HOO ZDIR.BIN)
+        set(_update_file "${NFSPS_TU2_ROMFS}/update/${_file}")
+        if(NOT EXISTS "${_update_file}")
+            message(FATAL_ERROR "Missing title update file ${_update_file}. Run scripts/build_switch.py --tu.")
+        endif()
+        set_property(TARGET nfsps APPEND PROPERTY LINK_DEPENDS "${_update_file}")
+    endforeach()
+    target_compile_definitions(nfsps PRIVATE NFSPS_EMBED_TU2=1)
     rexglue_switch_add_nro(nfsps NAME "Need For Speed: ProStreet"
-        AUTHOR "Wivi2013" VERSION "0.11.1")
+        AUTHOR "Wivi2013" VERSION "1.0.0" ROMFS_DIR "${NFSPS_TU2_ROMFS}")
 endif()
 
 if(WIN32)

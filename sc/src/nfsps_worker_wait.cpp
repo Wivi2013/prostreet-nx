@@ -58,7 +58,7 @@ std::atomic<uint64_t> queue_waits{0}, queue_sleeps{0}, queue_timeouts{0};
 
 
 
-constexpr uint32_t kFrameWaitGate = 0x82BFD764, kFrameWaitFlag = 0x82BFD518;
+constexpr uint32_t kFrameWaitGate = 0x82C32218, kFrameWaitFlag = 0x82C31FCC;
 uint32_t LoadGuest32(const uint8_t* base, uint32_t address) {
   return __builtin_bswap32(__atomic_load_n(reinterpret_cast<const uint32_t*>(base + address), __ATOMIC_ACQUIRE));
 }
@@ -68,8 +68,8 @@ uint32_t LoadGuest32(const uint8_t* base, uint32_t address) {
 
 
 
-constexpr uint32_t kColaTrabajo = 0x82B1'D4FC;
-constexpr uint32_t kRetornoBucleTrabajo = 0x8225'CC5C;
+constexpr uint32_t kColaTrabajo = 0x82B51F4C;
+constexpr uint32_t kRetornoBucleTrabajo = 0x8225D484;
  
 constexpr int64_t kColaEsperaMaximaNs = 2'000'000;
 uint8_t LoadGuest8(const uint8_t* base, uint32_t address) {
@@ -82,14 +82,14 @@ bool ColaSigueVacia(const uint8_t* base) {
 }
 #endif
 
-REX_EXTERN(__imp__sub_8225CCC8);
-REX_EXTERN(__imp__sub_825CCE60);
+REX_EXTERN(__imp__sub_8225D4F0);
+REX_EXTERN(__imp__sub_825E9D68);
 
  
 
 
 
-REX_EXTERN(sub_8225CCC8) {
+REX_EXTERN(sub_8225D4F0) {
 #if REX_PLATFORM_SWITCH
   const int32_t sleep_us = REXCVAR_GET(nfsps_frame_wait_sleep_us);
   if (sleep_us > 0 && LoadGuest32(base, kFrameWaitGate) != 0 && LoadGuest32(base, kFrameWaitFlag) == 1) {
@@ -103,14 +103,14 @@ REX_EXTERN(sub_8225CCC8) {
     TerminarEsperaDiagnostica(nfsmw::esperas::kNfspsMainEsperaWorker, inicio);
   }
 #endif
-  __imp__sub_8225CCC8(ctx, base);
+  __imp__sub_8225D4F0(ctx, base);
 }
 
  
 
 
 
-REX_EXTERN(sub_825CCE60) {
+REX_EXTERN(sub_825E9D68) {
 #if REX_PLATFORM_SWITCH
   static const int32_t sleep_us = REXCVAR_GET(nfsps_worker_queue_wait_us);
   if (sleep_us > 0 && ctx.r4.u32 == 0 && uint32_t(ctx.lr) == kRetornoBucleTrabajo && ColaSigueVacia(base)) {
@@ -130,7 +130,7 @@ REX_EXTERN(sub_825CCE60) {
     TerminarEsperaDiagnostica(nfsmw::esperas::kNfspsWorkerColaVacia, inicio);
   }
 #endif
-  __imp__sub_825CCE60(ctx, base);
+  __imp__sub_825E9D68(ctx, base);
 }
 
  

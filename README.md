@@ -139,16 +139,23 @@ The second command checks out `third_party/mesa-switch` and applies the bundled 
 [Horizon driver procedure](https://github.com/StevensND/nfsmw-nx/blob/900e8bdcb73467922da3cb66593d619640de115b/docs/building-linux.md#5-build-the-graphics-driver) 
 with the prepared checkout. The SDK path is the resulting `opt/devkitpro/portlibs/switch` directory containing `lib/libvulkan.a`.
 
+Since 1.0.0 the port is generated from Title Update 2 (version 0.0.2.11), so you need your own copy of it besides `default.xex`. 
+The title update is not included in this repository. On an Xbox 360 it is the file
+`Content/0000000000000000/45410822/000B0000/TU_12K2212_000001C000000.00000000000GB`
+(SHA-256 `da5848b5a5044dbaa33842c67c48ebf8d6cc69791259f319a33682ebc8886c0e`).
+
 Run the build from the source directory. Paths can point to any installation.
 
 ```sh
-python scripts/build_switch.py --xex /path/to/default.xex --devkitpro /path/to/devkitpro --nvk /path/to/opt/devkitpro/portlibs/switch --jobs 4
+python scripts/build_switch.py --xex /path/to/default.xex --tu /path/to/TU_12K2212_000001C000000.00000000000GB --devkitpro /path/to/devkitpro --nvk /path/to/opt/devkitpro/portlibs/switch --jobs 4
 ```
 
-The script builds the bundled host recompiler, generates C++ locally, and writes `out/switch/nfsps.nro`. Omit `--xex` if your executable is at `assets/default.xex`. 
+The script builds the bundled host recompiler, extracts the title update files, generates C++ locally, and writes `out/switch/nfsps.nro` with the title update embedded. 
+Omit `--xex` if your executable is at `assets/default.xex`, and `--tu` once the files are in `out/romfs/update`.
 The supported executable has title ID `45410822` and SHA-256 `4f8b623a2a1ed06555b57da4e70411574ac962bce4b81bb100629ecc518275c2`.
 
-Use `--lto` for optional link-time optimization. The public workflow builds from fresh codegen and does not require a captured PGO profile or a preexisting ProStreet ELF.
+Use `--lto` for optional link-time optimization. The public workflow builds from fresh codegen and does not require a captured PGO profile or a preexisting ProStreet ELF. 
+It does not apply the release build's profile and render-worker optimizations, so it can run slower than the release `nfsps.nro`.
 
 ## Credits:
 

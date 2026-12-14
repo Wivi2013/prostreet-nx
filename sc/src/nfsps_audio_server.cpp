@@ -48,8 +48,8 @@ REXCVAR_DEFINE_INT32(nfsps_audio_server_wait_ms, REX_PLATFORM_SWITCH != 0 ? 30 :
                      "race audio cuts); needs the driver cushion audio_switch_tramas_en_cola. 0 = do not wait "
                      "(default 30 on the Switch, 0 on the PC)");
 
-REX_EXTERN(__imp__sub_827DECB8);
-REX_EXTERN(__imp__sub_82A7C790);
+REX_EXTERN(__imp__sub_82801418);
+REX_EXTERN(__imp__sub_82AA57B0);
 
 namespace {
 
@@ -58,7 +58,7 @@ constexpr uint32_t kOffPackets = 12368;
 constexpr uint32_t kPacketBytes = 88;
 constexpr uint32_t kOffStates = 12544;
 constexpr uint32_t kSubmitted = 2;
-constexpr uint32_t kServerRunning = 0x82BAD0F6;
+constexpr uint32_t kServerRunning = 0x82BE1AAE;
 constexpr int64_t kServerStoppedUs = 300000;
 constexpr int64_t kReportUs = 10000000;
 
@@ -173,27 +173,27 @@ void WaitForServerPacket(size_t) {
 }   
 
  
-REX_EXTERN(sub_827DECB8) {
+REX_EXTERN(sub_82801418) {
   const uint32_t obj = ctx.r3.u32;
   if (g_candidate.load(std::memory_order_relaxed) != obj) {
     g_candidate.store(obj, std::memory_order_relaxed);
   }
-  __imp__sub_827DECB8(ctx, base);
+  __imp__sub_82801418(ctx, base);
 }
 
  
-REX_EXTERN(sub_82A7C790) {
+REX_EXTERN(sub_82AA57B0) {
   const uint32_t voice = ctx.r3.u32;
   const uint32_t packet = ctx.r4.u32;
   const uint32_t obj = g_candidate.load(std::memory_order_relaxed);
   const bool server = obj != 0 && voice != 0 && Load32(base, obj + kOffVoice) == voice &&
                       (packet == obj + kOffPackets || packet == obj + kOffPackets + kPacketBytes);
   if (!server) {
-    __imp__sub_82A7C790(ctx, base);
+    __imp__sub_82AA57B0(ctx, base);
     return;
   }
   g_submitting.store(true, std::memory_order_release);
-  __imp__sub_82A7C790(ctx, base);
+  __imp__sub_82AA57B0(ctx, base);
   g_submitting.store(false, std::memory_order_release);
   g_last_delivery_us.store(NowUs(), std::memory_order_relaxed);
   g_deliveries.fetch_add(1, std::memory_order_relaxed);

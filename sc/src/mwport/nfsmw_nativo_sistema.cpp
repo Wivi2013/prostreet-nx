@@ -105,7 +105,7 @@ std::string Resumen();
 
 #if REX_PLATFORM_SWITCH
  
-#include "../../third_party/rexglue-sdk/src/core/threading_switch.h"
+#include "core/threading_switch.h"
 extern "C" {
 #include <switch/kernel/svc.h>
 }
@@ -1669,7 +1669,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   void QuitarIntervaloDelSwap() {
 #if defined(NFSPS_MWPORT)
     static const bool activo = REXCVAR_GET(nfsps_nativo_swap_sin_vblank);
-    constexpr uint32_t kCallbackSwap = 0x8286'2148u;   
+    constexpr uint32_t kCallbackSwap = 0x828848A8u;   
     constexpr uint32_t kBitsScratch45 = (UINT32_C(1) << 4) | (UINT32_C(1) << 5);
     if (!activo || (registros_[rex::graphics::XE_GPU_REG_SCRATCH_UMSK] & kBitsScratch45) != kBitsScratch45) {
       return;

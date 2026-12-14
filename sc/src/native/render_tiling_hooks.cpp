@@ -48,19 +48,19 @@ REXCVAR_DEFINE_INT32(nfsps_shadow_update_every, 2, "GPU",
  
 extern std::atomic<uint32_t> rex_guest_vdswap_count;
 
-REX_EXTERN(__imp__sub_82271910);
-REX_EXTERN(__imp__sub_82276BB0);
-REX_EXTERN(__imp__sub_822846E0);
-REX_EXTERN(__imp__sub_8225CA98);
-REX_EXTERN(__imp__sub_82260588);
-REX_EXTERN(__imp__sub_8228B910);
-REX_EXTERN(__imp__sub_82284F70);
-REX_EXTERN(__imp__sub_82263AA0);
+REX_EXTERN(__imp__sub_82272138);
+REX_EXTERN(__imp__sub_822773D8);
+REX_EXTERN(__imp__sub_82284F08);
+REX_EXTERN(__imp__sub_8225D2C0);
+REX_EXTERN(__imp__sub_82260DB0);
+REX_EXTERN(__imp__sub_8228C138);
+REX_EXTERN(__imp__sub_82285798);
+REX_EXTERN(__imp__sub_822642C8);
 
 namespace {
-constexpr uint32_t kRenderer = 0x82BFD644;       
-constexpr uint32_t kDevice = 0x82BFD760;         
-constexpr uint32_t kDeviceFlagByte = 0x82BFD3EA;   
+constexpr uint32_t kRenderer = 0x82C320F8;       
+constexpr uint32_t kDevice = 0x82C32214;         
+constexpr uint32_t kDeviceFlagByte = 0x82C31E9E;   
 constexpr uint32_t kDeviceField = 11844;
 constexpr uint32_t kDeviceFieldMask = 0x3F800000;
 constexpr uint32_t kDeviceFieldMode2 = 0x05000000;
@@ -105,7 +105,7 @@ uint32_t ForceSingle(uint8_t* base, const char* where) {
 
 
 
-constexpr uint32_t kViews = 0x83045580, kViewBytes = 112, kViewId = 8, kViewActive = 12;
+constexpr uint32_t kViews = 0x8307A060, kViewBytes = 112, kViewId = 8, kViewActive = 12;
 constexpr uint32_t kFirstFace = 41, kFaces = 6;
  
 bool g_cube_layout_checked = false, g_cube_layout_ok = false, g_cube_modified = false;
@@ -170,7 +170,7 @@ void LimitCubeFaces(uint8_t* base) {
 }   
 
  
-REX_EXTERN(sub_82271910) {
+REX_EXTERN(sub_82272138) {
   const uint32_t obj = ctx.r3.u32;
   if (Enabled() && obj) {
     auto row = [&](uint32_t m) {
@@ -196,30 +196,30 @@ REX_EXTERN(sub_82271910) {
                   single[0], single[1], single[2], single[3]);
     }
   }
-  __imp__sub_82271910(ctx, base);
+  __imp__sub_82272138(ctx, base);
 }
 
  
-REX_EXTERN(sub_82276BB0) {
+REX_EXTERN(sub_822773D8) {
   const uint32_t desc = ctx.r5.u32;
   static std::atomic<uint32_t> logs{0};
   if (desc && logs.fetch_add(1, std::memory_order_relaxed) < 48)
     REXLOG_INFO("[tiling] set registered: {}x{} MSAA {} tiling {} tiles {}", Read32(base, desc + 8),
                 Read32(base, desc + 12), Read32(base, desc + 36), base[desc + 41], Read32(base, desc + 204));
-  __imp__sub_82276BB0(ctx, base);
+  __imp__sub_822773D8(ctx, base);
 }
 
  
-REX_EXTERN(sub_822846E0) {
-  __imp__sub_822846E0(ctx, base);
+REX_EXTERN(sub_82284F08) {
+  __imp__sub_82284F08(ctx, base);
   if (!ForceSingle(base, "video mode")) g_requested.store(0, std::memory_order_relaxed);
 }
 
  
 
 
-REX_EXTERN(sub_8225CA98) {
-  __imp__sub_8225CA98(ctx, base);
+REX_EXTERN(sub_8225D2C0) {
+  __imp__sub_8225D2C0(ctx, base);
   if (!ForceSingle(base, "mode switch")) {
     g_requested.store(0, std::memory_order_relaxed);   
     return;
@@ -235,9 +235,9 @@ REX_EXTERN(sub_8225CA98) {
 }
 
  
-REX_EXTERN(sub_82260588) {
+REX_EXTERN(sub_82260DB0) {
   ForceSingle(base, "scene bind");
-  __imp__sub_82260588(ctx, base);
+  __imp__sub_82260DB0(ctx, base);
 }
 
  
@@ -248,7 +248,7 @@ REX_EXTERN(sub_82260588) {
 
 
 std::atomic<uint64_t> g_shadow_calls{0}, g_shadow_skips{0};
-REX_EXTERN(sub_82263AA0) {
+REX_EXTERN(sub_822642C8) {
   const int32_t every = std::clamp(REXCVAR_GET(nfsps_shadow_update_every), 1, 4);
   const uint64_t call = g_shadow_calls.fetch_add(1, std::memory_order_relaxed);
   if (every > 1 && ctx.r4.u8 == 0 && call % uint64_t(every) != 0) {
@@ -257,23 +257,23 @@ REX_EXTERN(sub_82263AA0) {
       REXLOG_INFO("[shadow] pass skipped: {} of {} calls (update every {})", skips, call + 1, every);
     return;
   }
-  __imp__sub_82263AA0(ctx, base);
+  __imp__sub_822642C8(ctx, base);
 }
 
  
 
-REX_EXTERN(sub_82284F70) {
-  __imp__sub_82284F70(ctx, base);
+REX_EXTERN(sub_82285798) {
+  __imp__sub_82285798(ctx, base);
   LimitCubeFaces(base);
 }
 
  
 
-REX_EXTERN(sub_8228B910) {
+REX_EXTERN(sub_8228C138) {
   const uint32_t requested = g_requested.load(std::memory_order_relaxed);
   const uint32_t obj = Read32(base, kRenderer);
   const bool swap = Forcing() && requested && obj && Read32(base, obj) == kSingle;
   if (swap) Write32(base, obj, requested);
-  __imp__sub_8228B910(ctx, base);
+  __imp__sub_8228C138(ctx, base);
   if (swap) Write32(base, obj, kSingle);
 }

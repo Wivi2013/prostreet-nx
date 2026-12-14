@@ -48,10 +48,15 @@ bool BuilderContext::localizeNonVolatiles() const {
   return config().nonVolatileRegistersAsLocalVariables && !fn.sharesRegisters();
 }
 
+ 
+
+
+bool BuilderContext::localizeNonArguments() const {
+  return config().nonArgumentRegistersAsLocalVariables && !fn.sharesRegisters();
+}
+
 std::string BuilderContext::r(size_t index) {
-  const auto& cfg = config();
-  if ((cfg.nonArgumentRegistersAsLocalVariables &&
-       (index == 0 || index == 2 || index == 11 || index == 12)) ||
+  if ((localizeNonArguments() && (index == 0 || index == 2 || index == 11)) ||
       (localizeNonVolatiles() && index >= 14)) {
     locals.r[index] = true;
     return fmt::format("r{}", index);
@@ -60,8 +65,7 @@ std::string BuilderContext::r(size_t index) {
 }
 
 std::string BuilderContext::f(size_t index) {
-  const auto& cfg = config();
-  if ((cfg.nonArgumentRegistersAsLocalVariables && index == 0) ||
+  if ((localizeNonArguments() && index == 0) ||
       (localizeNonVolatiles() && index >= 14)) {
     locals.f[index] = true;
     return fmt::format("f{}", index);
@@ -70,8 +74,7 @@ std::string BuilderContext::f(size_t index) {
 }
 
 std::string BuilderContext::v(size_t index) {
-  const auto& cfg = config();
-  if ((cfg.nonArgumentRegistersAsLocalVariables && (index >= 32 && index <= 63)) ||
+  if ((localizeNonArguments() && (index >= 32 && index <= 63)) ||
       (localizeNonVolatiles() && ((index >= 14 && index <= 31) || (index >= 64 && index <= 127)))) {
     locals.v[index] = true;
     return fmt::format("v{}", index);
@@ -279,7 +282,14 @@ bool BuilderContext::localizesAnything() const {
     return false;
   const auto& cfg = config();
   return cfg.nonVolatileRegistersAsLocalVariables || cfg.crRegistersAsLocalVariables ||
-         cfg.ctrAsLocalVariable || cfg.xerAsLocalVariable;
+         cfg.ctrAsLocalVariable || cfg.xerAsLocalVariable || cfg.nonArgumentRegistersAsLocalVariables;
+}
+
+ 
+
+void BuilderContext::emit_non_argument_handover() {
+  if (localizeNonArguments())
+    println("\tctx.r11 = {};", r(11));
 }
 
 void BuilderContext::emit_call_sharing_registers(const std::string& call, bool copyBack,
@@ -295,6 +305,16 @@ void BuilderContext::emit_call_sharing_registers(const std::string& call, bool c
   for (size_t i = 14; i < 32; ++i)
     if (locals.r[i])
       regs.push_back(r(i));
+   
+
+  if (localizeNonArguments()) {
+    for (size_t i : {size_t(0), size_t(2)})
+      if (locals.r[i])
+        regs.push_back(r(i));
+    regs.push_back(r(11));
+    if (locals.f[0])
+      regs.push_back(f(0));
+  }
   for (size_t i = 14; i < 32; ++i)
     if (locals.f[i])
       regs.push_back(f(i));

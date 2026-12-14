@@ -186,7 +186,7 @@ uint32_t XexModule::GetProcAddress(const std::string_view name) const {
   return 0;
 }
 
-int XexModule::ApplyPatch(XexModule* module) {
+int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
   if (!is_patch()) {
      
     return 1;
@@ -204,6 +204,10 @@ int XexModule::ApplyPatch(XexModule* module) {
   s.finalize(digest);
 
   if (memcmp(digest, patch_header->digest_source, 0x14) != 0) {
+    if (require_matching_source) {
+      REXLOG_ERROR("XEX patch source signature does not match the installed base XEX");
+      return 1;
+    }
     REXLOG_WARN(
         "XEX patch signature hash doesn't match base XEX signature hash, patch "
         "will likely fail!");

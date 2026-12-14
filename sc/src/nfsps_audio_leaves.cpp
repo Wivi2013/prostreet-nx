@@ -70,43 +70,43 @@ REXCVAR_DEFINE_INT32(nfsps_audio_core_priority, 0x2D, "Audio",
                      "guest priority 0x3B");
 
 REXCVAR_DEFINE_INT32(nfsps_audio_resampler_native, 3, "Audio",
-                     "Sound engine linear resampler sub_827E7A40: 0 = recompiled, 1 = native (bit-identical), "
+                     "Sound engine linear resampler sub_8280A1A0: 0 = recompiled, 1 = native (bit-identical), "
                      "2 = validate every call, 3 = guarded (validate the first calls and 1 in 1024, else native)");
 REXCVAR_DEFINE_INT32(nfsps_audio_filter_native, 3, "Audio",
-                     "Sound engine IIR filter sub_827FAC88: 0 = recompiled, 1 = native (bit-identical), "
+                     "Sound engine IIR filter sub_8281D3E8: 0 = recompiled, 1 = native (bit-identical), "
                      "2 = validate every call, 3 = guarded (validate the first calls and 1 in 1024, else native)");
 REXCVAR_DEFINE_INT32(nfsps_audio_gain_native, 3, "Audio",
-                     "Sound engine gain sub_827F51B8 (dst = src * g): 0 = recompiled, 1 = native (bit-identical), "
+                     "Sound engine gain sub_82817918 (dst = src * g): 0 = recompiled, 1 = native (bit-identical), "
                      "2 = validate every call, 3 = guarded (validate the first calls and 1 in 1024, else native)");
 REXCVAR_DEFINE_INT32(nfsps_audio_mix_native, 3, "Audio",
-                     "Sound engine gain-scaled mix sub_827FB878 (dst += src * g): 0 = recompiled, 1 = native "
+                     "Sound engine gain-scaled mix sub_8281DFD8 (dst += src * g): 0 = recompiled, 1 = native "
                      "(bit-identical), 2 = validate every call, 3 = guarded (validate the first calls and 1 in "
                      "1024, else native)");
 REXCVAR_DEFINE_INT32(nfsps_audio_iirbank_native, 3, "Audio",
-                     "Sound engine per-channel IIR bank sub_827F2080: 0 = recompiled, 1 = native (bit-identical), "
+                     "Sound engine per-channel IIR bank sub_828147E0: 0 = recompiled, 1 = native (bit-identical), "
                      "2 = validate every call, 3 = guarded (validate the first calls and 1 in 1024, else native)");
 REXCVAR_DEFINE_INT32(nfsps_audio_section_native, 3, "Audio",
-                     "Sound engine filter section sub_827F2888: 0 = recompiled, 1 = native (bit-identical), "
+                     "Sound engine filter section sub_82814FE8: 0 = recompiled, 1 = native (bit-identical), "
                      "2 = validate every call, 3 = guarded (validate the first calls and 1 in 1024, else native)");
 REXCVAR_DEFINE_INT32(nfsps_audio_adpcm_native, 3, "Audio",
-                     "Sound engine EA-XA ADPCM block decoder sub_82816538: 0 = recompiled, 1 = native "
+                     "Sound engine EA-XA ADPCM block decoder sub_82838C98: 0 = recompiled, 1 = native "
                      "(bit-identical), 2 = validate every call, 3 = guarded (validate the first calls and 1 in "
                      "1024, else native)");
 
 REXCVAR_DEFINE_INT32(nfsps_audio_ramp_native, 3, "Audio",
-                     "Sound engine gain ramp sub_827F53B8 (256 samples, 64 ramped then 192 flat): 0 = recompiled, "
+                     "Sound engine gain ramp sub_82817B18 (256 samples, 64 ramped then 192 flat): 0 = recompiled, "
                      "1 = native (bit-identical), 2 = validate every call, 3 = guarded (validate the first calls and "
                      "1 in 1024, else native)");
 REXCVAR_DEFINE_INT32(nfsps_audio_fetch_native, 3, "Audio",
-                     "Sound engine ADPCM stream fetch + linear resample sub_82816C28: 0 = recompiled, 1 = native "
+                     "Sound engine ADPCM stream fetch + linear resample sub_82839388: 0 = recompiled, 1 = native "
                      "(bit-identical), 2 = validate every call, 3 = guarded (validate the first calls and 1 in "
                      "1024, else native)");
 REXCVAR_DEFINE_INT32(nfsps_audio_lanestep_native, 3, "Audio",
-                     "Sound engine per-lane filter step sub_827F1A38 (NEON, 4 samples at a time): 0 = recompiled, "
+                     "Sound engine per-lane filter step sub_82814198 (NEON, 4 samples at a time): 0 = recompiled, "
                      "1 = native (bit-identical), 2 = validate every call, 3 = guarded (validate the first calls and "
                      "1 in 1024, else native)");
 REXCVAR_DEFINE_BOOL(nfsps_memcpy_native, true, "Audio",
-                    "Game memcpy sub_82A641D8 (90 call sites, every thread) as a host memcpy for non-overlapping "
+                    "Game memcpy sub_82A86998 (90 call sites, every thread) as a host memcpy for non-overlapping "
                     "ranges; false = recompiled");
 
 REXCVAR_DEFINE_BOOL(nfsps_audio_float, true, "Audio",
@@ -114,18 +114,18 @@ REXCVAR_DEFINE_BOOL(nfsps_audio_float, true, "Audio",
                     "bit of a fused multiply-add can differ from the recompiled code, the guard accepts -102 dB). "
                     "false = the bit-identical double versions");
 
-REX_EXTERN(__imp__sub_827E7A40);
-REX_EXTERN(__imp__sub_827FAC88);
-REX_EXTERN(__imp__sub_827F51B8);
-REX_EXTERN(__imp__sub_827FB878);
-REX_EXTERN(__imp__sub_827F2080);
-REX_EXTERN(__imp__sub_827F2888);
-REX_EXTERN(__imp__sub_82816538);
-REX_EXTERN(__imp__sub_827F53B8);
-REX_EXTERN(__imp__sub_82816C28);
-REX_EXTERN(__imp__sub_82A641D8);
-REX_EXTERN(__imp__sub_827F1A38);
-REX_EXTERN(sub_82816538);   
+REX_EXTERN(__imp__sub_8280A1A0);
+REX_EXTERN(__imp__sub_8281D3E8);
+REX_EXTERN(__imp__sub_82817918);
+REX_EXTERN(__imp__sub_8281DFD8);
+REX_EXTERN(__imp__sub_828147E0);
+REX_EXTERN(__imp__sub_82814FE8);
+REX_EXTERN(__imp__sub_82838C98);
+REX_EXTERN(__imp__sub_82817B18);
+REX_EXTERN(__imp__sub_82839388);
+REX_EXTERN(__imp__sub_82A86998);
+REX_EXTERN(__imp__sub_82814198);
+REX_EXTERN(sub_82838C98);   
 
 namespace {
 
@@ -221,17 +221,17 @@ struct Leaf {
   std::atomic<bool> disabled{false}, difference_logged{false};
   std::atomic<int64_t> last_report_ms{0};
 };
-Leaf g_resampler{"sub_827E7A40 resampler", "nfsps_audio_resampler_native"};
-Leaf g_filter{"sub_827FAC88 filter", "nfsps_audio_filter_native"};
-Leaf g_gain{"sub_827F51B8 gain", "nfsps_audio_gain_native"};
-Leaf g_mix{"sub_827FB878 mix", "nfsps_audio_mix_native"};
-Leaf g_iirbank{"sub_827F2080 IIR bank", "nfsps_audio_iirbank_native"};
-Leaf g_section{"sub_827F2888 filter section", "nfsps_audio_section_native"};
-Leaf g_adpcm{"sub_82816538 ADPCM block", "nfsps_audio_adpcm_native"};
-Leaf g_ramp{"sub_827F53B8 gain ramp", "nfsps_audio_ramp_native"};
-Leaf g_fetch{"sub_82816C28 ADPCM fetch + resample", "nfsps_audio_fetch_native"};
-Leaf g_copy{"sub_82A641D8 memcpy", "nfsps_memcpy_native"};
-Leaf g_lanestep{"sub_827F1A38 per-lane filter step", "nfsps_audio_lanestep_native"};
+Leaf g_resampler{"sub_8280A1A0 resampler", "nfsps_audio_resampler_native"};
+Leaf g_filter{"sub_8281D3E8 filter", "nfsps_audio_filter_native"};
+Leaf g_gain{"sub_82817918 gain", "nfsps_audio_gain_native"};
+Leaf g_mix{"sub_8281DFD8 mix", "nfsps_audio_mix_native"};
+Leaf g_iirbank{"sub_828147E0 IIR bank", "nfsps_audio_iirbank_native"};
+Leaf g_section{"sub_82814FE8 filter section", "nfsps_audio_section_native"};
+Leaf g_adpcm{"sub_82838C98 ADPCM block", "nfsps_audio_adpcm_native"};
+Leaf g_ramp{"sub_82817B18 gain ramp", "nfsps_audio_ramp_native"};
+Leaf g_fetch{"sub_82839388 ADPCM fetch + resample", "nfsps_audio_fetch_native"};
+Leaf g_copy{"sub_82A86998 memcpy", "nfsps_memcpy_native"};
+Leaf g_lanestep{"sub_82814198 per-lane filter step", "nfsps_audio_lanestep_native"};
 
  
 
@@ -426,7 +426,7 @@ void Run(Leaf& leaf, int32_t mode, bool supported, PPCContext& ctx, uint8_t* bas
 
 
 
-constexpr uint32_t kResamplerConstant = 0x820EFD5C;   
+constexpr uint32_t kResamplerConstant = 0x820F09AC;   
 constexpr uint32_t kMaxSamples = 1u << 20;
 
  
@@ -471,7 +471,7 @@ void ResamplerNative(PPCContext& ctx, uint8_t* base) {
 
 
 
-constexpr uint32_t kFilterConstant = 0x820EFD48;
+constexpr uint32_t kFilterConstant = 0x820F0998;
 
 void FilterNative(PPCContext& ctx, uint8_t* base) {
   const uint32_t state = ctx.r3.u32;
@@ -930,9 +930,9 @@ void SectionNative(PPCContext& ctx, uint8_t* base) {
 
 
 
-constexpr uint32_t kAdpcmTableA = 0x82AFD788;    
-constexpr uint32_t kAdpcmTableB = 0x82AFD798;    
-constexpr uint32_t kAdpcmSamples = 0x82AFD7A8;   
+constexpr uint32_t kAdpcmTableA = 0x82B2D910;    
+constexpr uint32_t kAdpcmTableB = 0x82B2D920;    
+constexpr uint32_t kAdpcmSamples = 0x82B2D930;   
 
 void AdpcmNative(PPCContext& ctx, uint8_t* base) {
   const uint32_t state = ctx.r3.u32;
@@ -1157,12 +1157,12 @@ void AdpcmFloatNative(PPCContext& ctx, uint8_t* base) {
 
 
 
-constexpr uint32_t kRampA = 0x82035AF4;         
-constexpr uint32_t kRampB = 0x820712EC;         
-constexpr uint32_t kRampC = 0x8206E520;         
-constexpr uint32_t kRampD = 0x8206E020;         
-constexpr uint32_t kRampVectors = 0x820D9F50;   
-constexpr uint32_t kRampResult = 0x820D9F60;    
+constexpr uint32_t kRampA = 0x82035B74;         
+constexpr uint32_t kRampB = 0x820713D4;         
+constexpr uint32_t kRampC = 0x8206E600;         
+constexpr uint32_t kRampD = 0x8206E0F0;         
+constexpr uint32_t kRampVectors = 0x820DABA0;   
+constexpr uint32_t kRampResult = 0x820DABB0;    
 
 bool RampShape(PPCContext& ctx) {
   const uint32_t dst = ctx.r3.u32, src = ctx.r4.u32, stack = ctx.r1.u32 - 128;
@@ -1239,9 +1239,9 @@ void RampNative(PPCContext& ctx, uint8_t* base) {
 
 
 
-constexpr uint32_t kFetchScale = 0x820EFCB0;     
-constexpr uint32_t kFetchStepK = 0x8206FB8C;     
-constexpr uint32_t kFetchInitial = 0x8206E804;   
+constexpr uint32_t kFetchScale = 0x820F0900;     
+constexpr uint32_t kFetchStepK = 0x8206FC6C;     
+constexpr uint32_t kFetchInitial = 0x8206E8E4;   
 
 bool FetchShape(PPCContext& ctx, uint8_t* base) {
   const uint32_t obj = ctx.r3.u32, pos = ctx.r4.u32;
@@ -1264,7 +1264,7 @@ void FetchNative(PPCContext& ctx, uint8_t* base) {
     ctx.r5.u64 = a5;
     ctx.r6.u64 = a6;
     ctx.r1.u64 = uint32_t(sp - 176);
-    sub_82816538(ctx, base);
+    sub_82838C98(ctx, base);
     ctx.r1.u64 = sp;
   };
   if ((int32_t(pos) >> 5) != int32_t(Load32(base, obj + 208))) decode(int32_t(pos) >> 5);
@@ -1419,7 +1419,7 @@ void LaneStepNative(PPCContext& ctx, uint8_t* base) {
 
 }   
 
-REX_EXTERN(sub_827E7A40) {
+REX_EXTERN(sub_8280A1A0) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_resampler_native);
   const uint32_t n = ctx.r4.u32;
   const uint32_t destination = ctx.r6.u32;
@@ -1444,10 +1444,10 @@ REX_EXTERN(sub_827E7A40) {
   const Range writes[] = {{destination, n * 4, true}, {pos_address, 4}, {frac_address, 4}};
   const bool single = REXCVAR_GET(nfsps_audio_float);
   Run(g_resampler, mode, supported, ctx, base, writes, 3, single ? ResamplerFloatNative : ResamplerNative,
-      [](PPCContext& c, uint8_t* b) { __imp__sub_827E7A40(c, b); }, single);
+      [](PPCContext& c, uint8_t* b) { __imp__sub_8280A1A0(c, b); }, single);
 }
 
-REX_EXTERN(sub_827FAC88) {
+REX_EXTERN(sub_8281D3E8) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_filter_native);
   const uint32_t in = ctx.r5.u32;
   const uint32_t out = ctx.r4.u32;
@@ -1456,33 +1456,33 @@ REX_EXTERN(sub_827FAC88) {
   const Range writes[] = {{out, 1024, true}, {state, 16, true}};
   const bool single = REXCVAR_GET(nfsps_audio_float);
   Run(g_filter, mode, supported, ctx, base, writes, 2, single ? FilterFloatNative : FilterNative,
-      [](PPCContext& c, uint8_t* b) { __imp__sub_827FAC88(c, b); }, single);
+      [](PPCContext& c, uint8_t* b) { __imp__sub_8281D3E8(c, b); }, single);
 }
 
-REX_EXTERN(sub_827F51B8) {
+REX_EXTERN(sub_82817918) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_gain_native);
   const bool supported = GainShape(ctx);
   const Range writes[] = {{ctx.r3.u32, supported ? ctx.r6.u32 * 4 : 0}};
   Run(g_gain, mode, supported, ctx, base, writes, 1, GainNative,
-      [](PPCContext& c, uint8_t* b) { __imp__sub_827F51B8(c, b); });
+      [](PPCContext& c, uint8_t* b) { __imp__sub_82817918(c, b); });
 }
 
-REX_EXTERN(sub_827FB878) {
+REX_EXTERN(sub_8281DFD8) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_mix_native);
   const bool supported = GainShape(ctx);
   const Range writes[] = {{ctx.r3.u32, supported ? ctx.r6.u32 * 4 : 0}};
   Run(g_mix, mode, supported, ctx, base, writes, 1, MixNative,
-      [](PPCContext& c, uint8_t* b) { __imp__sub_827FB878(c, b); });
+      [](PPCContext& c, uint8_t* b) { __imp__sub_8281DFD8(c, b); });
 }
 
-REX_EXTERN(sub_827F2080) {
+REX_EXTERN(sub_828147E0) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_iirbank_native);
   thread_local std::vector<Range> writes;
   const bool supported = mode >= 1 && mode <= 3 && IirBankShape(ctx, base, writes);
   const bool single = supported && REXCVAR_GET(nfsps_audio_float);
   if (!single) {
     Run(g_iirbank, mode, supported, ctx, base, writes.data(), supported ? writes.size() : 0, IirBankNative,
-        [](PPCContext& c, uint8_t* b) { __imp__sub_827F2080(c, b); });
+        [](PPCContext& c, uint8_t* b) { __imp__sub_828147E0(c, b); });
     return;
   }
   const bool lanes = IirBankLanesOk(ctx, base, writes);
@@ -1491,15 +1491,15 @@ REX_EXTERN(sub_827F2080) {
   if (lanes) {
     Run(g_iirbank, mode, supported, ctx, base, writes.data(), writes.size(),
         [](PPCContext& c, uint8_t* b) { IirBankFloatNative(c, b, true); },
-        [](PPCContext& c, uint8_t* b) { __imp__sub_827F2080(c, b); }, true);
+        [](PPCContext& c, uint8_t* b) { __imp__sub_828147E0(c, b); }, true);
   } else {
     Run(g_iirbank, mode, supported, ctx, base, writes.data(), writes.size(),
         [](PPCContext& c, uint8_t* b) { IirBankFloatNative(c, b, false); },
-        [](PPCContext& c, uint8_t* b) { __imp__sub_827F2080(c, b); }, true);
+        [](PPCContext& c, uint8_t* b) { __imp__sub_828147E0(c, b); }, true);
   }
 }
 
-REX_EXTERN(sub_827F2888) {
+REX_EXTERN(sub_82814FE8) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_section_native);
   const int32_t n = ctx.r3.s32;
   bool supported = false;
@@ -1516,27 +1516,27 @@ REX_EXTERN(sub_827F2888) {
   }
   const bool single = REXCVAR_GET(nfsps_audio_float);
   Run(g_section, mode, supported, ctx, base, writes, 2, single ? SectionFloatNative : SectionNative,
-      [](PPCContext& c, uint8_t* b) { __imp__sub_827F2888(c, b); }, single);
+      [](PPCContext& c, uint8_t* b) { __imp__sub_82814FE8(c, b); }, single);
 }
 
-REX_EXTERN(sub_82816538) {
+REX_EXTERN(sub_82838C98) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_adpcm_native);
   const bool supported = ctx.r3.u32 <= 0xFFFFFE00u;
   const Range writes[] = {{ctx.r3.u32 + 208, 4}, {ctx.r3.u32 + 212, 128, true}};
   const bool single = REXCVAR_GET(nfsps_audio_float);
   Run(g_adpcm, mode, supported, ctx, base, writes, 2, single ? AdpcmFloatNative : AdpcmNative,
-      [](PPCContext& c, uint8_t* b) { __imp__sub_82816538(c, b); }, single);
+      [](PPCContext& c, uint8_t* b) { __imp__sub_82838C98(c, b); }, single);
 }
 
-REX_EXTERN(sub_827F53B8) {
+REX_EXTERN(sub_82817B18) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_ramp_native);
   const bool supported = mode >= 1 && mode <= 3 && RampShape(ctx);
   const Range writes[] = {{ctx.r3.u32, supported ? 1024u : 0u}, {ctx.r1.u32 - 128, supported ? 32u : 0u}};
   Run(g_ramp, mode, supported, ctx, base, writes, 2, RampNative,
-      [](PPCContext& c, uint8_t* b) { __imp__sub_827F53B8(c, b); });
+      [](PPCContext& c, uint8_t* b) { __imp__sub_82817B18(c, b); });
 }
 
-REX_EXTERN(sub_82816C28) {
+REX_EXTERN(sub_82839388) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_fetch_native);
   const bool supported = mode >= 1 && mode <= 3 && FetchShape(ctx, base);
   Range writes[5] = {};
@@ -1550,14 +1550,14 @@ REX_EXTERN(sub_82816C28) {
     writes[4] = {ctx.r8.u32, n != m ? (n + 1) * 4 : 0u};
   }
   Run(g_fetch, mode, supported, ctx, base, writes, 5, FetchNative,
-      [](PPCContext& c, uint8_t* b) { __imp__sub_82816C28(c, b); });
+      [](PPCContext& c, uint8_t* b) { __imp__sub_82839388(c, b); });
 }
 
-REX_EXTERN(sub_827F1A38) {
+REX_EXTERN(sub_82814198) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_lanestep_native);
    
   if (mode < 1 || mode > 3 || ctx.r7.u32 > 0xFFFFFFE8u || Load32(base, ctx.r7.u32 + 8) != 0) {
-    __imp__sub_827F1A38(ctx, base);
+    __imp__sub_82814198(ctx, base);
     return;
   }
   const bool supported = LaneStepShape(ctx, base);
@@ -1569,7 +1569,7 @@ REX_EXTERN(sub_827F1A38) {
     writes[2] = {l.c, l.n * 4};
   }
   Run(g_lanestep, mode, supported, ctx, base, writes, 3, LaneStepNative,
-      [](PPCContext& c, uint8_t* b) { __imp__sub_827F1A38(c, b); });
+      [](PPCContext& c, uint8_t* b) { __imp__sub_82814198(c, b); });
 }
 
  
@@ -1577,9 +1577,9 @@ REX_EXTERN(sub_827F1A38) {
 
 
 
-constexpr uint32_t kCopyStep = 0x82AF9510;
+constexpr uint32_t kCopyStep = 0x82B29610;
 
-REX_EXTERN(sub_82A641D8) {
+REX_EXTERN(sub_82A86998) {
   const uint32_t dst = ctx.r3.u32, src = ctx.r4.u32, n = ctx.r5.u32;
   const bool native = REXCVAR_GET(nfsps_memcpy_native);
   if (native) {
@@ -1592,5 +1592,5 @@ REX_EXTERN(sub_82A641D8) {
     }
     Bump(g_copy.fallbacks);
   }
-  __imp__sub_82A641D8(ctx, base);
+  __imp__sub_82A86998(ctx, base);
 }

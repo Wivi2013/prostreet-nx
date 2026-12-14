@@ -19,8 +19,8 @@
 REXCVAR_DEFINE_STRING(nfsps_vp6_capture_dir, "", "Diagnostics",
                      "Capture at most three original 1280x720 VP6 YUV frames");
 
-REX_EXTERN(__imp__sub_8283ACB0);
-REX_EXTERN(__imp__sub_8283AC10);
+REX_EXTERN(__imp__sub_8285D410);
+REX_EXTERN(__imp__sub_8285D370);
 
  
 extern std::atomic<uint32_t> rex_guest_movie_frames;
@@ -115,7 +115,7 @@ void Capture(uint8_t* base, uint32_t decoder, uint32_t descriptor,
 }
 }   
 
-REX_EXTERN(sub_8283ACB0) {
+REX_EXTERN(sub_8285D410) {
   const auto directory = REXCVAR_GET(nfsps_vp6_capture_dir);
   if (!directory.empty()) {
     std::lock_guard lock(capture_mutex);
@@ -128,13 +128,13 @@ REX_EXTERN(sub_8283ACB0) {
   }
    
   if (nfsps_vp6::Decode(ctx, base)) return;
-  __imp__sub_8283ACB0(ctx, base);
+  __imp__sub_8285D410(ctx, base);
 }
 
-REX_EXTERN(sub_8283AC10) {
+REX_EXTERN(sub_8285D370) {
   const auto decoder = ctx.r3.u32;
   const auto descriptor = ctx.r4.u32;
-  __imp__sub_8283AC10(ctx, base);
+  __imp__sub_8285D370(ctx, base);
   rex_guest_movie_frames.fetch_add(1, std::memory_order_relaxed);
   const auto directory = REXCVAR_GET(nfsps_vp6_capture_dir);
   if (!directory.empty()) Capture(base, decoder, descriptor, directory);

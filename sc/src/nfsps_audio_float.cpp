@@ -63,12 +63,12 @@ inline void Store32(uint8_t* base, uint32_t address, uint32_t v) {
 inline float LoadF(uint8_t* base, uint32_t address) { return std::bit_cast<float>(Load32(base, address)); }
 inline void StoreF(uint8_t* base, uint32_t address, float v) { Store32(base, address, std::bit_cast<uint32_t>(v)); }
 
-constexpr uint32_t kFilterConstant = 0x820EFD48;
-constexpr uint32_t kResamplerConstant = 0x820EFD5C;
+constexpr uint32_t kFilterConstant = 0x820F0998;
+constexpr uint32_t kResamplerConstant = 0x820F09AC;
 constexpr uint32_t kIirBankSamples = 256;
-constexpr uint32_t kAdpcmTableA = 0x82AFD788;
-constexpr uint32_t kAdpcmTableB = 0x82AFD798;
-constexpr uint32_t kAdpcmSamples = 0x82AFD7A8;
+constexpr uint32_t kAdpcmTableA = 0x82B2D910;
+constexpr uint32_t kAdpcmTableB = 0x82B2D920;
+constexpr uint32_t kAdpcmSamples = 0x82B2D930;
 
  
 #if NFSPS_AUDIO_FLOAT_NEON

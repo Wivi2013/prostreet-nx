@@ -113,6 +113,8 @@ X_STATUS Runtime::Setup(RuntimeConfig config) {
   thread::EnableAffinityConfiguration();
 
   tool_mode_ = config.tool_mode;
+  required_executable_patch_ = std::move(config.required_executable_patch);
+  expected_executable_version_ = config.expected_executable_version;
 
    
   memory_ = std::make_unique<memory::Memory>();
@@ -324,7 +326,12 @@ bool Runtime::SetupVfs() {
 
    
   if (!update_data_root_.empty()) {
-    auto abs_update_root = std::filesystem::absolute(update_data_root_);
+    auto abs_update_root = update_data_root_;
+#if REX_PLATFORM_SWITCH
+    const bool device_path = abs_update_root.native().find(":/") != std::string::npos;
+    if (!device_path)
+#endif
+      abs_update_root = std::filesystem::absolute(abs_update_root);
     if (std::filesystem::exists(abs_update_root)) {
       auto update_mount = "\\Device\\Harddisk0\\PartitionUpdate";
       auto update_device =
@@ -361,12 +368,21 @@ X_STATUS Runtime::LoadXexImage(const std::string_view module_path) {
   REXSYS_DEBUG("Loading XEX image: {}", std::string(module_path));
 
   auto module = system::object_ref<system::UserModule>(new system::UserModule(kernel_state_.get()));
-  X_STATUS status = module->LoadFromFile(module_path);
+  X_STATUS status = module->LoadFromFile(module_path, required_executable_patch_);
   if (XFAILED(status)) {
     REXSYS_ERROR("Runtime::LoadXexImage: Failed to load module, status {:08X}", status);
     return status;
   }
 
+  if (expected_executable_version_ != 0) {
+    const auto* xex = module->is_xex() ? module->xex_module() : nullptr;
+    const auto* execution_info = xex ? xex->opt_execution_info() : nullptr;
+    if (!execution_info || execution_info->version_value != expected_executable_version_) {
+      REXSYS_ERROR("Loaded XEX does not match the recompiled executable version {:#010x}",
+                   expected_executable_version_);
+      return X_STATUS_UNSUCCESSFUL;
+    }
+  }
   kernel_state_->SetExecutableModule(module);
   REXSYS_DEBUG("  XEX image loaded successfully");
   return X_STATUS_SUCCESS;

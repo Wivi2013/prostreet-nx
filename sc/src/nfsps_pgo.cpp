@@ -19,6 +19,13 @@
 #include <string>
 #include <sys/stat.h>
 
+ 
+#if defined(NFSPS_EMBED_TU2)
+#define NFSPS_PGO_SD_DIR "sdmc:/switch/NFSPS/pgo-tu2"
+#else
+#define NFSPS_PGO_SD_DIR "sdmc:/switch/NFSPS/pgo"
+#endif
+
 extern "C" {
 FILE* __real_fopen(const char* path, const char* mode);
 void __gcov_dump(void);
@@ -31,7 +38,7 @@ FILE* __wrap_fopen(const char* path, const char* mode) {
     while (*rest == '\\' || *rest == '/') {
       ++rest;
     }
-    std::string redirected = "sdmc:/switch/NFSPS/pgo/";
+    std::string redirected = NFSPS_PGO_SD_DIR "/";
     for (; *rest; ++rest) {
       redirected += (*rest == '\\') ? '/' : *rest;
     }
@@ -44,15 +51,28 @@ FILE* __wrap_fopen(const char* path, const char* mode) {
 namespace {
 Thread g_pgo_thread;
 
+void MakePgoDir() {
+   
+  mkdir("sdmc:/switch", 0777);
+  mkdir("sdmc:/switch/NFSPS", 0777);
+  mkdir(NFSPS_PGO_SD_DIR, 0777);
+}
+
 void PgoThread(void*) {
+   
+  MakePgoDir();
+  if (FILE* f = __real_fopen(NFSPS_PGO_SD_DIR "/dumps.txt", "a")) {
+    std::fprintf(f, "start\n");
+    std::fclose(f);
+  }
   for (int dump = 1;; ++dump) {
     svcSleepThread(180LL * 1000 * 1000 * 1000);
-    mkdir("sdmc:/switch/NFSPS/pgo", 0777);
+    MakePgoDir();
     const u64 start = armGetSystemTick();
     __gcov_dump();
     __gcov_reset();
     const double ms = double(armTicksToNs(armGetSystemTick() - start)) / 1e6;
-    if (FILE* f = __real_fopen("sdmc:/switch/NFSPS/pgo/dumps.txt", "a")) {
+    if (FILE* f = __real_fopen(NFSPS_PGO_SD_DIR "/dumps.txt", "a")) {
       std::fprintf(f, "dump %d: %.0f ms\n", dump, ms);
       std::fclose(f);
     }

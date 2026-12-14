@@ -11,7 +11,9 @@
 
 #pragma once
 
+#include <filesystem>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -120,7 +122,15 @@ class ContentPackage {
  public:
   ContentPackage(KernelState* kernel_state, const std::string_view root_name,
                  const XCONTENT_AGGREGATE_DATA& data, const std::filesystem::path& package_path);
+   
+
+  ContentPackage(KernelState* kernel_state, const std::string_view root_name,
+                 const XCONTENT_AGGREGATE_DATA& data, const std::filesystem::path& stfs_file,
+                 uint32_t license);
   ~ContentPackage();
+
+  bool mounted() const { return mounted_; }
+  bool is_stfs_file() const { return stfs_file_; }
 
   void LoadPackageLicenseMask(const std::filesystem::path header_path);
 
@@ -137,6 +147,8 @@ class ContentPackage {
   std::filesystem::path package_path_;
   XCONTENT_AGGREGATE_DATA content_data_;
   uint32_t license_ = 0;
+  bool mounted_ = true;
+  bool stfs_file_ = false;
 };
 
 class ContentManager {
@@ -182,7 +194,21 @@ class ContentManager {
 
   X_RESULT InstallContent(const std::filesystem::path& package_path);
 
+   
+
+
+
+  void set_dlc_root(const std::filesystem::path& path) { dlc_root_ = path; }
+
  private:
+  struct DlcPackage {
+    std::filesystem::path path;
+    XCONTENT_AGGREGATE_DATA data;
+    uint32_t license = 0;
+  };
+  const std::vector<DlcPackage>& DlcPackages();
+  const DlcPackage* FindDlcPackage(const XCONTENT_AGGREGATE_DATA& data);
+
   std::filesystem::path ResolvePackageRoot(uint64_t xuid, XContentType content_type,
                                            uint32_t title_id = -1);
   std::filesystem::path ResolvePackagePath(uint64_t xuid, const XCONTENT_AGGREGATE_DATA& data);
@@ -203,6 +229,10 @@ class ContentManager {
   rex::thread::global_critical_region global_critical_region_;
   std::unordered_map<string::string_key_case, ContentPackage*, string::string_key_case::Hash>
       open_packages_;
+
+  std::filesystem::path dlc_root_;
+  std::once_flag dlc_scan_once_;
+  std::vector<DlcPackage> dlc_packages_;
 };
 
 }   

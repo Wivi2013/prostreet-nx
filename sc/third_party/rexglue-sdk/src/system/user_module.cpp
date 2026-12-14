@@ -48,7 +48,7 @@ uint32_t UserModule::title_id() const {
   return 0;
 }
 
-X_STATUS UserModule::LoadFromFile(const std::string_view path) {
+X_STATUS UserModule::LoadFromFile(std::string_view path, std::string_view required_patch) {
   X_STATUS result = X_STATUS_UNSUCCESSFUL;
 
    
@@ -99,11 +99,20 @@ X_STATUS UserModule::LoadFromFile(const std::string_view path) {
 
    
   if (result != X_STATUS_PENDING) {
+    if (!required_patch.empty() && !XFAILED(result)) {
+      REXSYS_ERROR("Entrypoint with a required XEX patch is not an executable XEX");
+      return X_STATUS_UNSUCCESSFUL;
+    }
     return result;
   }
 
-   
-  auto patch_entry = kernel_state_->file_system()->ResolvePath(path_ + "p");
+  auto patch_entry = required_patch.empty()
+                         ? kernel_state_->file_system()->ResolvePath(path_ + "p")
+                         : kernel_state_->file_system()->ResolvePath(required_patch);
+  if (!patch_entry && !required_patch.empty()) {
+    REXSYS_ERROR("Required XEX patch not found: {}", required_patch);
+    return X_STATUS_NO_SUCH_FILE;
+  }
   if (patch_entry) {
     auto patch_path = patch_entry->absolute_path();
 
@@ -111,13 +120,14 @@ X_STATUS UserModule::LoadFromFile(const std::string_view path) {
 
     auto patch_module = object_ref<UserModule>(new UserModule(kernel_state_));
     result = patch_module->LoadFromFile(patch_path);
-    if (!result) {
-      result = patch_module->xex_module()->ApplyPatch(xex_module());
+    if (!result && patch_module->is_xex()) {
+      result = patch_module->xex_module()->ApplyPatch(xex_module(), !required_patch.empty());
       if (result) {
         REXSYS_ERROR("Failed to apply XEX patch, code: {}", result);
       }
     } else {
       REXSYS_ERROR("Failed to load XEX patch, code: {}", result);
+      return X_STATUS_UNSUCCESSFUL;
     }
 
     if (result) {

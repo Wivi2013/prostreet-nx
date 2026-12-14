@@ -104,7 +104,7 @@ static const uint32_t kSpirvResplandorSuave[1] = {0};
 #if REX_PLATFORM_SWITCH
  
 
-#include "../../third_party/rexglue-sdk/src/core/threading_switch.h"
+#include "core/threading_switch.h"
 #endif
 
 REXCVAR_DECLARE(bool, nfsmw_nativo_diag_cpu_detallada);

@@ -117,7 +117,7 @@ function(rexglue_switch_configure_target target_name)
 endfunction()
 
 function(rexglue_switch_add_nro target_name)
-    cmake_parse_arguments(ARG "" "NAME;AUTHOR;VERSION;ICON" "" ${ARGN})
+    cmake_parse_arguments(ARG "" "NAME;AUTHOR;VERSION;ICON;ROMFS_DIR" "" ${ARGN})
     if(NOT ARG_NAME)
         set(ARG_NAME "${target_name}")
     endif()
@@ -138,6 +138,10 @@ function(rexglue_switch_add_nro target_name)
     find_program(REXGLUE_ELF2NRO elf2nro HINTS "${DEVKITPRO}/tools/bin" NO_DEFAULT_PATH REQUIRED)
 
     set(_dir "$<TARGET_FILE_DIR:${target_name}>")
+    set(_romfs_args)
+    if(ARG_ROMFS_DIR)
+        list(APPEND _romfs_args "--romfsdir=${ARG_ROMFS_DIR}")
+    endif()
     add_custom_command(TARGET ${target_name} POST_BUILD
         COMMAND "${REXGLUE_NACPTOOL}" --create "${ARG_NAME}" "${ARG_AUTHOR}" "${ARG_VERSION}"
             "${_dir}/${target_name}.nacp"
@@ -145,7 +149,7 @@ function(rexglue_switch_add_nro target_name)
             "${_dir}/${target_name}.stripped.elf"
         COMMAND "${CMAKE_STRIP}" --strip-all "${_dir}/${target_name}.stripped.elf"
         COMMAND "${REXGLUE_ELF2NRO}" "${_dir}/${target_name}.stripped.elf"
-            "${_dir}/${target_name}.nro" "--nacp=${_dir}/${target_name}.nacp" "--icon=${ARG_ICON}"
+            "${_dir}/${target_name}.nro" "--nacp=${_dir}/${target_name}.nacp" "--icon=${ARG_ICON}" ${_romfs_args}
         COMMENT "Packaging ${target_name}.nro"
         VERBATIM)
 endfunction()
