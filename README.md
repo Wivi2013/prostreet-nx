@@ -20,11 +20,11 @@ The game the runs directly with shaders compiled specifically for the Switch, us
 
 1: Open the [installer page](https://wivi2013.github.io/prostreet-nx/) made specifically for this port.
 
-2: Press `Browse` and navigate to where your legal dump of Need For Speed Pro Street is located.
+2: Drop your legal dump of Need For Speed Pro Street on the page, or click the box to pick it.
 
 3: Press `Save as ZIP` then let the the browser do its thing. It will then download the recompiled game with everything you need for the port to run on your Switch.
   
-  3.1: You can alternatively plug your console's SD card or console itself (in Hekate UMS mode), select `Write to SD` and then select your SD card's root folder. You can skip next step if you done that.
+  3.1: You can alternatively plug your console's SD card or console itself (in Hekate UMS mode), select `Write to SD card` and then select your SD card's root folder. You can skip next step if you done that.
 
 4: Extract the contents of the .zip and move them to the root of your Switch's SD card.
 

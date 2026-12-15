@@ -7,3 +7,7 @@ https://github.com/Wivi2013/mcla-nx/tree/3e10e12322a7bd6a315f6a5c1779a07aaea0f9b
 The HTML, CSS and JavaScript on this site are the source files. The installer
 does not include any ProStreet disc data or port binaries.
 
+The fonts in fonts/ are licensed under the SIL Open Font License 1.1:
+  Barlow: Copyright 2017 The Barlow Project Authors. See fonts/OFL-Barlow.txt.
+  IBM Plex Mono: Copyright 2017 IBM Corp. See fonts/OFL-IBM-Plex-Mono.txt.
+  Teko: Copyright 2023 The Teko Project Authors. See fonts/OFL-Teko.txt.

@@ -4,6 +4,7 @@ import { loadRelease, downloadBuild } from './release.js';
 const byId = (id) => document.getElementById(id);
 const mode = byId('mode');
 const disc = byId('disc');
+const drop = byId('drop');
 const sd = byId('sd');
 const zip = byId('zip');
 const cancellation = byId('cancel');
@@ -21,29 +22,78 @@ const show = (node, message = '', tone = '') => {
   node.dataset.tone = tone;
 };
 
+const gigabytes = (bytes) => (bytes / 1e9).toFixed(2) + ' GB';
+
 let discEntries;
 let release;
 let job;
+let finished;  // how the last transfer ended: { update, toCard, filename }
+
+function setStep(id, state) {
+  const step = byId(id);
+  step.dataset.state = state;
+  if (state === 'active') step.setAttribute('aria-current', 'step');
+  else step.removeAttribute('aria-current');
+}
+
+function setTask(id, state, note = '') {
+  const task = byId(id);
+  task.dataset.state = state;
+  task.querySelector('.note').textContent = note;
+}
+
+// The start tree: one amber light each for source, download and writing; green when everything is written.
+function setLights(count) {
+  byId('tree').querySelectorAll('i').forEach((light, index) => light.classList.toggle('lit', index < count));
+}
+
+function showDisc(name, message, tone) {
+  byId('disc-name').textContent = name;
+  show(byId('disc-state'), message, tone);
+  drop.dataset.tone = tone || '';
+}
+
+function refreshSteps(update) {
+  const source = update || discEntries;
+  setLights(finished ? 4 : job ? 2 : source ? 1 : 0);
+  setStep('step-source', source ? 'finished' : 'active');
+  setStep('step-build', finished ? 'finished' : source ? 'active' : 'locked');
+  setStep('step-play', finished ? 'active' : 'locked');
+  byId('update-note').hidden = !update;
+  byId('build-title').textContent = update ? 'Get the update' : 'Build your install';
+  byId('build-text').textContent = update
+    ? 'Your browser downloads the latest Switch build. It replaces the NRO, shader pack, and nfsps.toml, so your custom settings are reset.'
+    : 'Your browser downloads the finished Switch build and puts it together with the files from your disc image.';
+  byId('play-wait').hidden = Boolean(finished);
+  byId('play-steps').hidden = !finished;
+  if (!finished) return;
+  byId('play-forwarder').hidden = finished.update;
+  byId('play-copy').textContent = finished.toCard
+    ? 'Eject the SD card safely and put it back in your Switch.'
+    : 'Extract ' + finished.filename + ' to the root of your Switch SD card' +
+      (finished.update ? ' and allow it to replace the existing files.' : '.');
+}
 
 function refresh() {
   const update = updateMode();
   const ready = release && (update || discEntries);
+  refreshSteps(update);
   byId('disc-row').hidden = update;
   mode.disabled = Boolean(job);
   disc.disabled = Boolean(job) || update;
   sd.disabled = Boolean(job) || !ready || !directoryPicker;
   zip.disabled = Boolean(job) || !ready || (!filePicker && !workerDownload);
   const installHelp = 'Select the SD card root, or save a ZIP to extract there.';
-  const updateHelp = 'Update replaces the NRO, shader pack, and nfsps.toml with the files from this release.';
   const browserHelp = 'Direct SD access needs desktop Chrome or Edge. Save as ZIP in this browser.';
   const unavailableHelp = 'Use desktop Chrome or Edge to write this installation.';
   const outputHelp = !directoryPicker
     ? (filePicker || workerDownload ? browserHelp : unavailableHelp)
     : installHelp;
-  byId('output-help').textContent = update ? updateHelp + ' ' + outputHelp : outputHelp;
+  byId('output-help').textContent = job ? 'Keep this tab open until it is done.' : outputHelp;
 }
 
 mode.addEventListener('change', () => {
+  finished = undefined;
   show(output);
   refresh();
 });
@@ -51,19 +101,39 @@ mode.addEventListener('change', () => {
 disc.addEventListener('change', async () => {
   const file = disc.files[0];
   discEntries = undefined;
+  finished = undefined;
   show(output);
-  show(byId('disc-state'), file ? 'Reading the disc directory…' : 'Select your ProStreet ISO.');
+  if (file) showDisc(file.name, 'Reading the disc directory…');
+  else showDisc('Drop your ProStreet ISO here, or click to pick it', 'It stays on this device.');
   refresh();
   if (!file) return;
   try {
     const entries = await readDisc(file);
     if (disc.files[0] !== file) return;
     discEntries = entries;
-    show(byId('disc-state'), entries.length + ' disc files ready.', 'ok');
+    showDisc(file.name, gigabytes(file.size) + ' · ' + entries.length + ' disc files ready · click to change', 'ok');
   } catch (error) {
-    if (disc.files[0] === file) show(byId('disc-state'), error.message, 'error');
+    if (disc.files[0] === file) showDisc(file.name, error.message, 'error');
   }
   refresh();
+});
+
+// A file dropped beside the target would open in this tab and end a running transfer.
+for (const type of ['dragover', 'drop']) {
+  window.addEventListener(type, (event) => {
+    event.preventDefault();
+    const accepts = drop.contains(event.target) && !disc.disabled;
+    drop.classList.toggle('over', accepts && type === 'dragover');
+    if (!accepts) {
+      event.dataTransfer.dropEffect = 'none';
+    } else if (type === 'drop' && event.dataTransfer.files.length) {
+      disc.files = event.dataTransfer.files;
+      disc.dispatchEvent(new Event('change'));
+    }
+  });
+}
+window.addEventListener('dragleave', (event) => {
+  if (!event.relatedTarget || !drop.contains(event.relatedTarget)) drop.classList.remove('over');
 });
 
 async function checkRelease() {
@@ -210,6 +280,7 @@ async function run(target) {
   const filename = update ? 'prostreet-nx-update.zip' : 'prostreet-nx-install.zip';
   let bytes = 0;
   let lastPaint = 0;
+  finished = undefined;
   show(output);
   refresh();
   try {
@@ -220,20 +291,27 @@ async function run(target) {
       sink = await saveFile(filename);
     }
     progress.removeAttribute('value');
-    show(currentFile, 'Downloading ' + release.version + '…');
+    setTask('task-download', 'now', release.version);
+    setTask('task-write', 'waiting');
+    show(currentFile);
     cancellation.disabled = false;
     transfer.hidden = false;
     const build = await downloadBuild(release, signal);
     const entries = installEntries(build, discEntries, update);
     if (!root && !sink) sink = await downloadFile(filename, controller);
-    progress.max = entries.reduce((total, item) => total + item.size, 0);
+    const total = entries.reduce((sum, item) => sum + item.size, 0);
+    progress.max = total;
     progress.value = 0;
+    setLights(3);
+    setTask('task-download', 'done', 'done');
+    setTask('task-write', 'now', gigabytes(0) + ' of ' + gigabytes(total));
     const onFile = (path) => show(currentFile, path);
     const onBytes = (count) => {
       bytes += count;
       const now = performance.now();
       if (now - lastPaint < 100) return;
       progress.value = bytes;
+      setTask('task-write', 'now', gigabytes(bytes) + ' of ' + gigabytes(total));
       lastPaint = now;
     };
     if (root) {
@@ -243,10 +321,9 @@ async function run(target) {
       signal.throwIfAborted();
       await sink.close();
     }
-    show(output, root
-      ? (update ? 'Update written to the SD card.' : 'Files written. See Install help to create the Sphaira forwarder.')
-      : (update ? 'ZIP written. Extract it to the SD card root and allow it to replace the existing files.'
-        : 'ZIP written. Extract it to the root of your Switch SD card.'), 'ok');
+    finished = { update, toCard: Boolean(root), filename };
+    show(output, root ? (update ? 'Update written to the SD card.' : 'Files written to the SD card.')
+      : (filePicker ? 'ZIP written.' : 'ZIP sent to your browser downloads.'), 'ok');
   } catch (error) {
     if (sink) await Promise.resolve(sink.abort(error)).catch(() => {});
     const partial = root && bytes ? ' Earlier files are still on the SD card.' : '';

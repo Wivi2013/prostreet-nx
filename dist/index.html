@@ -9,55 +9,88 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <span class="mark" aria-hidden="true">///</span>
-      <span>PROSTREET<span class="nx"> NX</span></span>
-      <a href="#help">Install help</a>
-    </div>
-  </header>
   <main class="wrap">
-    <div class="layout">
-      <section class="intro" aria-labelledby="page-title">
-        <div class="title-block">
-          <h1 id="page-title">ProStreet <strong>NX</strong></h1>
-          <p class="subtitle">Switch installer</p>
-          <p>Use your own Xbox 360 disc image. The installer downloads the ProStreet NX build automatically and reads your disc on this device.</p>
-        </div>
-      </section>
-      <section class="panel" aria-labelledby="setup-title">
-        <div class="panel-head">
-          <h2 id="setup-title">Set up your install</h2>
+    <header>
+      <div>
+        <h1>Need for Speed ProStreet <span>for the Nintendo Switch</span></h1>
+        <p class="lede">Install the Switch port of ProStreet using your own Xbox 360 disc image, right here in your browser. Your disc image never leaves your device: nothing is uploaded.</p>
+        <ul class="facts">
+          <li><b>Needs</b> your ProStreet disc image (.iso), USA or EUR</li>
+          <li><b>Gives</b> a ready SD card, or one ZIP to extract</li>
+          <li><a href="#help">Install help</a></li>
+        </ul>
+      </div>
+      <div class="tree" id="tree" aria-hidden="true"><i></i><i></i><i></i><i class="go"></i></div>
+    </header>
+
+    <div class="steps">
+      <section class="step" id="step-source" data-state="active" aria-labelledby="source-title">
+        <div class="card">
+          <span class="no"><span class="visually-hidden">Step </span>1</span>
+          <h2 id="source-title">Your copy of the game</h2>
           <fieldset id="mode" disabled>
             <legend class="visually-hidden">Installation type</legend>
             <label><input type="radio" name="mode" value="install" checked><span>New install</span></label>
             <label><input type="radio" name="mode" value="update"><span>Update</span></label>
           </fieldset>
+          <div id="disc-row">
+            <label class="drop" id="drop" for="disc">
+              <input type="file" id="disc" class="visually-hidden" accept=".iso" disabled aria-describedby="disc-state">
+              <span class="tick" aria-hidden="true">✓</span>
+              <span class="drop-text">
+                <b id="disc-name">Drop your ProStreet ISO here, or click to pick it</b>
+                <span class="note" id="disc-state" aria-live="polite">It stays on this device.</span>
+              </span>
+            </label>
+          </div>
+          <p id="update-note" hidden>No disc image needed: your game files and saves stay on the SD card.</p>
         </div>
-        <div class="file-row" id="disc-row">
-          <label for="disc">Xbox 360 disc image</label>
-          <input type="file" id="disc" accept=".iso" disabled aria-describedby="disc-state">
-          <p class="file-state" id="disc-state" aria-live="polite">Select your ProStreet ISO.</p>
+      </section>
+
+      <section class="step" id="step-build" data-state="locked" aria-labelledby="build-title">
+        <div class="card">
+          <span class="no"><span class="visually-hidden">Step </span>2</span>
+          <h2 id="build-title">Build your install</h2>
+          <p id="build-text"></p>
+          <p class="release"><a href="https://github.com/Wivi2013/prostreet-nx/releases">ProStreet NX release</a> <span class="note" id="payload-state" aria-live="polite">Checking for a build…</span></p>
+          <div class="actions">
+            <button type="button" class="btn" id="sd" disabled>Write to SD card</button>
+            <button type="button" class="btn secondary" id="zip" disabled>Save as ZIP</button>
+          </div>
+          <p id="output-help" class="note"></p>
+          <div class="transfer" id="transfer" hidden>
+            <ul class="tasks">
+              <li id="task-download"><span class="state" aria-hidden="true"></span><span>Downloading the Switch build</span><span class="note"></span></li>
+              <li id="task-write"><span class="state" aria-hidden="true"></span><span>Writing the files</span><span class="note"></span></li>
+            </ul>
+            <label for="progress" class="visually-hidden">Transfer progress</label>
+            <div class="strip"><progress id="progress" max="1" value="0"></progress></div>
+            <div class="marks" aria-hidden="true"><span>0 ft</span><span>330</span><span>660</span><span>1000</span><span>1320</span></div>
+            <div class="transfer-foot">
+              <p id="transfer-file" class="note"></p>
+              <button type="button" id="cancel" class="text-button">Cancel</button>
+            </div>
+          </div>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+          <noscript>The installer needs JavaScript to read your disc and write the files.</noscript>
         </div>
-        <div class="file-row">
-          <a class="release-link" href="https://github.com/Wivi2013/prostreet-nx/releases">ProStreet NX release</a>
-          <p class="file-state" id="payload-state" aria-live="polite">Checking for a build…</p>
+      </section>
+
+      <section class="step" id="step-play" data-state="locked" aria-labelledby="play-title">
+        <div class="card">
+          <span class="no"><span class="visually-hidden">Step </span>3</span>
+          <h2 id="play-title">Play it on your Switch</h2>
+          <p id="play-wait">When step 2 is done, the last steps show up here.</p>
+          <ol class="howto" id="play-steps" hidden>
+            <li id="play-copy"></li>
+            <li id="play-forwarder">Create a forwarder for <code>switch/prostreet-nx/nfsps.nro</code> with Sphaira. Set 4 CPU cores and 39-bit address space.</li>
+            <li>Got DLC? Copy your original packages to <code>switch/prostreet-nx/DLC</code>. This is optional.</li>
+            <li>Start ProStreet from the forwarder.</li>
+          </ol>
         </div>
-        <div class="actions">
-          <button type="button" id="sd" disabled>Write to SD card</button>
-          <button type="button" id="zip" class="secondary" disabled>Save as ZIP</button>
-        </div>
-        <p id="output-help" class="file-state">Select the SD card root, or save a ZIP to extract there.</p>
-        <div class="transfer" id="transfer" hidden>
-          <label for="progress" class="visually-hidden">Transfer progress</label>
-          <progress id="progress" max="1" value="0"></progress>
-          <button type="button" id="cancel" class="text-button">Cancel</button>
-          <p id="transfer-file" class="file-state"></p>
-        </div>
-        <p id="status" class="status" role="status" aria-live="polite"></p>
-        <noscript>The installer needs JavaScript to read your disc and write the files.</noscript>
       </section>
     </div>
+
     <section id="help" class="help" aria-labelledby="help-title">
       <h2 id="help-title">Install help</h2>
       <details>
@@ -66,7 +99,11 @@
       </details>
       <details>
         <summary>How do I launch the game?</summary>
-        <p>Create a forwarder with Sphaira with 4 CPU cores and 39 bit memory addressing</p>
+        <p>Create a forwarder with Sphaira with 4 CPU cores and 39-bit address space.</p>
+      </details>
+      <details>
+        <summary>Where do I put DLC?</summary>
+        <p>Copy your original DLC packages to <code>switch/prostreet-nx/DLC</code>, without extracting them. The installer creates this folder for you.</p>
       </details>
       <details>
         <summary>What does Update replace?</summary>
@@ -77,7 +114,11 @@
         <p>Use desktop Chrome or Edge for direct SD access. ZIP is also available in browsers that support streaming downloads from a service worker.</p>
       </details>
     </section>
-    <footer><a href="https://wivi2013.github.io/mcla-nx/">MCLA NX installer</a><a href="LICENSE">GPL-3.0</a></footer>
+
+    <footer>
+      <p>A fan port, not made or endorsed by Electronic Arts. You need your own copy of the game; this site contains none of its disc files.</p>
+      <p><a href="https://github.com/Wivi2013/prostreet-nx">Source on GitHub</a> <a href="https://wivi2013.github.io/mcla-nx/">MCLA NX installer</a> <a href="LICENSE">GPL-3.0</a></p>
+    </footer>
   </main>
 </body>
 </html>
