@@ -36,6 +36,7 @@ The game folder should look like this at the end
 
 ```text
 /switch/prostreet-nx/
+      DLC                           (DLC folder)
       game_root/                    (the game itself)
           Movies/                   (in-game cutscenes)
           NFS/                      (Game assets)
@@ -50,15 +51,51 @@ The game folder should look like this at the end
 
 You can quickly access a quick settings overlay to change some stuff in real time! Press L and + together and it will open the following:
 
-<img src="misc/settings_menu.png" alt="The settings menu" width="50%">
+<img src="misc/settings_menu.png" alt="The settings menu" width="70%">
 
 These settings are changed at the time you apply and get saved on the configuration file. So every time you open the game, it will be configured just as it was last time you played.
+
+## DLC Support
+
+This port has support for all DLCs that are available for the 360 version of the game. You need to put your legally owned and dumped files inside `sdmc/switch/prostreet-nx/DLC`
+The game automatically detects the DLCs installed in that folder apply for them to be used in the next time you boot the game.
+
+Here you will learn what each DLC is and their file name, which is handy to identify them:
+```text
+Collectors Edition Addon                   4EE3BCC5A3E2B9C15A1C880814D57068831D5ED145
+2006 Bugatti Veyron 16.4 Addon:            2BB939292096B70488F4D9FA59D1DBBACBD234E645
+1994 Mclaren F1 Addon:                     7AD49F49BD9F934B672B62AB52E009627B379E6A45
+Booster Car Bundle #1:                     77DAC708CA6A32DC9BA0726052D6A98B243F516545               
+Booster Car Bundle #2:                     A475B1A28CD122439CAA7B2612BF33728AB9C96545
+Muscle Car Bundle:                         A5DC2B24BFA08541C5D444EC73E94F11EB2812EC45
+Sports Car Bundle:                         1A802F164F2953F3407D2FBDFDB9C820575953CF45
+Tuner Car Bundle:                          A085DF4D696393B44314F00BA8EED9632CBF9D5045
+Ultimate Performance Bundle:               E344EF7C0A8D8850587AFF31EDC7F27561C1A91745  
+Coca-cola Zero Booster Pack:               04DD9CBA020B18BB0BA818C65732052C1CC1DD3445
+Energizer Lithium Extender Pack:           D433805EECCE556D478939A670D518E898F4977C45
+```
+
+If you like progression and challenge yourself while racing I strongly recommend not using the Ultimate Performance Bundle DLC, cause it unlocks all performance parts for free.
 
 ## Performance
 
 This port is design around stock Dev OC, which is `1244/460/1331`. You don't need to change any settings in sys-clk or Horizon OC since it already asks for those frequencies when it boots up.
-For now, race FPS reaches dips from 21 in the start but averages 29 FPS in general with such clocks.
-60 FPS is achievable with overclocks! Read the next section to learn more about it
+For now, race FPS reaches dips from 21 in the start but averages 32 FPS in general with such clocks.
+60 FPS is achievable with overclock! Read the next section to learn more about it
+
+### Expected framerate and performance in each part of the game
+
+`These numbers where taken while using the console at 1224/460/1331`
+
+| Scenario | Framerate |
+| --- | --- |
+| Start of the race | 19~21 FPS |
+| Middle to end of race | 30~32 FPS |
+| Movie cut-scenes | 60 FPS |
+| Rendered cut-scenes| 25~29 FPS |
+| Menus | 30 FPS |
+| Race day menu | 28~30 FPS |
+| Garage | 30 FPS |
 
 ## Overclocking
 
@@ -80,44 +117,33 @@ These guides explain how to do it:
 
 *Special thanks for the Horizon OC team and discord server*
 
+### Recommended clock Profiles
+
 <div align="center">
 
 | Mode | CPU | GPU | Memory |
 | --- | --- | --- | --- |
-| Handheld | 1224 MHz | 460 MHz | 1331 MHz |
-| Handheld (Mariko Only*) | 1581 MHz | 460 MHz | 1600 MHz |
-| Docked (Safe for all) | 1785 MHz | 768 MHz | 1600 MHz |
-| Docked 60 (Erista Max) | 2091 MHz | 921 MHz | 1866 MHz |
-| Docked 60 (Mariko Only) | 2091 MHz | 998 MHz | 2133 MHz  
+| Handheld - Baseline | 1224.0 MHz | 460.8 MHz | 1331 MHz |
+| Handheld - 30 constant | 1581 MHz | 460 MHz | 1331 MHz |
+| Docked - 30 Stock | 1785 MHz | 768 MHz | 1600 MHz |
+| Docked* 60 (Erista Max) | 2091 MHz | 921 MHz | 1866 MHz |
+| Docked* 60 (Mariko Only) | 2397 MHz | 1152 MHz | 2133 MHz  
 
 <div align="left">
 
+*While you are plugged into an OEM (Original Nintendo) charger, docked recommended clocks apply to it as well.
+
 `Erista = V1. Mariko = V2/Lite/OLED`
+
 Make sure to read the guides to learn about the limits of your hardware!
 DO NOT reuse configurations from other people, specially if they undervolted their console. That skews power consumption, which means
 that their limits might be too much for your console. The limits I listed in this repository are based on stock operations on consoles
 that had no undervolt to speak of, which means they are the worst case scenario you can get. With undervolt, expect better results and
 able to reach higher frequencies without hitting the limits.
 
-## Progress
-
-Here you will learn about the relative progress of the game.
-<div align="center">
-
-| Component | Status | Note |
-| --- | --- | --- |
-| Renderer | Complete | Completed in v0.0.8 |
-| Audio | Complete | Completed in v0.9.2 | 
-| Controls | Complete | Completed in v0.0.9 |
-| Graphics | Complete | Completed in v0.9.1 |
-| Gameplay | 90% | Needs more tests |
-| Performance | 95% | CPU time needs cutting |
-| TU 2 + DLC | 80% | DLCs work perfectly. Needs optimization |
-| Extras | 68% | FSR cuz why not |
-
 <div align="left">
 
-## Building yourself
+# Building yourself
 
 Install Git, Python 3.10 or newer, CMake 3.25 or newer, Ninja, and devkitPro's Switch toolchain with libnx, switch-tools, switch-zlib, switch-libexpat, and switch-libzstd. 
 The verified toolchain uses devkitA64 GCC 15.2, binutils 2.45.1, and libnx 4.12.0.
@@ -159,11 +185,17 @@ It does not apply the release build's profile and render-worker optimizations, s
 
 ## Credits:
 
+[Holy](https://github.com/HolyJoey) for the amazing stylized website that was made for this port.
+
+[marc.andre](https://www.tiktok.com/@rakuwoo) for testing my ports and showing them to the world with his TikTok profile.
+
 The entire [Horizon OC dev team and discord server](https://github.com/Horizon-OC/Horizon-OC) for helping me through the whole process.
 
-[ChanseyIsTheBest](https://github.com/ChanseyIsTheBest) for his amazing ports which I was able to learn a lot from to optimize ports.
+[ChanseyIsTheBest](https://github.com/ChanseyIsTheBest) for amazing ports which I was able to learn a lot from to optimize ports.
 
-[StevensND](https://github.com/StevensND) for his amazing Most Wanted port, which served as the first base and inspired me to continue this project.
+[StevensND](https://github.com/StevensND) for the amazing Most Wanted port, which inspired me to make this port.
+
+[BanhMi93P](https://github.com/BanhMi93P) for the good looking menus which inspired me to make my own take of it.
 
 ## Legal
 
