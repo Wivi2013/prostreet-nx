@@ -81,9 +81,10 @@ If you like progression and challenge yourself while racing I strongly recommend
 
 This port is design around stock Dev OC, which is `1244/460/1331`. You don't need to change any settings in sys-clk or Horizon OC since it already asks for those frequencies when it boots up.
 For now, race FPS reaches dips from 21 in the start but averages 32 FPS in general with such clocks.
-60 FPS is achievable with overclock! Read the next section to learn more about it
 
 ### Expected framerate and performance in each part of the game
+
+<div align="center">
 
 `These numbers where taken while using the console at 1224/460/1331`
 
@@ -97,11 +98,14 @@ For now, race FPS reaches dips from 21 in the start but averages 32 FPS in gener
 | Race day menu | 28~30 FPS |
 | Garage | 30 FPS |
 
+<div align="left">
+
+60 FPS is achievable with overclock! Read the next section to learn more about it
+
 ## Overclocking
 
 You WILL need to overclock your console to be able to play the game in 60 FPS. The following content will help you get that configured.
 Why overclocking is needed? It is because at 60 FPS, it is pushing double the frames the 360 originally made.
-</div>
 
 > [!CAUTION]
 > Overclocking is inherently risky so tread carefully. V1 consoles are usually very limited by nature of being older units.
@@ -191,11 +195,11 @@ It does not apply the release build's profile and render-worker optimizations, s
 
 The entire [Horizon OC dev team and discord server](https://github.com/Horizon-OC/Horizon-OC) for helping me through the whole process.
 
-[ChanseyIsTheBest](https://github.com/ChanseyIsTheBest) for amazing ports which I was able to learn a lot from to optimize ports.
-
-[StevensND](https://github.com/StevensND) for the amazing Most Wanted port, which inspired me to make this port.
-
 [BanhMi93P](https://github.com/BanhMi93P) for the good looking menus which inspired me to make my own take of it.
+
+[StevensND](https://github.com/StevensND) for the Most Wanted port which served as a base for this port.
+
+[ChanseyIsTheBest](https://github.com/ChanseyIsTheBest) for their docs which aided a lot to optimize this port.
 
 ## Legal
 
