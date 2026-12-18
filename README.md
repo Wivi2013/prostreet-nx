@@ -8,7 +8,7 @@
 Native port of the 2007's installment on the Need For Speed series: **Need For Speed: Pro Street from Xbox 360**.
 
 There is no emulation here. None, zilch, nada. It is pure PowerPC code translated to C++ using [ReXGlue](https://github.com/rexglue/rexglue-sdk), and recompiled by me. Not running the PC port cause it was easier to port from the Xbox 360. 
-The game the runs directly with shaders compiled specifically for the Switch, using DXVK as the renderer.
+The game the runs directly with shaders compiled specifically for the Switch, using DXVK as the renderer. This port has DLC support and runs on any Switch console without any kind of overclocking.
 
 > [!NOTE]
 > You need your own Xbox 360 copy of the game (`.iso`) to be able to play this port. This port does not come with copyrighted material. I don't want John Electronic Arts to force microtransations in my life.
@@ -47,20 +47,29 @@ The game folder should look like this at the end
       nfsps.toml                    (game settings/debug options)
 ```
 
-## In-game Quick Settings menu
+# In-game Quick Settings menu
 
-You can quickly access a quick settings overlay to change some stuff in real time! Press L and + together and it will open the following:
+This port comes with a built-in quick settings menu that allows the customization of some gameplay features and accessibility settings.
 
-<img src="misc/settings_menu.png" alt="The settings menu" width="70%">
+### How to access:
+Press L and + at the same time to open the menu. It will open the following menu:
+
+<div align="center">
+  
+<img src="misc/settings_menu.png" alt="The settings menu" width="40%"> 
+<img src="misc/settings_menu_1.png" alt="The settings menu" width="40%">
+<img src="misc/settings_menu_2.png" alt="The settings menu" width="40%">
+
+</div>
 
 These settings are changed at the time you apply and get saved on the configuration file. So every time you open the game, it will be configured just as it was last time you played.
 
-## DLC Support
+# DLC Support
 
 This port has support for all DLCs that are available for the 360 version of the game. You need to put your legally owned and dumped files inside `sdmc/switch/prostreet-nx/DLC`
 The game automatically detects the DLCs installed in that folder apply for them to be used in the next time you boot the game.
 
-Here you will learn what each DLC is and their file name, which is handy to identify them:
+Here you will learn what all DLCs that are available and their file name, which is handy to identify them:
 ```text
 Collectors Edition Addon                   4EE3BCC5A3E2B9C15A1C880814D57068831D5ED145
 2006 Bugatti Veyron 16.4 Addon:            2BB939292096B70488F4D9FA59D1DBBACBD234E645
@@ -97,9 +106,8 @@ For now, race FPS reaches dips from 21 in the start but averages 32 FPS in gener
 | Menus | 30 FPS |
 | Race day menu | 28~30 FPS |
 | Garage | 30 FPS |
-
-<div align="left">
-
+ 
+</div>
 60 FPS is achievable with overclock! Read the next section to learn more about it
 
 ## Overclocking
@@ -144,8 +152,6 @@ DO NOT reuse configurations from other people, specially if they undervolted the
 that their limits might be too much for your console. The limits I listed in this repository are based on stock operations on consoles
 that had no undervolt to speak of, which means they are the worst case scenario you can get. With undervolt, expect better results and
 able to reach higher frequencies without hitting the limits.
-
-<div align="left">
 
 # Building yourself
 
