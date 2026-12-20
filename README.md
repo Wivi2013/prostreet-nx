@@ -6,7 +6,7 @@ There is no emulation here. None, zilch, nada. It is pure PowerPC code translate
 The game the runs directly with shaders compiled specifically for the Switch, using DXVK as the renderer. This port has DLC support and runs on any Switch console without any kind of overclocking.
 
 > [!NOTE]
-> You need your own Xbox 360 copy of the game (`.iso`) and its Title Update 2 to be able to play this port. This port does not come with copyrighted material: the released `nfsps.nro` has no game files or artwork, and the installer adds the title update and the game's icon from your own files. I don't want John Electronic Arts to force microtransations in my life.
+> You need your own Xbox 360 copy of the game (`.iso`) and its Title Update 2 to be able to play this port. This port does not come with copyrighted material: the released `nfsps.nro` has no game files or artwork, and the installer adds the title update and the game's icon from your own files. I don't want John Electronic Arts to empose microtransations in physical life such as paying to open a door or to lay in bed.
 
 ## How to install
 
@@ -20,6 +20,8 @@ The game the runs directly with shaders compiled specifically for the Switch, us
   2.1: The page shows your disc's media ID. Attach the Title Update 2 package for that media ID (`TU_12K2212_000001C000000.00000000000GB` for the USA disc, found in `Content/0000000000000000/45410822/000B0000/` on your Xbox 360).
 
   2.2: Optional: attach your DLC packages too, and the installer copies them to the `DLC` folder.
+
+  2.3: Optional: add a nice icon for your game from SteamGridDB to make it look nice on your home page.
 
 3: Press `Save as ZIP` then let the the browser do its thing. It will then download the recompiled game with everything you need for the port to run on your Switch.
   
