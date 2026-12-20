@@ -172,3 +172,7 @@ footer p + p { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
   progress:indeterminate { animation: none; }
   .tree i { transition: none; }
 }
+.drop[data-tone=warn] { justify-content: flex-start; min-height: 0; border: 2px solid var(--amber); text-align: left; }
+.note[data-tone=warn] { color: var(--amber); font-weight: 600; }
+.icon-preview { flex: none; width: 64px; height: 64px; border: 1px solid var(--line); }
+.icon-help { margin: 6px 0 0; }

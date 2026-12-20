@@ -15,7 +15,7 @@
         <h1>Need for Speed ProStreet <span>for the Nintendo Switch</span></h1>
         <p class="lede">Install the Switch port of ProStreet using your own Xbox 360 disc image, right here in your browser. Your disc image never leaves your device: nothing is uploaded.</p>
         <ul class="facts">
-          <li><b>Needs</b> your ProStreet disc image (.iso), USA or EUR</li>
+          <li><b>Needs</b> your USA ProStreet disc image (.iso) and its Title Update 2</li>
           <li><b>Gives</b> a ready SD card, or one ZIP to extract</li>
           <li><a href="#help">Install help</a></li>
         </ul>
@@ -42,6 +42,48 @@
                 <span class="note" id="disc-state" aria-live="polite">It stays on this device.</span>
               </span>
             </label>
+          </div>
+          <div id="xex-row" hidden>
+            <label class="drop" id="xex-drop" for="xex">
+              <input type="file" id="xex" class="visually-hidden" accept=".iso,.xex" aria-describedby="xex-state">
+              <span class="tick" aria-hidden="true">✓</span>
+              <span class="drop-text">
+                <b id="xex-name">Drop your ISO, or the game_root/default.xex from your SD card</b>
+                <span class="note" id="xex-state" aria-live="polite">Used for the game icon. Not needed when writing straight to the SD card.</span>
+              </span>
+            </label>
+          </div>
+          <div id="tu-row" hidden>
+            <label class="drop" id="tu-drop" for="tu">
+              <input type="file" id="tu" class="visually-hidden" aria-describedby="tu-state">
+              <span class="tick" aria-hidden="true">✓</span>
+              <span class="drop-text">
+                <b id="tu-name">Drop your Title Update 2 package here, or click to pick it</b>
+                <span class="note" id="tu-state" aria-live="polite"></span>
+              </span>
+            </label>
+          </div>
+          <div id="dlc-row" hidden>
+            <label class="drop" id="dlc-drop" for="dlc">
+              <input type="file" id="dlc" class="visually-hidden" multiple aria-describedby="dlc-state">
+              <span class="tick" aria-hidden="true">✓</span>
+              <span class="drop-text">
+                <b id="dlc-name">Optional: drop your DLC packages here</b>
+                <span class="note" id="dlc-state" aria-live="polite">They are copied unchanged to switch/prostreet-nx/DLC.</span>
+              </span>
+            </label>
+          </div>
+          <div id="icon-row" hidden>
+            <label class="drop" id="icon-drop" for="icon">
+              <input type="file" id="icon" class="visually-hidden" accept="image/png,image/jpeg,image/webp" aria-describedby="icon-state">
+              <span class="tick" aria-hidden="true">✓</span>
+              <img id="icon-preview" class="icon-preview" alt="" width="64" height="64" hidden>
+              <span class="drop-text">
+                <b id="icon-name">Optional: drop a menu icon here (512×512 PNG or JPEG is best)</b>
+                <span class="note" id="icon-state" aria-live="polite">Without one, the installer uses the small icon stored in your game.</span>
+              </span>
+            </label>
+            <p class="note icon-help">Pick one you like on <a href="https://www.steamgriddb.com/search/icons?term=need%20for%20speed%20prostreet" target="_blank" rel="noopener noreferrer">SteamGridDB</a>, download it, then drop it above. It is resized to 256×256. Images smaller than 256×256 will look very bad.</p>
           </div>
           <p id="update-note" hidden>No disc image needed: your game files and saves stay on the SD card.</p>
         </div>
@@ -84,7 +126,7 @@
           <ol class="howto" id="play-steps" hidden>
             <li id="play-copy"></li>
             <li id="play-forwarder">Create a forwarder for <code>switch/prostreet-nx/nfsps.nro</code> with Sphaira. Set 4 CPU cores and 39-bit address space.</li>
-            <li>Got DLC? Copy your original packages to <code>switch/prostreet-nx/DLC</code>. This is optional.</li>
+            <li id="play-dlc">Got DLC? Copy your original packages to <code>switch/prostreet-nx/DLC</code>. This is optional.</li>
             <li>Start ProStreet from the forwarder.</li>
           </ol>
         </div>
@@ -102,12 +144,20 @@
         <p>Create a forwarder with Sphaira with 4 CPU cores and 39-bit address space.</p>
       </details>
       <details>
+        <summary>Where do I get Title Update 2?</summary>
+        <p>From your own Xbox 360: after the update installs, it is the package file in <code>Content/0000000000000000/45410822/000B0000/</code> on the console’s storage. Its name starts with <code>TU_12K2212</code>. The installer checks that it matches your disc’s media ID and extracts it to <code>switch/prostreet-nx/tu</code>.</p>
+      </details>
+      <details>
+        <summary>Where does the game icon come from?</summary>
+        <p>From you: drop any square image in step 1, for example one from <a href="https://www.steamgriddb.com/search/icons?term=need%20for%20speed%20prostreet" target="_blank" rel="noopener noreferrer">SteamGridDB</a>. The installer resizes it to 256×256 and puts it into <code>nfsps.nro</code>; 512×512 gives the sharpest result. Without one, it uses the 64×64 icon stored in your game’s executable, which looks blurry. The released NRO contains no game files or artwork.</p>
+      </details>
+      <details>
         <summary>Where do I put DLC?</summary>
-        <p>Copy your original DLC packages to <code>switch/prostreet-nx/DLC</code>, without extracting them. The installer creates this folder for you.</p>
+        <p>Add them in step 1 and the installer copies them for you, or copy your original DLC packages to <code>switch/prostreet-nx/DLC</code> yourself, without extracting them.</p>
       </details>
       <details>
         <summary>What does Update replace?</summary>
-        <p>Update replaces the NRO, shader pack, and <code>nfsps.toml</code> with the files from the same release. It keeps your disc files and saves. The new <code>nfsps.toml</code> replaces your custom settings.</p>
+        <p>Update replaces the NRO, shader pack, and <code>nfsps.toml</code> with the files from the same release. It keeps your disc files, title update and saves. The new <code>nfsps.toml</code> replaces your custom settings. Installs from before the title update moved to <code>tu</code> need the Title Update 2 package once.</p>
       </details>
       <details>
         <summary>Why isn’t direct SD writing available?</summary>
