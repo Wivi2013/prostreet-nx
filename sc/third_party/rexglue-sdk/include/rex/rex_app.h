@@ -34,9 +34,6 @@ namespace rex {
 
 class LogCaptureSink;
 
- 
-
-
 struct PathConfig {
   std::filesystem::path game_data_root;
   std::filesystem::path user_data_root;
@@ -50,40 +47,7 @@ namespace ui {
 class AchievementNotificationDialog;
 class ConsoleDialog;
 class SettingsDialog;
-}   
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 class ReXApp : public ui::WindowedApp, public ui::WindowListener, public ui::WindowInputListener {
  public:
@@ -93,18 +57,12 @@ class ReXApp : public ui::WindowedApp, public ui::WindowListener, public ui::Win
   ReXApp(ui::WindowedAppContext& ctx, std::string_view name, PPCImageInfo ppc_info,
          std::string_view usage = "");
 
-   
-
-   
   virtual void OnPreSetup(RuntimeConfig& config) {}
 
-   
   virtual void OnLoadXexImage(std::string& xex_image) {}
 
-   
   virtual void OnPostSetup() {}
 
-   
   virtual void OnCreateDialogs(ui::ImGuiDrawer* drawer) { (void)drawer; }
 
 #if REX_PLATFORM_SWITCH
@@ -112,23 +70,9 @@ class ReXApp : public ui::WindowedApp, public ui::WindowListener, public ui::Win
   const std::filesystem::path& config_path() const { return config_path_; }
 #endif
 
-   
   virtual void OnShutdown() {}
 
-   
-
   virtual void OnConfigurePaths(PathConfig& paths) { (void)paths; }
-
-   
-
-
-
-
-
-
-
-
-
 
   virtual std::optional<PathConfig> OnFinalizePaths(const PathConfig& defaults,
                                                     std::function<void(PathConfig)> resume) {
@@ -136,121 +80,56 @@ class ReXApp : public ui::WindowedApp, public ui::WindowListener, public ui::Win
     return defaults;
   }
 
-   
-
-
   virtual void OnConfigureFonts(ImFontAtlas* atlas) { (void)atlas; }
-
-   
-
-
-
 
   virtual void OnConfigureStyle(ImGuiStyle& imgui_style, ui::Style& ui_style) {
     (void)imgui_style;
     (void)ui_style;
   }
 
-   
   virtual void OnPostInitLogging() {}
-
-   
-
 
   virtual void OnPostLoadXexImage() {}
 
-   
-
   virtual void OnPreLaunchModule() {}
-
-   
 
   virtual void OnPostLaunchModule(system::XThread* thread) { (void)thread; }
 
-   
-
   virtual void OnGuestThreadExit(system::XThread* thread) { (void)thread; }
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   virtual std::unique_ptr<ui::ImmediateDrawer> OnCreateImmediateDrawer() { return nullptr; }
 
-   
-
-   
   virtual void OnWindowResized(uint32_t logical_width, uint32_t logical_height) {
     (void)logical_width;
     (void)logical_height;
   }
 
-   
   virtual void OnWindowPixelSizeChanged(uint32_t pixel_width, uint32_t pixel_height) {
     (void)pixel_width;
     (void)pixel_height;
   }
 
-   
-
-
-
   virtual bool OnWindowCloseRequested() { return true; }
 
   virtual void OnWindowFocusChanged(bool focused) { (void)focused; }
-
-   
 
   virtual void OnDpiScaleChanged(float scale) { (void)scale; }
 
   virtual void OnWindowMinimized() {}
   virtual void OnWindowRestored() {}
 
-   
-
   virtual std::unique_ptr<ui::ImGuiDialog> CreateAchievementsOverlay();
-
-   
 
   virtual std::unique_ptr<ui::AchievementNotificationDialog> CreateAchievementNotificationDialog();
 
-   
-
-   
-
-
   virtual bool SetupEnvironment();
-
-   
 
   virtual bool ConstructRuntime(const PathConfig& paths);
 
-   
-
   virtual bool SetupPresentation();
-
-   
 
   virtual void LaunchModule();
 
-   
   Runtime* runtime() const { return runtime_.get(); }
   ui::Window* window() const { return window_.get(); }
   ui::ImGuiDrawer* imgui_drawer() const { return imgui_drawer_.get(); }
@@ -263,22 +142,16 @@ class ReXApp : public ui::WindowedApp, public ui::WindowListener, public ui::Win
   const std::filesystem::path& cache_root() const { return cache_root_; }
   const std::filesystem::path& metadata_root() const { return metadata_root_; }
 
-   
   void SetGuestFrameStats(ui::DebugOverlayDialog::FrameStatsProvider provider);
 
  private:
   std::function<void(PathConfig)> MakeResumeCallback();
 
-   
-
-
   void SetupOverlays(ui::Presenter* presenter, ui::ImmediateDrawer* drawer);
 
-   
   bool OnInitialize() override;
   void OnDestroy() override;
 
-   
   void OnClosing(ui::UIEvent& e) override;
   bool OnCloseRequested(ui::UIEvent& e) override;
   void OnResize(ui::UISetupEvent& e) override;
@@ -288,7 +161,6 @@ class ReXApp : public ui::WindowedApp, public ui::WindowListener, public ui::Win
   void OnMinimized(ui::UIEvent& e) override;
   void OnRestored(ui::UIEvent& e) override;
 
-   
   void OnKeyDown(ui::KeyEvent& e) override;
 
   PPCImageInfo ppc_info_;
@@ -306,7 +178,6 @@ class ReXApp : public ui::WindowedApp, public ui::WindowListener, public ui::Win
   std::unique_ptr<ui::ImmediateDrawer> immediate_drawer_;
   std::unique_ptr<ui::ImGuiDrawer> imgui_drawer_;
 
-   
   std::shared_ptr<LogCaptureSink> log_sink_;
   std::unique_ptr<ui::DebugOverlayDialog> debug_overlay_;
   std::unique_ptr<ui::ConsoleDialog> console_overlay_;
@@ -318,4 +189,4 @@ class ReXApp : public ui::WindowedApp, public ui::WindowListener, public ui::Win
   std::filesystem::path config_path_;
 };
 
-}   
+}

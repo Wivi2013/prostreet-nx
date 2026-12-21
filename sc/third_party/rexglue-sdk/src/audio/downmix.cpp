@@ -15,15 +15,12 @@
 namespace rex::audio {
 namespace {
 
- 
-
-
 std::mutex g_mutex;
 StereoFold g_fold = {};
 SurroundMix g_mix = {};
 float g_gain = 1.0f;
 
-}   
+}
 
 void SetStereoFold(const StereoFold& fold) {
   std::lock_guard<std::mutex> lock(g_mutex);
@@ -55,4 +52,4 @@ float GetOutputGain() {
   return g_gain;
 }
 
-}   
+}

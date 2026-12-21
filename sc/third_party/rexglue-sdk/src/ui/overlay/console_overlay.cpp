@@ -33,7 +33,6 @@ void ConsoleDialog::RefreshCategories() {
     if (entry.category.empty() || entry.category == "console")
       continue;
     if (known_categories_.insert(entry.category).second) {
-       
       category_filter_[entry.category] = true;
     }
   }
@@ -59,7 +58,6 @@ int ConsoleDialog::InputTextCallback(ImGuiInputTextCallbackData* data) {
 
 void ConsoleDialog::UpdateCompletionCandidates(const char* buf, int len) {
   std::string_view text(buf, static_cast<size_t>(len));
-   
 
   if (text.empty() || text.find(' ') != std::string_view::npos) {
     completion_candidates_.clear();
@@ -93,7 +91,6 @@ void ConsoleDialog::ApplyCompletion(ImGuiInputTextCallbackData* data) {
     completion = completion_candidates_[0];
     full = true;
   } else {
-     
     completion = completion_candidates_[0];
     for (size_t i = 1; i < completion_candidates_.size(); ++i) {
       const std::string& cand = completion_candidates_[i];
@@ -114,7 +111,6 @@ void ConsoleDialog::ApplyCompletion(ImGuiInputTextCallbackData* data) {
 }
 
 void ConsoleDialog::HandleHistoryOrCompletionNav(ImGuiInputTextCallbackData* data) {
-   
   if (completion_open_ && !completion_candidates_.empty()) {
     const int count = static_cast<int>(completion_candidates_.size());
     if (data->EventKey == ImGuiKey_UpArrow) {
@@ -124,7 +120,6 @@ void ConsoleDialog::HandleHistoryOrCompletionNav(ImGuiInputTextCallbackData* dat
     }
     return;
   }
-   
   const int prev = history_pos_;
   if (data->EventKey == ImGuiKey_UpArrow) {
     if (history_pos_ == -1) {
@@ -147,14 +142,12 @@ void ConsoleDialog::HandleHistoryOrCompletionNav(ImGuiInputTextCallbackData* dat
 }
 
 void ConsoleDialog::AddLocal(spdlog::level::level_enum level, std::string text) {
-   
 
   const uint64_t seq = sink_ ? sink_->generation() : 0;
   local_entries_.push_back({rex::LogEntry{level, "console", std::move(text)}, seq});
 }
 
 void ConsoleDialog::ExecuteCommand(std::string_view cmd) {
-   
   while (!cmd.empty() && cmd.front() == ' ')
     cmd.remove_prefix(1);
   while (!cmd.empty() && cmd.back() == ' ')
@@ -162,7 +155,6 @@ void ConsoleDialog::ExecuteCommand(std::string_view cmd) {
   if (cmd.empty())
     return;
 
-   
   if (history_.empty() || history_.back() != cmd) {
     if (history_.size() >= kMaxHistory)
       history_.pop_front();
@@ -183,7 +175,6 @@ void ConsoleDialog::ExecuteCommand(std::string_view cmd) {
     return;
   }
 
-   
   auto sep = cmd.find(' ');
   std::string name(sep == std::string_view::npos ? cmd : cmd.substr(0, sep));
   std::string args;
@@ -196,9 +187,6 @@ void ConsoleDialog::ExecuteCommand(std::string_view cmd) {
 
   const auto* info = rex::cvar::GetFlagInfo(name);
 
-   
-
-
   if (info && info->type == rex::cvar::FlagType::Command) {
     AddLocal(spdlog::level::info, "[console] > " + name + (args.empty() ? "" : " " + args));
     rex::cvar::InvokeCommand(name, args);
@@ -207,7 +195,6 @@ void ConsoleDialog::ExecuteCommand(std::string_view cmd) {
   }
 
   if (sep == std::string_view::npos) {
-     
     std::string val = rex::cvar::GetFlagByName(name);
     if (val.empty() && !info) {
       AddLocal(spdlog::level::warn, "[console] unknown cvar: " + name);
@@ -217,7 +204,6 @@ void ConsoleDialog::ExecuteCommand(std::string_view cmd) {
     return;
   }
 
-   
   if (rex::cvar::SetFlagByName(name, args)) {
     AddLocal(spdlog::level::info, "[console] " + name + " = " + args);
   } else {
@@ -228,12 +214,6 @@ void ConsoleDialog::ExecuteCommand(std::string_view cmd) {
 
 void ConsoleDialog::OnDraw(ImGuiIO& io) {
   const ConsoleStyle& style = imgui_drawer()->style().console;
-
-   
-
-
-
-
 
   if (sink_) {
     uint64_t gen = sink_->generation();
@@ -261,14 +241,12 @@ void ConsoleDialog::OnDraw(ImGuiIO& io) {
     return;
   }
 
-   
   ImGui::InvisibleButton("##resize_handle", ImVec2(-1.0f, 4.0f));
   if (ImGui::IsItemHovered() || ImGui::IsItemActive())
     ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeNS);
   if (ImGui::IsItemActive())
     console_height_ = std::clamp(console_height_ - io.MouseDelta.y, min_height, io.DisplaySize.y);
 
-   
   static const char* kLevelNames[] = {"trace", "debug", "info", "warn", "error", "critical"};
   ImGui::Text("Level:");
   ImGui::SameLine();
@@ -284,17 +262,14 @@ void ConsoleDialog::OnDraw(ImGuiIO& io) {
       ImGui::SameLine();
   }
 
-   
   const float input_height = ImGui::GetFrameHeightWithSpacing() + 4.0f;
   ImGui::BeginChild("##log", ImVec2(0, -input_height), false, ImGuiWindowFlags_HorizontalScrollbar);
 
   bool at_bottom = (ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 2.0f);
 
   auto draw_entry = [&](const rex::LogEntry& entry) {
-     
     if (static_cast<int>(entry.level) < min_level_)
       return;
-     
     bool show_cat = (entry.category == "console");
     if (!show_cat) {
       auto it = category_filter_.find(entry.category);
@@ -308,12 +283,6 @@ void ConsoleDialog::OnDraw(ImGuiIO& io) {
     ImGui::TextUnformatted(entry.text.c_str());
     ImGui::PopStyleColor();
   };
-
-   
-
-
-
-
 
   const uint64_t base_gen =
       last_generation_ >= entries_.size() ? last_generation_ - entries_.size() + 1 : 1;
@@ -333,7 +302,6 @@ void ConsoleDialog::OnDraw(ImGuiIO& io) {
   }
   ImGui::EndChild();
 
-   
   ImGui::Separator();
   bool submit = false;
   ImGuiInputTextFlags input_flags =
@@ -350,8 +318,6 @@ void ConsoleDialog::OnDraw(ImGuiIO& io) {
   }
   const ImVec2 input_min = ImGui::GetItemRectMin();
   const ImVec2 input_max = ImGui::GetItemRectMax();
-
-   
 
   if (!ImGui::IsItemFocused()) {
     completion_open_ = false;
@@ -374,7 +340,6 @@ void ConsoleDialog::OnDraw(ImGuiIO& io) {
     const float pad_y = ImGui::GetStyle().WindowPadding.y * 2.0f;
     const float height = std::min(count * line_h + pad_y, 200.0f);
     const float width = input_max.x - input_min.x;
-     
     ImGui::SetCursorScreenPos(ImVec2(input_min.x, input_min.y - height));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, style.completion_bg);
     if (ImGui::BeginChild("##rex_completions", ImVec2(width, height), true,
@@ -398,4 +363,4 @@ void ConsoleDialog::OnDraw(ImGuiIO& io) {
   ImGui::End();
 }
 
-}   
+}

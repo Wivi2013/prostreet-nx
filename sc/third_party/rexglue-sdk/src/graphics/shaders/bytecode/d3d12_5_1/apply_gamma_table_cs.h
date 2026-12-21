@@ -1,39 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -47,8 +12,8 @@ dcl_thread_group 16, 8, 1
 uge r0.xy, vThreadID.xyxx, CB0[0][0].xyxx
 or r0.x, r0.y, r0.x
 if_nz r0.x
-  ret 
-endif 
+  ret
+endif
 mov r0.xy, vThreadID.xyxx
 mov r0.zw, l(0,0,0,0)
 ld r0.xyz, r0.xyzw, T1[1].xyzw
@@ -59,8 +24,7 @@ ld r1.y, r0.yyyy, T0[0].xyzw
 ld r1.z, r0.zzzz, T0[0].yzxw
 mov r1.w, l(1.000000)
 store_uav_typed U0[0].xyzw, vThreadID.xyyy, r1.xyzw
-ret 
- 
+ret
 #endif
 
 const BYTE apply_gamma_table_cs[] = {

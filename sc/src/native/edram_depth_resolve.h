@@ -8,7 +8,6 @@ struct DepthResolveRect {
   uint32_t x, y, width, height;
 };
 
- 
 inline DepthResolveRect DepthRectInSamples(DepthResolveRect rect, uint32_t samples) {
   const uint32_t sx = samples == 4 ? 2 : 1;
   const uint32_t sy = samples >= 2 ? 2 : 1;

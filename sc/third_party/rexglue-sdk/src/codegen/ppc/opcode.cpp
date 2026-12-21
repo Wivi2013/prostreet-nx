@@ -21,103 +21,72 @@ using namespace rex;
 
 namespace rex::codegen::ppc {
 
- 
 constexpr u32 extract_bits(u32 value, u32 start, u32 count) {
   return (value >> (32 - start - count)) & ((1u << count) - 1);
 }
 
- 
-
-
-
 static const std::array<OpcodeInfo, 320> g_opcode_table = {{
-     
     {Opcode::bc, InstrFormat::kB, OpcodeGroup::kBranch, "bc", 16, 0, false},
     {Opcode::bca, InstrFormat::kB, OpcodeGroup::kBranch, "bca", 16, 0, false},
     {Opcode::bcl, InstrFormat::kB, OpcodeGroup::kBranch, "bcl", 16, 0, false},
     {Opcode::bcla, InstrFormat::kB, OpcodeGroup::kBranch, "bcla", 16, 0, false},
 
-     
     {Opcode::b, InstrFormat::kI, OpcodeGroup::kBranch, "b", 18, 0, false},
     {Opcode::ba, InstrFormat::kI, OpcodeGroup::kBranch, "ba", 18, 0, false},
     {Opcode::bl, InstrFormat::kI, OpcodeGroup::kBranch, "bl", 18, 0, false},
     {Opcode::bla, InstrFormat::kI, OpcodeGroup::kBranch, "bla", 18, 0, false},
 
-     
     {Opcode::bclr, InstrFormat::kXL, OpcodeGroup::kBranch, "bclr", 19, 16, true},
     {Opcode::bclrl, InstrFormat::kXL, OpcodeGroup::kBranch, "bclrl", 19, 16, true},
     {Opcode::bcctr, InstrFormat::kXL, OpcodeGroup::kBranch, "bcctr", 19, 528, true},
     {Opcode::bcctrl, InstrFormat::kXL, OpcodeGroup::kBranch, "bcctrl", 19, 528, true},
 
-     
     {Opcode::addi, InstrFormat::kD, OpcodeGroup::kGeneral, "addi", 14, 0, false},
 
-     
     {Opcode::addis, InstrFormat::kD, OpcodeGroup::kGeneral, "addis", 15, 0, false},
 
-     
     {Opcode::ori, InstrFormat::kD, OpcodeGroup::kGeneral, "ori", 24, 0, false},
 
-     
     {Opcode::oris, InstrFormat::kD, OpcodeGroup::kGeneral, "oris", 25, 0, false},
 
-     
     {Opcode::xori, InstrFormat::kD, OpcodeGroup::kGeneral, "xori", 26, 0, false},
 
-     
     {Opcode::xoris, InstrFormat::kD, OpcodeGroup::kGeneral, "xoris", 27, 0, false},
 
-     
     {Opcode::andi_, InstrFormat::kD, OpcodeGroup::kGeneral, "andi.", 28, 0, false},
 
-     
     {Opcode::andis_, InstrFormat::kD, OpcodeGroup::kGeneral, "andis.", 29, 0, false},
 
-     
     {Opcode::lwz, InstrFormat::kD, OpcodeGroup::kMemory, "lwz", 32, 0, false},
 
-     
     {Opcode::lwzu, InstrFormat::kD, OpcodeGroup::kMemory, "lwzu", 33, 0, false},
 
-     
     {Opcode::lbz, InstrFormat::kD, OpcodeGroup::kMemory, "lbz", 34, 0, false},
 
-     
     {Opcode::lbzu, InstrFormat::kD, OpcodeGroup::kMemory, "lbzu", 35, 0, false},
 
-     
     {Opcode::stw, InstrFormat::kD, OpcodeGroup::kMemory, "stw", 36, 0, false},
 
-     
     {Opcode::stwu, InstrFormat::kD, OpcodeGroup::kMemory, "stwu", 37, 0, false},
 
-     
     {Opcode::stb, InstrFormat::kD, OpcodeGroup::kMemory, "stb", 38, 0, false},
 
-     
     {Opcode::stbu, InstrFormat::kD, OpcodeGroup::kMemory, "stbu", 39, 0, false},
 
-     
     {Opcode::lhz, InstrFormat::kD, OpcodeGroup::kMemory, "lhz", 40, 0, false},
 
-     
     {Opcode::lhzu, InstrFormat::kD, OpcodeGroup::kMemory, "lhzu", 41, 0, false},
 
-     
     {Opcode::sth, InstrFormat::kD, OpcodeGroup::kMemory, "sth", 44, 0, false},
 
-     
     {Opcode::sthu, InstrFormat::kD, OpcodeGroup::kMemory, "sthu", 45, 0, false},
 
-     
     {Opcode::ld, InstrFormat::kDS, OpcodeGroup::kMemory, "ld", 58, 0, true},
     {Opcode::ldu, InstrFormat::kDS, OpcodeGroup::kMemory, "ldu", 58, 1, true},
 
-     
     {Opcode::std, InstrFormat::kDS, OpcodeGroup::kMemory, "std", 62, 0, true},
     {Opcode::stdu, InstrFormat::kDS, OpcodeGroup::kMemory, "stdu", 62, 1, true},
 
-     
     {Opcode::cmp, InstrFormat::kX, OpcodeGroup::kGeneral, "cmp", 31, 0, true},
     {Opcode::cmpl, InstrFormat::kX, OpcodeGroup::kGeneral, "cmpl", 31, 32, true},
     {Opcode::tw, InstrFormat::kX, OpcodeGroup::kSystem, "tw", 31, 4, true},
@@ -134,7 +103,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::sraw, InstrFormat::kX, OpcodeGroup::kGeneral, "sraw", 31, 792, true},
     {Opcode::mfspr, InstrFormat::kXFX, OpcodeGroup::kSpecial, "mfspr", 31, 339, true},
     {Opcode::mtspr, InstrFormat::kXFX, OpcodeGroup::kSpecial, "mtspr", 31, 467, true},
-     
     {Opcode::mflr, InstrFormat::kXFX, OpcodeGroup::kSpecial, "mflr", 0, 0, false},
     {Opcode::mtlr, InstrFormat::kXFX, OpcodeGroup::kSpecial, "mtlr", 0, 0, false},
     {Opcode::mfctr, InstrFormat::kXFX, OpcodeGroup::kSpecial, "mfctr", 0, 0, false},
@@ -144,26 +112,17 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::sync, InstrFormat::kX, OpcodeGroup::kSync, "sync", 31, 598, true},
     {Opcode::isync, InstrFormat::kXL, OpcodeGroup::kSync, "isync", 19, 150, true},
 
-     
     {Opcode::cmpi, InstrFormat::kD, OpcodeGroup::kGeneral, "cmpi", 11, 0, false},
 
-     
     {Opcode::cmpli, InstrFormat::kD, OpcodeGroup::kGeneral, "cmpli", 10, 0, false},
 
-     
     {Opcode::rlwinm, InstrFormat::kM, OpcodeGroup::kGeneral, "rlwinm", 21, 0, false},
 
-     
     {Opcode::rlwnm, InstrFormat::kM, OpcodeGroup::kGeneral, "rlwnm", 23, 0, false},
 
-     
     {Opcode::sc, InstrFormat::kX, OpcodeGroup::kSystem, "sc", 17, 0, false},
 
-     
     {Opcode::twi, InstrFormat::kD, OpcodeGroup::kSystem, "twi", 3, 0, false},
-
-     
-
 
     {Opcode::lfs, InstrFormat::kD, OpcodeGroup::kFloat, "lfs", 48, 0, false},
     {Opcode::lfsu, InstrFormat::kD, OpcodeGroup::kFloat, "lfsu", 49, 0, false},
@@ -178,9 +137,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::stfsx, InstrFormat::kX, OpcodeGroup::kFloat, "stfsx", 31, 663, true},
     {Opcode::stfdx, InstrFormat::kX, OpcodeGroup::kFloat, "stfdx", 31, 727, true},
 
-     
-
-
     {Opcode::fadds, InstrFormat::kX, OpcodeGroup::kFloat, "fadds", 59, 21, true},
     {Opcode::fsubs, InstrFormat::kX, OpcodeGroup::kFloat, "fsubs", 59, 20, true},
     {Opcode::fmuls, InstrFormat::kX, OpcodeGroup::kFloat, "fmuls", 59, 25, true},
@@ -192,9 +148,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::fmsubs, InstrFormat::kX, OpcodeGroup::kFloat, "fmsubs", 59, 28, true},
     {Opcode::fnmadds, InstrFormat::kX, OpcodeGroup::kFloat, "fnmadds", 59, 31, true},
     {Opcode::fnmsubs, InstrFormat::kX, OpcodeGroup::kFloat, "fnmsubs", 59, 30, true},
-
-     
-
 
     {Opcode::fadd, InstrFormat::kX, OpcodeGroup::kFloat, "fadd", 63, 21, true},
     {Opcode::fsub, InstrFormat::kX, OpcodeGroup::kFloat, "fsub", 63, 20, true},
@@ -209,16 +162,10 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::fnmsub, InstrFormat::kX, OpcodeGroup::kFloat, "fnmsub", 63, 30, true},
     {Opcode::fsel, InstrFormat::kX, OpcodeGroup::kFloat, "fsel", 63, 23, true},
 
-     
-
-
     {Opcode::fmr, InstrFormat::kX, OpcodeGroup::kFloat, "fmr", 63, 72, true},
     {Opcode::fneg, InstrFormat::kX, OpcodeGroup::kFloat, "fneg", 63, 40, true},
     {Opcode::fabs, InstrFormat::kX, OpcodeGroup::kFloat, "fabs", 63, 264, true},
     {Opcode::fnabs, InstrFormat::kX, OpcodeGroup::kFloat, "fnabs", 63, 136, true},
-
-     
-
 
     {Opcode::frsp, InstrFormat::kX, OpcodeGroup::kFloat, "frsp", 63, 12, true},
     {Opcode::fctiw, InstrFormat::kX, OpcodeGroup::kFloat, "fctiw", 63, 14, true},
@@ -227,23 +174,14 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::fctidz, InstrFormat::kX, OpcodeGroup::kFloat, "fctidz", 63, 815, true},
     {Opcode::fcfid, InstrFormat::kX, OpcodeGroup::kFloat, "fcfid", 63, 846, true},
 
-     
-
-
     {Opcode::fcmpu, InstrFormat::kX, OpcodeGroup::kFloat, "fcmpu", 63, 0, true},
     {Opcode::fcmpo, InstrFormat::kX, OpcodeGroup::kFloat, "fcmpo", 63, 32, true},
-
-     
-
 
     {Opcode::mffs, InstrFormat::kX, OpcodeGroup::kFloat, "mffs", 63, 583, true},
     {Opcode::mtfsf, InstrFormat::kX, OpcodeGroup::kFloat, "mtfsf", 63, 711, true},
     {Opcode::mtfsfi, InstrFormat::kX, OpcodeGroup::kFloat, "mtfsfi", 63, 134, true},
     {Opcode::mtfsb0, InstrFormat::kX, OpcodeGroup::kFloat, "mtfsb0", 63, 70, true},
     {Opcode::mtfsb1, InstrFormat::kX, OpcodeGroup::kFloat, "mtfsb1", 63, 38, true},
-
-     
-
 
     {Opcode::lvx, InstrFormat::kX, OpcodeGroup::kVector, "lvx", 4, 103, true},
     {Opcode::lvxl, InstrFormat::kX, OpcodeGroup::kVector, "lvxl", 4, 359, true},
@@ -256,9 +194,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::lvsl, InstrFormat::kX, OpcodeGroup::kVector, "lvsl", 4, 6, true},
     {Opcode::lvsr, InstrFormat::kX, OpcodeGroup::kVector, "lvsr", 4, 38, true},
 
-     
-
-
     {Opcode::vaddfp, InstrFormat::kX, OpcodeGroup::kVector, "vaddfp", 4, 10, true},
     {Opcode::vsubfp, InstrFormat::kX, OpcodeGroup::kVector, "vsubfp", 4, 74, true},
     {Opcode::vmaddfp, InstrFormat::kX, OpcodeGroup::kVector, "vmaddfp", 4, 32, true},
@@ -269,9 +204,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::vrefp, InstrFormat::kX, OpcodeGroup::kVector, "vrefp", 4, 266, true},
     {Opcode::vlogfp, InstrFormat::kX, OpcodeGroup::kVector, "vlogfp", 4, 458, true},
     {Opcode::vexptefp, InstrFormat::kX, OpcodeGroup::kVector, "vexptefp", 4, 394, true},
-
-     
-
 
     {Opcode::vaddubm, InstrFormat::kX, OpcodeGroup::kVector, "vaddubm", 4, 0, true},
     {Opcode::vadduhm, InstrFormat::kX, OpcodeGroup::kVector, "vadduhm", 4, 64, true},
@@ -287,18 +219,12 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::vavguh, InstrFormat::kX, OpcodeGroup::kVector, "vavguh", 4, 1090, true},
     {Opcode::vavguw, InstrFormat::kX, OpcodeGroup::kVector, "vavguw", 4, 1154, true},
 
-     
-
-
     {Opcode::vand, InstrFormat::kX, OpcodeGroup::kVector, "vand", 4, 1028, true},
     {Opcode::vandc, InstrFormat::kX, OpcodeGroup::kVector, "vandc", 4, 1092, true},
     {Opcode::vor, InstrFormat::kX, OpcodeGroup::kVector, "vor", 4, 1156, true},
     {Opcode::vxor, InstrFormat::kX, OpcodeGroup::kVector, "vxor", 4, 1220, true},
     {Opcode::vnor, InstrFormat::kX, OpcodeGroup::kVector, "vnor", 4, 1284, true},
     {Opcode::vsel, InstrFormat::kX, OpcodeGroup::kVector, "vsel", 4, 42, true},
-
-     
-
 
     {Opcode::vcmpeqfp, InstrFormat::kX, OpcodeGroup::kVector, "vcmpeqfp", 4, 198, true},
     {Opcode::vcmpgefp, InstrFormat::kX, OpcodeGroup::kVector, "vcmpgefp", 4, 454, true},
@@ -307,9 +233,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::vcmpeqfp_, InstrFormat::kX, OpcodeGroup::kVector, "vcmpeqfp.", 4, 198, true},
     {Opcode::vcmpgefp_, InstrFormat::kX, OpcodeGroup::kVector, "vcmpgefp.", 4, 454, true},
     {Opcode::vcmpgtfp_, InstrFormat::kX, OpcodeGroup::kVector, "vcmpgtfp.", 4, 710, true},
-
-     
-
 
     {Opcode::vcmpequb, InstrFormat::kX, OpcodeGroup::kVector, "vcmpequb", 4, 6, true},
     {Opcode::vcmpequh, InstrFormat::kX, OpcodeGroup::kVector, "vcmpequh", 4, 70, true},
@@ -321,9 +244,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::vcmpgtsh, InstrFormat::kX, OpcodeGroup::kVector, "vcmpgtsh", 4, 838, true},
     {Opcode::vcmpgtsw, InstrFormat::kX, OpcodeGroup::kVector, "vcmpgtsw", 4, 902, true},
 
-     
-
-
     {Opcode::vperm, InstrFormat::kX, OpcodeGroup::kVector, "vperm", 4, 43, true},
     {Opcode::vmrghb, InstrFormat::kX, OpcodeGroup::kVector, "vmrghb", 4, 12, true},
     {Opcode::vmrghh, InstrFormat::kX, OpcodeGroup::kVector, "vmrghh", 4, 76, true},
@@ -331,9 +251,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::vmrglb, InstrFormat::kX, OpcodeGroup::kVector, "vmrglb", 4, 268, true},
     {Opcode::vmrglh, InstrFormat::kX, OpcodeGroup::kVector, "vmrglh", 4, 332, true},
     {Opcode::vmrglw, InstrFormat::kX, OpcodeGroup::kVector, "vmrglw", 4, 396, true},
-
-     
-
 
     {Opcode::vpkuhum, InstrFormat::kX, OpcodeGroup::kVector, "vpkuhum", 4, 14, true},
     {Opcode::vpkuwum, InstrFormat::kX, OpcodeGroup::kVector, "vpkuwum", 4, 78, true},
@@ -348,18 +265,12 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::vupklsb, InstrFormat::kX, OpcodeGroup::kVector, "vupklsb", 4, 654, true},
     {Opcode::vupklsh, InstrFormat::kX, OpcodeGroup::kVector, "vupklsh", 4, 718, true},
 
-     
-
-
     {Opcode::vspltb, InstrFormat::kX, OpcodeGroup::kVector, "vspltb", 4, 524, true},
     {Opcode::vsplth, InstrFormat::kX, OpcodeGroup::kVector, "vsplth", 4, 588, true},
     {Opcode::vspltw, InstrFormat::kX, OpcodeGroup::kVector, "vspltw", 4, 652, true},
     {Opcode::vspltisb, InstrFormat::kX, OpcodeGroup::kVector, "vspltisb", 4, 780, true},
     {Opcode::vspltish, InstrFormat::kX, OpcodeGroup::kVector, "vspltish", 4, 844, true},
     {Opcode::vspltisw, InstrFormat::kX, OpcodeGroup::kVector, "vspltisw", 4, 908, true},
-
-     
-
 
     {Opcode::vslb, InstrFormat::kX, OpcodeGroup::kVector, "vslb", 4, 260, true},
     {Opcode::vslh, InstrFormat::kX, OpcodeGroup::kVector, "vslh", 4, 324, true},
@@ -378,9 +289,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::vslo, InstrFormat::kX, OpcodeGroup::kVector, "vslo", 4, 1036, true},
     {Opcode::vsro, InstrFormat::kX, OpcodeGroup::kVector, "vsro", 4, 1100, true},
 
-     
-
-
     {Opcode::vcfux, InstrFormat::kX, OpcodeGroup::kVector, "vcfux", 4, 778, true},
     {Opcode::vcfsx, InstrFormat::kX, OpcodeGroup::kVector, "vcfsx", 4, 842, true},
     {Opcode::vctuxs, InstrFormat::kX, OpcodeGroup::kVector, "vctuxs", 4, 906, true},
@@ -390,14 +298,8 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::vrfip, InstrFormat::kX, OpcodeGroup::kVector, "vrfip", 4, 650, true},
     {Opcode::vrfim, InstrFormat::kX, OpcodeGroup::kVector, "vrfim", 4, 714, true},
 
-     
-
-
     {Opcode::mfvscr, InstrFormat::kX, OpcodeGroup::kVector, "mfvscr", 4, 1540, true},
     {Opcode::mtvscr, InstrFormat::kX, OpcodeGroup::kVector, "mtvscr", 4, 1604, true},
-
-     
-
 
     {Opcode::lvx128, InstrFormat::kX, OpcodeGroup::kVector, "lvx128", 4, 0, true},
     {Opcode::stvx128, InstrFormat::kX, OpcodeGroup::kVector, "stvx128", 4, 0, true},
@@ -425,9 +327,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::vpkd3d128, InstrFormat::kX, OpcodeGroup::kVector, "vpkd3d128", 4, 0, true},
     {Opcode::vorc, InstrFormat::kX, OpcodeGroup::kVector, "vorc", 4, 0, true},
 
-     
-
-
     {Opcode::mulli, InstrFormat::kD, OpcodeGroup::kGeneral, "mulli", 7, 0, false},
     {Opcode::subfic, InstrFormat::kD, OpcodeGroup::kGeneral, "subfic", 8, 0, false},
     {Opcode::addic, InstrFormat::kD, OpcodeGroup::kGeneral, "addic", 12, 0, false},
@@ -443,9 +342,6 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::extsb, InstrFormat::kX, OpcodeGroup::kGeneral, "extsb", 31, 954, true},
     {Opcode::extsh, InstrFormat::kX, OpcodeGroup::kGeneral, "extsh", 31, 922, true},
 
-     
-
-
     {Opcode::lbzx, InstrFormat::kX, OpcodeGroup::kMemory, "lbzx", 31, 87, true},
     {Opcode::lhzx, InstrFormat::kX, OpcodeGroup::kMemory, "lhzx", 31, 279, true},
     {Opcode::lhax, InstrFormat::kX, OpcodeGroup::kMemory, "lhax", 31, 311, true},
@@ -457,11 +353,9 @@ static const std::array<OpcodeInfo, 320> g_opcode_table = {{
     {Opcode::stdx, InstrFormat::kX, OpcodeGroup::kMemory, "stdx", 31, 149, true},
 }};
 
- 
 static std::unordered_map<u64, size_t> g_opcode_lookup_map;
 static std::once_flag g_opcode_init_flag;
 
- 
 static void init_opcode_lookup_map_impl() {
   g_opcode_lookup_map.reserve(g_opcode_table.size());
   for (size_t i = 0; i < g_opcode_table.size(); ++i) {
@@ -474,22 +368,15 @@ static void init_opcode_lookup_map_impl() {
   }
 }
 
- 
 static void init_opcode_lookup_map() {
   std::call_once(g_opcode_init_flag, init_opcode_lookup_map_impl);
 }
 
- 
-
-
-
 Opcode lookup_opcode(u32 code) {
   init_opcode_lookup_map();
 
-   
   u32 primary = extract_bits(code, 0, 6);
 
-   
   switch (primary) {
     case 3:
       return Opcode::twi;
@@ -510,10 +397,9 @@ Opcode lookup_opcode(u32 code) {
     case 15:
       return Opcode::addis;
     case 16: {
-       
 
-      bool aa = (code >> 1) & 1;   
-      bool lk = code & 1;          
+      bool aa = (code >> 1) & 1;
+      bool lk = code & 1;
       if (lk && aa)
         return Opcode::bcla;
       if (lk)
@@ -525,9 +411,8 @@ Opcode lookup_opcode(u32 code) {
     case 17:
       return Opcode::sc;
     case 18: {
-       
-      bool aa = (code >> 1) & 1;   
-      bool lk = code & 1;          
+      bool aa = (code >> 1) & 1;
+      bool lk = code & 1;
       if (lk && aa)
         return Opcode::bla;
       if (lk)
@@ -579,7 +464,6 @@ Opcode lookup_opcode(u32 code) {
     case 45:
       return Opcode::sthu;
 
-       
     case 48:
       return Opcode::lfs;
     case 49:
@@ -598,12 +482,10 @@ Opcode lookup_opcode(u32 code) {
       return Opcode::stfdu;
   }
 
-   
   u32 extended = 0;
   if (primary == 19) {
-     
     extended = extract_bits(code, 21, 10);
-    bool lk = code & 1;   
+    bool lk = code & 1;
     if (extended == 16)
       return lk ? Opcode::bclrl : Opcode::bclr;
     if (extended == 528)
@@ -611,10 +493,8 @@ Opcode lookup_opcode(u32 code) {
     if (extended == 150)
       return Opcode::isync;
   } else if (primary == 31) {
-     
     extended = extract_bits(code, 21, 10);
 
-     
     switch (extended) {
       case 0:
         return Opcode::cmp;
@@ -694,21 +574,18 @@ Opcode lookup_opcode(u32 code) {
         return Opcode::extsb;
     }
   } else if (primary == 58) {
-     
     extended = extract_bits(code, 30, 2);
     if (extended == 0)
       return Opcode::ld;
     if (extended == 1)
       return Opcode::ldu;
   } else if (primary == 62) {
-     
     extended = extract_bits(code, 30, 2);
     if (extended == 0)
       return Opcode::std;
     if (extended == 1)
       return Opcode::stdu;
   } else if (primary == 59) {
-     
     extended = extract_bits(code, 26, 5);
     switch (extended) {
       case 18:
@@ -735,7 +612,6 @@ Opcode lookup_opcode(u32 code) {
         return Opcode::fnmadds;
     }
   } else if (primary == 63) {
-     
 
     extended = extract_bits(code, 21, 10);
     switch (extended) {
@@ -768,7 +644,6 @@ Opcode lookup_opcode(u32 code) {
       case 846:
         return Opcode::fcfid;
     }
-     
     extended = extract_bits(code, 26, 5);
     switch (extended) {
       case 18:
@@ -797,221 +672,208 @@ Opcode lookup_opcode(u32 code) {
         return Opcode::fnmadd;
     }
   } else if (primary == 4) {
-     
 
     extended = extract_bits(code, 26, 6);
     switch (extended) {
       case 32:
-        return Opcode::vmaddfp;   
+        return Opcode::vmaddfp;
       case 33:
-        return Opcode::vnmsubfp;   
+        return Opcode::vnmsubfp;
       case 43:
-        return Opcode::vperm;   
+        return Opcode::vperm;
       case 44:
-        return Opcode::vsel;   
+        return Opcode::vsel;
     }
 
-     
     extended = extract_bits(code, 21, 11);
     switch (extended) {
-         
       case 7:
-        return Opcode::lvx;   
+        return Opcode::lvx;
       case 39:
-        return Opcode::lvlx;   
+        return Opcode::lvlx;
       case 71:
-        return Opcode::lvrx;   
+        return Opcode::lvrx;
       case 103:
-        return Opcode::lvx;   
+        return Opcode::lvx;
       case 135:
-        return Opcode::stvx;   
+        return Opcode::stvx;
       case 167:
-        return Opcode::stvlx;   
+        return Opcode::stvlx;
       case 199:
-        return Opcode::stvrx;   
+        return Opcode::stvrx;
       case 231:
-        return Opcode::stvx;   
+        return Opcode::stvx;
       case 359:
-        return Opcode::lvxl;   
+        return Opcode::lvxl;
       case 487:
-        return Opcode::stvxl;   
+        return Opcode::stvxl;
       case 6:
-        return Opcode::lvsl;   
+        return Opcode::lvsl;
       case 38:
-        return Opcode::lvsr;   
+        return Opcode::lvsr;
 
-         
       case 10:
-        return Opcode::vaddfp;   
+        return Opcode::vaddfp;
       case 74:
-        return Opcode::vsubfp;   
+        return Opcode::vsubfp;
       case 1034:
-        return Opcode::vmaxfp;   
+        return Opcode::vmaxfp;
       case 1098:
-        return Opcode::vminfp;   
+        return Opcode::vminfp;
       case 266:
-        return Opcode::vrsqrtefp;   
+        return Opcode::vrsqrtefp;
       case 330:
-        return Opcode::vrefp;   
+        return Opcode::vrefp;
       case 394:
-        return Opcode::vlogfp;   
+        return Opcode::vlogfp;
       case 458:
-        return Opcode::vexptefp;   
+        return Opcode::vexptefp;
 
-         
       case 0:
-        return Opcode::vaddubm;   
+        return Opcode::vaddubm;
       case 64:
-        return Opcode::vadduhm;   
+        return Opcode::vadduhm;
       case 128:
-        return Opcode::vadduwm;   
+        return Opcode::vadduwm;
       case 1024:
-        return Opcode::vsububm;   
+        return Opcode::vsububm;
       case 1088:
-        return Opcode::vsubuhm;   
+        return Opcode::vsubuhm;
       case 1152:
-        return Opcode::vsubuwm;   
+        return Opcode::vsubuwm;
       case 8:
-        return Opcode::vmuloub;   
+        return Opcode::vmuloub;
       case 72:
-        return Opcode::vmulouh;   
+        return Opcode::vmulouh;
       case 264:
-        return Opcode::vmuleub;   
+        return Opcode::vmuleub;
       case 328:
-        return Opcode::vmuleuh;   
+        return Opcode::vmuleuh;
       case 1026:
-        return Opcode::vavgub;   
+        return Opcode::vavgub;
       case 1090:
-        return Opcode::vavguh;   
+        return Opcode::vavguh;
       case 1154:
-        return Opcode::vavguw;   
+        return Opcode::vavguw;
 
-         
       case 1028:
-        return Opcode::vand;   
+        return Opcode::vand;
       case 1092:
-        return Opcode::vandc;   
+        return Opcode::vandc;
       case 1156:
-        return Opcode::vor;   
+        return Opcode::vor;
       case 1220:
-        return Opcode::vxor;   
+        return Opcode::vxor;
       case 1284:
-        return Opcode::vnor;   
+        return Opcode::vnor;
 
-         
       case 12:
-        return Opcode::vmrghb;   
+        return Opcode::vmrghb;
       case 76:
-        return Opcode::vmrghh;   
+        return Opcode::vmrghh;
       case 140:
-        return Opcode::vmrghw;   
+        return Opcode::vmrghw;
       case 268:
-        return Opcode::vmrglb;   
+        return Opcode::vmrglb;
       case 332:
-        return Opcode::vmrglh;   
+        return Opcode::vmrglh;
       case 396:
-        return Opcode::vmrglw;   
+        return Opcode::vmrglw;
 
-         
       case 14:
-        return Opcode::vpkuhum;   
+        return Opcode::vpkuhum;
       case 78:
-        return Opcode::vpkuwum;   
+        return Opcode::vpkuwum;
       case 142:
-        return Opcode::vpkuhus;   
+        return Opcode::vpkuhus;
       case 206:
-        return Opcode::vpkuwus;   
+        return Opcode::vpkuwus;
       case 270:
-        return Opcode::vpkshus;   
+        return Opcode::vpkshus;
       case 334:
-        return Opcode::vpkswus;   
+        return Opcode::vpkswus;
       case 398:
-        return Opcode::vpkshss;   
+        return Opcode::vpkshss;
       case 462:
-        return Opcode::vpkswss;   
+        return Opcode::vpkswss;
       case 526:
-        return Opcode::vupkhsb;   
+        return Opcode::vupkhsb;
       case 590:
-        return Opcode::vupkhsh;   
+        return Opcode::vupkhsh;
       case 654:
-        return Opcode::vupklsb;   
+        return Opcode::vupklsb;
       case 718:
-        return Opcode::vupklsh;   
+        return Opcode::vupklsh;
 
-         
       case 524:
-        return Opcode::vspltb;   
+        return Opcode::vspltb;
       case 588:
-        return Opcode::vsplth;   
+        return Opcode::vsplth;
       case 652:
-        return Opcode::vspltw;   
+        return Opcode::vspltw;
       case 780:
-        return Opcode::vspltisb;   
+        return Opcode::vspltisb;
       case 844:
-        return Opcode::vspltish;   
+        return Opcode::vspltish;
       case 908:
-        return Opcode::vspltisw;   
+        return Opcode::vspltisw;
 
-         
       case 260:
-        return Opcode::vslb;   
+        return Opcode::vslb;
       case 324:
-        return Opcode::vslh;   
+        return Opcode::vslh;
       case 388:
-        return Opcode::vslw;   
+        return Opcode::vslw;
       case 516:
-        return Opcode::vsrb;   
+        return Opcode::vsrb;
       case 580:
-        return Opcode::vsrh;   
+        return Opcode::vsrh;
       case 644:
-        return Opcode::vsrw;   
+        return Opcode::vsrw;
       case 772:
-        return Opcode::vsrab;   
+        return Opcode::vsrab;
       case 836:
-        return Opcode::vsrah;   
+        return Opcode::vsrah;
       case 900:
-        return Opcode::vsraw;   
+        return Opcode::vsraw;
       case 4:
-        return Opcode::vrlb;   
+        return Opcode::vrlb;
       case 68:
-        return Opcode::vrlh;   
+        return Opcode::vrlh;
       case 132:
-        return Opcode::vrlw;   
+        return Opcode::vrlw;
       case 452:
-        return Opcode::vsl;   
+        return Opcode::vsl;
       case 708:
-        return Opcode::vsr;   
+        return Opcode::vsr;
       case 1036:
-        return Opcode::vslo;   
+        return Opcode::vslo;
       case 1100:
-        return Opcode::vsro;   
+        return Opcode::vsro;
 
-         
       case 778:
-        return Opcode::vcfux;   
+        return Opcode::vcfux;
       case 842:
-        return Opcode::vcfsx;   
+        return Opcode::vcfsx;
       case 906:
-        return Opcode::vctuxs;   
+        return Opcode::vctuxs;
       case 970:
-        return Opcode::vctsxs;   
+        return Opcode::vctsxs;
       case 522:
-        return Opcode::vrfin;   
+        return Opcode::vrfin;
       case 586:
-        return Opcode::vrfiz;   
+        return Opcode::vrfiz;
       case 650:
-        return Opcode::vrfip;   
+        return Opcode::vrfip;
       case 714:
-        return Opcode::vrfim;   
+        return Opcode::vrfim;
 
-         
       case 1540:
-        return Opcode::mfvscr;   
+        return Opcode::mfvscr;
       case 1604:
-        return Opcode::mtvscr;   
+        return Opcode::mtvscr;
     }
 
-     
     extended = extract_bits(code, 21, 10);
     u32 rc = extract_bits(code, 31, 1);
     switch (extended) {
@@ -1043,103 +905,94 @@ Opcode lookup_opcode(u32 code) {
         return Opcode::vcmpgtsw;
     }
 
-     
-
-    u32 bits_30_31 = code & 0x3;   
+    u32 bits_30_31 = code & 0x3;
     if (bits_30_31 == 3) {
-       
       u32 vmx128_xo = extract_bits(code, 21, 7);
       switch (vmx128_xo) {
         case 0:
-          return Opcode::lvsl128;   
+          return Opcode::lvsl128;
         case 4:
-          return Opcode::lvsr128;   
+          return Opcode::lvsr128;
         case 8:
-          return Opcode::lvewx128;   
+          return Opcode::lvewx128;
         case 12:
-          return Opcode::lvx128;   
+          return Opcode::lvx128;
         case 28:
-          return Opcode::stvx128;   
+          return Opcode::stvx128;
         case 44:
-          return Opcode::lvxl128;   
+          return Opcode::lvxl128;
         case 48:
-          return Opcode::stvewx128;   
+          return Opcode::stvewx128;
         case 60:
-          return Opcode::stvxl128;   
+          return Opcode::stvxl128;
         case 64:
-          return Opcode::lvlx128;   
+          return Opcode::lvlx128;
         case 68:
-          return Opcode::lvrx128;   
+          return Opcode::lvrx128;
         case 80:
-          return Opcode::stvlx128;   
+          return Opcode::stvlx128;
         case 84:
-          return Opcode::stvrx128;   
+          return Opcode::stvrx128;
         case 96:
-          return Opcode::lvlxl128;   
+          return Opcode::lvlxl128;
         case 100:
-          return Opcode::lvrxl128;   
+          return Opcode::lvrxl128;
         case 112:
-          return Opcode::stvlxl128;   
+          return Opcode::stvlxl128;
         case 116:
-          return Opcode::stvrxl128;   
+          return Opcode::stvrxl128;
       }
-       
 
-      if ((code & 0x10) == 0x10) {   
+      if ((code & 0x10) == 0x10) {
         return Opcode::vsldoi128;
       }
     }
   }
 
-   
-
   else if (primary == 5) {
-     
     u32 op4 = extract_bits(code, 22, 4);
     u32 bit27 = extract_bits(code, 27, 1);
     u32 bit26 = extract_bits(code, 26, 1);
 
     if (bit27 == 1) {
-       
       switch (op4) {
         case 0:
-          return Opcode::vaddfp128;   
+          return Opcode::vaddfp128;
         case 1:
-          return bit26 ? Opcode::vsubfp128 : Opcode::vrlw128;   
+          return bit26 ? Opcode::vsubfp128 : Opcode::vrlw128;
         case 2:
-          return Opcode::vmulfp128;   
+          return Opcode::vmulfp128;
         case 3:
-          return Opcode::vmaddfp128;   
+          return Opcode::vmaddfp128;
         case 4:
-          return Opcode::vmaddcfp128;   
+          return Opcode::vmaddcfp128;
         case 5:
-          return Opcode::vnmsubfp128;   
+          return Opcode::vnmsubfp128;
         case 6:
-          return Opcode::vmsum3fp128;   
+          return Opcode::vmsum3fp128;
         case 7:
-          return Opcode::vmsum4fp128;   
+          return Opcode::vmsum4fp128;
         case 8:
-          return Opcode::vand128;   
+          return Opcode::vand128;
         case 9:
-          return Opcode::vpkshss128;   
+          return Opcode::vpkshss128;
         case 10:
-          return bit26 ? Opcode::vnor128 : Opcode::vandc128;   
+          return bit26 ? Opcode::vnor128 : Opcode::vandc128;
         case 11:
-          return bit26 ? Opcode::vor128 : Opcode::vpkswss128;   
+          return bit26 ? Opcode::vor128 : Opcode::vpkswss128;
         case 12:
-          return Opcode::vxor128;   
+          return Opcode::vxor128;
         case 13:
-          return Opcode::vsel128;   
+          return Opcode::vsel128;
         case 14:
-          return Opcode::vslo128;   
+          return Opcode::vslo128;
         case 15:
-          return Opcode::vsro128;   
+          return Opcode::vsro128;
       }
     } else {
-       
       switch (op4) {
         case 0:
-          return Opcode::vperm128;   
+          return Opcode::vperm128;
         case 8:
           return Opcode::vpkshss128;
         case 9:
@@ -1160,84 +1013,77 @@ Opcode lookup_opcode(u32 code) {
     }
   }
 
-   
-
   else if (primary == 6) {
     u32 op4 = extract_bits(code, 22, 4);
     u32 bit27 = extract_bits(code, 27, 1);
     [[maybe_unused]] u32 bit26 = extract_bits(code, 26, 1);
     u32 bits_21_27 = extract_bits(code, 21, 7);
 
-     
     if (bit27 == 0) {
-       
       switch (op4) {
         case 0:
-          return Opcode::vcmpeqfp128;   
+          return Opcode::vcmpeqfp128;
         case 1:
-          return Opcode::vcmpgefp128;   
+          return Opcode::vcmpgefp128;
         case 2:
-          return Opcode::vcmpgtfp128;   
+          return Opcode::vcmpgtfp128;
         case 3:
-          return Opcode::vcmpbfp128;   
+          return Opcode::vcmpbfp128;
         case 8:
-          return Opcode::vcmpequw128;   
+          return Opcode::vcmpequw128;
         case 10:
-          return Opcode::vmaxfp128;   
+          return Opcode::vmaxfp128;
         case 11:
-          return Opcode::vminfp128;   
+          return Opcode::vminfp128;
         case 12:
-          return Opcode::vmrghw128;   
+          return Opcode::vmrghw128;
         case 13:
-          return Opcode::vmrglw128;   
+          return Opcode::vmrglw128;
       }
     } else {
-       
       switch (bits_21_27) {
         case 0x23:
-          return Opcode::vcfpsxws128;   
+          return Opcode::vcfpsxws128;
         case 0x27:
-          return Opcode::vcfpuxws128;   
+          return Opcode::vcfpuxws128;
         case 0x2B:
-          return Opcode::vcsxwfp128;   
+          return Opcode::vcsxwfp128;
         case 0x2F:
-          return Opcode::vcuxwfp128;   
+          return Opcode::vcuxwfp128;
         case 0x33:
-          return Opcode::vrfim128;   
+          return Opcode::vrfim128;
         case 0x37:
-          return Opcode::vrfin128;   
+          return Opcode::vrfin128;
         case 0x3B:
-          return Opcode::vrfip128;   
+          return Opcode::vrfip128;
         case 0x3F:
-          return Opcode::vrfiz128;   
+          return Opcode::vrfiz128;
         case 0x63:
-          return Opcode::vrefp128;   
+          return Opcode::vrefp128;
         case 0x67:
-          return Opcode::vrsqrtefp128;   
+          return Opcode::vrsqrtefp128;
         case 0x6B:
-          return Opcode::vexptefp128;   
+          return Opcode::vexptefp128;
         case 0x6F:
-          return Opcode::vlogefp128;   
+          return Opcode::vlogefp128;
         case 0x73:
-          return Opcode::vspltw128;   
+          return Opcode::vspltw128;
         case 0x77:
-          return Opcode::vspltisw128;   
+          return Opcode::vspltisw128;
         case 0x7F:
-          return Opcode::vupkd3d128;   
+          return Opcode::vupkd3d128;
       }
-       
       u32 bits_25_27 = extract_bits(code, 25, 3);
-      if (bits_25_27 == 1) {   
+      if (bits_25_27 == 1) {
         return Opcode::vpermwi128;
       }
-      if (bits_25_27 == 5) {   
+      if (bits_25_27 == 5) {
         return Opcode::vrlimi128;
       }
       u32 bits_23_25 = extract_bits(code, 23, 3);
       if (extract_bits(code, 21, 2) == 3 && (bits_23_25 >= 4)) {
         return Opcode::vpkd3d128;
       }
-       
       if (op4 == 3)
         return Opcode::vslw128;
       if (op4 == 5)
@@ -1255,18 +1101,14 @@ Opcode lookup_opcode(u32 code) {
 const OpcodeInfo& get_opcode_info(Opcode opcode) {
   init_opcode_lookup_map();
 
-   
   static const OpcodeInfo unknown = {
       Opcode::kUnknown, InstrFormat::kUnknown, OpcodeGroup::kGeneral, "unknown", 0, 0, false};
 
-   
   if (opcode == Opcode::kUnknown) {
     return unknown;
   }
 
-   
   for (const auto& info : g_opcode_table) {
-     
     if (info.name == nullptr)
       continue;
     if (info.opcode == opcode) {
@@ -1276,4 +1118,4 @@ const OpcodeInfo& get_opcode_info(Opcode opcode) {
   return unknown;
 }
 
-}   
+}

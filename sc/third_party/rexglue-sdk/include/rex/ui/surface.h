@@ -17,26 +17,15 @@
 namespace rex {
 namespace ui {
 
- 
-
-
 class Surface {
  public:
   enum TypeIndex {
-     
-
-
-
 
     kTypeIndex_AndroidNativeWindow,
-     
     kTypeIndex_WaylandSurface,
     kTypeIndex_XcbWindow,
-     
     kTypeIndex_Win32Hwnd,
-     
     kTypeIndex_CAMetalLayer,
-     
     kTypeIndex_ViNWindow,
   };
   using TypeFlags = uint32_t;
@@ -55,15 +44,7 @@ class Surface {
 
   virtual TypeIndex GetType() const = 0;
 
-   
-
-
-
-
-
   bool GetSize(uint32_t& width_out, uint32_t& height_out) {
-     
-
 
     uint32_t width, height;
     if (!GetSizeImpl(width, height) || !width || !height) {
@@ -79,10 +60,8 @@ class Surface {
  protected:
   Surface() = default;
 
-   
-
   virtual bool GetSizeImpl(uint32_t& width_out, uint32_t& height_out) const = 0;
 };
 
-}   
-}   
+}
+}

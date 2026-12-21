@@ -20,24 +20,22 @@ namespace rex {
 namespace kernel {
 namespace xam {
 
-u32 XamAvatarInitialize_entry(u32 unk1,                   
-                              u32 unk2,                   
-                              u32 processor_number,       
-                              mapped_u32 function_ptrs,   
-                              mapped_void unk5,           
-                              u32 unk6                    
+u32 XamAvatarInitialize_entry(u32 unk1,
+                              u32 unk2,
+                              u32 processor_number,
+                              mapped_u32 function_ptrs,
+                              mapped_void unk5,
+                              u32 unk6
 ) {
-   
   return ~0u;
 }
 
 void XamAvatarShutdown_entry() {
-   
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamAvatarInitialize, rex::kernel::xam::XamAvatarInitialize_entry)
 REX_EXPORT(__imp__XamAvatarShutdown, rex::kernel::xam::XamAvatarShutdown_entry)

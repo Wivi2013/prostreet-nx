@@ -23,9 +23,6 @@ namespace vulkan {
 
 class SingleLayoutDescriptorSetPool {
  public:
-   
-
-
 
   SingleLayoutDescriptorSetPool(const VulkanDevice* vulkan_device, uint32_t pool_set_count,
                                 uint32_t set_layout_descriptor_counts_count,
@@ -33,7 +30,6 @@ class SingleLayoutDescriptorSetPool {
                                 VkDescriptorSetLayout set_layout);
   ~SingleLayoutDescriptorSetPool();
 
-   
   size_t Allocate();
   void Free(size_t index) {
     assert_true(index < descriptor_sets_.size());
@@ -55,6 +51,6 @@ class SingleLayoutDescriptorSetPool {
   std::vector<size_t> descriptor_sets_free_;
 };
 
-}   
-}   
-}   
+}
+}
+}

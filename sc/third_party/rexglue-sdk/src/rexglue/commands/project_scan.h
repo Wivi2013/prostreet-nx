@@ -20,7 +20,6 @@
 
 namespace rexglue::cli {
 
- 
 struct SourceWarning {
   std::filesystem::path file;
   std::size_t line_number;
@@ -31,13 +30,10 @@ struct SourceWarning {
 std::string RenderRexglueCmake(std::string_view project_name, std::string_view sdk_version,
                                std::string_view entrypoint_out_dir);
 
- 
-
 bool RefreshGeneratedGlue(const std::filesystem::path& project_root, std::string_view project_name,
                           std::string_view sdk_version, std::string_view entrypoint_out_dir);
 
- 
 std::vector<SourceWarning> ScanStaleIncludes(
     const std::filesystem::path& src_dir, const std::unordered_set<std::string>& removed_basenames);
 
-}   
+}

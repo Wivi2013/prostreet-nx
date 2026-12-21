@@ -20,9 +20,6 @@ namespace ui {
 
 class Window;
 
- 
-
-
 class GraphicsProvider {
  public:
   enum class GpuVendorID {
@@ -43,8 +40,6 @@ class GraphicsProvider {
 
   virtual ~GraphicsProvider() = default;
 
-   
-
   virtual std::unique_ptr<Presenter> CreatePresenter(
       Presenter::HostGpuLossCallback host_gpu_loss_callback =
           Presenter::FatalErrorHostGpuLossCallback) = 0;
@@ -55,5 +50,5 @@ class GraphicsProvider {
   GraphicsProvider() = default;
 };
 
-}   
-}   
+}
+}

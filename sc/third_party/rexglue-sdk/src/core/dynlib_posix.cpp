@@ -44,4 +44,4 @@ void* DynamicLibrary::GetRawSymbol(const char* name) const {
   return dlsym(handle_, name);
 }
 
-}   
+}

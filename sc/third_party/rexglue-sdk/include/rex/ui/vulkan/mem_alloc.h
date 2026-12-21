@@ -10,13 +10,9 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
-
-
 #include <rex/ui/vulkan/device.h>
 
 #define VMA_STATIC_VULKAN_FUNCTIONS 0
- 
 #ifndef VMA_NULLABLE
 #define VMA_NULLABLE
 #endif
@@ -31,6 +27,6 @@ namespace vulkan {
 
 VmaAllocator CreateVmaAllocator(const VulkanDevice* vulkan_device, bool externally_synchronized);
 
-}   
-}   
-}   
+}
+}
+}

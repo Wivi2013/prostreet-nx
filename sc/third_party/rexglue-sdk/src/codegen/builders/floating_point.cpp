@@ -14,10 +14,6 @@
 
 namespace rex::codegen {
 
- 
-
-
-
 bool build_fabs(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{}.u64 = {}.u64 & ~0x8000000000000000;", ctx.f(ctx.insn.operands[0]),
@@ -38,10 +34,6 @@ bool build_fneg(BuilderContext& ctx) {
               ctx.f(ctx.insn.operands[1]));
   return true;
 }
-
- 
-
-
 
 bool build_fmr(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
@@ -103,10 +95,6 @@ bool build_frsp(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_fcmpu(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{}.compare({}.f64, {}.f64);", ctx.cr(ctx.insn.operands[0]),
@@ -115,15 +103,9 @@ bool build_fcmpu(BuilderContext& ctx) {
 }
 
 bool build_fcmpo(BuilderContext& ctx) {
-   
-
 
   return build_fcmpu(ctx);
 }
-
- 
-
-
 
 bool build_fadd(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
@@ -139,10 +121,6 @@ bool build_fadds(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_fsub(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{}.f64 = {}.f64 - {}.f64;", ctx.f(ctx.insn.operands[0]),
@@ -156,10 +134,6 @@ bool build_fsubs(BuilderContext& ctx) {
               ctx.f(ctx.insn.operands[1]), ctx.f(ctx.insn.operands[2]));
   return true;
 }
-
- 
-
-
 
 bool build_fmul(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
@@ -175,10 +149,6 @@ bool build_fmuls(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_fdiv(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{}.f64 = {}.f64 / {}.f64;", ctx.f(ctx.insn.operands[0]),
@@ -192,10 +162,6 @@ bool build_fdivs(BuilderContext& ctx) {
               ctx.f(ctx.insn.operands[1]), ctx.f(ctx.insn.operands[2]));
   return true;
 }
-
- 
-
-
 
 bool build_fmadd(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
@@ -261,10 +227,6 @@ bool build_fnmsubs(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_fres(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{}.f64 = double(float(1.0 / {}.f64));", ctx.f(ctx.insn.operands[0]),
@@ -292,10 +254,6 @@ bool build_fsqrts(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_fsel(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{}.f64 = {}.f64 >= 0.0 ? {}.f64 : {}.f64;", ctx.f(ctx.insn.operands[0]),
@@ -304,4 +262,4 @@ bool build_fsel(BuilderContext& ctx) {
   return true;
 }
 
-}   
+}

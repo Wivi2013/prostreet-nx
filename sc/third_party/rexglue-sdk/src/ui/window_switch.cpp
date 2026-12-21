@@ -50,7 +50,6 @@ SwitchWindowedAppContext& WindowSwitch::switch_app_context() const {
 }
 
 void WindowSwitch::QueryDisplayResolution(uint32_t& width_out, uint32_t& height_out) {
-   
   const bool docked = appletGetOperationMode() == AppletOperationMode_Console;
   s32 width = 0;
   s32 height = 0;
@@ -66,7 +65,6 @@ void WindowSwitch::QueryDisplayResolution(uint32_t& width_out, uint32_t& height_
 }
 
 bool WindowSwitch::OpenImpl() {
-   
 
   nwindow_ = nwindowGetDefault();
   if (!nwindow_ || !nwindowIsValid(nwindow_)) {
@@ -81,8 +79,6 @@ bool WindowSwitch::OpenImpl() {
   REXLOG_INFO("WindowSwitch: {} mode, presentation resolution {}x{}",
               rex::ui::switch_saltynx::ModoBase(appletGetOperationMode() == AppletOperationMode_Console) ? "docked" : "handheld",
               width, height);
-
-   
 
   WindowDestructionReceiver destruction_receiver(this);
   OnActualSizeUpdate(width, height, destruction_receiver);
@@ -121,7 +117,6 @@ std::unique_ptr<Surface> WindowSwitch::CreateSurfaceImpl(Surface::TypeFlags allo
 }
 
 void WindowSwitch::RequestPaintImpl() {
-   
   if (paint_pending_.exchange(true, std::memory_order_acq_rel)) {
     return;
   }
@@ -132,7 +127,6 @@ void WindowSwitch::HandlePendingPaint() {
   if (!paint_pending_.exchange(false, std::memory_order_acq_rel)) {
     return;
   }
-   
 
   if (has_focus_) {
     OnPaint();
@@ -159,7 +153,6 @@ void WindowSwitch::HandleFocusChange(bool has_focus) {
   WindowDestructionReceiver destruction_receiver(this);
   OnFocusUpdate(has_focus, destruction_receiver);
   if (has_focus && !destruction_receiver.IsWindowDestroyed()) {
-     
     OnPaint(true);
   }
 }
@@ -174,7 +167,6 @@ void WindowSwitch::HandleCloseRequest() {
 
 namespace nx {
 
- 
 static_assert(kBotonA == HidNpadButton_A && kBotonB == HidNpadButton_B &&
                   kBotonX == HidNpadButton_X && kBotonY == HidNpadButton_Y &&
                   kBotonStickL == HidNpadButton_StickL && kBotonStickR == HidNpadButton_StickR &&
@@ -186,14 +178,10 @@ static_assert(kBotonA == HidNpadButton_A && kBotonB == HidNpadButton_B &&
               "switch_imgui_input.h: los bits no coinciden con HidNpadButton de libnx");
 
 void LeerEntradaUi(EntradaUi& salida, float toque_a_logico_x, float toque_a_logico_y) {
-   
-
-
 
   static bool preparado = false;
   static PadState mando{};
   if (!preparado) {
-     
 
     hidInitialize();
     hidInitializeTouchScreen();
@@ -223,6 +211,6 @@ void LeerEntradaUi(EntradaUi& salida, float toque_a_logico_x, float toque_a_logi
   }
 }
 
-}   
+}
 
-}   
+}

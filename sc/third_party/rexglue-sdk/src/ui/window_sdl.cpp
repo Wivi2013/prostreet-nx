@@ -18,7 +18,7 @@
 #include <cstring>
 #include <filesystem>
 
-#define UTF_CPP_CPLUSPLUS 201703L   
+#define UTF_CPP_CPLUSPLUS 201703L
 #include <utf8.h>
 
 #include <rex/cvar.h>
@@ -80,10 +80,6 @@ uint32_t ResolveWindowHeight(uint32_t requested_height) {
   return requested_height;
 }
 
- 
-
-
-
 Uint32 CursorAutoHideTimerCallback(void* userdata, SDL_TimerID timer_id, Uint32 interval) {
   (void)timer_id;
   (void)interval;
@@ -93,7 +89,7 @@ Uint32 CursorAutoHideTimerCallback(void* userdata, SDL_TimerID timer_id, Uint32 
       SDL_HideCursor();
     }
   });
-  return 0;   
+  return 0;
 }
 
 MouseEvent::Button TranslateSDLMouseButton(Uint8 button) {
@@ -113,7 +109,7 @@ MouseEvent::Button TranslateSDLMouseButton(Uint8 button) {
   }
 }
 
-}   
+}
 
 std::unique_ptr<Window> Window::Create(WindowedAppContext& app_context,
                                        const std::string_view title, uint32_t desired_logical_width,
@@ -134,7 +130,6 @@ WindowSDL::~WindowSDL() {
 }
 
 bool WindowSDL::OpenImpl() {
-   
 
   SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
 #if REX_PLATFORM_MAC
@@ -151,8 +146,6 @@ bool WindowSDL::OpenImpl() {
   }
   sdl_window_id_ = SDL_GetWindowID(sdl_window_);
   sdl_app_context().RegisterWindow(sdl_window_id_, this);
-
-   
 
   if (int32_t monitor_index = REXCVAR_GET(monitor); monitor_index > 0) {
     int display_count = 0;
@@ -171,7 +164,6 @@ bool WindowSDL::OpenImpl() {
   }
 
   if (IsFullscreen()) {
-     
     SDL_SetWindowFullscreen(sdl_window_, true);
   }
 #if REX_PLATFORM_MAC
@@ -179,13 +171,10 @@ bool WindowSDL::OpenImpl() {
                            kCFPreferencesCurrentApplication);
   CFPreferencesAppSynchronize(kCFPreferencesCurrentApplication);
 #endif
-   
 
   ApplyTextInputActiveNow();
   ApplyCursorVisibilityNow();
   SDL_ShowWindow(sdl_window_);
-
-   
 
   int pixel_width = 0;
   int pixel_height = 0;
@@ -264,7 +253,6 @@ bool WindowSDL::WarpMouseToCenter(int32_t& x_out, int32_t& y_out) {
   float center_x = float(width) * 0.5f;
   float center_y = float(height) * 0.5f;
   SDL_WarpMouseInWindow(sdl_window_, center_x, center_y);
-   
   float actual_x = 0.0f;
   float actual_y = 0.0f;
   SDL_GetMouseState(&actual_x, &actual_y);
@@ -350,8 +338,6 @@ void WindowSDL::ApplyCursorVisibilityNow() {
       SDL_HideCursor();
       break;
     case CursorVisibility::kAutoHidden:
-       
-
 
       SDL_HideCursor();
       break;
@@ -423,7 +409,6 @@ std::unique_ptr<Surface> WindowSDL::CreateSurfaceImpl(Surface::TypeFlags allowed
 }
 
 void WindowSDL::RequestPaintImpl() {
-   
 
   if (paint_pending_.exchange(true, std::memory_order_acq_rel)) {
     return;
@@ -447,13 +432,10 @@ void WindowSDL::HandleWindowEvent(SDL_Event& event) {
                          destruction_receiver);
       break;
     case SDL_EVENT_WINDOW_RESIZED: {
-       
 
       SDL_WindowFlags flags = SDL_GetWindowFlags(sdl_window_);
       if (!(flags & (SDL_WINDOW_MAXIMIZED | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_MINIMIZED))) {
 #if REX_PLATFORM_MAC
-         
-
 
         OnDesiredLogicalSizeUpdate(uint32_t(event.window.data1), uint32_t(event.window.data2));
 #else
@@ -480,7 +462,6 @@ void WindowSDL::HandleWindowEvent(SDL_Event& event) {
       OnFocusUpdate(false, destruction_receiver);
       break;
     case SDL_EVENT_WINDOW_EXPOSED:
-       
       OnPaint(true);
       break;
     case SDL_EVENT_WINDOW_MINIMIZED:
@@ -490,7 +471,6 @@ void WindowSDL::HandleWindowEvent(SDL_Event& event) {
       OnRestored(destruction_receiver);
       break;
     case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-       
       if (SendCloseRequestToListeners(destruction_receiver)) {
         if (!destruction_receiver.IsWindowDestroyed()) {
           PerformClose();
@@ -529,7 +509,6 @@ void WindowSDL::HandleKeyEvent(SDL_Event& event) {
 }
 
 void WindowSDL::HandleTextInputEvent(SDL_Event& event) {
-   
 
   const char* text = event.text.text;
   if (!text || !*text) {
@@ -549,7 +528,6 @@ void WindowSDL::HandleTextInputEvent(SDL_Event& event) {
 }
 
 void WindowSDL::HandleMouseEvent(SDL_Event& event) {
-   
   float density = GetPixelDensity();
   WindowDestructionReceiver destruction_receiver(this);
   switch (event.type) {
@@ -588,4 +566,4 @@ void WindowSDL::HandleMouseEvent(SDL_Event& event) {
   }
 }
 
-}   
+}

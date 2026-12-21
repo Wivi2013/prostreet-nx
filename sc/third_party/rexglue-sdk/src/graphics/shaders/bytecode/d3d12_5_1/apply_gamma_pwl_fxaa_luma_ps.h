@@ -1,29 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
@@ -63,8 +38,7 @@ mul r0.x, r0.x, l(0.000015)
 min r2.z, r0.x, l(1.000000)
 dp3 o0.w, r2.xyzx, l(0.299000, 0.587000, 0.114000, 0.000000)
 mov o0.xyz, r2.xyzx
-ret 
- 
+ret
 #endif
 
 const BYTE apply_gamma_pwl_fxaa_luma_ps[] = {

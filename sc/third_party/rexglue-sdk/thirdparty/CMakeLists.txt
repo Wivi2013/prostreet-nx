@@ -1,14 +1,8 @@
- 
 include(${PROJECT_SOURCE_DIR}/cmake/rexglue_vulkan_stack.cmake)
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
- 
- 
- 
 if(APPLE AND CMAKE_OSX_ARCHITECTURES)
-     
-     
     if("arm64" IN_LIST CMAKE_OSX_ARCHITECTURES)
         set(IS_ARM64 TRUE)
         set(IS_X86_64 FALSE)
@@ -27,9 +21,6 @@ else()
     set(IS_X86_64 FALSE)
 endif()
 
- 
- 
- 
 set(REQUIRED_SUBMODULES
     cli11
     libmspack
@@ -42,8 +33,6 @@ set(REQUIRED_SUBMODULES
     utfcpp
     imgui
 )
- 
- 
 if(NOT REXGLUE_PLATFORM_SWITCH)
     list(APPEND REQUIRED_SUBMODULES sdl3)
 endif()
@@ -58,7 +47,6 @@ if(REXGLUE_USE_VULKAN)
     endif()
 endif()
 
-
 if(REXGLUE_ENABLE_TRACY)
     list(APPEND REQUIRED_SUBMODULES tracy)
 endif()
@@ -68,7 +56,6 @@ if(REXGLUE_BUILD_TESTS)
 endif()
 
 foreach(submodule ${REQUIRED_SUBMODULES})
-     
     file(GLOB _submodule_files "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}/*")
     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}/.git" AND NOT _submodule_files)
         message(FATAL_ERROR
@@ -79,59 +66,41 @@ foreach(submodule ${REQUIRED_SUBMODULES})
     endif()
 endforeach()
 
- 
- 
- 
-
- 
 add_library(disruptorplus INTERFACE)
 target_include_directories(disruptorplus INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/disruptorplus/include>
     $<INSTALL_INTERFACE:include/disruptorplus>)
 
- 
 add_library(renderdoc INTERFACE)
 target_include_directories(renderdoc INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/renderdoc>
     $<INSTALL_INTERFACE:include/renderdoc>)
 
- 
 add_library(tomlplusplus INTERFACE)
 target_include_directories(tomlplusplus SYSTEM INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/tomlplusplus/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
- 
 add_library(simde INTERFACE)
 target_include_directories(simde INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/simde>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/simde/simde>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
- 
- 
- 
-
- 
 add_library(tiny-aes STATIC
     tiny-aes-c/aes.c
 )
 target_include_directories(tiny-aes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/tiny-aes-c)
 target_compile_definitions(tiny-aes PUBLIC AES128=1 CBC=1)
 
- 
- 
 add_library(aes128 STATIC
     aes_128/aes.c
 )
 target_include_directories(aes128 PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
- 
 target_compile_options(aes128 PRIVATE -w)
 
- 
- 
 set(MSPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libmspack/cabextract/mspack")
 add_library(mspack STATIC
     ${MSPACK_DIR}/lzxd.c
@@ -139,13 +108,8 @@ add_library(mspack STATIC
 target_include_directories(mspack PUBLIC
     $<BUILD_INTERFACE:${MSPACK_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
- 
 target_compile_options(mspack PRIVATE -w)
 
- 
- 
- 
- 
 add_library(o1heap STATIC
     o1heap/o1heap/o1heap.c
 )
@@ -156,28 +120,19 @@ target_compile_definitions(o1heap PRIVATE
     "O1HEAP_CONFIG_HEADER=\"${CMAKE_CURRENT_SOURCE_DIR}/../include/rex/o1heap_config.h\"")
 target_compile_options(o1heap PRIVATE -w)
 
- 
 set(XXHASH_BUILD_XXHSUM OFF CACHE BOOL "" FORCE)
 add_subdirectory(xxHash/cmake_unofficial)
 target_compile_options(xxhash PRIVATE -w)
 
- 
 add_subdirectory(disasm)
- 
 target_compile_options(disasm PRIVATE -w)
 
- 
- 
- 
 set(FMT_DOC OFF CACHE BOOL "" FORCE)
 set(FMT_TEST OFF CACHE BOOL "" FORCE)
 set(FMT_INSTALL ON CACHE BOOL "" FORCE)
 add_subdirectory(fmt)
 target_compile_options(fmt PRIVATE -w)
 
- 
- 
- 
 set(SPDLOG_FMT_EXTERNAL ON CACHE BOOL "" FORCE)
 set(SPDLOG_BUILD_EXAMPLE OFF CACHE BOOL "" FORCE)
 set(SPDLOG_BUILD_TESTS OFF CACHE BOOL "" FORCE)
@@ -186,31 +141,20 @@ set(SPDLOG_INSTALL ON CACHE BOOL "" FORCE)
 add_subdirectory(spdlog)
 target_compile_options(spdlog PRIVATE -w)
 
- 
- 
- 
 add_subdirectory(utfcpp)
 
- 
- 
- 
 if(REXGLUE_USE_VULKAN)
     message(STATUS "Vulkan stack: SDK ${REXGLUE_VULKAN_SDK_VERSION}")
 
-     
     set(VULKAN_HEADERS_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
     set(VULKAN_HEADERS_ENABLE_INSTALL ON CACHE BOOL "" FORCE)
     set(VULKAN_HEADERS_ENABLE_MODULE OFF CACHE BOOL "" FORCE)
     add_subdirectory(vulkan-headers)
 
-     
     set(VMA_ENABLE_INSTALL ON CACHE BOOL "" FORCE)
     add_subdirectory(vulkan-memory-allocator)
 
     if(APPLE)
-         
-         
-         
         set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
         set(BUILD_WERROR OFF CACHE BOOL "" FORCE)
         set(LOADER_CODEGEN OFF CACHE BOOL "" FORCE)
@@ -225,14 +169,8 @@ if(REXGLUE_USE_VULKAN)
     endif()
 endif()
 
- 
- 
- 
 include(${PROJECT_SOURCE_DIR}/cmake/rexglue_fidelityfx.cmake)
 
- 
- 
- 
 set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/imgui")
 add_library(imgui OBJECT
     ${IMGUI_DIR}/imgui.cpp
@@ -247,31 +185,22 @@ target_include_directories(imgui PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_compile_options(imgui PRIVATE -w)
 if(REXGLUE_PLATFORM_SWITCH)
-     
     target_compile_definitions(imgui PRIVATE IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS)
 endif()
 
- 
- 
- 
-if(NOT REXGLUE_PLATFORM_SWITCH)   
+if(NOT REXGLUE_PLATFORM_SWITCH)
 set(SDL_INSTALL ON CACHE BOOL "" FORCE)
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_TEST OFF CACHE BOOL "" FORCE)
 set(SDL_UNIX_CONSOLE_BUILD ON CACHE BOOL "" FORCE)
 
- 
- 
 set(SDL_VIDEO ON CACHE BOOL "" FORCE)
 if(APPLE)
-     
     set(SDL_METAL ON CACHE BOOL "" FORCE)
     set(SDL_VULKAN ON CACHE BOOL "" FORCE)
 else()
     set(SDL_METAL OFF CACHE BOOL "" FORCE)
-     
-     
     if(UNIX)
         set(SDL_VULKAN ON CACHE BOOL "" FORCE)
     else()
@@ -290,17 +219,13 @@ set(SDL_DIALOG ON CACHE BOOL "" FORCE)
 set(SDL_TRAY OFF CACHE BOOL "" FORCE)
 set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
 
- 
 set(SDL_OPENGL OFF CACHE BOOL "" FORCE)
 set(SDL_OPENGLES OFF CACHE BOOL "" FORCE)
 
- 
 set(SDL_DISKAUDIO OFF CACHE BOOL "" FORCE)
 set(SDL_DUMMYAUDIO OFF CACHE BOOL "" FORCE)
 set(SDL_DUMMYVIDEO OFF CACHE BOOL "" FORCE)
 
- 
- 
 if(UNIX AND NOT APPLE)
     set(SDL_X11               ON  CACHE BOOL "" FORCE)
     set(SDL_WAYLAND           ON  CACHE BOOL "" FORCE)
@@ -313,11 +238,8 @@ if(UNIX AND NOT APPLE)
 endif()
 
 add_subdirectory(sdl3)
-endif()   
+endif()
 
- 
- 
- 
 if(REXGLUE_USE_D3D12)
     add_library(dxc-headers INTERFACE)
     target_include_directories(dxc-headers INTERFACE
@@ -325,11 +247,7 @@ if(REXGLUE_USE_D3D12)
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/dxc>)
 endif()
 
- 
- 
- 
 if(REXGLUE_USE_VULKAN)
-     
     set(SPIRV_HEADERS_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
     set(SPIRV_HEADERS_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
     add_subdirectory(spirv-headers)
@@ -339,43 +257,31 @@ if(REXGLUE_USE_VULKAN)
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/spirv-tools/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-     
     set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "" FORCE)
     set(ENABLE_SPVREMAPPER OFF CACHE BOOL "" FORCE)
     set(ENABLE_HLSL OFF CACHE BOOL "" FORCE)
     set(ENABLE_OPT OFF CACHE BOOL "" FORCE)
     set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
     set(SKIP_GLSLANG_INSTALL ON CACHE BOOL "" FORCE)
-     
     set(ENABLE_RTTI ON CACHE BOOL "" FORCE)
 
-     
     set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
     if(REXGLUE_PLATFORM_SWITCH)
-         
-         
         set(UNIX 1)
     endif()
     add_subdirectory(glslang)
     if(REXGLUE_PLATFORM_SWITCH)
         unset(UNIX)
     endif()
-     
     if(NOT TARGET glslang::SPIRV)
         add_library(glslang::SPIRV ALIAS SPIRV)
     endif()
 endif()
 
- 
- 
- 
 if(REXGLUE_BUILD_TESTS)
     add_subdirectory(catch2)
 endif()
 
- 
- 
- 
 if(REXGLUE_ENABLE_TRACY)
     set(TRACY_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/tracy)
     set(TRACY_PUBLIC_DIR ${TRACY_ROOT}/public)
@@ -423,15 +329,8 @@ if(REXGLUE_ENABLE_TRACY)
             FILES_MATCHING PATTERN "*.hpp" PATTERN "*.h")
 endif()
 
- 
- 
- 
- 
- 
-
 set(FFMPEG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/FFmpeg")
 
- 
 set(FFMPEG_OVERLAY_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ffmpeg-overlay")
 set(FFMPEG_OVERLAY_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/ffmpeg-overlay")
 file(MAKE_DIRECTORY "${FFMPEG_OVERLAY_BUILD_DIR}/libavcodec")
@@ -448,28 +347,22 @@ configure_file(
   COPYONLY
 )
 
- 
 set(FFMPEG_COMMON_DEFINES
     HAVE_AV_CONFIG_H
-    _USE_MATH_DEFINES   
+    _USE_MATH_DEFINES
 )
 
- 
 if(WIN32)
     set(FFMPEG_ATOMICS_INCLUDE "${FFMPEG_DIR}/compat/atomics/win32")
 else()
     set(FFMPEG_ATOMICS_INCLUDE "${FFMPEG_DIR}/compat/atomics/gcc")
 endif()
 
- 
- 
- 
 if(IS_ARM64)
   enable_language(ASM)
   set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -march=armv8-a")
 endif()
 
- 
 add_library(libavutil STATIC
     ${FFMPEG_DIR}/libavutil/adler32.c
     ${FFMPEG_DIR}/libavutil/aes.c
@@ -549,7 +442,6 @@ add_library(libavutil STATIC
     ${FFMPEG_DIR}/libavutil/film_grain_params.c
 )
 
- 
 if(IS_X86_64)
     target_sources(libavutil PRIVATE
         ${FFMPEG_DIR}/libavutil/x86/cpu.c
@@ -560,7 +452,6 @@ if(IS_X86_64)
     )
 endif()
 
- 
 if(IS_ARM64)
     target_sources(libavutil PRIVATE
         ${FFMPEG_DIR}/libavutil/aarch64/cpu.c
@@ -581,12 +472,11 @@ target_include_directories(libavutil
     PRIVATE ${FFMPEG_ATOMICS_INCLUDE}
 )
 target_compile_definitions(libavutil PRIVATE ${FFMPEG_COMMON_DEFINES})
-target_compile_options(libavutil PRIVATE -w)   
+target_compile_options(libavutil PRIVATE -w)
 if(WIN32)
     target_link_libraries(libavutil PRIVATE bcrypt)
 endif()
 
- 
 add_library(libavcodec STATIC
     ${FFMPEG_DIR}/libavcodec/ac3_parser.c
     ${FFMPEG_DIR}/libavcodec/adts_parser.c
@@ -660,7 +550,6 @@ add_library(libavcodec STATIC
     ${FFMPEG_DIR}/libavcodec/fft_float.c
     ${FFMPEG_DIR}/libavcodec/fft_fixed_32.c
     ${FFMPEG_DIR}/libavcodec/fft_init_table.c
-     
     ${FFMPEG_DIR}/libavcodec/vc1dec.c
     ${FFMPEG_DIR}/libavcodec/vc1_block.c
     ${FFMPEG_DIR}/libavcodec/vc1_loopfilter.c
@@ -702,7 +591,6 @@ add_library(libavcodec STATIC
     ${FFMPEG_DIR}/libavcodec/videodsp.c
     ${FFMPEG_DIR}/libavcodec/pixblockdsp.c
     ${FFMPEG_DIR}/libavcodec/startcode.c
-     
     ${FFMPEG_DIR}/libavcodec/vp6.c
     ${FFMPEG_DIR}/libavcodec/vp56.c
     ${FFMPEG_DIR}/libavcodec/vp56data.c
@@ -713,14 +601,12 @@ add_library(libavcodec STATIC
     ${FFMPEG_DIR}/libavcodec/huffman.c
 )
 
- 
 if(WIN32)
     target_sources(libavcodec PRIVATE
         ${FFMPEG_DIR}/libavcodec/file_open.c
     )
 endif()
 
- 
 if(IS_X86_64)
     target_sources(libavcodec PRIVATE
         ${FFMPEG_DIR}/libavcodec/x86/constants.c
@@ -730,7 +616,6 @@ if(IS_X86_64)
         ${FFMPEG_DIR}/libavcodec/x86/fdct.c
         ${FFMPEG_DIR}/libavcodec/x86/mpegaudiodsp.c
         ${FFMPEG_DIR}/libavcodec/x86/dct_init.c
-         
         ${FFMPEG_DIR}/libavcodec/x86/blockdsp_init.c
         ${FFMPEG_DIR}/libavcodec/x86/h263dsp_init.c
         ${FFMPEG_DIR}/libavcodec/x86/h264chroma_init.c
@@ -743,13 +628,11 @@ if(IS_X86_64)
         ${FFMPEG_DIR}/libavcodec/x86/qpeldsp_init.c
         ${FFMPEG_DIR}/libavcodec/x86/vc1dsp_init.c
         ${FFMPEG_DIR}/libavcodec/x86/videodsp_init.c
-         
         ${FFMPEG_DIR}/libavcodec/x86/vp3dsp_init.c
         ${FFMPEG_DIR}/libavcodec/x86/vp6dsp_init.c
     )
 endif()
 
- 
 if(IS_ARM64)
     target_sources(libavcodec PRIVATE
         ${FFMPEG_DIR}/libavcodec/aarch64/fft_init_aarch64.c
@@ -760,7 +643,6 @@ if(IS_ARM64)
         ${FFMPEG_DIR}/libavcodec/aarch64/neon.S
         ${FFMPEG_DIR}/libavcodec/aarch64/mpegaudiodsp_init.c
         ${FFMPEG_DIR}/libavcodec/aarch64/mpegaudiodsp_neon.S
-         
         ${FFMPEG_DIR}/libavcodec/aarch64/h264chroma_init_aarch64.c
         ${FFMPEG_DIR}/libavcodec/aarch64/h264cmc_neon.S
         ${FFMPEG_DIR}/libavcodec/aarch64/h264qpel_init_aarch64.c
@@ -790,15 +672,12 @@ target_include_directories(libavcodec
     PRIVATE ${FFMPEG_ATOMICS_INCLUDE}
 )
 target_compile_definitions(libavcodec PRIVATE ${FFMPEG_COMMON_DEFINES})
-target_compile_options(libavcodec PRIVATE -w)   
+target_compile_options(libavcodec PRIVATE -w)
 target_link_libraries(libavcodec PUBLIC libavutil)
 if(WIN32)
     target_link_libraries(libavcodec PRIVATE bcrypt)
 endif()
 
- 
- 
- 
 set_target_properties(libavutil libavcodec PROPERTIES
     C_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN ON

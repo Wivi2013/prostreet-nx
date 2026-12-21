@@ -4,49 +4,33 @@
 #define EIO 5
 #endif
 
- 
-
 int
 buffer_read_memory(bfd_vma memaddr, bfd_byte* myaddr, int length,
     struct disassemble_info* info)
 {
     if (memaddr < info->buffer_vma
         || memaddr + length > info->buffer_vma + info->buffer_length)
-         
         return EIO;
     memcpy(myaddr, info->buffer + (memaddr - info->buffer_vma), length);
     return 0;
 }
 
- 
-
 void
 perror_memory(int status, bfd_vma memaddr, struct disassemble_info* info)
 {
     if (status != EIO)
-         
         (*info->fprintf_func) (info->stream, "Unknown error %d\n", status);
     else
-         
 
         (*info->fprintf_func) (info->stream,
             "Address 0x%" PRIx64 " is out of bounds.\n", memaddr);
 }
-
- 
-
-
-    
-
-
 
 void
 generic_print_address(bfd_vma addr, struct disassemble_info* info)
 {
     (*info->fprintf_func) (info->stream, "0x%" PRIx64, addr);
 }
-
- 
 
 int
 generic_symbol_at_address(bfd_vma addr, struct disassemble_info* info)

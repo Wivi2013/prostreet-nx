@@ -44,7 +44,6 @@ void D3D12DescriptorHeapPool::Reclaim(uint64_t completed_submission_index) {
 }
 
 void D3D12DescriptorHeapPool::ChangeSubmissionTimeline() {
-   
   if (writable_last_) {
     writable_last_->next = submitted_first_;
   } else {
@@ -54,7 +53,6 @@ void D3D12DescriptorHeapPool::ChangeSubmissionTimeline() {
   submitted_first_ = nullptr;
   submitted_last_ = nullptr;
 
-   
   Page* page = writable_first_;
   while (page) {
     page->last_submission_index = 0;
@@ -63,8 +61,6 @@ void D3D12DescriptorHeapPool::ChangeSubmissionTimeline() {
 }
 
 void D3D12DescriptorHeapPool::ClearCache() {
-   
-
 
   ++current_heap_index_;
   current_page_used_ = 0;
@@ -92,15 +88,11 @@ uint64_t D3D12DescriptorHeapPool::Request(uint64_t submission_index, uint64_t pr
   }
   assert_true(!current_page_used_ || submission_index >= writable_first_->last_submission_index);
   assert_true(!submitted_last_ || submission_index >= submitted_last_->last_submission_index);
-   
 
   uint32_t count =
       previous_heap_index == current_heap_index_ ? count_for_partial_update : count_for_full_update;
-   
-
 
   if (page_size_ - current_page_used_ < count) {
-     
     if (submitted_last_) {
       submitted_last_->next = writable_first_;
     } else {
@@ -116,7 +108,6 @@ uint64_t D3D12DescriptorHeapPool::Request(uint64_t submission_index, uint64_t pr
     current_page_used_ = 0;
     count = count_for_full_update;
   }
-   
   if (!writable_first_) {
     D3D12_DESCRIPTOR_HEAP_DESC new_heap_desc;
     new_heap_desc.Type = type_;
@@ -142,4 +133,4 @@ uint64_t D3D12DescriptorHeapPool::Request(uint64_t submission_index, uint64_t pr
   return current_heap_index_;
 }
 
-}   
+}

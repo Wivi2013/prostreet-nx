@@ -100,14 +100,10 @@ SpirvBuilder::IfBuilder::IfBuilder(spv::Id condition, unsigned int control, Spir
       thenWeight(thenWeight),
       elseWeight(elseWeight),
       function(builder.getBuildPoint()->getParent()) {
-   
-
 
   thenBlock = new spv::Block(builder.getUniqueId(), function);
   elseBlock = nullptr;
   mergeBlock = new spv::Block(builder.getUniqueId(), function);
-
-   
 
   headerBlock = builder.getBuildPoint();
 
@@ -124,19 +120,14 @@ void SpirvBuilder::IfBuilder::makeBeginElse(bool branchToMerge) {
   assert_true(currentBranch == Branch::kThen);
 #endif
 
-   
-
   if (branchToMerge && !builder.getBuildPoint()->isTerminated()) {
-     
     thenPhiParent = builder.getBuildPoint()->getId();
     builder.createBranch(mergeBlock);
   }
 
-   
   elseBlock = new spv::Block(builder.getUniqueId(), function);
   function.addBlock(elseBlock);
 
-   
   builder.setBuildPoint(elseBlock);
 
 #ifndef NDEBUG
@@ -149,14 +140,11 @@ void SpirvBuilder::IfBuilder::makeEndIf(bool branchToMerge) {
   assert_true(currentBranch == Branch::kThen || currentBranch == Branch::kElse);
 #endif
 
-   
   if (branchToMerge && !builder.getBuildPoint()->isTerminated()) {
-     
     (elseBlock ? elsePhiParent : thenPhiParent) = builder.getBuildPoint()->getId();
     builder.createBranch(mergeBlock);
   }
 
-   
   builder.setBuildPoint(headerBlock);
   builder.createSelectionMerge(mergeBlock, control);
   {
@@ -175,7 +163,6 @@ void SpirvBuilder::IfBuilder::makeEndIf(bool branchToMerge) {
     falseBlock->addPredecessor(builder.getBuildPoint());
   }
 
-   
   function.addBlock(mergeBlock);
   builder.setBuildPoint(mergeBlock);
 
@@ -279,4 +266,4 @@ void SpirvBuilder::SwitchBuilder::endSegment() {
   current_branch_ = Branch::kSelection;
 }
 
-}   
+}

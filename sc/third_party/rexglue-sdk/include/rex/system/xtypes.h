@@ -14,15 +14,13 @@
 
 #include <cstdint>
 
-#include <rex/assert.h>   
-#include <rex/types.h>    
+#include <rex/assert.h>
+#include <rex/types.h>
 
 namespace rex {
 
 typedef uint32_t X_HANDLE;
 #define X_INVALID_HANDLE_VALUE ((X_HANDLE) - 1)
-
- 
 
 typedef uint32_t X_STATUS;
 #define XSUCCEEDED(s) ((s & 0xC0000000) == 0)
@@ -73,8 +71,6 @@ typedef uint32_t X_STATUS;
 #define X_STATUS_DRIVER_ORDINAL_NOT_FOUND ((X_STATUS)0xC0000262L)
 #define X_STATUS_DRIVER_ENTRYPOINT_NOT_FOUND ((X_STATUS)0xC0000263L)
 
- 
-
 typedef uint32_t X_RESULT;
 #define X_FACILITY_WIN32 0x0007
 #define X_RESULT_FROM_WIN32(x) ((X_RESULT)(x))
@@ -101,7 +97,6 @@ typedef uint32_t X_RESULT;
 #define X_ERROR_FUNCTION_FAILED X_RESULT_FROM_WIN32(0x0000065BL)
 #define X_ERROR_EMPTY X_RESULT_FROM_WIN32(0x000010D2L)
 
- 
 typedef uint32_t X_HRESULT;
 #define X_HRESULT_FROM_WIN32(x)      \
   ((int32_t)(x) <= 0                 \
@@ -117,7 +112,6 @@ typedef uint32_t X_HRESULT;
 #define X_E_NOTFOUND X_HRESULT_FROM_WIN32(X_ERROR_NOT_FOUND)
 #define X_E_NO_SUCH_USER X_HRESULT_FROM_WIN32(X_ERROR_NO_SUCH_USER)
 
- 
 enum X_MEM : uint32_t {
   X_MEM_COMMIT = 0x00001000,
   X_MEM_RESERVE = 0x00002000,
@@ -130,10 +124,9 @@ enum X_MEM : uint32_t {
   X_MEM_NOZERO = 0x00800000,
   X_MEM_LARGE_PAGES = 0x20000000,
   X_MEM_HEAP = 0x40000000,
-  X_MEM_16MB_PAGES = 0x80000000   
+  X_MEM_16MB_PAGES = 0x80000000
 };
 
- 
 enum X_PAGE : uint32_t {
   X_PAGE_NOACCESS = 0x00000001,
   X_PAGE_READONLY = 0x00000002,
@@ -148,27 +141,24 @@ enum X_PAGE : uint32_t {
   X_PAGE_WRITECOMBINE = 0x00000400
 };
 
- 
 #define X_INVALID_SOCKET (uint32_t)(~0)
 #define X_SOCKET_ERROR (uint32_t)(-1)
 
- 
 struct X_LIST_ENTRY {
-  be<uint32_t> flink_ptr;   
-  be<uint32_t> blink_ptr;   
+  be<uint32_t> flink_ptr;
+  be<uint32_t> blink_ptr;
 };
 static_assert_size(X_LIST_ENTRY, 8);
 
 struct X_SINGLE_LIST_ENTRY {
-  be<uint32_t> next;   
+  be<uint32_t> next;
 };
 static_assert_size(X_SINGLE_LIST_ENTRY, 4);
 
- 
 struct X_SLIST_HEADER {
-  X_SINGLE_LIST_ENTRY next;   
-  be<uint16_t> depth;         
-  be<uint16_t> sequence;      
+  X_SINGLE_LIST_ENTRY next;
+  be<uint16_t> depth;
+  be<uint16_t> sequence;
 };
 static_assert_size(X_SLIST_HEADER, 8);
 
@@ -176,8 +166,6 @@ struct X_KSPINLOCK {
   be<uint32_t> prcb_of_owner;
 };
 static_assert_size(X_KSPINLOCK, 4);
-
- 
 
 template <typename T>
 struct TypedGuestPointer {
@@ -190,4 +178,4 @@ struct TypedGuestPointer {
   }
 };
 
-}   
+}

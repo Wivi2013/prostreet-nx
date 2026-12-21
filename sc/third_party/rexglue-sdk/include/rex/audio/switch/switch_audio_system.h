@@ -23,8 +23,6 @@
 
 namespace rex::audio::nx {
 
- 
-
 class SwitchAudioDriver final : public AudioDriver {
  public:
   static constexpr uint32_t kChannels = 6;
@@ -36,36 +34,18 @@ class SwitchAudioDriver final : public AudioDriver {
 
   void SubmitFrame(uint32_t frame_ptr) override;
 
-   
-
-
-
   bool MixFrameInto(float* stereo_out, const StereoFold& fold, float gain, bool release);
-
-   
 
   size_t QueuedFrames();
   void RequestFrame();
 
-   
-
-
-
   uint32_t PendingRequests() const { return pending_.load(std::memory_order_relaxed); }
-
-   
 
   void NotePumpDepth(size_t queued, uint32_t pending);
   void TakeStats(uint32_t& max_queued, uint32_t& max_pending, uint32_t& max_burst);
 
-   
-
-
   void TakeGameStats(uint32_t& submitted, uint32_t& zero, uint32_t& zero_gaps, uint32_t& longest_interval_us,
                      uint32_t& skipped);
-
-   
-
 
   bool streaming = false;
 
@@ -75,18 +55,15 @@ class SwitchAudioDriver final : public AudioDriver {
   std::atomic<uint32_t> max_queued_{0}, max_pending_{0}, max_burst_{0};
   std::atomic<uint32_t> submitted_{0}, zero_frames_{0}, zero_gaps_{0}, max_interval_us_{0};
   std::atomic<uint32_t> skipped_{0};
-  bool last_zero_ = true;           
-  bool sound_before_ = false;       
-  uint32_t skip_run_ = 0;           
-  uint64_t last_submit_tick_ = 0;   
-  uint32_t burst_ = 0;              
+  bool last_zero_ = true;
+  bool sound_before_ = false;
+  uint32_t skip_run_ = 0;
+  uint64_t last_submit_tick_ = 0;
+  uint32_t burst_ = 0;
   std::mutex frames_mutex_;
   std::queue<float*> frames_queued_;
   std::stack<float*> frames_unused_;
 };
-
- 
-
 
 class SwitchAudioSystem final : public AudioSystem {
  public:
@@ -101,7 +78,6 @@ class SwitchAudioSystem final : public AudioSystem {
   void DestroyDriver(AudioDriver* driver) override;
 
  private:
-   
 
   struct Output;
 
@@ -114,9 +90,8 @@ class SwitchAudioSystem final : public AudioSystem {
   void ReportOutput();
 
   std::unique_ptr<Output> output_;
-   
   std::mutex drivers_mutex_;
   std::vector<SwitchAudioDriver*> drivers_;
 };
 
-}   
+}

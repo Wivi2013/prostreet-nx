@@ -18,25 +18,15 @@
 #include <vector>
 
 #include <rex/memory/utils.h>
-#include <rex/ppc/func.h>   
+#include <rex/ppc/func.h>
 #include <rex/system/mmio_handler.h>
 #include <rex/thread/mutex.h>
 
 namespace rex::stream {
 class ByteStream;
-}   
+}
 
 namespace rex::memory::detail {
-
- 
-
-
-
-
-
-
-
-
 
 constexpr u32 PhysicalHostOffset([[maybe_unused]] u32 guest_addr) noexcept {
 #if REX_PLATFORM_WIN32 || (REX_PLATFORM_MAC && defined(__aarch64__))
@@ -46,12 +36,9 @@ constexpr u32 PhysicalHostOffset([[maybe_unused]] u32 guest_addr) noexcept {
 #endif
 }
 
-}   
+}
 
 namespace rex::memory {
-
- 
-
 
 template <typename T = u8*>
 inline T GuestPtr(u8* base, u32 guest_address) noexcept {
@@ -88,66 +75,43 @@ enum MemoryProtectFlag : uint32_t {
   kMemoryProtectNoAccess = 0,
 };
 
- 
 struct HeapAllocationInfo {
-   
   uint32_t base_address;
-   
-
 
   uint32_t allocation_base;
-   
   uint32_t allocation_protect;
-   
   uint32_t allocation_size;
-   
 
   uint32_t region_size;
-   
   uint32_t state;
-   
   uint32_t protect;
 };
 
- 
 union PageEntry {
   uint64_t qword;
   struct {
-     
     uint32_t base_address : 20;
-     
     uint32_t region_page_count : 20;
-     
 
     uint32_t allocation_protect : 4;
-     
 
     uint32_t current_protect : 4;
-     
     uint32_t state : 2;
     uint32_t reserved : 14;
   };
 };
 
- 
 class BaseHeap {
  public:
   virtual ~BaseHeap();
 
-   
-
   uint32_t heap_base() const { return heap_base_; }
 
-   
   uint32_t heap_size() const { return heap_size_; }
 
-   
   uint32_t page_size() const { return page_size_; }
 
-   
   HeapType heap_type() const { return heap_type_; }
-
-   
 
   uint32_t host_address_offset() const { return host_address_offset_; }
 
@@ -156,10 +120,8 @@ class BaseHeap {
     return reinterpret_cast<T>(membase_ + heap_base_ + host_address_offset_ + relative_address);
   }
 
-   
   virtual void Dispose();
 
-   
   void DumpMap();
 
   uint32_t GetTotalPageCount();
@@ -169,56 +131,33 @@ class BaseHeap {
   uint32_t unreserved_page_count() const { return unreserved_page_count_; }
   uint32_t reserved_page_count() const { return total_page_count() - unreserved_page_count(); }
 
-   
-
-
   virtual bool Alloc(uint32_t size, uint32_t alignment, uint32_t allocation_type, uint32_t protect,
                      bool top_down, uint32_t* out_address);
 
-   
-
-
   virtual bool AllocFixed(uint32_t base_address, uint32_t size, uint32_t alignment,
                           uint32_t allocation_type, uint32_t protect);
-
-   
-
 
   virtual bool AllocRange(uint32_t low_address, uint32_t high_address, uint32_t size,
                           uint32_t alignment, uint32_t allocation_type, uint32_t protect,
                           bool top_down, uint32_t* out_address);
 
-   
-
   virtual bool AllocSystemHeap(uint32_t size, uint32_t alignment, uint32_t allocation_type,
                                uint32_t protect, bool top_down, uint32_t* out_address);
 
-   
-
   virtual bool Decommit(uint32_t address, uint32_t size);
-
-   
 
   virtual bool Release(uint32_t address, uint32_t* out_region_size = nullptr);
 
-   
   virtual bool Protect(uint32_t address, uint32_t size, uint32_t protect,
                        uint32_t* old_protect = nullptr);
 
-   
   bool QueryRegionInfo(uint32_t base_address, HeapAllocationInfo* out_info);
 
-   
   bool QuerySize(uint32_t address, uint32_t* out_size);
 
-   
   bool QueryBaseAndSize(uint32_t* in_out_address, uint32_t* out_size);
 
-   
-
   bool QueryProtect(uint32_t address, uint32_t* out_protect);
-
-   
 
   rex::memory::PageAccess QueryRangeAccess(uint32_t low_address, uint32_t high_address);
 
@@ -230,28 +169,9 @@ class BaseHeap {
  protected:
   BaseHeap();
 
-   
-
   bool SyncHostPageAccess(uint32_t start_page_number, uint32_t end_page_number);
 
-   
-
-
-
-
-
-
-
-
-
-
-
   virtual std::unique_lock<std::recursive_mutex> AcquireHostPageReconcileLock() const;
-
-   
-
-
-
 
   virtual bool IsHostPageWriteWatched(uint32_t host_page_number) const { return false; }
 
@@ -272,30 +192,20 @@ class BaseHeap {
   std::vector<PageEntry> page_table_;
 };
 
- 
 class VirtualHeap : public BaseHeap {
  public:
   VirtualHeap();
   ~VirtualHeap() override;
 
-   
   void Initialize(memory::Memory* memory, uint8_t* membase, HeapType heap_type, uint32_t heap_base,
                   uint32_t heap_size, uint32_t page_size);
 };
-
- 
-
-
-
-
-
 
 class PhysicalHeap : public BaseHeap {
  public:
   PhysicalHeap();
   ~PhysicalHeap() override;
 
-   
   void Initialize(memory::Memory* memory, uint8_t* membase, HeapType heap_type, uint32_t heap_base,
                   uint32_t heap_size, uint32_t page_size, VirtualHeap* parent_heap);
 
@@ -315,7 +225,6 @@ class PhysicalHeap : public BaseHeap {
 
   void EnableAccessCallbacks(uint32_t physical_address, uint32_t length,
                              bool enable_invalidation_notifications, bool enable_data_providers);
-   
   bool TriggerCallbacks(std::unique_lock<std::recursive_mutex> global_lock_locked_once,
                         uint32_t virtual_address, uint32_t length, bool is_write,
                         bool unwatch_exact_range, bool unprotect = true);
@@ -325,10 +234,6 @@ class PhysicalHeap : public BaseHeap {
  protected:
   bool IsHostPageWriteWatched(uint32_t host_page_number) const override;
 
-   
-
-
-
   std::unique_lock<std::recursive_mutex> AcquireHostPageReconcileLock() const override;
 
   VirtualHeap* parent_heap_;
@@ -337,51 +242,25 @@ class PhysicalHeap : public BaseHeap {
   uint32_t system_page_count_;
 
   struct SystemPageFlagsBlock {
-     
 
     uint64_t notify_on_invalidation;
   };
-   
 
   std::vector<SystemPageFlagsBlock> system_page_flags_;
 };
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
 
 class Memory {
  public:
   Memory();
   ~Memory();
 
-   
-
-
   bool Initialize();
 
-   
   void Reset();
 
-   
   const std::filesystem::path& file_name() const { return file_name_; }
 
-   
-
   inline uint8_t* virtual_membase() const { return virtual_membase_; }
-
-   
-
 
   template <typename T = uint8_t*>
   inline T TranslateVirtual(uint32_t guest_address) const {
@@ -393,167 +272,74 @@ class Memory {
     return reinterpret_cast<T>(host_address);
   }
 
-   
-
   inline uint8_t* physical_membase() const { return physical_membase_; }
-
-   
-
 
   template <typename T = uint8_t*>
   inline T TranslatePhysical(uint32_t guest_address) const {
     return reinterpret_cast<T>(physical_membase_ + (guest_address & 0x1FFFFFFF));
   }
 
-   
-
   uint32_t HostToGuestVirtual(const void* host_address) const;
-
-   
 
   uint32_t GetPhysicalAddress(uint32_t address) const;
 
-   
   void Zero(uint32_t address, uint32_t size);
 
-   
   void Fill(uint32_t address, uint32_t size, uint8_t value);
 
-   
   void Copy(uint32_t dest, uint32_t src, uint32_t size);
 
-   
-
   uint32_t SearchAligned(uint32_t start, uint32_t end, const uint32_t* values, size_t value_count);
-
-   
 
   bool AddVirtualMappedRange(uint32_t virtual_address, uint32_t mask, uint32_t size, void* context,
                              runtime::MMIOReadCallback read_callback,
                              runtime::MMIOWriteCallback write_callback);
 
-   
   runtime::MMIORange* LookupVirtualMappedRange(uint32_t virtual_address);
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   
-
 
   typedef std::pair<uint32_t, uint32_t> (*PhysicalMemoryInvalidationCallback)(
       void* context_ptr, uint32_t physical_address_start, uint32_t length, bool exact_range);
-   
 
   void* RegisterPhysicalMemoryInvalidationCallback(PhysicalMemoryInvalidationCallback callback,
                                                    void* callback_context);
-   
 
   void UnregisterPhysicalMemoryInvalidationCallback(void* callback_handle);
-
-   
 
   void EnablePhysicalMemoryAccessCallbacks(uint32_t physical_address, uint32_t length,
                                            bool enable_invalidation_notifications,
                                            bool enable_data_providers);
 
-   
-
-
-
-
   bool TriggerPhysicalMemoryCallbacks(
       std::unique_lock<std::recursive_mutex> global_lock_locked_once, uint32_t virtual_address,
       uint32_t length, bool is_write, bool unwatch_exact_range, bool unprotect = true);
 
-   
-
-
-
   uint32_t SystemHeapAlloc(uint32_t size, uint32_t alignment = 0x20,
                            uint32_t system_heap_flags = kSystemHeapDefault);
 
-   
   void SystemHeapFree(uint32_t address, uint32_t* out_region_size = nullptr);
 
-   
   const BaseHeap* LookupHeap(uint32_t address) const;
 
   inline BaseHeap* LookupHeap(uint32_t address) {
     return const_cast<BaseHeap*>(const_cast<const memory::Memory*>(this)->LookupHeap(address));
   }
 
-   
   BaseHeap* LookupHeapByType(bool physical, uint32_t page_size);
 
-   
   void GetHeapsPageStatsSummary(const BaseHeap* const* provided_heaps, size_t heaps_count,
                                 uint32_t& unreserved_pages, uint32_t& reserved_pages,
                                 uint32_t& used_pages, uint32_t& reserved_bytes);
 
-   
   VirtualHeap* GetPhysicalHeap();
 
-   
   void DumpMap();
 
   bool Save(stream::ByteStream* stream);
   bool Restore(stream::ByteStream* stream);
 
-   
-
-
-
-
-
   bool InitializeFunctionTable(uint32_t code_base, uint32_t code_size, uint32_t image_base,
                                uint32_t image_size);
   bool DestroyFunctionTable(uint32_t code_base);
-   
   bool SetFunction(uint32_t guest_address, PPCFunc* host_function);
   bool HasAnyFunctionTable() const;
 
@@ -626,4 +412,4 @@ class Memory {
       physical_memory_invalidation_callbacks_;
 };
 
-}   
+}

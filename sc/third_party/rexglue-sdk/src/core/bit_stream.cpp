@@ -33,8 +33,6 @@ size_t BitStream::BitsRemaining() {
 }
 
 uint64_t BitStream::Peek(size_t num_bits) {
-   
-
 
   assert_false(num_bits > 57);
   assert_false(offset_bits_ + num_bits > size_bits_);
@@ -42,19 +40,11 @@ uint64_t BitStream::Peek(size_t num_bits) {
   size_t offset_bytes = offset_bits_ >> 3;
   size_t rel_offset_bits = offset_bits_ - (offset_bytes << 3);
 
-   
-
   uint64_t bits = *(uint64_t*)(buffer_ + offset_bytes);
-
-   
 
   bits = rex::byte_swap(bits);
 
-   
-
   bits >>= 64 - (rel_offset_bits + num_bits);
-
-   
 
   bits &= (1ULL << num_bits) - 1;
 
@@ -68,7 +58,6 @@ uint64_t BitStream::Read(size_t num_bits) {
   return val;
 }
 
- 
 bool BitStream::Write(uint64_t val, size_t num_bits) {
   assert_false(num_bits > 57);
   assert_false(offset_bits_ + num_bits >= size_bits_);
@@ -76,30 +65,20 @@ bool BitStream::Write(uint64_t val, size_t num_bits) {
   size_t offset_bytes = offset_bits_ >> 3;
   size_t rel_offset_bits = offset_bits_ - (offset_bytes << 3);
 
-   
   uint64_t mask = (1ULL << num_bits) - 1;
   mask <<= 64 - (rel_offset_bits + num_bits);
   mask = ~mask;
 
-   
   val <<= 64 - (rel_offset_bits + num_bits);
-
-   
 
   uint64_t bits = *(uint64_t*)(buffer_ + offset_bytes);
 
-   
-
   bits &= mask;
-
-   
 
   bits |= val;
 
-   
   *(uint64_t*)(buffer_ + offset_bytes) = bits;
 
-   
   Advance(num_bits);
 
   return true;
@@ -111,7 +90,6 @@ size_t BitStream::Copy(uint8_t* dest_buffer, size_t num_bits) {
   size_t bits_left = num_bits;
   size_t out_offset_bytes = 0;
 
-   
   if (rel_offset_bits) {
     uint64_t bits = Peek(8 - rel_offset_bits);
     uint8_t clear_mask = ~((uint8_t(1) << rel_offset_bits) - 1);
@@ -123,7 +101,6 @@ size_t BitStream::Copy(uint8_t* dest_buffer, size_t num_bits) {
     out_offset_bytes++;
   }
 
-   
   if (bits_left >= 8) {
     std::memcpy(dest_buffer + out_offset_bytes, buffer_ + offset_bytes + out_offset_bytes,
                 bits_left / 8);
@@ -132,7 +109,6 @@ size_t BitStream::Copy(uint8_t* dest_buffer, size_t num_bits) {
     bits_left -= (bits_left / 8) * 8;
   }
 
-   
   if (bits_left) {
     uint64_t bits = Peek(bits_left);
     bits <<= 8 - bits_left;
@@ -143,7 +119,6 @@ size_t BitStream::Copy(uint8_t* dest_buffer, size_t num_bits) {
     Advance(bits_left);
   }
 
-   
   return rel_offset_bits;
 }
 
@@ -151,4 +126,4 @@ void BitStream::Advance(size_t num_bits) {
   SetOffset(offset_bits_ + num_bits);
 }
 
-}   
+}

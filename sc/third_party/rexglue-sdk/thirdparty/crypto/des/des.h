@@ -45,7 +45,7 @@ protected:
     ui32 f(ui32 R, ui64 k);
 
 private:
-    ui64 sub_key[16];  
+    ui64 sub_key[16];
 };
 
-#endif  
+#endif

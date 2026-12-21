@@ -41,27 +41,16 @@ enum class ExportCategory : uint8_t {
 struct ExportTag {
   using type = uint32_t;
 
-   
-
-
   static const int CategoryShift = 16;
 
-   
   static const type kImplemented = 1u << 0;
-   
   static const type kStub = 1u << 1;
-   
   static const type kSketchy = 1u << 2;
-   
   static const type kHighFrequency = 1u << 3;
-   
   static const type kImportant = 1u << 4;
-   
   static const type kBlocking = 1u << 5;
 
-   
   static const type kLog = 1u << 30;
-   
   static const type kLogResult = 1u << 31;
 };
 
@@ -87,13 +76,10 @@ class Export {
   }
 
   union {
-     
-
 
     uint32_t variable_ptr;
 
     struct {
-       
       uint64_t call_count;
     } function_data;
   };
@@ -130,4 +116,4 @@ class ExportResolver {
   std::vector<Export*> all_exports_by_name_;
 };
 
-}   
+}

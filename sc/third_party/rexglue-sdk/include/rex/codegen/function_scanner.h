@@ -20,109 +20,55 @@
 #include <vector>
 
 #include <rex/codegen/config.h>
-#include <rex/codegen/function_graph.h>   
+#include <rex/codegen/function_graph.h>
 #include <rex/result.h>
 #include <rex/types.h>
 
 namespace rex::codegen {
 
- 
 struct CodeRegion;
 class BinaryView;
 class DecodedBinary;
 
- 
-
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
 struct DiscoveredBlock {
-  rex::guest_addr_t base = 0;    
-  rex::guest_addr_t end = 0;     
-  bool has_terminator = false;   
+  rex::guest_addr_t base = 0;
+  rex::guest_addr_t end = 0;
+  bool has_terminator = false;
   int64_t projectedSize =
-      -1;   
-  std::vector<rex::guest_addr_t> successors;   
+      -1;
+  std::vector<rex::guest_addr_t> successors;
 };
-
- 
-
-
 
 struct FunctionBlocks {
-  rex::guest_addr_t entry = 0;                     
-  std::vector<DiscoveredBlock> blocks;             
-  rex::u32 pdata_size = 0;                         
-  std::vector<JumpTable> jump_tables;              
-  std::vector<rex::guest_addr_t> external_calls;   
-  std::vector<rex::guest_addr_t> tail_calls;       
+  rex::guest_addr_t entry = 0;
+  std::vector<DiscoveredBlock> blocks;
+  rex::u32 pdata_size = 0;
+  std::vector<JumpTable> jump_tables;
+  std::vector<rex::guest_addr_t> external_calls;
+  std::vector<rex::guest_addr_t> tail_calls;
 };
-
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
 
 class FunctionScanner {
  public:
   explicit FunctionScanner(const BinaryView& binary);
 
-   
-
-
-
-
   std::optional<JumpTable> detect_jump_table(rex::guest_addr_t bctr_address);
-
-   
-
-
-
-
-
 
   FunctionBlocks discover_blocks(rex::guest_addr_t entry_point, rex::u32 pdata_size = 0);
 
-   
   template <typename T>
   const T* translate_address(rex::guest_addr_t guest_addr) const;
 
-   
   bool isExecutableSection(rex::guest_addr_t address) const;
 
-   
   void setKnownSwitchTables(const std::unordered_set<uint32_t>& addresses) {
     known_switch_tables_ = addresses;
   }
 
-   
   void setChunks(const std::unordered_map<uint32_t, FunctionConfig>& chunks) { chunks_ = chunks; }
 
-   
   void setBlTargets(const std::unordered_set<uint32_t>& targets) { bl_targets_ = targets; }
 
-   
   const std::unordered_set<uint32_t>& getBlTargets() const { return bl_targets_; }
 
   void setKnownCallables(const std::unordered_set<uint32_t>& callables) {
@@ -143,25 +89,12 @@ class FunctionScanner {
     return false;
   }
 
-   
   void setCodeRegions(const std::vector<CodeRegion>* regions) { code_regions_ = regions; }
 
-   
   const CodeRegion* findRegionContaining(uint32_t address) const;
-
-   
-
-
-
-
-
-
-
-
 
   bool isInternalBranch(uint32_t currentAddr, uint32_t targetAddr, uint32_t functionEntry) const;
 
-   
   bool isWithinChunk(uint32_t address, uint32_t function_entry) const {
     for (const auto& [chunk_start, cfg] : chunks_) {
       if (cfg.parent == function_entry) {
@@ -175,14 +108,11 @@ class FunctionScanner {
     return false;
   }
 
-   
   uint32_t findChunkParent(uint32_t address) const {
-     
     auto it = chunks_.find(address);
     if (it != chunks_.end()) {
       return it->second.parent;
     }
-     
     for (const auto& [chunk_start, cfg] : chunks_) {
       uint32_t chunk_end =
           cfg.end ? cfg.end : (cfg.size ? chunk_start + cfg.size : chunk_start + 0x1000);
@@ -202,21 +132,16 @@ class FunctionScanner {
   std::vector<std::pair<uint32_t, uint32_t>> data_regions_;
   const std::vector<CodeRegion>* code_regions_ = nullptr;
 
-   
   bool is_prologue_pattern(rex::guest_addr_t address);
   bool is_epilogue_pattern(rex::guest_addr_t address);
   bool is_restgprlr_function(rex::guest_addr_t address);
 };
 
- 
-
-
-
 struct UnresolvedBranch {
-  uint32_t site;        
-  uint32_t target;      
-  bool isCall;          
-  bool isConditional;   
+  uint32_t site;
+  uint32_t target;
+  bool isCall;
+  bool isConditional;
 };
 
 struct BlockDiscoveryResult {
@@ -225,59 +150,19 @@ struct BlockDiscoveryResult {
   std::vector<JumpTable> jumpTables;
   std::set<uint32_t> labels;
 
-   
   std::vector<rex::codegen::ppc::Instruction*> instructions;
 
-   
-  std::vector<uint32_t> externalCalls;   
-  std::vector<uint32_t> tailCalls;       
+  std::vector<uint32_t> externalCalls;
+  std::vector<uint32_t> tailCalls;
 };
-
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 BlockDiscoveryResult discoverBlocks(
     DecodedBinary& decoded, uint32_t entryPoint, const CodeRegion& containingRegion,
     const std::unordered_set<uint32_t>& knownFunctions, uint32_t pdataSize = 0,
     const std::unordered_map<uint32_t, JumpTable>* manualSwitchTables = nullptr);
 
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
 std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAddr,
                                          const CodeRegion& containingRegion, uint32_t funcStart,
                                          uint32_t funcEnd);
 
-}   
+}

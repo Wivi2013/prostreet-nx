@@ -31,7 +31,6 @@ class DeferredCommandBuffer {
   void Reset();
   void Execute(VkCommandBuffer command_buffer);
 
-   
   void CmdVkBeginRenderPass(const VkRenderPassBeginInfo* render_pass_begin,
                             VkSubpassContents contents) {
     assert_null(render_pass_begin->pNext);
@@ -261,7 +260,6 @@ class DeferredCommandBuffer {
 
   void CmdVkEndRenderPass() { WriteCommand(Command::kVkEndRenderPass, 0); }
 
-   
   void CmdVkBeginRendering(const VkRenderingInfo* rendering_info);
   void CmdVkEndRendering() { WriteCommand(Command::kVkEndRendering, 0); }
 
@@ -273,7 +271,6 @@ class DeferredCommandBuffer {
     args.query_count = query_count;
   }
 
-   
   void CmdVkPipelineBarrier(VkPipelineStageFlags src_stage_mask,
                             VkPipelineStageFlags dst_stage_mask, VkDependencyFlags dependency_flags,
                             uint32_t memory_barrier_count, const VkMemoryBarrier* memory_barriers,
@@ -396,7 +393,6 @@ class DeferredCommandBuffer {
     VkRect2D render_area;
     uint32_t clear_value_count;
     VkSubpassContents contents;
-     
     static_assert(alignof(VkClearValue) <= alignof(uintmax_t));
   };
 
@@ -408,9 +404,6 @@ class DeferredCommandBuffer {
     uint32_t color_attachment_count;
     bool has_depth_attachment;
     bool has_stencil_attachment;
-     
-
-
 
     static_assert(alignof(VkRenderingAttachmentInfo) <= alignof(uintmax_t));
   };
@@ -427,7 +420,6 @@ class DeferredCommandBuffer {
     uint32_t first_set;
     uint32_t descriptor_set_count;
     uint32_t dynamic_offset_count;
-     
     static_assert(alignof(VkDescriptorSet) <= alignof(uintmax_t));
   };
 
@@ -445,7 +437,6 @@ class DeferredCommandBuffer {
   struct ArgsVkBindVertexBuffers {
     uint32_t first_binding;
     uint32_t binding_count;
-     
     static_assert(alignof(VkBuffer) <= alignof(uintmax_t));
     static_assert(alignof(VkDeviceSize) <= alignof(uintmax_t));
   };
@@ -453,7 +444,6 @@ class DeferredCommandBuffer {
   struct ArgsVkClearAttachments {
     uint32_t attachment_count;
     uint32_t rect_count;
-     
     static_assert(alignof(VkClearAttachment) <= alignof(uintmax_t));
     static_assert(alignof(VkClearRect) <= alignof(uintmax_t));
   };
@@ -463,7 +453,6 @@ class DeferredCommandBuffer {
     VkImageLayout image_layout;
     VkClearColorValue color;
     uint32_t range_count;
-     
     static_assert(alignof(VkImageSubresourceRange) <= alignof(uintmax_t));
   };
 
@@ -471,7 +460,6 @@ class DeferredCommandBuffer {
     VkBuffer src_buffer;
     VkBuffer dst_buffer;
     uint32_t region_count;
-     
     static_assert(alignof(VkBufferCopy) <= alignof(uintmax_t));
   };
 
@@ -480,7 +468,6 @@ class DeferredCommandBuffer {
     VkImage dst_image;
     VkImageLayout dst_image_layout;
     uint32_t region_count;
-     
     static_assert(alignof(VkBufferImageCopy) <= alignof(uintmax_t));
   };
 
@@ -533,7 +520,6 @@ class DeferredCommandBuffer {
     uint32_t memory_barrier_count;
     uint32_t buffer_memory_barrier_count;
     uint32_t image_memory_barrier_count;
-     
 
     static_assert(alignof(VkMemoryBarrier) <= alignof(uintmax_t));
     static_assert(alignof(VkBufferMemoryBarrier) <= alignof(uintmax_t));
@@ -545,7 +531,6 @@ class DeferredCommandBuffer {
     VkShaderStageFlags stage_flags;
     uint32_t offset;
     uint32_t size;
-     
   };
 
   struct ArgsVkSetBlendConstants {
@@ -561,7 +546,6 @@ class DeferredCommandBuffer {
   struct ArgsVkSetScissor {
     uint32_t first_scissor;
     uint32_t scissor_count;
-     
     static_assert(alignof(VkRect2D) <= alignof(uintmax_t));
   };
 
@@ -573,7 +557,6 @@ class DeferredCommandBuffer {
   struct ArgsVkSetViewport {
     uint32_t first_viewport;
     uint32_t viewport_count;
-     
     static_assert(alignof(VkViewport) <= alignof(uintmax_t));
   };
 
@@ -581,8 +564,7 @@ class DeferredCommandBuffer {
 
   const VulkanCommandProcessor& command_processor_;
 
-   
   std::vector<uintmax_t> command_stream_;
 };
 
-}   
+}

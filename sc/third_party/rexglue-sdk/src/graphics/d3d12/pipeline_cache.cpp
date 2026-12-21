@@ -64,7 +64,6 @@ REXCVAR_DEFINE_BOOL(d3d12_tessellation_wireframe, false, "GPU/D3D12",
 
 namespace rex::graphics::d3d12 {
 
- 
 namespace shaders {
 #include "../shaders/bytecode/d3d12_5_1/adaptive_quad_hs.h"
 #include "../shaders/bytecode/d3d12_5_1/adaptive_triangle_hs.h"
@@ -80,7 +79,7 @@ namespace shaders {
 #include "../shaders/bytecode/d3d12_5_1/float24_truncate_ps.h"
 #include "../shaders/bytecode/d3d12_5_1/tessellation_adaptive_vs.h"
 #include "../shaders/bytecode/d3d12_5_1/tessellation_indexed_vs.h"
-}   
+}
 
 PipelineCache::PipelineCache(D3D12CommandProcessor& command_processor,
                              const RegisterFile& register_file,
@@ -113,7 +112,6 @@ PipelineCache::~PipelineCache() {
 bool PipelineCache::Initialize() {
   const ui::d3d12::D3D12Provider& provider = command_processor_.GetD3D12Provider();
 
-   
   dxbc_converter_ = nullptr;
   dxc_utils_ = nullptr;
   dxc_compiler_ = nullptr;
@@ -138,11 +136,8 @@ bool PipelineCache::Initialize() {
 
   uint32_t logical_processor_count = rex::thread::logical_processor_count();
   if (!logical_processor_count) {
-     
     logical_processor_count = 6;
   }
-   
-
 
   creation_threads_busy_ = 0;
   creation_completion_event_ = rex::thread::Event::CreateManualResetEvent(true);
@@ -169,7 +164,6 @@ bool PipelineCache::Initialize() {
 }
 
 void PipelineCache::Shutdown() {
-   
 
   if (!creation_threads_.empty()) {
     {
@@ -184,10 +178,8 @@ void PipelineCache::Shutdown() {
   }
   creation_completion_event_.reset();
 
-   
   ShutdownShaderStorage();
 
-   
   current_pipeline_ = nullptr;
   for (auto it : pipelines_) {
     ID3D12PipelineState* state = it.second->state.load(std::memory_order_acquire);
@@ -199,7 +191,6 @@ void PipelineCache::Shutdown() {
   pipelines_.clear();
   COUNT_profile_set("gpu/pipeline_cache/pipelines", 0);
 
-   
   if (bindless_resources_used_) {
     bindless_sampler_layout_map_.clear();
     bindless_sampler_layouts_.clear();
@@ -212,7 +203,6 @@ void PipelineCache::Shutdown() {
   shaders_.clear();
   shader_storage_index_ = 0;
 
-   
   ui::d3d12::util::ReleaseAndNull(dxc_compiler_);
   ui::d3d12::util::ReleaseAndNull(dxc_utils_);
   ui::d3d12::util::ReleaseAndNull(dxbc_converter_);
@@ -223,11 +213,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
   ShutdownShaderStorage();
 
   auto shader_storage_root = cache_root / "shaders";
-   
-
-
-
-
 
   auto shader_storage_shareable_root = shader_storage_root / "shareable";
   if (!std::filesystem::exists(shader_storage_shareable_root)) {
@@ -243,10 +228,7 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
   bool edram_rov_used =
       render_target_cache_.GetPath() == RenderTargetCache::Path::kPixelShaderInterlock;
 
-   
-
   std::vector<PipelineStoredDescription> pipeline_stored_descriptions;
-   
   std::set<std::pair<uint64_t, uint64_t>> shader_translations_needed;
   auto pipeline_storage_file_path =
       shader_storage_shareable_root /
@@ -260,9 +242,7 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
     return;
   }
   pipeline_storage_file_flush_needed_ = false;
-   
   const uint32_t pipeline_storage_magic = 0x53504558;
-   
   const uint32_t pipeline_storage_magic_api = edram_rov_used ? 0x4F525844 : 0x54525844;
   const uint32_t pipeline_storage_version_swapped = rex::byte_swap(
       std::max(PipelineDescription::kVersion, DxbcShaderTranslator::Modification::kVersion));
@@ -294,7 +274,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
       for (size_t i = 0; i < pipeline_storage_read_count; ++i) {
         const PipelineStoredDescription& pipeline_stored_description =
             pipeline_stored_descriptions[i];
-         
 
         if (XXH3_64bits(&pipeline_stored_description.description,
                         sizeof(pipeline_stored_description.description)) !=
@@ -302,9 +281,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
           pipeline_stored_descriptions.resize(i);
           break;
         }
-         
-
-
 
         shader_translations_needed.emplace(
             pipeline_stored_description.description.vertex_shader_hash,
@@ -320,11 +296,9 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
 
   size_t logical_processor_count = rex::thread::logical_processor_count();
   if (!logical_processor_count) {
-     
     logical_processor_count = 6;
   }
 
-   
   uint64_t shader_storage_initialization_start = rex::chrono::Clock::QueryHostTickCount();
   auto shader_storage_file_path =
       shader_storage_shareable_root / fmt::format("{:08X}.xsh", title_id);
@@ -344,21 +318,18 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
     uint32_t magic;
     uint32_t version_swapped;
   } shader_storage_file_header;
-   
   const uint32_t shader_storage_magic = 0x48534558;
   if (fread(&shader_storage_file_header, sizeof(shader_storage_file_header), 1,
             shader_storage_file_) &&
       shader_storage_file_header.magic == shader_storage_magic &&
       rex::byte_swap(shader_storage_file_header.version_swapped) == ShaderStoredHeader::kVersion) {
     uint64_t shader_storage_valid_bytes = sizeof(shader_storage_file_header);
-     
 
     ShaderStoredHeader shader_header;
     std::vector<uint32_t> ucode_dwords;
     ucode_dwords.reserve(0xFFFF);
     size_t shaders_translated = 0;
 
-     
     std::mutex shaders_translation_thread_mutex;
     std::condition_variable shaders_translation_thread_cond;
     std::deque<D3D12Shader*> shaders_to_translate;
@@ -375,7 +346,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
           render_target_cache_.msaa_2x_supported(), render_target_cache_.draw_resolution_scale_x(),
           render_target_cache_.draw_resolution_scale_y(),
           provider.GetGraphicsAnalysis() != nullptr);
-       
 
       IDxbcConverter* dxbc_converter = nullptr;
       IDxcUtils* dxc_utils = nullptr;
@@ -403,7 +373,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
           break;
         }
         shader_to_translate->AnalyzeUcode(ucode_disasm_buffer);
-         
 
         uint64_t ucode_data_hash = shader_to_translate->ucode_data_hash();
         for (auto modification_it = shader_translations_needed.lower_bound(
@@ -413,9 +382,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
              ++modification_it) {
           D3D12Shader::D3D12Translation* translation = static_cast<D3D12Shader::D3D12Translation*>(
               shader_to_translate->GetOrCreateTranslation(modification_it->second));
-           
-
-
 
           if (!translation->is_translated() &&
               !TranslateAnalyzedShader(translator, *translation, dxbc_converter, dxc_utils,
@@ -453,21 +419,16 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
       }
       uint64_t ucode_data_hash = XXH3_64bits(ucode_dwords.data(), ucode_byte_count);
       if (shader_header.ucode_data_hash != ucode_data_hash) {
-         
         break;
       }
       shader_storage_valid_bytes += sizeof(shader_header) + ucode_byte_count;
       D3D12Shader* shader = LoadShader(shader_header.type, ucode_dwords.data(),
                                        shader_header.ucode_dword_count, ucode_data_hash);
       if (shader->ucode_storage_index() == shader_storage_index_) {
-         
 
         continue;
       }
-       
       shader->set_ucode_storage_index(shader_storage_index_);
-       
-
 
       size_t shader_translation_threads_needed;
       {
@@ -482,7 +443,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
         thread->set_name("Shader Translation");
         shader_translation_threads.push_back(std::move(thread));
       }
-       
 
       {
         std::lock_guard<std::mutex> lock(shaders_translation_thread_mutex);
@@ -522,11 +482,8 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
            shader_storage_file_);
   }
 
-   
   if (!pipeline_stored_descriptions.empty()) {
     uint64_t pipeline_creation_start_ = rex::chrono::Clock::QueryHostTickCount();
-
-     
 
     size_t creation_thread_original_count = creation_threads_.size();
     size_t creation_thread_needed_count =
@@ -545,8 +502,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
     for (const PipelineStoredDescription& pipeline_stored_description :
          pipeline_stored_descriptions) {
       const PipelineDescription& pipeline_description = pipeline_stored_description.description;
-       
-
 
       auto found_range = pipelines_.equal_range(pipeline_stored_description.description_hash);
       bool pipeline_found = false;
@@ -637,7 +592,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
       pipelines_.emplace(pipeline_stored_description.description_hash, new_pipeline);
       COUNT_profile_set("gpu/pipeline_cache/pipelines", pipelines_.size());
       if (!creation_threads_.empty()) {
-         
         {
           std::lock_guard<std::mutex> lock(creation_request_lock_);
           creation_queue_.push(new_pipeline);
@@ -656,7 +610,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
         {
           std::lock_guard<std::mutex> lock(creation_request_lock_);
           creation_threads_shutdown_from_ = creation_thread_original_count;
-           
 
         }
         creation_request_cond_.notify_all();
@@ -666,11 +619,8 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
         }
         bool await_creation_completion_event;
         {
-           
           std::lock_guard<std::mutex> lock(creation_request_lock_);
           creation_threads_shutdown_from_ = SIZE_MAX;
-           
-
 
           await_creation_completion_event = blocking && creation_threads_busy_ != 0;
           if (await_creation_completion_event) {
@@ -691,7 +641,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
         pipelines_created,
         (rex::chrono::Clock::QueryHostTickCount() - pipeline_creation_start_) * 1000 /
             rex::chrono::Clock::QueryHostTickFrequency());
-     
 
     rex::filesystem::TruncateStdioFile(
         pipeline_storage_file_,
@@ -709,7 +658,6 @@ void PipelineCache::InitializeShaderStorage(const std::filesystem::path& cache_r
   shader_storage_cache_root_ = cache_root;
   shader_storage_title_id_ = title_id;
 
-   
   storage_write_flush_shaders_ = false;
   storage_write_flush_pipelines_ = false;
   storage_write_thread_shutdown_ = false;
@@ -764,12 +712,9 @@ void PipelineCache::EndSubmission() {
   }
   if (!creation_threads_.empty()) {
     CreateQueuedPipelinesOnProcessorThread();
-     
     bool await_creation_completion_event;
     {
       std::lock_guard<std::mutex> lock(creation_request_lock_);
-       
-
 
       await_creation_completion_event = creation_threads_busy_ != 0;
       if (await_creation_completion_event) {
@@ -794,7 +739,6 @@ bool PipelineCache::IsCreatingPipelines() {
 
 D3D12Shader* PipelineCache::LoadShader(xenos::ShaderType shader_type, const uint32_t* host_address,
                                        uint32_t dword_count) {
-   
   return LoadShader(shader_type, host_address, dword_count,
                     XXH3_64bits(host_address, dword_count * sizeof(uint32_t)));
 }
@@ -803,11 +747,8 @@ D3D12Shader* PipelineCache::LoadShader(xenos::ShaderType shader_type, const uint
                                        uint32_t dword_count, uint64_t data_hash) {
   auto it = shaders_.find(data_hash);
   if (it != shaders_.end()) {
-     
     return it->second;
   }
-   
-
 
   D3D12Shader* shader = new D3D12Shader(shader_type, data_hash, host_address, dword_count);
   shaders_.emplace(data_hash, shader);
@@ -904,7 +845,7 @@ bool PipelineCache::ConfigurePipeline(
     ID3D12RootSignature** root_signature_out) {
 #if XE_GPU_FINE_GRAINED_DRAW_SCOPES
   SCOPE_profile_cpu_f("gpu");
-#endif   
+#endif
 
   assert_not_null(pipeline_handle_out);
   assert_not_null(root_signature_out);
@@ -912,15 +853,11 @@ bool PipelineCache::ConfigurePipeline(
   bool use_async = REXCVAR_GET(async_shader_compilation) && !creation_threads_.empty() &&
                    pixel_shader != nullptr;
 
-   
-
   assert_true(register_file_.Get<reg::SQ_PROGRAM_CNTL>().vs_export_mode !=
                   xenos::VertexShaderExportMode::kPosition2VectorsEdge &&
               register_file_.Get<reg::SQ_PROGRAM_CNTL>().vs_export_mode !=
                   xenos::VertexShaderExportMode::kPosition2VectorsEdgeKill);
   assert_false(register_file_.Get<reg::SQ_PROGRAM_CNTL>().gen_index_vtx);
-   
-
 
   if (!vertex_shader->shader().is_ucode_analyzed()) {
     vertex_shader->shader().AnalyzeUcode(ucode_disasm_buffer_);
@@ -947,7 +884,6 @@ bool PipelineCache::ConfigurePipeline(
     }
   }
   if (!use_async && !vertex_shader->is_valid()) {
-     
     return false;
   }
   if (pixel_shader != nullptr) {
@@ -994,7 +930,6 @@ bool PipelineCache::ConfigurePipeline(
     return true;
   }
 
-   
   uint64_t hash = XXH3_64bits(&description, sizeof(description));
   auto found_range = pipelines_.equal_range(hash);
   for (auto it = found_range.first; it != found_range.second; ++it) {
@@ -1026,7 +961,6 @@ bool PipelineCache::ConfigurePipeline(
         bound_rts, shader_writes_color_targets, shader_writes_depth);
     new_pipeline->pending_vertex_shader = vertex_shader;
     new_pipeline->pending_pixel_shader = pixel_shader;
-     
     {
       std::lock_guard<std::mutex> lock(creation_request_lock_);
       creation_queue_.push(new_pipeline);
@@ -1060,8 +994,6 @@ bool PipelineCache::TranslateAnalyzedShader(DxbcShaderTranslator& translator,
                                             IDxbcConverter* dxbc_converter, IDxcUtils* dxc_utils,
                                             IDxcCompiler* dxc_compiler) {
   D3D12Shader& shader = static_cast<D3D12Shader&>(translation.shader());
-
-   
 
   if (!translator.TranslateAnalyzedShader(translation)) {
     REXGPU_ERROR("Shader {:016X} translation failed; marking as ignored", shader.ucode_data_hash());
@@ -1102,7 +1034,6 @@ bool PipelineCache::TranslateAnalyzedShader(DxbcShaderTranslator& translator,
                      shader.ucode_dword_count() * sizeof(uint32_t), shader.ucode_data_hash(),
                      shader.ucode_disassembly().c_str());
 
-   
   if (shader.EnterBindingLayoutUserUIDSetup()) {
     const std::vector<D3D12Shader::TextureBinding>& texture_bindings =
         shader.GetTextureBindingsAfterTranslation();
@@ -1129,12 +1060,8 @@ bool PipelineCache::TranslateAnalyzedShader(DxbcShaderTranslator& translator,
       }
       bindless_sampler_layout_hash = XXH3_64bits_digest(&hash_state);
     }
-     
 
     size_t texture_binding_layout_uid = kLayoutUIDEmpty;
-     
-
-
 
     static_assert(kLayoutUIDEmpty == 0,
                   "Empty layout UID is assumed to be 0 because for bindful samplers, the "
@@ -1211,7 +1138,6 @@ bool PipelineCache::TranslateAnalyzedShader(DxbcShaderTranslator& translator,
     shader.SetSamplerBindingLayoutUserUID(sampler_binding_layout_uid);
   }
 
-   
   const ui::d3d12::D3D12Provider& provider = command_processor_.GetD3D12Provider();
   if (REXCVAR_GET(d3d12_dxbc_disasm_dxilconv)) {
     translation.DisassembleDxbcAndDxil(provider, REXCVAR_GET(d3d12_dxbc_disasm), dxbc_converter,
@@ -1220,7 +1146,6 @@ bool PipelineCache::TranslateAnalyzedShader(DxbcShaderTranslator& translator,
     translation.DisassembleDxbcAndDxil(provider, REXCVAR_GET(d3d12_dxbc_disasm));
   }
 
-   
   if (!REXCVAR_GET(dump_shaders).empty()) {
     bool edram_rov_used =
         render_target_cache_.GetPath() == RenderTargetCache::Path::kPixelShaderInterlock;
@@ -1239,8 +1164,6 @@ bool PipelineCache::GetCurrentStateDescription(
     uint32_t bound_depth_and_color_render_target_bits,
     const uint32_t* bound_depth_and_color_render_target_formats,
     PipelineRuntimeDescription& runtime_description_out, bool for_placeholder) {
-   
-
 
   assert_true(for_placeholder || (vertex_shader->is_translated() && vertex_shader->is_valid()));
   assert_true(for_placeholder || !pixel_shader ||
@@ -1251,7 +1174,6 @@ bool PipelineCache::GetCurrentStateDescription(
   const auto& regs = register_file_;
   auto pa_su_sc_mode_cntl = regs.Get<reg::PA_SU_SC_MODE_CNTL>();
 
-   
   std::memset(&runtime_description_out, 0, sizeof(runtime_description_out));
 
   assert_true(DxbcShaderTranslator::Modification(vertex_shader->modification())
@@ -1260,10 +1182,6 @@ bool PipelineCache::GetCurrentStateDescription(
   bool tessellated = primitive_processing_result.IsTessellated();
   bool primitive_polygonal = draw_util::IsPrimitivePolygonal(regs);
   bool rasterization_enabled = draw_util::IsRasterizationPotentiallyDone(regs, primitive_polygonal);
-   
-
-
-
 
   if (!rasterization_enabled) {
     assert_null(pixel_shader);
@@ -1275,7 +1193,6 @@ bool PipelineCache::GetCurrentStateDescription(
   bool edram_rov_used =
       render_target_cache_.GetPath() == RenderTargetCache::Path::kPixelShaderInterlock;
 
-   
   runtime_description_out.root_signature = command_processor_.GetRootSignature(
       static_cast<const DxbcShader*>(&vertex_shader->shader()),
       (pixel_shader && !for_placeholder) ? static_cast<const DxbcShader*>(&pixel_shader->shader())
@@ -1285,12 +1202,10 @@ bool PipelineCache::GetCurrentStateDescription(
     return false;
   }
 
-   
   runtime_description_out.vertex_shader = vertex_shader;
   description_out.vertex_shader_hash = vertex_shader->shader().ucode_data_hash();
   description_out.vertex_shader_modification = vertex_shader->modification();
 
-   
   if (primitive_processing_result.host_primitive_reset_enabled) {
     description_out.strip_cut_index =
         primitive_processing_result.host_index_format == xenos::IndexFormat::kInt16
@@ -1300,7 +1215,6 @@ bool PipelineCache::GetCurrentStateDescription(
     description_out.strip_cut_index = PipelineStripCutIndex::kNone;
   }
 
-   
   if (tessellated) {
     description_out.primitive_topology_type_or_tessellation_mode =
         uint32_t(primitive_processing_result.tessellation_mode);
@@ -1312,7 +1226,6 @@ bool PipelineCache::GetCurrentStateDescription(
         break;
       case xenos::PrimitiveType::kLineList:
       case xenos::PrimitiveType::kLineStrip:
-       
       case xenos::PrimitiveType::kQuadList:
       case xenos::PrimitiveType::k2DLineStrip:
         description_out.primitive_topology_type_or_tessellation_mode =
@@ -1348,35 +1261,16 @@ bool PipelineCache::GetCurrentStateDescription(
           ? &GetGeometryShader(geometry_shader_key)
           : nullptr;
 
-   
-
   if (!rasterization_enabled) {
     description_out.cull_mode = PipelineCullMode::kDisableRasterization;
     return true;
   }
 
-   
   if (pixel_shader) {
     runtime_description_out.pixel_shader = pixel_shader;
     description_out.pixel_shader_hash = pixel_shader->shader().ucode_data_hash();
     description_out.pixel_shader_modification = pixel_shader->modification();
   }
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   bool cull_front, cull_back;
   if (primitive_polygonal) {
@@ -1384,7 +1278,6 @@ bool PipelineCache::GetCurrentStateDescription(
     cull_front = pa_su_sc_mode_cntl.cull_front != 0;
     cull_back = pa_su_sc_mode_cntl.cull_back != 0;
     if (cull_front) {
-       
 
       assert_false(cull_back);
       description_out.cull_mode = PipelineCullMode::kFront;
@@ -1393,17 +1286,14 @@ bool PipelineCache::GetCurrentStateDescription(
     } else {
       description_out.cull_mode = PipelineCullMode::kNone;
     }
-     
 
     if (!cull_front) {
-       
 
       if (pa_su_sc_mode_cntl.polymode_front_ptype != xenos::PolygonType::kTriangles) {
         description_out.fill_mode_wireframe = 1;
       }
     }
     if (!cull_back) {
-       
       if (pa_su_sc_mode_cntl.polymode_back_ptype != xenos::PolygonType::kTriangles) {
         description_out.fill_mode_wireframe = 1;
       }
@@ -1412,7 +1302,6 @@ bool PipelineCache::GetCurrentStateDescription(
       description_out.fill_mode_wireframe = 0;
     }
   } else {
-     
     cull_front = false;
     cull_back = false;
   }
@@ -1431,7 +1320,6 @@ bool PipelineCache::GetCurrentStateDescription(
   description_out.depth_clip = !regs.Get<reg::PA_CL_CLIP_CNTL>().clip_disable;
   bool depth_stencil_bound_and_used = false;
   if (!edram_rov_used) {
-     
 
     if (bound_depth_and_color_render_target_bits & 1) {
       if (normalized_depth_control.z_enable) {
@@ -1444,7 +1332,6 @@ bool PipelineCache::GetCurrentStateDescription(
         description_out.stencil_enable = 1;
         bool stencil_backface_enable =
             primitive_polygonal && normalized_depth_control.backface_enable;
-         
 
         Register stencil_ref_mask_reg;
         if (stencil_backface_enable && cull_front) {
@@ -1471,7 +1358,6 @@ bool PipelineCache::GetCurrentStateDescription(
           description_out.stencil_back_func = description_out.stencil_front_func;
         }
       }
-       
       if (description_out.depth_func != xenos::CompareFunction::kAlways ||
           description_out.depth_write || description_out.stencil_enable) {
         description_out.depth_format =
@@ -1482,13 +1368,11 @@ bool PipelineCache::GetCurrentStateDescription(
       description_out.depth_func = xenos::CompareFunction::kAlways;
     }
 
-     
-
     static const PipelineBlendFactor kBlendFactorMap[32] = {
           PipelineBlendFactor::kZero,
           PipelineBlendFactor::kOne,
-          PipelineBlendFactor::kZero,   
-          PipelineBlendFactor::kZero,   
+          PipelineBlendFactor::kZero,
+          PipelineBlendFactor::kZero,
           PipelineBlendFactor::kSrcColor,
           PipelineBlendFactor::kInvSrcColor,
           PipelineBlendFactor::kSrcAlpha,
@@ -1497,24 +1381,18 @@ bool PipelineCache::GetCurrentStateDescription(
           PipelineBlendFactor::kInvDestColor,
           PipelineBlendFactor::kDestAlpha,
           PipelineBlendFactor::kInvDestAlpha,
-         
           PipelineBlendFactor::kBlendFactor,
-         
           PipelineBlendFactor::kInvBlendFactor,
-         
           PipelineBlendFactor::kBlendFactor,
-         
           PipelineBlendFactor::kInvBlendFactor,
           PipelineBlendFactor::kSrcAlphaSat,
     };
-     
-
 
     static const PipelineBlendFactor kBlendFactorAlphaMap[32] = {
           PipelineBlendFactor::kZero,
           PipelineBlendFactor::kOne,
-          PipelineBlendFactor::kZero,   
-          PipelineBlendFactor::kZero,   
+          PipelineBlendFactor::kZero,
+          PipelineBlendFactor::kZero,
           PipelineBlendFactor::kSrcAlpha,
           PipelineBlendFactor::kInvSrcAlpha,
           PipelineBlendFactor::kSrcAlpha,
@@ -1524,25 +1402,11 @@ bool PipelineCache::GetCurrentStateDescription(
           PipelineBlendFactor::kDestAlpha,
           PipelineBlendFactor::kInvDestAlpha,
           PipelineBlendFactor::kBlendFactor,
-         
           PipelineBlendFactor::kInvBlendFactor,
-         
           PipelineBlendFactor::kBlendFactor,
-         
           PipelineBlendFactor::kInvBlendFactor,
           PipelineBlendFactor::kSrcAlphaSat,
     };
-     
-
-
-
-
-
-
-
-
-
-
 
     for (uint32_t i = 0; i < 4; ++i) {
       if (!(bound_depth_and_color_render_target_bits & (uint32_t(1) << (1 + i)))) {
@@ -1576,21 +1440,14 @@ bool PipelineCache::GetCurrentStateDescription(
   xenos::MsaaSamples host_msaa_samples = regs.Get<reg::RB_SURFACE_INFO>().msaa_samples;
   if (edram_rov_used) {
     if (host_msaa_samples == xenos::MsaaSamples::k2X) {
-       
       host_msaa_samples = xenos::MsaaSamples::k4X;
     }
   } else {
     if (!(bound_depth_and_color_render_target_bits & ~uint32_t(1)) &&
         !depth_stencil_bound_and_used) {
-       
-
-
-
-
 
       host_msaa_samples = xenos::MsaaSamples::k1X;
     }
-     
   }
   description_out.host_msaa_samples = host_msaa_samples;
 
@@ -1633,10 +1490,8 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
                                           point_user_cull_distance_count &&
                                           key.point_ps_ucp_mode >= 3;
 
-   
   constexpr uint32_t kBlobCount = 5;
 
-   
   shader_out.resize(sizeof(dxbc::ContainerHeader) / sizeof(uint32_t) + kBlobCount);
   uint32_t blob_offset_position_dwords = sizeof(dxbc::ContainerHeader) / sizeof(uint32_t);
   uint32_t blob_position_dwords = uint32_t(shader_out.size());
@@ -1644,19 +1499,10 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
 
   uint32_t name_ptr;
 
-   
-
-
-
   shader_out[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t rdef_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
-   
 
-
-
-   
   shader_out.resize(rdef_position_dwords + sizeof(dxbc::RdefHeader) / sizeof(uint32_t));
-   
   dxbc::AppendAlignedString(shader_out, "Xenia");
   {
     auto& rdef_header =
@@ -1665,7 +1511,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     rdef_header.compile_flags =
         dxbc::kCompileFlagNoPreshader | dxbc::kCompileFlagPreferFlowControl |
         dxbc::kCompileFlagIeeeStrictness | dxbc::kCompileFlagAllResourcesBound;
-     
     rdef_header.generator_name_ptr = sizeof(dxbc::RdefHeader);
     rdef_header.fourcc = dxbc::RdefHeader::FourCC::k5_1;
     rdef_header.InitializeSizes();
@@ -1674,14 +1519,10 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
   uint32_t system_cbuffer_size_vector_aligned_bytes = 0;
 
   if (key.type == PipelineGeometryShader::kPointList) {
-     
-
-     
 
     name_ptr = uint32_t((shader_out.size() - rdef_position_dwords) * sizeof(uint32_t));
     uint32_t rdef_name_ptr_float2 = name_ptr;
     name_ptr += dxbc::AppendAlignedString(shader_out, "float2");
-     
     uint32_t rdef_type_float2_position_dwords = uint32_t(shader_out.size());
     uint32_t rdef_type_float2_ptr =
         uint32_t((rdef_type_float2_position_dwords - rdef_position_dwords) * sizeof(uint32_t));
@@ -1696,21 +1537,16 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       rdef_type_float2.name_ptr = rdef_name_ptr_float2;
     }
 
-     
-
-
     enum PointConstant : uint32_t {
       kPointConstantConstantDiameter,
       kPointConstantScreenDiameterToNDCRadius,
       kPointConstantCount,
     };
-     
     name_ptr = uint32_t((shader_out.size() - rdef_position_dwords) * sizeof(uint32_t));
     uint32_t rdef_name_ptr_xe_point_constant_diameter = name_ptr;
     name_ptr += dxbc::AppendAlignedString(shader_out, "xe_point_constant_diameter");
     uint32_t rdef_name_ptr_xe_point_screen_diameter_to_ndc_radius = name_ptr;
     name_ptr += dxbc::AppendAlignedString(shader_out, "xe_point_screen_diameter_to_ndc_radius");
-     
     uint32_t rdef_constants_position_dwords = uint32_t(shader_out.size());
     uint32_t rdef_constants_ptr =
         uint32_t((rdef_constants_position_dwords - rdef_position_dwords) * sizeof(uint32_t));
@@ -1719,7 +1555,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     {
       auto rdef_constants =
           reinterpret_cast<dxbc::RdefVariable*>(shader_out.data() + rdef_constants_position_dwords);
-       
       static_assert(sizeof(DxbcShaderTranslator::SystemConstants ::point_constant_diameter) ==
                         sizeof(float) * 2,
                     "DxbcShaderTranslator point_constant_diameter system constant size "
@@ -1737,7 +1572,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       rdef_constant_point_constant_diameter.type_ptr = rdef_type_float2_ptr;
       rdef_constant_point_constant_diameter.start_texture = UINT32_MAX;
       rdef_constant_point_constant_diameter.start_sampler = UINT32_MAX;
-       
       static_assert(
           sizeof(DxbcShaderTranslator::SystemConstants ::point_screen_diameter_to_ndc_radius) ==
               sizeof(float) * 2,
@@ -1757,13 +1591,9 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       rdef_constant_point_screen_diameter_to_ndc_radius.start_sampler = UINT32_MAX;
     }
 
-     
-
-     
     name_ptr = uint32_t((shader_out.size() - rdef_position_dwords) * sizeof(uint32_t));
     uint32_t rdef_name_ptr_xe_system_cbuffer = name_ptr;
     name_ptr += dxbc::AppendAlignedString(shader_out, "xe_system_cbuffer");
-     
     uint32_t rdef_cbuffer_position_dwords = uint32_t(shader_out.size());
     shader_out.resize(rdef_cbuffer_position_dwords + sizeof(dxbc::RdefCbuffer) / sizeof(uint32_t));
     {
@@ -1798,7 +1628,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       rdef_cbuffer_system.size_vector_aligned_bytes = system_cbuffer_size_vector_aligned_bytes;
     }
 
-     
     uint32_t rdef_binding_position_dwords = uint32_t(shader_out.size());
     shader_out.resize(rdef_binding_position_dwords +
                       sizeof(dxbc::RdefInputBind) / sizeof(uint32_t));
@@ -1813,7 +1642,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       rdef_binding_cbuffer_system.flags = dxbc::kRdefInputFlagUserPacked;
     }
 
-     
     {
       auto& rdef_header =
           *reinterpret_cast<dxbc::RdefHeader*>(shader_out.data() + rdef_position_dwords);
@@ -1835,33 +1663,22 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
                              shader_out[blob_offset_position_dwords++];
   }
 
-   
-
-
-
-   
-
   uint32_t input_clip_distance_count = key.user_clip_plane_cull ? 0 : key.user_clip_plane_count;
   uint32_t input_cull_distance_count =
       (key.user_clip_plane_cull ? key.user_clip_plane_count : 0) + key.has_vertex_kill_and;
   uint32_t input_clip_and_cull_distance_count =
       input_clip_distance_count + input_cull_distance_count;
 
-   
-
-
   uint32_t isgn_parameter_count =
       key.interpolator_count + 1 + ((input_clip_and_cull_distance_count + 3) / 4) +
       uint32_t(input_cull_distance_count && (input_clip_distance_count & 3) != 0) +
       key.has_point_size;
 
-   
   shader_out[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t isgn_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
   shader_out.resize(isgn_position_dwords + sizeof(dxbc::Signature) / sizeof(uint32_t) +
                     sizeof(dxbc::SignatureParameter) / sizeof(uint32_t) * isgn_parameter_count);
 
-   
   name_ptr = uint32_t((shader_out.size() - isgn_position_dwords) * sizeof(uint32_t));
   uint32_t isgn_name_ptr_texcoord = name_ptr;
   if (key.interpolator_count) {
@@ -1882,25 +1699,21 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     name_ptr += dxbc::AppendAlignedString(shader_out, "XEPSIZE");
   }
 
-   
   uint32_t input_register_interpolators = UINT32_MAX;
   uint32_t input_register_position;
   uint32_t input_register_clip_and_cull_distances = UINT32_MAX;
   uint32_t input_register_point_size = UINT32_MAX;
   {
-     
     auto& isgn_header =
         *reinterpret_cast<dxbc::Signature*>(shader_out.data() + isgn_position_dwords);
     isgn_header.parameter_count = isgn_parameter_count;
     isgn_header.parameter_info_ptr = sizeof(dxbc::Signature);
 
-     
     auto isgn_parameters = reinterpret_cast<dxbc::SignatureParameter*>(
         shader_out.data() + isgn_position_dwords + sizeof(dxbc::Signature) / sizeof(uint32_t));
     uint32_t isgn_parameter_index = 0;
     uint32_t input_register_index = 0;
 
-     
     if (key.interpolator_count) {
       input_register_interpolators = input_register_index;
       for (uint32_t i = 0; i < key.interpolator_count; ++i) {
@@ -1915,7 +1728,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       }
     }
 
-     
     input_register_position = input_register_index;
     assert_true(isgn_parameter_index < isgn_parameter_count);
     dxbc::SignatureParameter& isgn_sv_position = isgn_parameters[isgn_parameter_index++];
@@ -1926,7 +1738,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     isgn_sv_position.mask = 0b1111;
     isgn_sv_position.always_reads_mask = 0b1111;
 
-     
     if (input_clip_and_cull_distance_count) {
       input_register_clip_and_cull_distances = input_register_index;
       uint32_t isgn_cull_distance_semantic_index = 0;
@@ -1962,7 +1773,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       }
     }
 
-     
     if (key.has_point_size) {
       input_register_point_size = input_register_index;
       assert_true(isgn_parameter_index < isgn_parameter_count);
@@ -1987,22 +1797,15 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
                              shader_out[blob_offset_position_dwords++];
   }
 
-   
-
-
-
-   
   uint32_t osgn_parameter_count = key.interpolator_count + key.has_point_coordinates + 1 +
                                   ((input_clip_distance_count + 3) / 4);
 
-   
   shader_out[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t osgn_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
   shader_out.resize(osgn_position_dwords + sizeof(dxbc::Signature) / sizeof(uint32_t) +
                     sizeof(dxbc::SignatureParameterForGS) / sizeof(uint32_t) *
                         osgn_parameter_count);
 
-   
   name_ptr = uint32_t((shader_out.size() - osgn_position_dwords) * sizeof(uint32_t));
   uint32_t osgn_name_ptr_texcoord = name_ptr;
   if (key.interpolator_count) {
@@ -2019,25 +1822,21 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     name_ptr += dxbc::AppendAlignedString(shader_out, "SV_ClipDistance");
   }
 
-   
   uint32_t output_register_interpolators = UINT32_MAX;
   uint32_t output_register_point_coordinates = UINT32_MAX;
   uint32_t output_register_position;
   uint32_t output_register_clip_distances = UINT32_MAX;
   {
-     
     auto& osgn_header =
         *reinterpret_cast<dxbc::Signature*>(shader_out.data() + osgn_position_dwords);
     osgn_header.parameter_count = osgn_parameter_count;
     osgn_header.parameter_info_ptr = sizeof(dxbc::Signature);
 
-     
     auto osgn_parameters = reinterpret_cast<dxbc::SignatureParameterForGS*>(
         shader_out.data() + osgn_position_dwords + sizeof(dxbc::Signature) / sizeof(uint32_t));
     uint32_t osgn_parameter_index = 0;
     uint32_t output_register_index = 0;
 
-     
     if (key.interpolator_count) {
       output_register_interpolators = output_register_index;
       for (uint32_t i = 0; i < key.interpolator_count; ++i) {
@@ -2051,7 +1850,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       }
     }
 
-     
     if (key.has_point_coordinates) {
       output_register_point_coordinates = output_register_index;
       assert_true(osgn_parameter_index < osgn_parameter_count);
@@ -2064,7 +1862,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       osgn_point_coordinates.never_writes_mask = 0b1100;
     }
 
-     
     output_register_position = output_register_index;
     assert_true(osgn_parameter_index < osgn_parameter_count);
     dxbc::SignatureParameterForGS& osgn_sv_position = osgn_parameters[osgn_parameter_index++];
@@ -2074,7 +1871,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     osgn_sv_position.register_index = output_register_index++;
     osgn_sv_position.mask = 0b1111;
 
-     
     if (input_clip_distance_count) {
       output_register_clip_distances = output_register_index;
       for (uint32_t i = 0; i < input_clip_distance_count; i += 4) {
@@ -2104,16 +1900,11 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
                              shader_out[blob_offset_position_dwords++];
   }
 
-   
-
-
-
   shader_out[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t shex_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
   shader_out.resize(shex_position_dwords);
 
   shader_out.push_back(dxbc::VersionToken(dxbc::ProgramType::kGeometryShader, 5, 1));
-   
   shader_out.push_back(0);
 
   dxbc::Statistics stat;
@@ -2136,21 +1927,18 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
   uint32_t max_output_vertex_count = 0;
   switch (key.type) {
     case PipelineGeometryShader::kPointList:
-       
       input_primitive = dxbc::Primitive::kPoint;
       input_primitive_vertex_count = 1;
       output_primitive_topology = dxbc::PrimitiveTopology::kTriangleStrip;
       max_output_vertex_count = 4;
       break;
     case PipelineGeometryShader::kRectangleList:
-       
       input_primitive = dxbc::Primitive::kTriangle;
       input_primitive_vertex_count = 3;
       output_primitive_topology = dxbc::PrimitiveTopology::kTriangleStrip;
       max_output_vertex_count = 4;
       break;
     case PipelineGeometryShader::kQuadList:
-       
       input_primitive = dxbc::Primitive::kLineWithAdjacency;
       input_primitive_vertex_count = 4;
       output_primitive_topology = dxbc::PrimitiveTopology::kTriangleStrip;
@@ -2166,7 +1954,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
   }
   a.OpDclInputSIV(dxbc::Dest::V2D(input_primitive_vertex_count, input_register_position),
                   dxbc::Name::kPosition);
-   
 
   assert_false(input_clip_and_cull_distance_count &&
                input_register_clip_and_cull_distances == UINT32_MAX);
@@ -2191,8 +1978,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     assert_true(input_register_point_size != UINT32_MAX);
     a.OpDclInput(dxbc::Dest::V2D(input_primitive_vertex_count, input_register_point_size, 0b0001));
   }
-
-   
 
   size_t dcl_temps_count_position_dwords = a.OpDclTemps(1);
 
@@ -2220,17 +2005,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
 
   a.OpDclMaxOutputVertexCount(max_output_vertex_count);
 
-   
-
-
-
-
-
-
-
-
-   
-
   for (uint32_t i = 0; i < input_primitive_vertex_count; ++i) {
     a.OpNE(dxbc::Dest::R(0), dxbc::Src::V2D(i, input_register_position),
            dxbc::Src::V2D(i, input_register_position));
@@ -2239,10 +2013,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
            dxbc::Src::R(0, dxbc::Src::kYYYY));
     a.OpRetC(true, dxbc::Src::R(0, dxbc::Src::kXXXX));
   }
-
-   
-
-
 
   if (input_cull_distance_count) {
     uint32_t cull_distance_start =
@@ -2267,7 +2037,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
 
   switch (key.type) {
     case PipelineGeometryShader::kPointList: {
-       
       dxbc::Src point_size_src(dxbc::Src::CB(
           0, uint32_t(DxbcShaderTranslator::CbufferRegister::kSystemConstants),
           offsetof(DxbcShaderTranslator::SystemConstants, point_constant_diameter) >> 4,
@@ -2276,10 +2045,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
                 3)
                << 2)));
       if (key.has_point_size) {
-         
-
-
-
 
         a.OpGE(dxbc::Dest::R(0, 0b0001),
                dxbc::Src::V2D(0, input_register_point_size, dxbc::Src::kXXXX), dxbc::Src::LF(0.0f));
@@ -2287,17 +2052,11 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
                  dxbc::Src::V2D(0, input_register_point_size, dxbc::Src::kXXXX), point_size_src);
         point_size_src = dxbc::Src::R(0, 0b0100);
       }
-       
-
-
-
 
       for (uint32_t i = 0; i < 2; ++i) {
         a.OpLT(dxbc::Dest::R(0, 0b0100), dxbc::Src::LF(0.0f), point_size_src.SelectFromSwizzled(i));
         a.OpRetC(false, dxbc::Src::R(0, dxbc::Src::kZZZZ));
       }
-       
-
 
       a.OpMul(dxbc::Dest::R(0, 0b0011), point_size_src,
               dxbc::Src::CB(0, uint32_t(DxbcShaderTranslator::CbufferRegister::kSystemConstants),
@@ -2377,21 +2136,15 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
       }
 
       for (uint32_t i = 0; i < 4; ++i) {
-         
         for (uint32_t j = 0; j < key.interpolator_count; ++j) {
           a.OpMov(dxbc::Dest::O(output_register_interpolators + j),
                   dxbc::Src::V2D(0, input_register_interpolators + j));
         }
-         
-
-
-
 
         if (key.has_point_coordinates) {
           a.OpMov(dxbc::Dest::O(output_register_point_coordinates, 0b0011),
                   dxbc::Src::LF(float(i & 1), float(i >> 1), 0.0f, 0.0f));
         }
-         
 
         a.OpAdd(dxbc::Dest::R(0, 0b0100),
                 dxbc::Src::V2D(0, input_register_position, dxbc::Src::kXXXX),
@@ -2403,7 +2156,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
         a.OpMov(dxbc::Dest::O(output_register_position, 0b1100),
                 dxbc::Src::V2D(0, input_register_position));
         if (point_recalculate_clip_distances) {
-           
 
           dxbc::Src ndc_scale_xy(dxbc::Src::CB(
               0, uint32_t(DxbcShaderTranslator::CbufferRegister::kSystemConstants),
@@ -2458,74 +2210,37 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     } break;
 
     case PipelineGeometryShader::kRectangleList: {
-       
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-       
 
       a.OpAdd(dxbc::Dest::R(0, 0b0011), dxbc::Src::V2D(2, input_register_position, 0b0100),
               -dxbc::Src::V2D(1, input_register_position, 0b0100));
       a.OpDP2(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(0, 0b0100), dxbc::Src::R(0, 0b0100));
-       
       a.OpAdd(dxbc::Dest::R(0, 0b0110), dxbc::Src::V2D(0, input_register_position, 0b0100 << 2),
               -dxbc::Src::V2D(2, input_register_position, 0b0100 << 2));
       a.OpDP2(dxbc::Dest::R(0, 0b0010), dxbc::Src::R(0, 0b1001), dxbc::Src::R(0, 0b1001));
-       
       a.OpAdd(dxbc::Dest::R(0, 0b1100), dxbc::Src::V2D(1, input_register_position, 0b0100 << 4),
               -dxbc::Src::V2D(0, input_register_position, 0b0100 << 4));
       a.OpDP2(dxbc::Dest::R(0, 0b0100), dxbc::Src::R(0, 0b1110), dxbc::Src::R(0, 0b1110));
 
-       
-
       a.OpLT(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kYYYY),
              dxbc::Src::R(0, dxbc::Src::kXXXX));
-       
       a.OpLT(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(0, dxbc::Src::kZZZZ),
              dxbc::Src::R(0, dxbc::Src::kXXXX));
-       
       a.OpAnd(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(0, dxbc::Src::kWWWW),
               dxbc::Src::R(0, dxbc::Src::kXXXX));
       a.OpIf(true, dxbc::Src::R(0, dxbc::Src::kXXXX));
       {
-         
         a.OpMov(dxbc::Dest::R(0, 0b0111), dxbc::Src::LU(0, 1, 2, 0));
       }
       a.OpElse();
       {
-         
         a.OpLT(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(0, dxbc::Src::kZZZZ),
                dxbc::Src::R(0, dxbc::Src::kYYYY));
-         
 
         a.OpMovC(dxbc::Dest::R(0, 0b0111), dxbc::Src::R(0, dxbc::Src::kXXXX),
                  dxbc::Src::LU(1, 2, 0, 0), dxbc::Src::LU(2, 0, 1, 0));
       }
       a.OpEndIf();
 
-       
       for (uint32_t i = 0; i < 3; ++i) {
         dxbc::Index input_vertex_index(0, i);
         for (uint32_t j = 0; j < key.interpolator_count; ++j) {
@@ -2546,8 +2261,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
         }
         a.OpEmitStream(stream);
       }
-
-       
 
       stat.temp_register_count = std::max(UINT32_C(2), stat.temp_register_count);
       for (uint32_t j = 0; j < key.interpolator_count; ++j) {
@@ -2583,9 +2296,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     } break;
 
     case PipelineGeometryShader::kQuadList: {
-       
-
-
 
       for (uint32_t i = 0; i < 4; ++i) {
         uint32_t input_vertex_index = i ^ (i >> 1);
@@ -2616,10 +2326,8 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
 
   a.OpRet();
 
-   
   shader_out[dcl_temps_count_position_dwords] = stat.temp_register_count;
 
-   
   shader_out[shex_position_dwords + 1] = uint32_t(shader_out.size()) - shex_position_dwords;
 
   {
@@ -2630,10 +2338,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     blob_header.size_bytes = (blob_position_dwords - kBlobHeaderSizeDwords) * sizeof(uint32_t) -
                              shader_out[blob_offset_position_dwords++];
   }
-
-   
-
-
 
   shader_out[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t stat_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
@@ -2648,10 +2352,6 @@ void PipelineCache::CreateDxbcGeometryShader(GeometryShaderKey key,
     blob_header.size_bytes = (blob_position_dwords - kBlobHeaderSizeDwords) * sizeof(uint32_t) -
                              shader_out[blob_offset_position_dwords++];
   }
-
-   
-
-
 
   uint32_t shader_size_bytes = uint32_t(shader_out.size() * sizeof(uint32_t));
   {
@@ -2694,10 +2394,8 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
   bool edram_rov_used =
       render_target_cache_.GetPath() == RenderTargetCache::Path::kPixelShaderInterlock;
 
-   
   state_desc.pRootSignature = runtime_description.root_signature;
 
-   
   switch (description.strip_cut_index) {
     case PipelineStripCutIndex::kFFFF:
       state_desc.IBStripCutValue = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_0xFFFF;
@@ -2710,7 +2408,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
       break;
   }
 
-   
   if (!runtime_description.vertex_shader->is_translated()) {
     REXGPU_ERROR("Vertex shader {:016X} not translated",
                  runtime_description.vertex_shader->shader().ucode_data_hash());
@@ -2802,7 +2499,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
   } else {
     assert_true(host_vertex_shader_type == Shader::HostVertexShaderType::kVertex);
     if (host_vertex_shader_type != Shader::HostVertexShaderType::kVertex) {
-       
       return nullptr;
     }
     state_desc.VS.pShaderBytecode = runtime_description.vertex_shader->translated_binary().data();
@@ -2825,7 +2521,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
     }
   }
 
-   
   if (runtime_description.pixel_shader != nullptr) {
     if (!runtime_description.pixel_shader->is_translated()) {
       REXGPU_ERROR("Pixel shader {:016X} not translated",
@@ -2852,14 +2547,12 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
     }
   }
 
-   
   if (runtime_description.geometry_shader != nullptr) {
     state_desc.GS.pShaderBytecode = runtime_description.geometry_shader->data();
     state_desc.GS.BytecodeLength = sizeof(*runtime_description.geometry_shader->data()) *
                                    runtime_description.geometry_shader->size();
   }
 
-   
   state_desc.RasterizerState.FillMode =
       description.fill_mode_wireframe ? D3D12_FILL_MODE_WIREFRAME : D3D12_FILL_MODE_SOLID;
   switch (description.cull_mode) {
@@ -2879,9 +2572,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
       description.front_counter_clockwise ? TRUE : FALSE;
   state_desc.RasterizerState.DepthBias = description.depth_bias;
   state_desc.RasterizerState.DepthBiasClamp = 0.0f;
-   
-
-
 
   state_desc.RasterizerState.SlopeScaledDepthBias =
       description.depth_bias_slope_scaled *
@@ -2890,9 +2580,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
   state_desc.RasterizerState.DepthClipEnable = description.depth_clip ? TRUE : FALSE;
   uint32_t msaa_sample_count = uint32_t(1) << uint32_t(description.host_msaa_samples);
   if (edram_rov_used) {
-     
-
-
 
     assert_true(msaa_sample_count == 1 || msaa_sample_count == 4);
     if (msaa_sample_count != 1 && msaa_sample_count != 4) {
@@ -2902,9 +2589,7 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
                                                    << uint32_t(description.host_msaa_samples);
   }
 
-   
   state_desc.SampleMask = UINT_MAX;
-   
   if (edram_rov_used) {
     state_desc.SampleDesc.Count = 1;
   } else {
@@ -2913,8 +2598,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
       return nullptr;
     }
     if (msaa_sample_count == 2 && !render_target_cache_.msaa_2x_supported()) {
-       
-
 
       state_desc.SampleMask = 0b1001;
       state_desc.SampleDesc.Count = 4;
@@ -2924,12 +2607,10 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
   }
 
   if (!edram_rov_used) {
-     
     if (description.depth_func != xenos::CompareFunction::kAlways || description.depth_write) {
       state_desc.DepthStencilState.DepthEnable = TRUE;
       state_desc.DepthStencilState.DepthWriteMask =
           description.depth_write ? D3D12_DEPTH_WRITE_MASK_ALL : D3D12_DEPTH_WRITE_MASK_ZERO;
-       
 
       state_desc.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC(
           uint32_t(D3D12_COMPARISON_FUNC_NEVER) + uint32_t(description.depth_func));
@@ -2938,7 +2619,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
       state_desc.DepthStencilState.StencilEnable = TRUE;
       state_desc.DepthStencilState.StencilReadMask = description.stencil_read_mask;
       state_desc.DepthStencilState.StencilWriteMask = description.stencil_write_mask;
-       
       state_desc.DepthStencilState.FrontFace.StencilFailOp = D3D12_STENCIL_OP(
           uint32_t(D3D12_STENCIL_OP_KEEP) + uint32_t(description.stencil_front_fail_op));
       state_desc.DepthStencilState.FrontFace.StencilDepthFailOp = D3D12_STENCIL_OP(
@@ -2961,7 +2641,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
           D3D12RenderTargetCache::GetDepthDSVDXGIFormat(description.depth_format);
     }
 
-     
     state_desc.BlendState.IndependentBlendEnable = TRUE;
     static const D3D12_BLEND kBlendFactorMap[] = {
         D3D12_BLEND_ZERO,          D3D12_BLEND_ONE,
@@ -2972,7 +2651,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
         D3D12_BLEND_BLEND_FACTOR,  D3D12_BLEND_INV_BLEND_FACTOR,
         D3D12_BLEND_SRC_ALPHA_SAT,
     };
-     
     static const D3D12_BLEND_OP kBlendOpMap[] = {
         D3D12_BLEND_OP_ADD, D3D12_BLEND_OP_SUBTRACT,     D3D12_BLEND_OP_MIN,
         D3D12_BLEND_OP_MAX, D3D12_BLEND_OP_REV_SUBTRACT, D3D12_BLEND_OP_ADD,
@@ -2980,7 +2658,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
     for (uint32_t i = 0; i < xenos::kMaxColorRenderTargets; ++i) {
       const PipelineRenderTarget& rt = description.render_targets[i];
       if (!rt.used) {
-         
 
         state_desc.RTVFormats[i] = DXGI_FORMAT_UNKNOWN;
         continue;
@@ -3009,16 +2686,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
     }
   }
 
-   
-
-
-
-
-
-
-
-
-
   if (description.cull_mode == PipelineCullMode::kDisableRasterization) {
     state_desc.PS.pShaderBytecode = nullptr;
     state_desc.PS.BytecodeLength = 0;
@@ -3026,7 +2693,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
     state_desc.DepthStencilState.StencilEnable = FALSE;
   }
 
-   
   ID3D12Device* device = command_processor_.GetD3D12Provider().GetDevice();
   ID3D12PipelineState* state;
   if (FAILED(device->CreateGraphicsPipelineState(&state_desc, IID_PPV_ARGS(&state)))) {
@@ -3055,7 +2721,6 @@ ID3D12PipelineState* PipelineCache::CreateD3D12Pipeline(
 
 void PipelineCache::StorageWriteThread() {
   ShaderStoredHeader shader_header;
-   
   std::memset(&shader_header, 0, sizeof(shader_header));
 
   std::vector<uint32_t> ucode_guest_endian;
@@ -3114,7 +2779,6 @@ void PipelineCache::StorageWriteThread() {
       fwrite(&shader_header, sizeof(shader_header), 1, shader_storage_file_);
       if (shader_header.ucode_dword_count) {
         ucode_guest_endian.resize(shader_header.ucode_dword_count);
-         
 
         memory::copy_and_swap(ucode_guest_endian.data(), shader->ucode_dwords(),
                               shader_header.ucode_dword_count);
@@ -3200,13 +2864,10 @@ void PipelineCache::CreationThread(size_t thread_index) {
   while (true) {
     Pipeline* pipeline_to_create = nullptr;
 
-     
-
     {
       std::unique_lock<std::mutex> lock(creation_request_lock_);
       if (thread_index >= creation_threads_shutdown_from_ || creation_queue_.empty()) {
         if (creation_completion_set_event_ && creation_threads_busy_ == 0) {
-           
           creation_completion_set_event_ = false;
           creation_completion_event_->Set();
         }
@@ -3216,9 +2877,6 @@ void PipelineCache::CreationThread(size_t thread_index) {
         creation_request_cond_.wait(lock);
         continue;
       }
-       
-
-
 
       pipeline_to_create = creation_queue_.top();
       creation_queue_.pop();
@@ -3232,9 +2890,6 @@ void PipelineCache::CreationThread(size_t thread_index) {
       pipeline_to_create->state.store(CreateD3D12Pipeline(runtime_description),
                                       std::memory_order_release);
     }
-
-     
-
 
     {
       std::lock_guard<std::mutex> lock(creation_request_lock_);
@@ -3265,4 +2920,4 @@ void PipelineCache::CreateQueuedPipelinesOnProcessorThread() {
   }
 }
 
-}   
+}

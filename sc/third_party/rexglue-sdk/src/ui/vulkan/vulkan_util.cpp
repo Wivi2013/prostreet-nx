@@ -214,7 +214,7 @@ VkPipeline CreateComputePipeline(const VulkanDevice* const vulkan_device, VkPipe
   return pipeline;
 }
 
-}   
-}   
-}   
-}   
+}
+}
+}
+}

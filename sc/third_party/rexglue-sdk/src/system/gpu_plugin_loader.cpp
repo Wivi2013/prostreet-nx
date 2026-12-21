@@ -26,8 +26,6 @@ namespace rex::system {
 
 namespace {
 
- 
-
 std::string PluginFileName(std::string_view name) {
   constexpr std::string_view kConfig = REXGLUE_BUILD_CONFIG;
   std::string_view postfix = "";
@@ -45,19 +43,15 @@ std::string PluginFileName(std::string_view name) {
 #endif
 }
 
- 
-
 std::vector<platform::DynamicLibrary>& LoadedPlugins() {
   static std::vector<platform::DynamicLibrary> plugins;
   return plugins;
 }
 
-}   
+}
 
 #if REX_PLATFORM_SWITCH
-}   
-
- 
+}
 
 extern "C" uint32_t rex_gpu_abi_version(void);
 extern "C" rex::system::IGraphicsSystem* rex_gpu_create(uint32_t abi_version,
@@ -140,6 +134,6 @@ std::unique_ptr<IGraphicsSystem> LoadGpuPlugin(std::string_view name, std::strin
   return std::unique_ptr<IGraphicsSystem>(graphics_system);
 }
 
-#endif   
+#endif
 
-}   
+}

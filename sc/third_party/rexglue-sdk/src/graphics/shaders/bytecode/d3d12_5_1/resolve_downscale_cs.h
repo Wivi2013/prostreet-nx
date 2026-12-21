@@ -1,18 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed | allResourcesBound
@@ -110,7 +96,6 @@ else
   endif
 endif
 ret
- 
 #endif
 
 const BYTE resolve_downscale_cs[] = {

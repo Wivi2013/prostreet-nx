@@ -12,7 +12,6 @@
 
 namespace rex {
 
- 
 void ShowSimpleMessageBox(SimpleMessageBoxType type, std::string_view message) {
   const char* level = "INFO";
   switch (type) {
@@ -30,4 +29,4 @@ void ShowSimpleMessageBox(SimpleMessageBoxType type, std::string_view message) {
   std::fflush(stderr);
 }
 
-}   
+}

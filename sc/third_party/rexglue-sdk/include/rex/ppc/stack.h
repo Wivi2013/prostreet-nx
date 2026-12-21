@@ -23,12 +23,6 @@
 
 namespace rex::ppc {
 
- 
-
-
-
- 
-
 inline uint32_t stack_limit_from_pcr(PPCContext& ctx, uint8_t* base) {
   if (ctx.r13.u32 == 0)
     return 0;
@@ -45,17 +39,10 @@ inline void stack_bounds_check(PPCContext& ctx, uint8_t* base, uint32_t new_r1) 
   }
 }
 
- 
-
 inline constexpr uint32_t stack_align(uint32_t size) {
   return (size + 7u) & ~7u;
 }
 
- 
-
-
-
- 
 template <typename T>
   requires std::is_arithmetic_v<T>
 inline uint32_t stack_push(PPCContext& ctx, uint8_t* base, T value) {
@@ -64,7 +51,6 @@ inline uint32_t stack_push(PPCContext& ctx, uint8_t* base, T value) {
   stack_bounds_check(ctx, base, new_r1);
   ctx.r1.u32 = new_r1;
 
-   
   T swapped;
   if constexpr (sizeof(T) == 1) {
     swapped = value;
@@ -88,7 +74,6 @@ inline uint32_t stack_push(PPCContext& ctx, uint8_t* base, T value) {
   return new_r1;
 }
 
- 
 inline uint32_t stack_push_string(PPCContext& ctx, uint8_t* base, const char* str) {
   uint32_t len = static_cast<uint32_t>(std::strlen(str)) + 1;
   uint32_t alloc = stack_align(len);
@@ -99,7 +84,6 @@ inline uint32_t stack_push_string(PPCContext& ctx, uint8_t* base, const char* st
   return new_r1;
 }
 
- 
 inline uint32_t stack_push(PPCContext& ctx, uint8_t* base, const void* data, uint32_t len) {
   uint32_t alloc = stack_align(len);
   uint32_t new_r1 = ctx.r1.u32 - alloc;
@@ -109,16 +93,10 @@ inline uint32_t stack_push(PPCContext& ctx, uint8_t* base, const void* data, uin
   return new_r1;
 }
 
- 
 inline void stack_pop(PPCContext& ctx, uint32_t size) {
   ctx.r1.u32 += stack_align(size);
 }
 
- 
-
-
-
- 
 class stack_guard {
   PPCContext& ctx_;
   uint32_t saved_r1_;
@@ -132,10 +110,6 @@ class stack_guard {
   stack_guard& operator=(const stack_guard&) = delete;
 };
 
- 
-
-
-
 namespace detail {
 inline PPCContext& current_ctx() {
   return *rex::runtime::ThreadState::Get()->context();
@@ -143,7 +117,7 @@ inline PPCContext& current_ctx() {
 inline uint8_t* current_base() {
   return rex::system::kernel_state()->memory()->virtual_membase();
 }
-}   
+}
 
 template <typename T>
   requires std::is_arithmetic_v<T>
@@ -163,4 +137,4 @@ inline void stack_pop(uint32_t size) {
   stack_pop(detail::current_ctx(), size);
 }
 
-}   
+}

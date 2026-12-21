@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <rex/kernel/xam/private.h>
@@ -125,9 +124,9 @@ u32 XamGetOverlappedResult_entry(ppc_ptr_t<XAM_OVERLAPPED> overlapped_ptr, mappe
   return result;
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XMsgInProcessCall, rex::kernel::xam::XMsgInProcessCall_entry)
 REX_EXPORT(__imp__XMsgSystemProcessCall, rex::kernel::xam::XMsgSystemProcessCall_entry)

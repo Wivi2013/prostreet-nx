@@ -14,10 +14,6 @@
 
 namespace rex::codegen {
 
- 
-
-
-
 bool build_li(BuilderContext& ctx) {
   ctx.println("\t{}.s64 = {};", ctx.r(ctx.insn.operands[0]),
               static_cast<int32_t>(ctx.insn.operands[1]));
@@ -39,10 +35,6 @@ bool build_lis(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_lbz(BuilderContext& ctx) {
   ctx.emit_load_d_form("REX_LOAD_U8", "u64");
   return true;
@@ -62,10 +54,6 @@ bool build_lbzux(BuilderContext& ctx) {
   emitLoadXFormWithUpdate(ctx, "REX_LOAD_U8");
   return true;
 }
-
- 
-
-
 
 bool build_lha(BuilderContext& ctx) {
   emitSignExtendLoadDForm(ctx, "int16_t", "REX_LOAD_U16");
@@ -98,7 +86,6 @@ bool build_lhzux(BuilderContext& ctx) {
 }
 
 bool build_lhau(BuilderContext& ctx) {
-   
   ctx.println("\t{} = {} + {}.u32;", ctx.ea(), static_cast<int32_t>(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
   ctx.println("\t{}.s64 = int16_t(REX_LOAD_U16({}));", ctx.r(ctx.insn.operands[0]), ctx.ea());
@@ -107,7 +94,6 @@ bool build_lhau(BuilderContext& ctx) {
 }
 
 bool build_lhaux(BuilderContext& ctx) {
-   
   ctx.println("\t{} = {}.u32 + {}.u32;", ctx.ea(), ctx.r(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
   ctx.println("\t{}.s64 = int16_t(REX_LOAD_U16({}));", ctx.r(ctx.insn.operands[0]), ctx.ea());
@@ -116,7 +102,6 @@ bool build_lhaux(BuilderContext& ctx) {
 }
 
 bool build_lhbrx(BuilderContext& ctx) {
-   
   ctx.print("\t{}.u64 = __builtin_bswap16({}(", ctx.r(ctx.insn.operands[0]),
             ctx.mmio_check_x_form() ? "REX_MM_LOAD_U16" : "REX_LOAD_U16");
   if (ctx.insn.operands[1] != 0)
@@ -125,17 +110,12 @@ bool build_lhbrx(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_lwa(BuilderContext& ctx) {
   emitSignExtendLoadDForm(ctx, "int32_t", "REX_LOAD_U32");
   return true;
 }
 
 bool build_lwaux(BuilderContext& ctx) {
-   
   ctx.println("\t{} = {}.u32 + {}.u32;", ctx.ea(), ctx.r(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
   ctx.println("\t{}.s64 = int32_t(REX_LOAD_U32({}));", ctx.r(ctx.insn.operands[0]), ctx.ea());
@@ -177,10 +157,6 @@ bool build_lwbrx(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_ld(BuilderContext& ctx) {
   ctx.emit_load_d_form("REX_LOAD_U64", "u64");
   return true;
@@ -201,10 +177,6 @@ bool build_ldux(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_lwarx(BuilderContext& ctx) {
   emitAtomicLoadReserve(ctx, "uint32_t", "__builtin_bswap32", "u32");
   return true;
@@ -214,10 +186,6 @@ bool build_ldarx(BuilderContext& ctx) {
   emitAtomicLoadReserve(ctx, "uint64_t", "__builtin_bswap64", "u64");
   return true;
 }
-
- 
-
-
 
 bool build_lfd(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
@@ -258,7 +226,6 @@ bool build_lfsx(BuilderContext& ctx) {
 }
 
 bool build_lfdu(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{} = {} + {}.u32;", ctx.ea(), static_cast<int32_t>(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
@@ -268,7 +235,6 @@ bool build_lfdu(BuilderContext& ctx) {
 }
 
 bool build_lfdux(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{} = {}.u32 + {}.u32;", ctx.ea(), ctx.r(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
@@ -278,7 +244,6 @@ bool build_lfdux(BuilderContext& ctx) {
 }
 
 bool build_lfsu(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{} = {} + {}.u32;", ctx.ea(), static_cast<int32_t>(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
@@ -289,7 +254,6 @@ bool build_lfsu(BuilderContext& ctx) {
 }
 
 bool build_lfsux(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{} = {}.u32 + {}.u32;", ctx.ea(), ctx.r(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
@@ -298,10 +262,6 @@ bool build_lfsux(BuilderContext& ctx) {
   ctx.println("\t{}.u32 = {};", ctx.r(ctx.insn.operands[1]), ctx.ea());
   return true;
 }
-
- 
-
-
 
 bool build_stb(BuilderContext& ctx) {
   ctx.emit_store_d_form("REX_STORE_U8", "u8", true);
@@ -322,10 +282,6 @@ bool build_stbux(BuilderContext& ctx) {
   emitStoreXFormWithUpdate(ctx, "REX_STORE_U8", "REX_MM_STORE_U8", "u8");
   return true;
 }
-
- 
-
-
 
 bool build_sth(BuilderContext& ctx) {
   ctx.emit_store_d_form("REX_STORE_U16", "u16", true);
@@ -356,10 +312,6 @@ bool build_sthux(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_stw(BuilderContext& ctx) {
   ctx.emit_store_d_form("REX_STORE_U32", "u32", true);
   return true;
@@ -381,7 +333,6 @@ bool build_stwx(BuilderContext& ctx) {
 }
 
 bool build_stmw(BuilderContext& ctx) {
-   
   uint32_t rS = ctx.insn.operands[0];
   int32_t offset = static_cast<int32_t>(ctx.insn.operands[1]);
   uint32_t rA = ctx.insn.operands[2];
@@ -404,10 +355,6 @@ bool build_stwbrx(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_stwcx(BuilderContext& ctx) {
   emitAtomicStoreConditional(ctx, "uint32_t", "__builtin_bswap32", "s32");
   return true;
@@ -417,10 +364,6 @@ bool build_stdcx(BuilderContext& ctx) {
   emitAtomicStoreConditional(ctx, "uint64_t", "__builtin_bswap64", "s64");
   return true;
 }
-
- 
-
-
 
 bool build_std(BuilderContext& ctx) {
   ctx.emit_store_d_form("REX_STORE_U64", "u64", true);
@@ -442,10 +385,6 @@ bool build_stdux(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_stfd(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(false);
   ctx.print("{}", ctx.mmio_check_d_form() ? "\tREX_MM_STORE_U64(" : "\tREX_STORE_U64(");
@@ -466,7 +405,6 @@ bool build_stfdx(BuilderContext& ctx) {
 }
 
 bool build_stfdux(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{} = {}.u32 + {}.u32;", ctx.ea(), ctx.r(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
@@ -505,7 +443,6 @@ bool build_stfsx(BuilderContext& ctx) {
 }
 
 bool build_stfdu(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{} = {} + {}.u32;", ctx.ea(), static_cast<int32_t>(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
@@ -515,7 +452,6 @@ bool build_stfdu(BuilderContext& ctx) {
 }
 
 bool build_stfsu(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{} = {} + {}.u32;", ctx.ea(), static_cast<int32_t>(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
@@ -526,7 +462,6 @@ bool build_stfsu(BuilderContext& ctx) {
 }
 
 bool build_stfsux(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(false);
   ctx.println("\t{}.f32 = float({}.f64);", ctx.temp(), ctx.f(ctx.insn.operands[0]));
   ctx.println("\t{} = {}.u32 + {}.u32;", ctx.ea(), ctx.r(ctx.insn.operands[1]),
@@ -537,12 +472,7 @@ bool build_stfsux(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_lvx(BuilderContext& ctx) {
-   
 
   emitVectorEA(ctx, "0xF");
   ctx.println(
@@ -592,12 +522,7 @@ bool build_lvsr(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_stvebx(BuilderContext& ctx) {
-   
 
   emitVectorEA(ctx);
   ctx.println("\tREX_STORE_U8({}, {}.u8[15 - ({} & 0xF)]);", ctx.ea(), ctx.v(ctx.insn.operands[0]),
@@ -606,7 +531,6 @@ bool build_stvebx(BuilderContext& ctx) {
 }
 
 bool build_stvehx(BuilderContext& ctx) {
-   
 
   emitVectorEA(ctx, "0x1");
   ctx.println("\tREX_STORE_U16(ea, {}.u16[7 - (({} & 0xF) >> 1)]);", ctx.v(ctx.insn.operands[0]),
@@ -615,7 +539,6 @@ bool build_stvehx(BuilderContext& ctx) {
 }
 
 bool build_stvewx(BuilderContext& ctx) {
-   
 
   emitVectorEA(ctx, "0x3");
   ctx.println("\tREX_STORE_U32(ea, {}.u32[3 - (({} & 0xF) >> 2)]);", ctx.v(ctx.insn.operands[0]),
@@ -624,7 +547,6 @@ bool build_stvewx(BuilderContext& ctx) {
 }
 
 bool build_stvlx(BuilderContext& ctx) {
-   
 
   emitVectorEA(ctx);
 
@@ -634,7 +556,6 @@ bool build_stvlx(BuilderContext& ctx) {
 }
 
 bool build_stvrx(BuilderContext& ctx) {
-   
 
   emitVectorEA(ctx);
 
@@ -653,4 +574,4 @@ bool build_stvx(BuilderContext& ctx) {
   return true;
 }
 
-}   
+}

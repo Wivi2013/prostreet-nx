@@ -29,20 +29,17 @@ using rex::memory::load_and_swap;
 
 namespace rex::codegen {
 
- 
-
 TestModule::TestModule() : Module(nullptr) {}
 
 void TestModule::Load(uint32_t base_address, const uint8_t* data, size_t size) {
   base_address_ = base_address;
   size_ = static_cast<uint32_t>(size);
 
-   
   binary_sections_.clear();
   binary_sections_.push_back(runtime::BinarySection{
       ".text", base_address, static_cast<uint32_t>(size), data,
-      true,   
-      false   
+      true,
+      false
   });
 }
 
@@ -50,12 +47,9 @@ bool TestModule::ContainsAddress(uint32_t address) {
   return address >= base_address_ && address < base_address_ + size_;
 }
 
- 
-
 void AnalyzeTestBinary(CodegenContext& ctx, std::string_view testName,
                        const std::map<size_t, std::string>& symbols, uint32_t baseAddress,
                        const uint8_t* data, size_t dataSize) {
-   
   std::vector<std::pair<size_t, std::string>> testFunctions;
   for (const auto& [addr, name] : symbols) {
     if (name.starts_with("test_")) {
@@ -63,14 +57,11 @@ void AnalyzeTestBinary(CodegenContext& ctx, std::string_view testName,
     }
   }
 
-   
   std::sort(testFunctions.begin(), testFunctions.end());
 
-   
   for (size_t i = 0; i < testFunctions.size(); i++) {
     uint32_t fnAddr = static_cast<uint32_t>(testFunctions[i].first);
 
-     
     uint32_t nextAddr = static_cast<uint32_t>(baseAddress + dataSize);
     if (i + 1 < testFunctions.size()) {
       nextAddr = static_cast<uint32_t>(testFunctions[i + 1].first);
@@ -80,14 +71,12 @@ void AnalyzeTestBinary(CodegenContext& ctx, std::string_view testName,
     auto* node = ctx.graph.addFunction(fnAddr, fnSize, FunctionAuthority::DISCOVERED, true);
 
     if (node) {
-       
       node->discover({{fnAddr, fnSize}}, {}, {});
       ctx.graph.setFunctionName(fnAddr, fmt::format("{}_{:X}", testName, fnAddr));
       node->seal();
     }
   }
 
-   
   for (size_t i = 0; i < testFunctions.size(); i++) {
     uint32_t fnAddr = static_cast<uint32_t>(testFunctions[i].first);
     uint32_t nextAddr = static_cast<uint32_t>(baseAddress + dataSize);
@@ -96,13 +85,11 @@ void AnalyzeTestBinary(CodegenContext& ctx, std::string_view testName,
     }
     uint32_t fnSize = nextAddr - fnAddr;
 
-     
     for (uint32_t offset = 0; offset < fnSize; offset += 4) {
       uint32_t pc = fnAddr + offset;
       uint32_t raw = load_and_swap<uint32_t>(data + (fnAddr - baseAddress) + offset);
       auto decoded = decode_instruction(pc, raw);
 
-       
       if (decoded.is_call() && decoded.branch_target.has_value()) {
         uint32_t target = decoded.branch_target.value();
         auto* targetNode = ctx.graph.getFunction(target);
@@ -114,4 +101,4 @@ void AnalyzeTestBinary(CodegenContext& ctx, std::string_view testName,
   }
 }
 
-}   
+}

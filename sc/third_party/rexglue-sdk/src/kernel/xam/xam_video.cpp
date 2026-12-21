@@ -23,7 +23,6 @@ namespace xam {
 using namespace rex::system;
 
 void XGetVideoMode_entry(ppc_ptr_t<X_VIDEO_MODE> video_mode) {
-   
   xboxkrnl::VdQueryVideoMode(std::move(video_mode));
 }
 
@@ -31,9 +30,9 @@ u32 XGetVideoCapabilities_entry() {
   return 0;
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XGetVideoMode, rex::kernel::xam::XGetVideoMode_entry)
 REX_EXPORT(__imp__XGetVideoCapabilities, rex::kernel::xam::XGetVideoCapabilities_entry)

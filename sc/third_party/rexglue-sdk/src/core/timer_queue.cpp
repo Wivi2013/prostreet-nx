@@ -23,14 +23,6 @@ namespace rex::thread {
 
 using WaitItem = TimerQueueWaitItem;
 
- 
-
-
-
-
-
-
-
 class TimerQueue {
  public:
   using clock = WaitItem::clock;
@@ -43,7 +35,6 @@ class TimerQueue {
   }
 
   ~TimerQueue() {
-     
 
     dispatch_thread_.request_stop();
   }
@@ -57,13 +48,10 @@ class TimerQueue {
 
     set_current_thread_name("rex::thread::TimerQueue");
 
-     
-
     std::forward_list<std::shared_ptr<WaitItem>> wait_queue;
 
     while (!stop_token.stop_requested()) {
       {
-         
 
         std::forward_list<std::shared_ptr<WaitItem>> wait_items;
         {
@@ -72,7 +60,6 @@ class TimerQueue {
             if (wait_queue.empty()) {
               cv_.wait(lock, stop_token, has_pending);
             } else {
-               
 
               const auto limit = clock::now() + std::chrono::hours(1);
               cv_.wait_until(lock, stop_token, std::min(wait_queue.front()->due_, limit),
@@ -86,24 +73,20 @@ class TimerQueue {
       }
 
       {
-         
         std::forward_list<std::shared_ptr<WaitItem>> wait_items;
         while (!wait_queue.empty() && wait_queue.front()->due_ <= clock::now()) {
           auto wait_item = std::move(wait_queue.front());
           wait_queue.pop_front();
 
-           
           auto state = WaitItem::State::kIdle;
           if (wait_item->state_.compare_exchange_strong(state, WaitItem::State::kInCallback,
                                                         std::memory_order_acq_rel)) {
-             
             assert_not_null(wait_item->callback_);
             wait_item->callback_(wait_item->userdata_);
 
             if (wait_item->interval_ != clock::duration::zero() &&
                 wait_item->state_.load(std::memory_order_acquire) !=
                     WaitItem::State::kInCallbackSelfDisarmed) {
-               
               wait_item->due_ += wait_item->interval_;
               wait_item->state_.store(WaitItem::State::kIdle, std::memory_order_release);
               wait_item->state_.notify_all();
@@ -113,7 +96,6 @@ class TimerQueue {
               wait_item->state_.notify_all();
             }
           } else {
-             
             assert_true(WaitItem::State::kDisarmed == state);
           }
         }
@@ -126,7 +108,6 @@ class TimerQueue {
   std::weak_ptr<WaitItem> QueueTimer(std::shared_ptr<WaitItem> wait_item) {
     auto wait_item_weak = std::weak_ptr<WaitItem>(wait_item);
 
-     
     wait_item->due_ = std::max(clock::now() - wait_item->interval_, wait_item->due_);
 
     {
@@ -141,13 +122,11 @@ class TimerQueue {
   std::jthread::id dispatch_thread_id() const { return dispatch_thread_.get_id(); }
 
  private:
-   
 
   std::mutex mutex_;
   std::condition_variable_any cv_;
   std::forward_list<std::shared_ptr<WaitItem>> pending_;
 
-   
   std::jthread dispatch_thread_;
 };
 
@@ -156,30 +135,22 @@ rex::thread::TimerQueue timer_queue_;
 void TimerQueueWaitItem::Disarm() {
   State state;
 
-   
   if (std::this_thread::get_id() == parent_queue_->dispatch_thread_id()) {
     state = State::kInCallback;
     if (state_.compare_exchange_strong(state, State::kInCallbackSelfDisarmed,
                                        std::memory_order_acq_rel)) {
-       
 
       return;
     }
-     
   }
 
   state = State::kIdle;
-   
-
-
-
 
   while (!state_.compare_exchange_weak(state, State::kDisarmed, std::memory_order_acq_rel)) {
     if (state == State::kDisarmed) {
       break;
     }
     if (state == State::kInCallback || state == State::kInCallbackSelfDisarmed) {
-       
       state_.wait(state, std::memory_order_acquire);
     }
     state = State::kIdle;
@@ -199,4 +170,4 @@ std::weak_ptr<WaitItem> QueueTimerRecurring(std::function<void(void*)> callback,
       std::make_shared<WaitItem>(std::move(callback), userdata, &timer_queue_, due, interval));
 }
 
-}   
+}

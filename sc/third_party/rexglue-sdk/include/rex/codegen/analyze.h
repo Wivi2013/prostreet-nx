@@ -17,21 +17,6 @@
 
 namespace rex::codegen {
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Result<void> Analyze(CodegenContext& ctx, ProgressReporter* reporter = nullptr);
 
-}   
+}

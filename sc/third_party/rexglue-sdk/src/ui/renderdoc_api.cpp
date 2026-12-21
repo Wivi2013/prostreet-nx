@@ -17,8 +17,6 @@ namespace ui {
 
 std::unique_ptr<RenderDocAPI> RenderDocAPI::CreateIfConnected() {
 #if REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
-   
-
 
   return nullptr;
 #else
@@ -26,15 +24,10 @@ std::unique_ptr<RenderDocAPI> RenderDocAPI::CreateIfConnected() {
 
   pRENDERDOC_GetAPI get_api = nullptr;
 
-   
-
-
   if (!renderdoc_api->library_.Load(platform::lib_names::kRenderDoc)) {
     return nullptr;
   }
   get_api = renderdoc_api->library_.GetSymbol<pRENDERDOC_GetAPI>("RENDERDOC_GetAPI");
-
-   
 
   if (!get_api || !get_api(eRENDERDOC_API_Version_1_0_0, (void**)&renderdoc_api->api_1_0_0_) ||
       !renderdoc_api->api_1_0_0_) {
@@ -51,5 +44,5 @@ RenderDocAPI::~RenderDocAPI() {
   library_.Close();
 }
 
-}   
-}   
+}
+}

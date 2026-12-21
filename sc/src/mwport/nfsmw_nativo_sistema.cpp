@@ -1,34 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include "nfsmw_nativo_sistema.h"
 
 #include "nfsmw_esperas_tiron.h"
@@ -36,7 +5,7 @@
 #include "nfsmw_nativo_ganchos.h"
 #include "nfsmw_nativo_shaders.h"
 #if defined(NFSPS_MWPORT)
-#include "nfsps_mw_identity.h"   
+#include "nfsps_mw_identity.h"
 #endif
 
 #include <rex/cvar.h>
@@ -83,12 +52,6 @@
 #include <unordered_set>
 #include <vector>
 
- 
-
-
-
-
-
 #if defined(XXH_IMPLEM_13a8737387)
 #error "xxhash.h ya se ha incluido con su implementacion antes de este punto: XXH_FORCE_MEMORY_ACCESS 0 llegaria tarde"
 #endif
@@ -97,14 +60,11 @@
 #define XXH_INLINE_ALL
 #include <xxhash.h>
 
- 
-
 namespace nfsmw::escenario_lod {
 std::string Resumen();
-}   
+}
 
 #if REX_PLATFORM_SWITCH
- 
 #include "core/threading_switch.h"
 extern "C" {
 #include <switch/kernel/svc.h>
@@ -129,48 +89,11 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_registros_en_bloque, true, "NFSMW",
                     "Renderizador nativo: los bloques de registros sin efectos (casi siempre constantes de VS y PS) "
                     "se escriben de una vez en vez de registro a registro (build 130). false: como antes");
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_INT32(nfsmw_nativo_informe_s, 20, "NFSMW",
                      "Renderizador nativo: segundos entre volcados del informe de diagnostico. Cada volcado "
                      "lo escribe el hilo que alimenta a la GPU y cuesta tirones: 10 da el doble de detalle y "
                      "el doble de tirones por esta causa")
     .range(5, 120);
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_informes_diferidos, true, "NFSMW",
                     "Renderizador nativo (25/09, build 179): el informe periodico y las lineas [tiron] del hilo del "
@@ -186,12 +109,6 @@ REXCVAR_DEFINE_BOOL(nfsps_nativo_diag_entrega_anillo, false, "NFSMW",
                     "Separa la espera de CP_RB_WPTR de la demora al despertar el anillo y mide las esperas del juego")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
- 
-
-
-
-
-
 #include "nfsmw_microcodigo_versiones.h"
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_im_load_sin_memcmp, true, "NFSMW",
@@ -201,13 +118,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_im_load_sin_memcmp, true, "NFSMW",
                     "apaga solo al primer desacuerdo. false = memcmp en cada IM_LOAD, como antes")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
- 
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_im_inmediato_cache, true, "NFSMW",
                     "Renderizador nativo (25/09, build 184): un IM_LOAD_IMMEDIATE (el VS que el D3D copia en el anillo "
                     "con los fetch parcheados) identico byte a byte a uno ya visto reutiliza su copia girada, su "
@@ -216,13 +126,11 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_im_inmediato_cache, true, "NFSMW",
                     "como antes")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
- 
 extern std::atomic<uint64_t> g_nfsmw_fotogramas_juego;
 
 namespace nfsmw::nativo {
 namespace {
 
- 
 class ColaInformes {
  public:
   ~ColaInformes() {
@@ -232,11 +140,9 @@ class ColaInformes {
     }
     aviso_.notify_one();
     if (hilo_.joinable()) {
-      hilo_.join();   
+      hilo_.join();
     }
   }
-
-   
 
   bool Encolar(std::string&& linea) {
     bool avisar = false;
@@ -247,17 +153,17 @@ class ColaInformes {
       }
       if (!hilo_.joinable()) {
         try {
-          hilo_ = std::thread([this] { Bucle(); });   
+          hilo_ = std::thread([this] { Bucle(); });
         } catch (...) {
-          sin_hilo_ = true;   
+          sin_hilo_ = true;
           return false;
         }
       }
       if (cola_.size() >= kMaxLineas) {
-        ++perdidas_;   
+        ++perdidas_;
         return true;
       }
-      avisar = cola_.empty();   
+      avisar = cola_.empty();
       cola_.push_back(std::move(linea));
     }
     if (avisar) {
@@ -285,7 +191,7 @@ class ColaInformes {
         std::unique_lock<std::mutex> cerrojo(mutex_);
         aviso_.wait(cerrojo, [this] { return parar_ || !cola_.empty(); });
         if (cola_.empty()) {
-          return;   
+          return;
         }
         lote.swap(cola_);
         perdidas = perdidas_;
@@ -304,14 +210,14 @@ class ColaInformes {
 
   std::mutex mutex_;
   std::condition_variable aviso_;
-  std::deque<std::string> cola_;   
-  std::thread hilo_;               
-  bool parar_ = false;             
-  bool sin_hilo_ = false;          
-  uint64_t perdidas_ = 0;          
+  std::deque<std::string> cola_;
+  std::thread hilo_;
+  bool parar_ = false;
+  bool sin_hilo_ = false;
+  uint64_t perdidas_ = 0;
 };
 
-}   
+}
 
 void InformeDiferido(std::string linea) {
   static const bool diferir = REXCVAR_GET(nfsmw_nativo_informes_diferidos);
@@ -321,84 +227,27 @@ void InformeDiferido(std::string linea) {
   }
   static ColaInformes cola;
   if (!cola.Encolar(std::move(linea))) {
-    REXLOG_INFO("{}", linea);   
+    REXLOG_INFO("{}", linea);
   }
 }
 
-}   
-
- 
-
-
+}
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_anillo_prioridad, 0x2D, "NFSMW",
                      "Switch: prioridad de Horizon del hilo del anillo (0x1C-0x3B). 0x2D por "
                      "defecto, un escalon por debajo del presentador (0x2C) y dos por debajo del "
                      "audio (0x2B). Subirlo a 0x2C devuelve el reparto de la compilacion 113, en el "
                      "que solo llegaba a la pantalla la mitad de los fotogramas");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_anillo_nucleo, 1, "NFSMW",
                      "Switch: nucleo preferido del hilo del anillo (-1 = el de por defecto, que es el "
                      "mismo que el del hilo del juego; 0-2 = uno concreto). No es exclusivo: la "
                      "mascara no se toca, asi que el kernel puede moverlo igual");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_anillo_nucleo_exclusivo, false, "NFSMW",
                     "Switch: ademas de preferir el nucleo de nfsmw_nativo_anillo_nucleo, PROHIBE los "
                     "demas (mascara exclusiva). Es el pin de verdad. Ojo: si ese nucleo se satura, el "
                     "anillo se queda sin correr; mira las migraciones/s del log, que deben caer a 0");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsps_nativo_swap_sin_vblank, true, "NFSMW",
                     "Renderizador nativo (ProStreet): el Swap de D3D no espera al vblank emulado (se pone a 0 el "
@@ -411,8 +260,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_espera_regmem_us, 1000, "NFSMW",
 REXCVAR_DEFINE_INT32(nfsmw_nativo_diag_fotograma_s, 0, "NFSMW",
                      "Renderizador nativo: pasados estos segundos, anota en el log cada dibujo y "
                      "cada copia de un fotograma entero (0 = no; solo pruebas)");
- 
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_diag_fotograma_cada_s, 0, "NFSMW",
                      "Renderizador nativo (solo pruebas): con N > 0, la traza de nfsmw_nativo_diag_fotograma_s se "
@@ -422,8 +269,6 @@ REXCVAR_DEFINE_STRING(nfsmw_nativo_diag_vertices_ps, "", "NFSMW",
                       "Renderizador nativo: en el fotograma trazado, para los dibujos con estos PS "
                       "(numeros separados por comas) anota los fetch del VS y los bytes de sus "
                       "primeros vertices y texels (solo pruebas)");
- 
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_oclusion, 1, "NFSMW",
                      "Renderizador nativo: consultas de oclusion del juego (el destello del sol). 1 = medidas en la GPU, "
@@ -449,47 +294,24 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_oclusion_escala, 0, "NFSMW",
     .range(0, 16)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
- 
 namespace nfsmw::guardia30 {
 void Latir(double ms);
 void Informe();
-}   
+}
 
 namespace nfsmw::render_targets {
-uint32_t MuestrasOriginalesModoActual(const uint8_t* base);   
+uint32_t MuestrasOriginalesModoActual(const uint8_t* base);
 }
 
 namespace nfsmw::nativo {
 namespace {
 
 namespace xenos = rex::graphics::xenos;
-using rex::X_STATUS;   
+using rex::X_STATUS;
 using Reloj = std::chrono::steady_clock;
 using ContextoSalida = rex::ui::vulkan::VulkanPresenter::VulkanGuestOutputRefreshContext;
 
-std::atomic<uint64_t> g_swaps_nativos{0};   
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+std::atomic<uint64_t> g_swaps_nativos{0};
 
 template <typename T>
 inline void SumarSoloAnillo(std::atomic<T>& contador, T cuanto = 1) {
@@ -497,34 +319,18 @@ inline void SumarSoloAnillo(std::atomic<T>& contador, T cuanto = 1) {
 }
 
 constexpr uint32_t kBaseMmio = 0x7FC80000;
- 
 
+constexpr uint64_t kCronometroPaquetesCada = 128;
 
-
-
-
-
-
-
-
-constexpr uint64_t kCronometroPaquetesCada = 128;   
- 
-
-
-
-
-
-constexpr uint64_t kCronometroDibujosCada = 64;    
+constexpr uint64_t kCronometroDibujosCada = 64;
 constexpr uint32_t kMascaraMmio = 0xFFFF0000;
 constexpr uint32_t kTamanoMmio = 0x0000FFFF;
-constexpr uint32_t kNumRegistros = 0x5003;   
+constexpr uint32_t kNumRegistros = 0x5003;
 
- 
 constexpr uint32_t kRegCpRbWptr = 0x01C5;
 constexpr uint32_t kRegRbEdramTiming = 0x0F00;
 constexpr uint32_t kRegRbBcControl = 0x0F01;
 constexpr uint32_t kRegD1GrphPrimarySurface = 0x1844;
- 
 
 constexpr uint32_t kRegRampaPrimero = 0x1921;
 constexpr uint32_t kRegRampaIndice = 0x1922;
@@ -536,51 +342,20 @@ constexpr uint32_t kRegD1ModeVCounter = 0x194C;
 constexpr uint32_t kRegD1ModeVblankVlineStatus = 0x1951;
 constexpr uint32_t kRegD1ModeViewportSize = 0x1961;
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-constexpr uint32_t kRegFetchPrimero = 0x4800;   
-constexpr uint32_t kRegFetchUltimo = 0x48BF;    
-
- 
-
+constexpr uint32_t kRegFetchPrimero = 0x4800;
+constexpr uint32_t kRegFetchUltimo = 0x48BF;
 
 constexpr uint32_t kRegEncuadrePrimero = 0x2080;
 constexpr uint32_t kRegEncuadreUltimo = 0x2302;
 inline bool EsRegistroDeEncuadre(uint32_t indice) {
-   
   if (indice - kRegEncuadrePrimero > kRegEncuadreUltimo - kRegEncuadrePrimero) {
     return false;
   }
-  return indice <= 0x2082 ||                       
-         (indice >= 0x210F && indice <= 0x2114) ||   
-         (indice >= 0x2204 && indice <= 0x2206) ||   
-         indice == 0x2302;                           
+  return indice <= 0x2082 ||
+         (indice >= 0x210F && indice <= 0x2114) ||
+         (indice >= 0x2204 && indice <= 0x2206) ||
+         indice == 0x2302;
 }
-
- 
-
-
-
-
-
-
-
-
 
 inline void TramoEscalar(uint32_t indice, uint32_t* destino, const uint8_t* origen, uint32_t n, bool& vs,
                          bool& ps, bool& fetch, bool& encuadre) {
@@ -604,7 +379,6 @@ inline void TramoEscalar(uint32_t indice, uint32_t* destino, const uint8_t* orig
   }
 }
 
- 
 inline bool CopiarConCambio(uint32_t* destino, const uint8_t* origen, uint32_t n) {
   uint32_t i = 0;
   bool cambio = false;
@@ -627,18 +401,9 @@ inline bool CopiarConCambio(uint32_t* destino, const uint8_t* origen, uint32_t n
 
 inline void TramoVectorial(uint32_t indice, uint32_t* destino, const uint8_t* origen, uint32_t n, bool& vs,
                            bool& ps, bool& fetch, bool& encuadre) {
-   
-
-
-
-
-
-
-
-
 
   if (n != 0) {
-    const uint32_t ultimo = indice + n - 1;   
+    const uint32_t ultimo = indice + n - 1;
     if (indice >= 0x4000) {
       if (ultimo < 0x4400) {
         if (CopiarConCambio(destino, origen, n)) {
@@ -659,15 +424,14 @@ inline void TramoVectorial(uint32_t indice, uint32_t* destino, const uint8_t* or
         return;
       }
       if (indice > kRegFetchUltimo) {
-        CopiarConCambio(destino, origen, n);   
+        CopiarConCambio(destino, origen, n);
         return;
       }
     } else if (ultimo < kRegEncuadrePrimero || (indice > kRegEncuadreUltimo && ultimo < 0x4000)) {
-      CopiarConCambio(destino, origen, n);   
+      CopiarConCambio(destino, origen, n);
       return;
     }
   }
-   
   static constexpr uint32_t kCortes[] = {kRegEncuadrePrimero, 0x2083, 0x210F, 0x2115, 0x2204, 0x2207,
                                          0x2302, 0x2303, 0x4000, 0x4400, 0x4800, kRegFetchUltimo + 1};
   uint32_t i = 0;
@@ -697,8 +461,8 @@ inline void TramoVectorial(uint32_t indice, uint32_t* destino, const uint8_t* or
   }
 }
 
-constexpr uint32_t kMuestrasOclusion = 1000;   
-constexpr uint16_t kExtensionMaxima = 2048 >> 3;   
+constexpr uint32_t kMuestrasOclusion = 1000;
+constexpr uint16_t kExtensionMaxima = 2048 >> 3;
 constexpr int kMaxProfundidadIndirecta = 4;
 constexpr auto kEsperaRegMemMax = std::chrono::milliseconds(200);
 constexpr uint32_t kSalidaAncho = 1280;
@@ -710,11 +474,9 @@ uint64_t NanosegundosDesde(std::chrono::steady_clock::time_point inicio) {
                       .count());
 }
 
- 
-
 struct Lector {
   const uint8_t* base = nullptr;
-  uint32_t mascara = 0;   
+  uint32_t mascara = 0;
   uint32_t pos = 0;
   uint32_t fin = 0;
 
@@ -760,7 +522,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
     app_context_ = app_context;
     if (!provider_) {
-       
 
       rex::cvar::SetFlagByName("vulkan_native_shader_features", "true");
       provider_ = rex::ui::vulkan::VulkanProvider::Create(true, true);
@@ -799,9 +560,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     if (activo_.exchange(true)) {
       return X_STATUS_SUCCESS;
     }
-     
-
-
 
     const std::filesystem::path carpeta_nro = rex::filesystem::GetExecutableFolder();
     std::filesystem::path biblioteca = carpeta_nro / "shaders" / "nfsps_shaders.nfsp";
@@ -814,7 +572,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
     REXLOG_INFO("[nativo] biblioteca de shaders: {}", biblioteca.string());
     if (shaders_.Cargar(biblioteca)) {
-      ActivarGanchos(&shaders_);   
+      ActivarGanchos(&shaders_);
     }
     ultimo_informe_ = Reloj::now();
     ultimo_tiempo_informe_ = ultimo_informe_;
@@ -827,7 +585,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         kernel_state_, 128 * 1024, 0, [this]() { return BucleAnillo(); }));
     hilo_anillo_->set_name("GPU anillo nativo");
     hilo_anillo_->Create();
-     
     ActivarConsumidorMarcadores(true);
     return X_STATUS_SUCCESS;
   }
@@ -843,7 +600,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   }
 
   void InitializeRingBuffer(uint32_t ptr, uint32_t size_log2) override {
-     
     anillo_palabras_.store(uint32_t(1) << (size_log2 + 1), std::memory_order_release);
     anillo_base_.store(ptr, std::memory_order_release);
     generacion_anillo_.fetch_add(1, std::memory_order_acq_rel);
@@ -856,8 +612,8 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   }
 
   void Shutdown() override {
-    ActivarGanchos(nullptr);   
-    ActivarConsumidorMarcadores(false);   
+    ActivarGanchos(nullptr);
+    ActivarConsumidorMarcadores(false);
     if (activo_.exchange(false)) {
       {
         std::lock_guard<std::mutex> cerrojo(anillo_mutex_);
@@ -873,7 +629,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       }
       Informe(true);
     }
-     
     DestruirVulkan();
     if (presenter_) {
       if (app_context_) {
@@ -885,7 +640,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   }
 
  private:
-   
 
   static uint32_t LeerMmio(void* ppc_context, void* contexto, uint32_t direccion) {
     (void)ppc_context;
@@ -910,7 +664,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         return std::min(uint32_t(modo.display_height), uint32_t(0x0FFF));
       }
       case kRegD1ModeVblankVlineStatus:
-        return 1;   
+        return 1;
       case kRegD1ModeViewportSize: {
         rex::system::X_VIDEO_MODE modo;
         rex::kernel::xboxkrnl::VdQueryVideoMode(&modo);
@@ -932,16 +686,13 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         puntero_escritura_.store(valor, std::memory_order_release);
       }
       escrituras_wptr_.fetch_add(1, std::memory_order_relaxed);
-       
 
       {
         std::lock_guard<std::mutex> cerrojo(anillo_mutex_);
         if (diag_entrega_anillo_) {
-           
 
           if (entrega_esperando_ && valor != entrega_leido_ && entrega_publicada_ == Reloj::time_point{}) {
 #if REX_PLATFORM_SWITCH
-             
             thread_local const uint64_t hilo = [] {
               u64 id = 0;
               return R_SUCCEEDED(svcGetThreadId(&id, CUR_THREAD_HANDLE)) ? uint64_t(id) : 0;
@@ -959,12 +710,8 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     } else if (r != kRegD1GrphPrimarySurface) {
       AnotarPrimeraVez("escritura", r, valor);
     }
-    GuardarRegistro(r, valor);   
+    GuardarRegistro(r, valor);
   }
-
-   
-
-
 
   void AnotarRampaGamma(uint32_t indice, uint32_t valor) {
     ++escrituras_rampa_[indice - kRegRampaPrimero];
@@ -1001,20 +748,9 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
-
-
-
-
-
-
-
-
-
-
   void ConsultaOclusion(uint32_t direccion) {
     using Cuentas = xenos::xe_gpu_depth_sample_counts;
-    constexpr uint32_t kMarca = 0xEDFEFFFF;   
+    constexpr uint32_t kMarca = 0xEDFEFFFF;
     const auto marcada = [](const Cuentas* c) {
       return uint32_t(c->ZPass_A) == kMarca || uint32_t(c->ZPass_B) == kMarca || uint32_t(c->ZFail_A) == kMarca ||
              uint32_t(c->ZFail_B) == kMarca;
@@ -1023,7 +759,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     const bool marcas_aqui = marcada(cuentas);
     const bool marcas_antes = direccion >= 32 && marcada(memory_->TranslatePhysical<Cuentas*>(direccion - 32));
     int32_t modo = REXCVAR_GET(nfsmw_nativo_oclusion);
-     
     if (const int32_t alternar_s = REXCVAR_GET(nfsmw_nativo_oclusion_alternar_s); modo == 1 && alternar_s > 0) {
       const auto ahora = Reloj::now();
       if (!oclusion_prueba_iniciada_) {
@@ -1068,7 +803,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         } else {
           ++oclusion_contadores_[2];
         }
-         
         const size_t grupo = escala > 1 ? 1 : 0;
         ++oclusion_por_destino_[grupo];
         if (medida) {
@@ -1086,7 +820,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         const uint32_t base = direccion - 32;
         if (oclusion_base_ != 0) {
           uint64_t descartadas = 0;
-          destinos_->TerminarOclusion(oclusion_base_, descartadas);   
+          destinos_->TerminarOclusion(oclusion_base_, descartadas);
           ++oclusion_contadores_[3];
         }
         if (bases_oclusion_.size() < 64) {
@@ -1100,7 +834,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       }
     }
     if (!que) {
-       
       std::memset(cuentas, 0, sizeof(*cuentas));
       if (marcas_aqui) {
         escrita = modo == 2 ? 0 : kMuestrasOclusion;
@@ -1110,7 +843,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       }
       que = modo == 1 ? "sin pareja" : "fingida";
     }
-    if (avisos_oclusion_ < 8) {   
+    if (avisos_oclusion_ < 8) {
       ++avisos_oclusion_;
       const uint8_t* base_virtual = memory_->virtual_membase();
       const auto leer_be = [base_virtual](uint32_t d) {
@@ -1119,7 +852,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         return __builtin_bswap32(v);
       };
 #if defined(NFSPS_MWPORT)
-      const uint32_t renderizador = 0;   
+      const uint32_t renderizador = 0;
 #else
       const uint32_t renderizador = leer_be(0x82A2D1AC);
 #endif
@@ -1133,9 +866,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                   renderizador ? int64_t(leer_be(renderizador)) : -1, renderizador ? leer_be(0x82A2CEE4) : 0u);
     }
   }
-
-   
-
 
   uint32_t EscalaOclusion() const {
     const int32_t fija = REXCVAR_GET(nfsmw_nativo_oclusion_escala);
@@ -1156,16 +886,8 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     REXLOG_INFO("[nativo] Registro MMIO {:04X}: primera {} ({:08X})", indice, que, valor);
   }
 
-   
-
   void GuardarRegistro(uint32_t indice, uint32_t valor) {
     if (indice < kNumRegistros) {
-       
-
-
-
-
-
 
       if (registros_[indice] != valor) {
         if (indice >= kRegFetchPrimero && indice <= kRegFetchUltimo) {
@@ -1178,36 +900,20 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
-
-
-
-
   void EscribirRegistro(uint32_t indice, uint32_t valor) {
     if (indice >= kNumRegistros) {
       return;
     }
-     
-
-
-
-
-
-
-
-
-
-
 
     if (indice >= 0x4000) {
-      if (indice < 0x4800) {   
+      if (indice < 0x4800) {
         if (registros_[indice] != valor) {
           ++(indice < 0x4400 ? generacion_constantes_vs_ : generacion_constantes_ps_);
         } else {
           ++constantes_sin_cambio_;
         }
         ++constantes_escritas_;
-      } else if (indice <= kRegFetchUltimo) {   
+      } else if (indice <= kRegFetchUltimo) {
         if (registros_[indice] != valor) {
           ++generacion_fetch_;
         } else {
@@ -1241,9 +947,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
-
-
   bool EscribirRegistrosEnBloque(uint32_t indice, uint32_t cuenta, Lector& datos) {
     if (registros_en_bloque_ < 0) {
       registros_en_bloque_ = REXCVAR_GET(nfsmw_nativo_registros_en_bloque) ? 1 : 0;
@@ -1260,13 +963,9 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         toca(kRegRampaPrimero, kRegRampaUltimo + 1)) {
       return false;
     }
-     
 
     const bool mira_vs = toca(0x4000, 0x4400);
     const bool mira_ps = toca(0x4400, 0x4800);
-     
-
-
 
     const bool mira_fetch = toca(kRegFetchPrimero, kRegFetchUltimo + 1);
     const bool mira_encuadre = toca(kRegEncuadrePrimero, kRegEncuadreUltimo + 1);
@@ -1275,7 +974,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     bool cambio_ps = false;
     bool cambio_fetch = false;
     bool cambio_encuadre = false;
-     
     if (registros_vectoriales_ < 0) {
       registros_vectoriales_ = REXCVAR_GET(nfsmw_nativo_registros_vectoriales) ? 1 : 0;
       REXLOG_INFO("[nativo] registros vectoriales (nfsmw_nativo_registros_vectoriales) = {}",
@@ -1293,7 +991,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     uint32_t* destino = registros_.data() + indice;
     uint32_t quedan = cuenta;
     while (quedan) {
-       
       const uint32_t tramo = datos.mascara ? std::min(quedan, datos.mascara + 1 - datos.pos) : quedan;
       const uint8_t* origen = datos.base + size_t(datos.pos) * 4;
       if (mira_valores) {
@@ -1350,12 +1047,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     return true;
   }
 
-   
-
-
-
-
-
   void VerificarBloque(uint32_t indice, uint32_t cuenta, Lector datos, bool mira_valores, bool& vs, bool& ps,
                        bool& fetch, bool& encuadre) {
     bool ref_vs = false;
@@ -1398,27 +1089,15 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
-
-
-
-
-
-
-
-
-
-
   void ProcesarMarcador(Lector& datos, uint32_t palabras) {
     if (palabras < 2 || (datos.Mirar() & 0xFFFFFF00u) != kMarcadorMagia) {
       return;
     }
     const uint32_t cabecera = datos.Leer();
-    const uint32_t modo = cabecera & 0x0Fu;                
-    const uint32_t modo_dibujo = (cabecera >> 4) & 0x0Fu;   
+    const uint32_t modo = cabecera & 0x0Fu;
+    const uint32_t modo_dibujo = (cabecera >> 4) & 0x0Fu;
     const uint32_t secuencia = datos.Leer();
-    uint32_t n = palabras - 2;   
-
+    uint32_t n = palabras - 2;
 
     const uint8_t* p = datos.base + size_t(datos.pos) * 4;
     if (datos.mascara && datos.pos + n > datos.mascara + 1) {
@@ -1428,7 +1107,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       }
       p = reinterpret_cast<const uint8_t*>(marcador_plano_.data());
     }
-     
 
     RegistroDibujo dibujo;
     if (modo_dibujo != 0) {
@@ -1440,7 +1118,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       p += size_t(kPalabrasDibujo) * 4;
       n -= kPalabrasDibujo;
     }
-     
     uint32_t tramos = 0;
     for (uint32_t i = 0; i < n;) {
       const uint32_t t = rex::memory::load_and_swap<uint32_t>(p + size_t(i) * 4);
@@ -1456,7 +1133,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       MarcadorMalo(modo, secuencia, cabecera);
       return;
     }
-     
 
     if (modo_dibujo != 0) {
       dibujo_marcador_ = dibujo;
@@ -1467,9 +1143,8 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       return;
     }
     if (modo == 0) {
-      return;   
+      return;
     }
-     
 
     const bool rapido =
         registros_en_bloque_ > 0 && registros_vectoriales_ > 0 && bloques_verificados_ >= kBloquesAVerificar;
@@ -1480,7 +1155,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       if (rapido && cuenta >= 2 && marcador_rapido_ > 0) {
         AplicarTramoRapido(indice, cuenta, p + size_t(i + 1) * 4);
       } else {
-         
         ++marcador_tramos_lentos_;
         Lector lineal;
         lineal.base = p;
@@ -1535,9 +1209,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     AnotarComprobacionMarcador(true, secuencia, 0, 0, 0);
   }
 
-   
-
-
   void AplicarTramoRapido(uint32_t indice, uint32_t cuenta, const uint8_t* origen) {
     uint32_t* destino = registros_.data() + indice;
     const bool verificar = tramos_rapidos_verificados_ < kTramosRapidosAVerificar;
@@ -1550,7 +1221,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     bool encuadre = false;
     const uint32_t fin = indice + cuenta;
     if (indice >= 0x4000) {
-       
       const bool cambio = CopiarConCambio(destino, origen, cuenta);
       if (indice < 0x4400) {
         vs = cambio;
@@ -1560,7 +1230,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         fetch = cambio;
       }
     } else {
-       
 
       uint32_t e0 = fin;
       uint32_t e1 = fin;
@@ -1583,7 +1252,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     if (verificar) {
       VerificarTramoMarcador(indice, cuenta, origen, vs, ps, fetch, encuadre);
     }
-     
     if (indice >= 0x4000 && indice < 0x4800) {
       constantes_escritas_ += cuenta;
       ++bloques_constantes_;
@@ -1608,10 +1276,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       ++generacion_encuadre_;
     }
   }
-
-   
-
-
 
   void VerificarTramoMarcador(uint32_t indice, uint32_t cuenta, const uint8_t* origen, bool& vs, bool& ps, bool& fetch,
                               bool& encuadre) {
@@ -1644,8 +1308,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
 
   uint32_t Registro(uint32_t indice) const { return indice < kNumRegistros ? registros_[indice] : 0; }
 
-   
-
   uint32_t LeerMemoria(uint32_t direccion) const {
     uint32_t valor;
     std::memcpy(&valor, memory_->TranslatePhysical(direccion & ~uint32_t(0x3)), sizeof(valor));
@@ -1658,18 +1320,10 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     SumarSoloAnillo(escrituras_memoria_);
   }
 
-   
-
-   
-
-
-
-
-
   void QuitarIntervaloDelSwap() {
 #if defined(NFSPS_MWPORT)
     static const bool activo = REXCVAR_GET(nfsps_nativo_swap_sin_vblank);
-    constexpr uint32_t kCallbackSwap = 0x828848A8u;   
+    constexpr uint32_t kCallbackSwap = 0x828848A8u;
     constexpr uint32_t kBitsScratch45 = (UINT32_C(1) << 4) | (UINT32_C(1) << 5);
     if (!activo || (registros_[rex::graphics::XE_GPU_REG_SCRATCH_UMSK] & kBitsScratch45) != kBitsScratch45) {
       return;
@@ -1702,7 +1356,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       return;
     }
     if (fuente == 1) {
-      QuitarIntervaloDelSwap();   
+      QuitarIntervaloDelSwap();
     }
     auto* hilo = rex::system::XThread::GetCurrentThread();
     if (!hilo) {
@@ -1711,8 +1365,8 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     hilo->SetActiveCpu(uint8_t(cpu));
     uint64_t argumentos[] = {fuente, callback_datos_.load(std::memory_order_acquire)};
     dispatcher_->ExecuteInterrupt(hilo->thread_state(), callback, argumentos, 2);
-    interrupciones_.fetch_add(1, std::memory_order_relaxed);   
-    AvisarProgresoAnillo();   
+    interrupciones_.fetch_add(1, std::memory_order_relaxed);
+    AvisarProgresoAnillo();
   }
 
   int BucleVblank() {
@@ -1724,7 +1378,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     auto siguiente = Reloj::now() + intervalo;
     while (activo_.load(std::memory_order_acquire)) {
       const auto ahora = Reloj::now();
-       
       if (ahora - siguiente > std::chrono::milliseconds(250)) {
         siguiente = ahora;
       }
@@ -1740,23 +1393,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   }
 
   int BucleAnillo() {
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #if REX_PLATFORM_SWITCH
     {
@@ -1766,12 +1402,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         REXLOG_INFO("[nativo] hilo del anillo a prioridad {:#x} (el presentador va en 0x2C y tiene "
                     "que poder desalojarlo)", uint32_t(prioridad));
       }
-       
-
-
-
-
-
 
       const int nucleo_antes = RexSwitchCurrentCore();
       const int32_t nucleo = REXCVAR_GET(nfsmw_nativo_anillo_nucleo);
@@ -1798,7 +1428,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                  puntero_escritura_.load(std::memory_order_acquire) != leido ||
                  generacion_anillo_.load(std::memory_order_acquire) != generacion;
         };
-        const auto antes_sin_trabajo = Reloj::now();   
+        const auto antes_sin_trabajo = Reloj::now();
         if (diag_entrega_anillo_) {
           entrega_esperando_ = !hay_trabajo();
           entrega_leido_ = leido;
@@ -1824,17 +1454,11 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
             }
           }
         }
-         
         ++vueltas_anillo_;
         if (!con_senal) {
           ++esperas_anillo_agotadas_;
         }
 #if REX_PLATFORM_SWITCH
-         
-
-
-
-
 
         {
           const int ahora = RexSwitchCurrentCore();
@@ -1852,7 +1476,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       const uint32_t gen = generacion_anillo_.load(std::memory_order_acquire);
       if (gen != generacion) {
         generacion = gen;
-        leido = 0;   
+        leido = 0;
       }
       const uint32_t base = anillo_base_.load(std::memory_order_acquire);
       const uint32_t palabras = anillo_palabras_.load(std::memory_order_acquire);
@@ -1872,17 +1496,15 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       const auto inicio_anillo = Reloj::now();
       while (lector.Pendientes()) {
         if (!Paquete(lector, 0)) {
-           
           break;
         }
       }
       {
         const uint64_t ns_anillo = NanosegundosDesde(inicio_anillo);
         tiempo_anillo_ns_ += ns_anillo;
-        SumarSoloAnillo(nfsmw::esperas::g_ns_anillo_trabajando, ns_anillo);   
+        SumarSoloAnillo(nfsmw::esperas::g_ns_anillo_trabajando, ns_anillo);
       }
       leido = lector.pos;
-       
 
       if (destinos_) {
         destinos_->EsperarSubidas();
@@ -1891,15 +1513,11 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       if (devolver) {
         rex::memory::store_and_swap<uint32_t>(memory_->TranslatePhysical(devolver), leido);
       }
-       
       AvisarProgresoAnillo();
     }
     return 0;
   }
 
-   
-
-   
   bool Paquete(Lector& lector, int profundidad) {
     const uint32_t paquete = lector.Mirar();
     uint32_t carga = 0;
@@ -1927,8 +1545,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     if (!paquete) {
       return true;
     }
-     
-
 
     const bool cronometrar = diag_cpu_detallada_ && (++cronometro_paquetes_ & (kCronometroPaquetesCada - 1)) == 0;
     const auto inicio = cronometrar ? Reloj::now() : Reloj::time_point{};
@@ -1940,7 +1556,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           for (uint32_t i = 0; i < carga; ++i) {
             EscribirRegistro(un_registro ? indice : indice + i, datos.Leer());
           }
-          palabras_sueltas_ += carga;   
+          palabras_sueltas_ += carga;
         } else {
           palabras_bloque_ += carga;
         }
@@ -1968,7 +1584,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         const bool espera = diag_cpu_detallada_ && opcode == xenos::PM4_WAIT_REG_MEM;
         const auto inicio_op = espera && !cronometrar ? Reloj::now() : inicio;
         PaqueteTipo3(datos, paquete, carga, profundidad);
-         
         if (diag_cpu_detallada_ && opcode != xenos::PM4_INDIRECT_BUFFER && opcode != xenos::PM4_INDIRECT_BUFFER_PFD) {
           if (espera) {
             tiempo_opcode_ns_[opcode] += NanosegundosDesde(inicio_op);
@@ -1987,12 +1602,12 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     const uint32_t opcode = (paquete >> 8) & 0x7F;
     SumarSoloAnillo(opcodes_[opcode]);
     if ((paquete & 0x1) && (!(bin_select_ & bin_mask_) || opcode == xenos::PM4_XE_SWAP)) {
-      return;   
+      return;
     }
     switch (opcode) {
       case xenos::PM4_INTERRUPT: {
         if (palabras < 1) break;
-        AnotarVallaCopias();   
+        AnotarVallaCopias();
         const uint32_t cpus = datos.Leer();
         for (uint32_t cpu = 0; cpu < 6; ++cpu) {
           if (cpus & (1u << cpu)) {
@@ -2002,7 +1617,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         break;
       }
       case xenos::PM4_XE_SWAP: {
-         
         if (palabras >= 4) {
           datos.Leer();
           swap_frontbuffer_.store(datos.Leer(), std::memory_order_relaxed);
@@ -2011,7 +1625,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         }
         TrazaSwap();
         Presentar();
-        AnotarJuegoPorDelante();   
+        AnotarJuegoPorDelante();
         break;
       }
       case xenos::PM4_INDIRECT_BUFFER:
@@ -2030,19 +1644,18 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         const uint32_t sondeo = datos.Leer();
         const uint32_t referencia = datos.Leer();
         const uint32_t mascara = datos.Leer();
-        const auto inicio_regmem = Reloj::now();   
+        const auto inicio_regmem = Reloj::now();
         const auto limite = inicio_regmem + kEsperaRegMemMax;
         uint32_t vueltas = 0;
         for (;;) {
           if (!(info & 0x10) && sondeo == rex::graphics::XE_GPU_REG_COHER_STATUS_HOST &&
               (Registro(sondeo) & UINT32_C(0x80000000))) {
-            GuardarRegistro(sondeo, 0);   
+            GuardarRegistro(sondeo, 0);
           }
           const uint32_t valor = (info & 0x10) ? LeerMemoria(sondeo) : Registro(sondeo);
           if (Compara(info, valor & mascara, referencia)) {
             break;
           }
-           
 
           if (Reloj::now() >= limite || !activo_.load(std::memory_order_acquire)) {
             if (esperas_agotadas_.fetch_add(1, std::memory_order_relaxed) == 0) {
@@ -2055,11 +1668,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           rex::thread::Sleep(std::chrono::microseconds(pausa_us > 50 ? pausa_us : 50));
           ++vueltas;
         }
-         
-
-
-
-
 
         g_sincronizaciones_anillo.fetch_add(1, std::memory_order_relaxed);
         nfsmw::esperas::Sumar(nfsmw::esperas::kAnilloRegMem, NanosegundosDesde(inicio_regmem));
@@ -2094,7 +1702,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       }
       case xenos::PM4_MEM_WRITE: {
         if (palabras < 1) break;
-        AnotarVallaCopias();   
+        AnotarVallaCopias();
         uint32_t direccion = datos.Leer();
         for (uint32_t i = 1; i < palabras; ++i) {
           EscribirMemoria(direccion, datos.Leer());
@@ -2126,7 +1734,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         break;
       case xenos::PM4_EVENT_WRITE_SHD: {
         if (palabras < 3) break;
-        AnotarVallaCopias();   
+        AnotarVallaCopias();
         const uint32_t iniciador = datos.Leer();
         const uint32_t direccion = datos.Leer();
         const uint32_t valor = datos.Leer();
@@ -2141,7 +1749,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         const uint32_t iniciador = datos.Leer();
         const uint32_t direccion = datos.Leer();
         EscribirRegistro(rex::graphics::XE_GPU_REG_VGT_EVENT_INITIATOR, iniciador & 0x3F);
-         
         const uint16_t extension[] = {0, kExtensionMaxima, 0, kExtensionMaxima, 0, 1};
         uint8_t* destino = memory_->TranslatePhysical(direccion & ~uint32_t(0x3));
         for (size_t i = 0; i < std::size(extension); ++i) {
@@ -2162,11 +1769,11 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         const uint32_t tipo_indice = datos.Leer();
         uint32_t base = UINT32_MAX;
         switch ((tipo_indice >> 16) & 0xFF) {
-          case 0: base = 0x4000; break;   
-          case 1: base = 0x4800; break;   
-          case 2: base = 0x4900; break;   
-          case 3: base = 0x4908; break;   
-          case 4: base = 0x2000; break;   
+          case 0: base = 0x4000; break;
+          case 1: base = 0x4800; break;
+          case 2: base = 0x4900; break;
+          case 3: base = 0x4908; break;
+          case 4: base = 0x2000; break;
           default: break;
         }
         if (base != UINT32_MAX) {
@@ -2209,7 +1816,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       }
       case xenos::PM4_SET_CONSTANT2:
       case xenos::PM4_SET_SHADER_CONSTANTS: {
-         
         if (palabras < 1) break;
         const uint32_t indice = datos.Leer() & 0xFFFF;
         for (uint32_t i = 1; i < palabras; ++i) {
@@ -2218,18 +1824,17 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         break;
       }
       case xenos::PM4_LOAD_ALU_CONSTANT: {
-         
         if (palabras < 3) break;
         const uint32_t direccion = datos.Leer() & 0x3FFFFFFF;
         const uint32_t tipo_indice = datos.Leer();
         const uint32_t cantidad = datos.Leer() & 0xFFF;
         uint32_t base = UINT32_MAX;
         switch ((tipo_indice >> 16) & 0xFF) {
-          case 0: base = 0x4000; break;   
-          case 1: base = 0x4800; break;   
-          case 2: base = 0x4900; break;   
-          case 3: base = 0x4908; break;   
-          case 4: base = 0x2000; break;   
+          case 0: base = 0x4000; break;
+          case 1: base = 0x4800; break;
+          case 2: base = 0x4900; break;
+          case 3: base = 0x4908; break;
+          case 4: base = 0x2000; break;
           default: break;
         }
         if (base != UINT32_MAX) {
@@ -2242,7 +1847,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         break;
       }
       case xenos::PM4_VIZ_QUERY: {
-         
 
         if (palabras < 1) break;
         const uint32_t dato = datos.Leer();
@@ -2260,7 +1864,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       }
       case xenos::PM4_DRAW_INDX:
       case xenos::PM4_DRAW_INDX_2: {
-         
         const uint32_t saltar = opcode == xenos::PM4_DRAW_INDX ? 1 : 0;
         if (palabras < saltar + 1) break;
         if (saltar) {
@@ -2268,9 +1871,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         }
         const uint32_t iniciador = datos.Leer();
         EscribirRegistro(rex::graphics::XE_GPU_REG_VGT_DRAW_INITIATOR, iniciador);
-         
-
-
 
         if (((iniciador >> 6) & 0x3) == uint32_t(xenos::SourceSelect::kDMA)) {
           if (palabras < saltar + 3) break;
@@ -2278,11 +1878,8 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           EscribirRegistro(rex::graphics::XE_GPU_REG_VGT_DMA_SIZE, datos.Leer());
         }
         SumarSoloAnillo(dibujos_);
-         
-
 
         SumarSoloAnillo(nfsmw::esperas::g_dibujos);
-         
 
         if ((Registro(rex::graphics::XE_GPU_REG_RB_MODECONTROL) & 0x7) ==
             uint32_t(xenos::EdramMode::kCopy)) {
@@ -2300,7 +1897,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           ContarDibujoShaders();
           EmparejarDibujo();
           TrazarDibujo();
-           
 
           if (vs_dibujo_ &&
               (ps_dibujo_ || (Registro(rex::graphics::XE_GPU_REG_RB_MODECONTROL) & 0x7) == 5)) {
@@ -2310,7 +1906,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         break;
       }
       case xenos::PM4_IM_LOAD: {
-         
         if (palabras < 2) break;
         const uint32_t direccion_tipo = datos.Leer();
         const uint32_t tamano = datos.Leer() & 0xFFFF;
@@ -2327,26 +1922,22 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         break;
       }
       case xenos::PM4_IM_LOAD_IMMEDIATE: {
-         
         if (palabras < 2) break;
         const uint32_t tipo = datos.Leer();
         const uint32_t tamano = datos.Leer() & 0xFFFF;
         if (tamano > palabras - 2) break;
-        CargarInmediato(datos, tipo, tamano);   
+        CargarInmediato(datos, tipo, tamano);
         break;
       }
       case xenos::PM4_NOP:
-         
 
         ProcesarMarcador(datos, palabras);
         break;
       default:
-         
         break;
     }
   }
 
-   
   bool AsegurarDestinos() {
     if (!destinos_ && !destinos_fallidos_) {
       destinos_ = DestinosNativos::Crear(provider_ ? provider_->vulkan_device() : nullptr, memory_);
@@ -2357,8 +1948,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
     return destinos_ != nullptr;
   }
-
-   
 
   void AnotarConstantesPs() {
     if (!ps_dibujo_) {
@@ -2403,19 +1992,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     REXLOG_INFO("[nativo] constantes PS n{} (Swap {}):{}", ps_dibujo_->numero, swaps_.load(), valores);
   }
 
-   
-   
-
-
-
-
-   
-
-
-
-
-
-
   void AnotarJuegoPorDelante() {
     const int64_t diferencia = int64_t(::g_nfsmw_fotogramas_juego.load(std::memory_order_relaxed)) -
                                int64_t(swaps_.load(std::memory_order_relaxed));
@@ -2442,8 +2018,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     if (!AsegurarDestinos()) {
       return;
     }
-     
-
 
     if (diag_constantes_activo_) {
       AnotarConstantesPs();
@@ -2458,12 +2032,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     peticion.generacion_constantes_ps = generacion_constantes_ps_;
     peticion.generacion_fetch = generacion_fetch_;
     peticion.generacion_encuadre = generacion_encuadre_;
-    peticion.vegetacion_juego = vegetacion_juego_;   
-
-
-
-
-
+    peticion.vegetacion_juego = vegetacion_juego_;
 
     if (diag_cpu_detallada_ && (fase_cronometro_dibujos_++ & (kCronometroDibujosCada - 1)) == kCronometroDibujosCada / 2) {
       const auto inicio = Reloj::now();
@@ -2508,10 +2077,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     ++copias_medidas_;
   }
 
-   
-
   void TrazaSwap() {
-     
     diag_constantes_activo_ = !REXCVAR_GET(nfsmw_nativo_diag_constantes_ps).empty();
     if (trazando_) {
       trazando_ = false;
@@ -2535,8 +2101,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                   std::chrono::duration_cast<std::chrono::seconds>(ahora - inicio_sistema_).count());
     }
   }
-
-   
 
   void TrazarDibujo() {
     if (!trazando_ || trazas_ >= 4000) {
@@ -2593,9 +2157,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                 texturas);
     TrazarVertices(iniciador);
   }
-
-   
-
 
   void TrazarVertices(uint32_t iniciador) {
     namespace g = rex::graphics;
@@ -2745,8 +2306,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                 detalle);
   }
 
-   
-
   static int32_t DesplazamientoMosaicoDiag(int32_t x, int32_t y, uint32_t pitch, uint32_t log2_bytes) {
     pitch = (pitch + 31) & ~uint32_t(31);
     const int32_t macro = ((x >> 5) + (y >> 5) * int32_t(pitch >> 5)) << (log2_bytes + 7);
@@ -2768,30 +2327,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                 r.rb_color_clear_lo, r.rb_depth_clear);
   }
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   void CargarShaderCacheado(uint32_t direccion_tipo, uint32_t tamano, const uint8_t* origen) {
     const uint32_t tipo = direccion_tipo & 0x3;
     const size_t bytes = size_t(tamano) * sizeof(uint32_t);
@@ -2800,7 +2335,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       EmpezarImAtajo();
     }
     const uint32_t ranura = microcodigo::RanuraDe(direccion_tipo & ~uint32_t(0x3));
-     
     CargaShader* candidato = nullptr;
     if (im_atajo_fase_ != kImAtajoApagado) {
       const uint32_t global = microcodigo::GlobalRelajado();
@@ -2809,7 +2343,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           continue;
         }
         if (via.version_global != global) {
-           
           if (via.version_ranura != microcodigo::InicioTrasGlobal(ranura)) {
             via.validada = false;
             ++im_i_version_cambiada_;
@@ -2828,12 +2361,10 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     CargaShader* carga = nullptr;
     if (candidato && im_atajo_fase_ == kImAtajoAplicando &&
         (++im_atajo_turno_ & (kImAtajoComprobarCada - 1)) != 0) {
-       
       carga = candidato;
       ++cargas_cacheadas_;
       ++im_i_sin_memcmp_;
     } else {
-       
       const bool validar = im_atajo_fase_ != kImAtajoApagado;
       microcodigo::Lectura lectura;
       if (validar) {
@@ -2874,7 +2405,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         carga->crudo.resize(tamano);
         std::memcpy(carga->crudo.data(), origen, bytes);
         carga->host.resize(tamano);
-         
 
         const uint8_t* copia = reinterpret_cast<const uint8_t*>(carga->crudo.data());
         for (uint32_t i = 0; i < tamano; ++i) {
@@ -2885,7 +2415,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         carga->generacion = ++generaciones_microcodigo_;
         carga->validada = false;
 #if defined(NFSPS_MWPORT)
-        carga->identidad = 0;   
+        carga->identidad = 0;
 #endif
       }
       if (validar && im_atajo_fase_ != kImAtajoApagado) {
@@ -2895,14 +2425,13 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           carga->version_ranura = lectura.inicio;
           carga->version_global = lectura.global;
         } else {
-          carga->validada = false;   
+          carga->validada = false;
           ++im_i_anuladas_;
         }
       }
     }
     carga->uso = ++cargas_tic_;
 #if defined(NFSPS_MWPORT)
-     
 
     if (!carga->entrada && shaders_.cargada()) {
       const uint64_t identidad = nfsps::mwport::GeneracionIdentidadProStreet();
@@ -2919,14 +2448,13 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                   carga->entrada ? int(carga->entrada->numero) : -1, carga->host.size(), carga->huella);
     }
     if (tipo == 0) {
-      vs_microcodigo_ = carga->host;   
+      vs_microcodigo_ = carga->host;
       generacion_vs_ = carga->generacion;
       huella_vs_generacion_ = carga->generacion;
       huella_vs_ = carga->huella;
     }
   }
 
-   
   void EmpezarImAtajo() {
     const bool pedido = REXCVAR_GET(nfsmw_nativo_im_load_sin_memcmp);
     im_atajo_fase_ = pedido && microcodigo::kCreacionesVigiladas ? kImAtajoMirando : kImAtajoApagado;
@@ -2949,9 +2477,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         return "sin empezar";
     }
   }
-
-   
-
 
   void ApagarImAtajo(uint32_t direccion_tipo, uint32_t tamano, const std::vector<uint32_t>& crudo,
                      uint32_t version_ranura, uint32_t version_global, bool otra_via, const uint8_t* origen,
@@ -2977,7 +2502,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     im_atajo_fase_ = kImAtajoApagado;
   }
 
-   
   void ApagarImAtajoPorOtros() {
     REXLOG_ERROR("[nativo] C5a IM_LOAD sin memcmp: DIFERENCIA. El parcheador de los fetch (sub_825A2FB8) se ha "
                  "llamado {} veces desde fuera de sus dos llamadas conocidas (retorno {:08X}, destino {:08X}): puede "
@@ -2989,7 +2513,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     im_atajo_fase_ = kImAtajoApagado;
   }
 
-   
   void IdentificarShader(uint32_t tipo) {
     if (tipo > 1) {
       return;
@@ -2997,7 +2520,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     const EntradaShader* entrada =
         shaders_.cargada() ? shaders_.Identificar(tipo == 0, microcodigo_) : nullptr;
 #if defined(NFSPS_MWPORT)
-    if (!entrada && shaders_.cargada()) {   
+    if (!entrada && shaders_.cargada()) {
       entrada = nfsps::mwport::IdentidadProStreet(tipo, 0, microcodigo_);
     }
 #endif
@@ -3009,48 +2532,21 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                   XXH3_64bits(microcodigo_.data(), microcodigo_.size() * sizeof(uint32_t)));
     }
     if (tipo == 0) {
-      vs_inmediato_ = microcodigo_;   
+      vs_inmediato_ = microcodigo_;
       vs_microcodigo_ = vs_inmediato_;
       generacion_vs_ = ++generaciones_microcodigo_;
     }
   }
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   struct CargaInmediata {
-    uint64_t firma = 0;   
+    uint64_t firma = 0;
     uint32_t tamano = 0;
-    std::vector<uint32_t> crudo;   
-    std::vector<uint32_t> host;    
+    std::vector<uint32_t> crudo;
+    std::vector<uint32_t> host;
     const EntradaShader* entrada = nullptr;
-    uint64_t huella = 0;       
-    uint64_t generacion = 0;   
-    uint64_t uso = 0;          
+    uint64_t huella = 0;
+    uint64_t generacion = 0;
+    uint64_t uso = 0;
   };
 
   void CargarInmediato(Lector datos, uint32_t tipo, uint32_t tamano) {
@@ -3074,7 +2570,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     auto& conjunto = inm_cache_[tipo][indice];
     uint8_t& ultima = inm_ultima_[tipo][indice];
     CargaInmediata* via = nullptr;
-    for (uint32_t k = 0; k < kInmVias; ++k) {   
+    for (uint32_t k = 0; k < kInmVias; ++k) {
       const uint32_t v = (ultima + k) % kInmVias;
       CargaInmediata& candidata = conjunto[v];
       if (candidata.firma == firma && candidata.tamano == tamano &&
@@ -3085,7 +2581,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       }
     }
     if (via && inm_fase_ == kInmAplicando && (++inm_turno_ & (kInmComprobarCada - 1)) != 0) {
-       
       via->uso = ++inm_tic_;
       UsarInmediato(tipo, *via);
       ++inm_i_aciertos_;
@@ -3098,12 +2593,10 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       }
       return;
     }
-     
 
     CargarInmediatoSinCache(datos, tipo, tamano);
     const EntradaShader* entrada = tipo == 0 ? vs_actual_ : ps_actual_;
     if (via) {
-       
       uint32_t primera = 0;
       while (primera < tamano && primera < via->host.size() && via->host[primera] == microcodigo_[primera]) {
         ++primera;
@@ -3124,11 +2617,10 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                              inm_comprobadas_, kInmComprobarCada);
       }
       if (inm_fase_ == kInmAplicando) {
-        UsarInmediato(tipo, *via);   
+        UsarInmediato(tipo, *via);
       }
       return;
     }
-     
     ++inm_i_fallos_;
     uint32_t sitio = 0;
     for (uint32_t k = 1; k < kInmVias; ++k) {
@@ -3147,12 +2639,11 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     nueva.generacion = ++generaciones_microcodigo_;
     nueva.uso = ++inm_tic_;
     ultima = uint8_t(sitio);
-     
 
     const uint8_t* copia = reinterpret_cast<const uint8_t*>(nueva.crudo.data());
     for (uint32_t i = 0; i < tamano; ++i) {
       if (rex::memory::load_and_swap<uint32_t>(copia + size_t(i) * 4) != nueva.host[i]) {
-        nueva.firma = 0;   
+        nueva.firma = 0;
         nueva.uso = 0;
         ApagarInmediato("la copia cruda de una via nueva no es lo que leyo el camino de siempre", tipo, tamano, firma,
                         i, entrada, entrada);
@@ -3164,7 +2655,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
   void CargarInmediatoSinCache(Lector datos, uint32_t tipo, uint32_t tamano) {
     microcodigo_.resize(tamano);
     for (uint32_t i = 0; i < tamano; ++i) {
@@ -3173,19 +2663,15 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     IdentificarShader(tipo);
   }
 
-   
-
   void UsarInmediato(uint32_t tipo, const CargaInmediata& via) {
     (tipo == 0 ? vs_actual_ : ps_actual_) = via.entrada;
     if (tipo == 0) {
-      vs_microcodigo_ = via.host;   
+      vs_microcodigo_ = via.host;
       generacion_vs_ = via.generacion;
       huella_vs_generacion_ = via.generacion;
       huella_vs_ = via.huella;
     }
   }
-
-   
 
   static uint64_t FirmaInmediato(const uint8_t* crudo, uint32_t tamano) {
     const size_t posiciones[4] = {0, size_t(tamano) / 3, size_t(tamano) * 2 / 3, size_t(tamano) - 1};
@@ -3196,7 +2682,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       h = (h ^ palabra) * 0xBF58476D1CE4E5B9ull;
       h ^= h >> 29;
     }
-    return h | 1;   
+    return h | 1;
   }
 
   void EmpezarInmediato() {
@@ -3220,7 +2706,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
   void ApagarInmediato(const char* motivo, uint32_t tipo, uint32_t tamano, uint64_t firma, uint32_t primera,
                        const EntradaShader* de_la_cache, const EntradaShader* de_siempre) {
     REXLOG_ERROR("[nativo] C5a IM_LOAD_IMMEDIATE con cache: DIFERENCIA, {}: {} de {} palabras (firma {:016X}), "
@@ -3246,8 +2731,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
     const uint64_t par = (uint64_t(vs_actual_ ? vs_actual_->numero + 1 : 0) << 32) |
                          (ps_actual_ ? ps_actual_->numero + 1 : 0);
-     
-
 
     if (par != ultimo_par_shaders_) {
       ultimo_par_shaders_ = par;
@@ -3257,24 +2740,16 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
-
-
-
-
-
-
-
   void EmparejarDibujo() {
     vs_dibujo_ = nullptr;
     ps_dibujo_ = nullptr;
     motivo_emparejado_ = 0;
     objeto_vs_ = objeto_ps_ = 0;
-    vegetacion_juego_ = 0;   
+    vegetacion_juego_ = 0;
     if (!shaders_.cargada()) {
       return;
     }
-    RefrescarObjetos();   
+    RefrescarObjetos();
     const uint32_t iniciador = Registro(rex::graphics::XE_GPU_REG_VGT_DRAW_INITIATOR);
     const uint32_t tipo = iniciador & 0x3F;
     const uint32_t cuenta = iniciador >> 16;
@@ -3286,7 +2761,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       if (!marcador_vale) {
         ++registros_de_marcador_rechazados_;
       } else {
-        dibujo_marcador_modo_ = 0;   
+        dibujo_marcador_modo_ = 0;
         if (modo_marcador == kDibujoAplicar) {
           ++dibujos_con_registro_de_marcador_;
           UsarRegistroDeDibujo(dibujo_marcador_);
@@ -3300,16 +2775,12 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
     size_t encontrado = SIZE_MAX;
     bool incoherente = false;
-     
 
     const size_t candidatos = std::min<size_t>(pendientes_.size(), 8);
     for (size_t i = 0; i < candidatos; ++i) {
       if (pendientes_[i].args[0] != tipo || CuentaDelRegistro(pendientes_[i]) != cuenta) {
         continue;
       }
-       
-
-
 
       if (!ShadersCoherentes(pendientes_[i])) {
         ++candidatos_incoherentes_;
@@ -3327,7 +2798,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       dibujos_incoherentes_ += incoherente;
       motivo_emparejado_ = incoherente ? 2 : 1;
 #if defined(NFSPS_MWPORT)
-       
 
       uint32_t& avisos = tipo == 1 && cuenta == 1 ? avisos_c5b_ : avisos_c5b_otros_;
 #else
@@ -3354,22 +2824,18 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     UsarRegistroDeDibujo(r);
   }
 
-   
-
   void UsarRegistroDeDibujo(const RegistroDibujo& r) {
     if (r.sombra) {
-      CompararSombra(r.sombra);   
+      CompararSombra(r.sombra);
     }
     objeto_vs_ = r.vs;
     objeto_ps_ = r.ps;
     ++dibujos_emparejados_;
     vs_dibujo_ = ShaderDeObjetoCacheado(r.vs);
     ps_dibujo_ = ShaderDeObjetoCacheado(r.ps);
-     
 
     vegetacion_juego_ = IdentidadParaVegetacion(r.vegetacion, vs_dibujo_ != nullptr && ps_dibujo_ != nullptr);
     if (vs_dibujo_ && ps_dibujo_) {
-       
       if ((vs_dibujo_ != mapeado_vs_ || generacion_vs_ != mapeado_generacion_) &&
           vs_por_microcodigo_.size() < 4096) {
         vs_por_microcodigo_[HuellaVs()] = vs_dibujo_;
@@ -3388,8 +2854,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
-
   std::pair<const EntradaShader*, const EntradaShader*> ShadersConRegistro(const RegistroDibujo* r) {
     const EntradaShader* vs = r ? ShaderDeObjetoCacheado(r->vs) : nullptr;
     const EntradaShader* ps = r ? ShaderDeObjetoCacheado(r->ps) : nullptr;
@@ -3407,23 +2871,16 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     return {identidad, ps_actual_};
   }
 
-   
-
-
-
-
-
-
   void CompararDibujoMarcador(const RegistroDibujo* busqueda, uint32_t tipo, uint32_t cuenta) {
     const auto con_busqueda = ShadersConRegistro(busqueda);
     const auto con_marcador = ShadersConRegistro(&dibujo_marcador_);
     const RegistroDibujo& m = dibujo_marcador_;
-    uint32_t que = 0;   
+    uint32_t que = 0;
     if (con_busqueda != con_marcador) {
       que = busqueda ? 1u : 3u;
     } else if (!busqueda || busqueda->funcion != m.funcion || busqueda->vs != m.vs || busqueda->ps != m.ps ||
                busqueda->args[1] != m.args[1] || busqueda->args[2] != m.args[2] || busqueda->args[3] != m.args[3]) {
-      ++comprobaciones_dibujo_otro_registro_;   
+      ++comprobaciones_dibujo_otro_registro_;
     }
     ++comprobaciones_dibujo_;
     if (que != 0) {
@@ -3442,10 +2899,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     AnotarComprobacionDibujo(que == 0, que, busqueda, &m);
   }
 
-   
-
   static bool LeerDibujoDelMarcador(const uint8_t* p, RegistroDibujo& r) {
-     
 
     const uint32_t palabra = rex::memory::load_and_swap<uint32_t>(p);
     const uint32_t funcion = palabra & 0xFFu;
@@ -3463,12 +2917,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                rex::memory::load_and_swap<uint32_t>(p + 32);
     return true;
   }
-
-   
-
-
-
-
 
   void CompararSombra(uint64_t secuencia) {
     if (!LeerInstantanea(secuencia, sombra_foto_)) {
@@ -3507,11 +2955,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
-
-
 #if defined(NFSPS_MWPORT)
-   
 
   bool ShadersCoherentes(const RegistroDibujo& registro) {
     const EntradaShader* ps = ShaderDeObjetoCacheado(registro.ps);
@@ -3561,10 +3005,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   }
 #endif
 
-   
-
-
-
   void UsarIdentidadDelAnillo() {
     if (!ps_actual_) {
       return;
@@ -3593,22 +3033,16 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   static uint32_t CuentaDelRegistro(const RegistroDibujo& r) {
     switch (r.funcion) {
       case FuncionDibujo::kVertices:
-        return r.args[2];   
+        return r.args[2];
       case FuncionDibujo::kIndexados:
-        return r.args[3];   
+        return r.args[3];
       case FuncionDibujo::kVerticesUP:
-        return r.args[1];   
+        return r.args[1];
       case FuncionDibujo::kIndexadosUP:
       default:
-        return r.args[3];   
+        return r.args[3];
     }
   }
-
-   
-
-
-
-
 
   void RefrescarObjetos() {
     const uint64_t generacion = GeneracionObjetos();
@@ -3620,12 +3054,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   }
 
   const EntradaShader* ShaderDeObjetoCacheado(uint32_t objeto) {
-     
-
-
-
-
-
 
     MemoObjeto& memo = memo_objetos_[size_t((objeto * UINT32_C(2654435761)) >> 28)];
     if (memo.objeto == objeto) {
@@ -3643,11 +3071,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     return entrada;
   }
 
-   
-
-
-
-
   void AnotarEntradaVertices(const EntradaShader& vs) {
     if (vs_microcodigo_.size() != vs.microcodigo.size()) {
       ++variantes_longitud_distinta_;
@@ -3656,7 +3079,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     if (variantes_vistas_.size() >= 256) {
       return;
     }
-    const uint64_t clave = (uint64_t(vs.numero) << 48) ^ HuellaVs();   
+    const uint64_t clave = (uint64_t(vs.numero) << 48) ^ HuellaVs();
     if (!variantes_vistas_.insert(clave).second) {
       return;
     }
@@ -3677,7 +3100,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         continue;
       }
       const uint32_t d0 = vs_microcodigo_[p], d1 = vs_microcodigo_[p + 1], d2 = vs_microcodigo_[p + 2];
-       
 
       const int32_t exponente = int32_t(d1 << 2) >> 26;
       detalle += fmt::format(" {}{}:f{}/fmt{}/z{}/o{}/s{:03X}>{:03X}{}{}{}{}", NombreUso(elemento.uso),
@@ -3689,13 +3111,12 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                              exponente ? fmt::format("/exp{}", exponente) : std::string(),
                              ((d1 >> 14) & 0x1) ? "/rf1" : "");
     }
-    if (variantes_vistas_.size() <= 24) {   
+    if (variantes_vistas_.size() <= 24) {
       REXLOG_INFO("[nativo] C5b: VS n{} (variante {:016X}): entrada de vertices{}", vs.numero,
                   clave, detalle);
     }
   }
 
-   
   TexturaSwap TexturaDelSwap() const {
     TexturaSwap textura;
     for (uint32_t i = 0; i < 6; ++i) {
@@ -3717,8 +3138,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
-
   void Presentar() {
     const uint64_t swap = swaps_.fetch_add(1, std::memory_order_relaxed) + 1;
     g_swaps_nativos.fetch_add(1, std::memory_order_relaxed);
@@ -3726,9 +3145,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     if (!presenter_) {
       return;
     }
-     
     if (destinos_) {
-       
       if (version_rampa_enviada_ != version_rampa_) {
         version_rampa_enviada_ = version_rampa_;
         destinos_->RampaGamma(rampa_gamma_);
@@ -3808,7 +3225,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       return false;
     }
 
-     
     if (fence_pendiente_) {
       dfn.vkWaitForFences(device, 1, &fence_, VK_TRUE, UINT64_MAX);
       dfn.vkResetFences(device, 1, &fence_);
@@ -3852,7 +3268,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     if (dfn.vkBeginCommandBuffer(comandos_, &inicio) != VK_SUCCESS) {
       return false;
     }
-     
 
     const float fase = float(swap % 240) / 239.0f;
     VkClearValue color{};
@@ -3889,7 +3304,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   }
 
   void DestruirVulkan() {
-    destinos_.reset();   
+    destinos_.reset();
     if (!provider_ || !provider_->vulkan_device()) {
       return;
     }
@@ -3921,8 +3336,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     }
   }
 
-   
-
 #define NFSMW_INFORME_SEGUN(diferir, ...) do { if (diferir) { NFSMW_INFORME_ANILLO(__VA_ARGS__); } else { REXLOG_INFO(__VA_ARGS__); } } while (0)
   void Informe(bool forzar) {
     const auto ahora = Reloj::now();
@@ -3938,7 +3351,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         swaps_.load(), vblanks_.load(), paquetes_.load(), interrupciones_.load(),
         indirectos_.load(), escrituras_memoria_.load(), esperas_agotadas_.load(), dibujos_.load(),
         copias_.load());
-     
 
     const double segundos = std::chrono::duration<double>(ahora - ultimo_tiempo_informe_).count();
     ultimo_tiempo_informe_ = ahora;
@@ -3959,7 +3371,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
             "presentar {:.2f} ms/Swap con la espera a la GPU",
             ms_anillo, dibujos_medidos_, us_copia, ms_presentar);
       }
-       
 
       {
         const uint64_t escrituras = escrituras_wptr_.load(std::memory_order_relaxed);
@@ -3967,11 +3378,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         const uint64_t d_vueltas = vueltas_anillo_ - vueltas_anillo_previas_;
         const uint64_t d_con_datos = vueltas_anillo_con_datos_ - vueltas_anillo_con_datos_previas_;
         const uint64_t d_agotadas = esperas_anillo_agotadas_ - esperas_anillo_agotadas_previas_;
-         
-
-
-
-
 
         const uint64_t d_migraciones = migraciones_anillo_ - migraciones_anillo_previas_;
         NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] despertares del anillo: {:.0f} escrituras de CP_RB_WPTR/s, {:.0f} vueltas/s, {:.0f} "
@@ -3988,7 +3394,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         esperas_anillo_agotadas_previas_ = esperas_anillo_agotadas_;
       }
       if (diag_cpu_detallada_) {
-         
         std::vector<std::tuple<uint64_t, int, uint64_t>> partes;
         if (tiempo_registros_ns_) {
           partes.emplace_back(tiempo_registros_ns_, -1, cuenta_registros_);
@@ -4008,13 +3413,11 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         }
         NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] tiempos por paquete:{}", reparto);
       }
-       
       NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] registros por camino: {} palabras en bloque, {} una a una ({:.1f} palabras por paquete de "
                   "tipo 0/1)",
                   palabras_bloque_, palabras_sueltas_,
                   cuenta_registros_ ? double(palabras_bloque_ + palabras_sueltas_) / double(cuenta_registros_) : 0.0);
       palabras_bloque_ = palabras_sueltas_ = 0;
-       
       if (marcadores_aplicados_ || marcadores_comprobados_ || marcadores_malos_) {
         NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] marcadores D3D (fase 2): {} aplicados ({:.1f} tramos y {:.1f} palabras cada uno; {} "
                     "tramos por el camino de siempre), {} comprobados contra sus paquetes ({} distintos), {} mal "
@@ -4027,7 +3430,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         marcadores_aplicados_ = marcadores_comprobados_ = marcadores_distintos_ = marcadores_malos_ = 0;
         marcador_tramos_ = marcador_tramos_lentos_ = marcador_palabras_ = 0;
       }
-       
       if (dibujos_con_registro_de_marcador_ || registros_de_marcador_rechazados_ || comprobaciones_dibujo_) {
         NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] registro de dibujo en el marcador (fase 2b): {} dibujos sin busqueda, {} registros "
                     "del marcador no aceptados (tipo, cuenta o shaders: se busco como siempre), {} comprobados "
@@ -4037,7 +3439,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         dibujos_con_registro_de_marcador_ = registros_de_marcador_rechazados_ = 0;
         comprobaciones_dibujo_ = comprobaciones_dibujo_distintas_ = comprobaciones_dibujo_otro_registro_ = 0;
       }
-       
       if (sombra_dibujos_ || sombra_perdidas_) {
         std::vector<std::pair<uint64_t, uint32_t>> peores;
         for (const auto& [reg, n] : sombra_por_registro_) {
@@ -4065,7 +3466,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         sombra_constantes_comparadas_ = sombra_constantes_distintas_ = 0;
         sombra_por_registro_.clear();
       }
-       
       std::vector<std::pair<uint64_t, Espera>> esperas(esperas_.begin(), esperas_.end());
       std::sort(esperas.begin(), esperas.end(), [](const auto& a, const auto& b) {
         return a.second.vueltas > b.second.vueltas;
@@ -4110,7 +3510,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                       ? double(gpu_ns - gpu_ns_previo_) / 1e6 / double(presentados_intervalo)
                       : 0.0,
                   gpu_trabajos - gpu_trabajos_previos_);
-       
       {
         const auto d = [&](size_t i) { return oclusion_contadores_[i] - oclusion_contadores_previos_[i]; };
         uint64_t oc[5] = {};
@@ -4140,7 +3539,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                     presentados_intervalo ? ms_esperas / double(presentados_intervalo) : 0.0);
         esperas_gpu_previas_ = esperas;
         ns_esperas_gpu_previos_ = ns_esperas;
-         
         uint64_t trabajos = 0, ns_trabajos = 0;
         destinos_->DuracionTrabajosGpu(trabajos, ns_trabajos);
         const uint64_t d_trabajos = trabajos - trabajos_gpu_previos_;
@@ -4181,7 +3579,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                     ms(kGpuEscenaSinProfundidad), ms(kGpuHuecoEntreTrabajos));
       }
       gpu_categorias_previas_ = categorias;
-       
       if (presentados_intervalo) {
         std::array<uint64_t, 4> copias_t{}, pixeles_t{};
         destinos_->CopiasPorTamano(copias_t, pixeles_t);
@@ -4202,7 +3599,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         copias_cubeta_previas_ = copias_t;
         pixeles_cubeta_previos_ = pixeles_t;
       }
-       
 
       {
         std::array<uint64_t, kGpuCategorias> frag{}, vert{}, prim{};
@@ -4229,7 +3625,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         vertices_categoria_previos_ = vert;
         primitivas_categoria_previas_ = prim;
       }
-       
 
       {
         std::vector<uint64_t> frag_ps, dib_ps;
@@ -4256,7 +3651,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
               dibujos += dib_ps[size_t(c) * por_categoria + i];
             }
             if (!total && !dibujos) {
-              continue;   
+              continue;
             }
             std::sort(orden.begin(), orden.end(),
                       [&](uint32_t a, uint32_t b) { return frag_ps[a] > frag_ps[b]; });
@@ -4277,9 +3672,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           }
         }
       }
-       
-
-
 
       {
         const uint64_t marca = destinos_->MarcaGpuFinalNs();
@@ -4303,14 +3695,12 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           reloj_marca_previo_ = ahora;
         }
       }
-       
       {
         const uint64_t precisos = destinos_->TrabajosMarcasPrecisas();
         NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] C2: marcas precisas en {} de {} trabajos medidos", precisos - trabajos_precisos_previos_,
                     gpu_trabajos - gpu_trabajos_previos_);
         trabajos_precisos_previos_ = precisos;
       }
-       
       {
         std::array<uint64_t, kCubetasSwap> cubetas{};
         uint64_t solapes = 0;
@@ -4329,9 +3719,8 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                       solapes - solapes_gpu_previos_);
         }
         cubetas_swap_previas_ = cubetas;
-        nfsmw::guardia30::Informe();   
+        nfsmw::guardia30::Informe();
         {
-           
           static uint64_t esc_prev = 0, sin_prev = 0, blo_prev = 0, blosin_prev = 0;
           const uint64_t esc = constantes_escritas_ - esc_prev;
           const uint64_t sin_c = constantes_sin_cambio_ - sin_prev;
@@ -4347,11 +3736,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           }
         }
         {
-           
-
-
-
-
 
           static uint64_t fe_prev = 0, fs_prev = 0, fg_prev = 0;
           static uint64_t ee_prev = 0, es_prev = 0, eg_prev = 0, dib_prev = 0;
@@ -4359,7 +3743,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           const uint64_t fg = generacion_fetch_ - fg_prev;
           const uint64_t ee = encuadre_escritas_ - ee_prev, es = encuadre_sin_cambio_ - es_prev;
           const uint64_t eg = generacion_encuadre_ - eg_prev;
-           
 
           const uint64_t dib_total = dibujos_.load(std::memory_order_relaxed);
           const uint64_t dib = dib_total - dib_prev;
@@ -4376,7 +3759,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         }
         solapes_gpu_previos_ = solapes;
       }
-       
       {
         uint64_t c[12] = {};
         destinos_->CostePresentar(c);
@@ -4400,7 +3782,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
       for (const auto& [causa, n] : d.causas) {
         causas += fmt::format(" {}={}", causa, n);
       }
-       
       const uint64_t grabados = d.dibujados - dibujados_previos_;
       const uint64_t cronometrados = d.dibujados_cronometrados - cronometrados_previos_;
       if (grabados && cronometrados) {
@@ -4415,29 +3796,13 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           etapas += fmt::format(" {} {:.1f}", kEtapas[i],
                                 double(d.etapas_ns[i] - etapas_previas_[i]) / 1e3 / double(cronometrados));
         }
-         
-
-
-
-
-
-
-
-
-
-
-
-         
 
         NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] C6 etapas (us por dibujo GRABADO, muestra de {} = 1 de cada {:.0f} grabados; "
                     "grabados {}):{}",
                     cronometrados, double(grabados) / double(cronometrados), grabados, etapas);
       }
-       
 
       NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] C6 {}", nfsmw::escenario_lod::Resumen());
-       
-
 
       {
         const uint64_t pronto = d.vegetacion_pronto - vegetacion_pronto_previa_;
@@ -4449,7 +3814,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         }
       }
       {
-         
         const uint64_t con = d.escena_con_descarte, sin = d.escena_sin_descarte;
         const uint64_t dcon = con - descarte_con_previo_, dsin = sin - descarte_sin_previo_;
         descarte_con_previo_ = con;
@@ -4475,12 +3839,10 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                                                       d.bytes_repetidos_fotograma,
                                                       d.bytes_iguales_anterior, d.ns_hash_vertices,
                                                       d.texels_pases};
-         
         const std::array<uint64_t, 3> dedupe = {d.dedupe_aciertos, d.dedupe_bytes,
                                                 d.dedupe_colisiones};
         const auto ddelta = [&](size_t i) { return dedupe[i] - dedupe_previos_[i]; };
         const auto delta = [&](size_t i) { return contadores[i] - contadores_previos_[i]; };
-         
 
         const std::string tiempos_pases =
             diag_cpu_detallada_
@@ -4543,7 +3905,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
           NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] C6 area abierta por fotograma y tipo de destino:{}", area);
         }
         if (presentados_intervalo) {
-           
           NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] C6 dibujos sin color por fotograma: {:.0f} con el pixel shader de sobra, "
                       "{:.0f} que lo necesitan (prueba de alfa, kill o profundidad); en el mapa de sombras "
                       "{:.0f} con la prueba de alfa puesta y {:.0f} sin ella",
@@ -4564,7 +3925,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         pases_categoria_previos_ = d.pases_por_categoria;
         dibujos_categoria_previos_ = d.dibujos_por_categoria;
         triangulos_categoria_previos_ = d.triangulos_por_categoria;
-         
         NFSMW_INFORME_SEGUN(diferir_informe, "[nativo] C6 constantes por UBO: {} de {} envios", d.envios_ubo - envios_ubo_previos_,
                     d.envios - envios_previos_);
         {
@@ -4580,7 +3940,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
         }
         envios_ubo_previos_ = d.envios_ubo;
         envios_previos_ = d.envios;
-         
         {
           uint64_t total = 0;
           for (uint64_t n : escrituras_rampa_) {
@@ -4605,7 +3964,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                         escrituras_rampa_[0], escrituras_rampa_[1], escrituras_rampa_[2], escrituras_rampa_[3],
                         escrituras_rampa_[4], escrituras_rampa_[5], escrituras_rampa_[6], mascara_rampa_, distintas,
                         muestra(0), muestra(64), muestra(128), muestra(192), muestra(255), version_rampa_);
-             
             bool canales_iguales = true;
             for (const auto& entrada : rampa_gamma_) {
               canales_iguales = canales_iguales && entrada[0] == entrada[1] && entrada[0] == entrada[2];
@@ -4642,7 +4000,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                   "ambiguos={}; dibujos con VS y PS={} sin VS={} sin PS={}; pares VS/PS={}",
                   e.cargas + cargas_cacheadas_, e.distintos, e.identificados, e.sin_identificar, e.ambiguos,
                   dibujos_identificados_, dibujos_sin_vs_, dibujos_sin_ps_, pares_.size());
-       
       {
         const uint64_t sin_memcmp = im_i_sin_memcmp_;
         const uint64_t con_memcmp = im_i_con_memcmp_;
@@ -4667,7 +4024,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                             microcodigo::g_creaciones.load(std::memory_order_relaxed));
         im_i_sin_memcmp_ = im_i_con_memcmp_ = im_i_comprobadas_ = im_i_version_cambiada_ = im_i_anuladas_ = 0;
       }
-       
       if (inm_fase_ != kInmSinEmpezar) {
         const uint64_t total =
             inm_i_aciertos_ + inm_i_comprobadas_ + inm_i_fallos_ + inm_i_vuelta_ + inm_i_sin_cache_;
@@ -4690,14 +4046,12 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
                             2 * kInmVias * (uint32_t(1) << kInmBitsConjunto), inm_comprobadas_);
         inm_i_aciertos_ = inm_i_comprobadas_ = inm_i_fallos_ = inm_i_vuelta_ = inm_i_sin_cache_ = 0;
       }
-       
       NFSMW_INFORME_SEGUN(diferir_informe,
                           "[nativo] C6 vallas con copias de vertices pendientes (build 185, solo medida): {} de {} "
                           "vallas e interrupciones en el intervalo (como mucho {} copias pendientes)",
                           vallas_con_copias_, vallas_total_, vallas_copias_max_);
       vallas_con_copias_ = vallas_total_ = 0;
       vallas_copias_max_ = 0;
-       
       NFSMW_INFORME_SEGUN(diferir_informe,
                           "[nativo] C6 juego por delante del anillo (build 186, solo medida): al terminar el "
                           "anillo un fotograma, el juego llevaba 0 Swaps mas en {}, 1 en {} y 2 o mas en {} "
@@ -4761,10 +4115,8 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   std::atomic<uint32_t> generacion_anillo_{0};
   std::atomic<uint32_t> lectura_devuelta_{0};
   std::atomic<uint32_t> puntero_escritura_{0};
-   
   std::atomic<uint64_t> escrituras_wptr_{0};
   uint64_t escrituras_wptr_previas_ = 0;
-   
   int nucleo_anillo_ = -1;
   uint64_t migraciones_anillo_ = 0;
   uint64_t migraciones_anillo_previas_ = 0;
@@ -4781,7 +4133,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   std::atomic<bool> activo_{false};
   std::mutex anillo_mutex_;
   std::condition_variable anillo_cv_;
-   
   bool entrega_esperando_ = false;
   uint32_t entrega_leido_ = 0;
   uint64_t entrega_hilo_ = 0;
@@ -4791,15 +4142,14 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
 
   std::atomic<uint64_t> swaps_{0};
   std::atomic<uint64_t> vblanks_{0};
-   
   uint64_t swaps_vistos_ = 0;
   uint64_t swaps_sin_vblank_ = 0;
   std::atomic<uint64_t> paquetes_{0};
   std::atomic<uint64_t> interrupciones_{0};
-  uint64_t vallas_total_ = 0;        
+  uint64_t vallas_total_ = 0;
   uint64_t vallas_con_copias_ = 0;
   size_t vallas_copias_max_ = 0;
-  uint64_t juego_delante_[3] = {};   
+  uint64_t juego_delante_[3] = {};
   int64_t juego_delante_max_ = 0;
   int64_t juego_delante_primera_ = 0;
   bool juego_delante_primera_valida_ = false;
@@ -4816,11 +4166,10 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   std::atomic<uint32_t> swap_ancho_{0};
   std::atomic<uint32_t> swap_alto_{0};
   std::array<std::atomic<uint64_t>, 128> opcodes_{};
-  bool histograma_anotado_ = false;   
+  bool histograma_anotado_ = false;
 
   std::unique_ptr<DestinosNativos> destinos_;
   bool destinos_fallidos_ = false;
-   
   ShadersNativos shaders_;
   const EntradaShader* vs_actual_ = nullptr;
   const EntradaShader* ps_actual_ = nullptr;
@@ -4829,18 +4178,16 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   uint64_t dibujos_sin_vs_ = 0;
   uint64_t dibujos_sin_ps_ = 0;
   std::unordered_set<uint64_t> pares_;
-   
   std::deque<RegistroDibujo> pendientes_;
   std::unordered_map<uint32_t, const EntradaShader*> objetos_;
   uint64_t generacion_objetos_ = UINT64_MAX;
-   
   struct MemoObjeto {
-    uint32_t objeto = UINT32_MAX;   
+    uint32_t objeto = UINT32_MAX;
     const EntradaShader* entrada = nullptr;
   };
   std::array<MemoObjeto, 16> memo_objetos_{};
-  uint64_t ultimo_par_shaders_ = UINT64_MAX;   
-  std::span<const uint32_t> vs_microcodigo_;   
+  uint64_t ultimo_par_shaders_ = UINT64_MAX;
+  std::span<const uint32_t> vs_microcodigo_;
   const EntradaShader* vs_dibujo_ = nullptr;
   const EntradaShader* ps_dibujo_ = nullptr;
   uint64_t dibujos_emparejados_ = 0;
@@ -4856,53 +4203,50 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   const EntradaShader* anotado_vs_ = nullptr;
   uint64_t anotado_generacion_ = UINT64_MAX;
   uint32_t avisos_c5b_ = 0;
-  uint32_t avisos_c5b_otros_ = 0;   
-  uint32_t avisos_coherencia_ = 0;   
+  uint32_t avisos_c5b_otros_ = 0;
+  uint32_t avisos_coherencia_ = 0;
   uint64_t variantes_longitud_distinta_ = 0;
   uint64_t elementos_sin_fetch_ = 0;
   std::unordered_set<uint64_t> variantes_vistas_;
-   
-  uint64_t generacion_vs_ = 0;   
+  uint64_t generacion_vs_ = 0;
 
   struct CargaShader {
     uint32_t direccion_tipo = 0;
     uint32_t tamano = 0;
-    std::vector<uint32_t> crudo;   
-    std::vector<uint32_t> host;    
+    std::vector<uint32_t> crudo;
+    std::vector<uint32_t> host;
     const EntradaShader* entrada = nullptr;
-    uint64_t huella = 0;       
-    uint64_t generacion = 0;   
-    uint64_t uso = 0;          
-
+    uint64_t huella = 0;
+    uint64_t generacion = 0;
+    uint64_t uso = 0;
 
     bool validada = false;
     uint32_t version_ranura = 0;
     uint32_t version_global = 0;
 #if defined(NFSPS_MWPORT)
-    uint64_t identidad = 0;   
+    uint64_t identidad = 0;
 #endif
   };
   std::array<std::array<std::array<CargaShader, 2>, 128>, 2> cargas_cache_{};
   uint64_t cargas_tic_ = 0;
   uint64_t cargas_cacheadas_ = 0;
   uint64_t generaciones_microcodigo_ = 0;
-   
   static constexpr int kImAtajoSinEmpezar = -1;
   static constexpr int kImAtajoMirando = 0;
   static constexpr int kImAtajoAplicando = 1;
   static constexpr int kImAtajoApagado = 2;
   static constexpr uint64_t kImAtajoAMirar = 200000;
-  static constexpr uint64_t kImAtajoComprobarCada = 4096;   
+  static constexpr uint64_t kImAtajoComprobarCada = 4096;
   int im_atajo_fase_ = kImAtajoSinEmpezar;
   uint64_t im_atajo_turno_ = 0;
-  uint64_t im_atajo_comprobadas_ = 0;   
+  uint64_t im_atajo_comprobadas_ = 0;
 
   uint64_t im_i_sin_memcmp_ = 0;
   uint64_t im_i_con_memcmp_ = 0;
   uint64_t im_i_comprobadas_ = 0;
   uint64_t im_i_version_cambiada_ = 0;
   uint64_t im_i_anuladas_ = 0;
-  std::vector<uint32_t> vs_inmediato_;   
+  std::vector<uint32_t> vs_inmediato_;
 
   static constexpr uint32_t kInmBitsConjunto = 5;
   static constexpr uint32_t kInmVias = 8;
@@ -4911,13 +4255,13 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   static constexpr int kInmAplicando = 1;
   static constexpr int kInmApagado = 2;
   static constexpr uint64_t kInmAMirar = 20000;
-  static constexpr uint64_t kInmComprobarCada = 1024;   
+  static constexpr uint64_t kInmComprobarCada = 1024;
   std::array<std::array<std::array<CargaInmediata, kInmVias>, (size_t(1) << kInmBitsConjunto)>, 2> inm_cache_{};
-  std::array<std::array<uint8_t, (size_t(1) << kInmBitsConjunto)>, 2> inm_ultima_{};   
+  std::array<std::array<uint8_t, (size_t(1) << kInmBitsConjunto)>, 2> inm_ultima_{};
   int inm_fase_ = kInmSinEmpezar;
   uint64_t inm_turno_ = 0;
   uint64_t inm_tic_ = 0;
-  uint64_t inm_comprobadas_ = 0;   
+  uint64_t inm_comprobadas_ = 0;
 
   uint64_t inm_i_aciertos_ = 0;
   uint64_t inm_i_comprobadas_ = 0;
@@ -4926,16 +4270,14 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   uint64_t inm_i_sin_cache_ = 0;
   const EntradaShader* mapeado_vs_ = nullptr;
   uint64_t mapeado_generacion_ = UINT64_MAX;
-   
 
   uint64_t constantes_escritas_ = 0;
   uint64_t constantes_sin_cambio_ = 0;
   uint64_t bloques_constantes_ = 0;
   uint64_t bloques_constantes_sin_cambio_ = 0;
   uint64_t generacion_constantes_vs_ = 0;
-  int registros_en_bloque_ = -1;   
+  int registros_en_bloque_ = -1;
   uint64_t generacion_constantes_ps_ = 0;
-   
 
   uint64_t generacion_fetch_ = 0;
   uint64_t generacion_encuadre_ = 0;
@@ -4943,7 +4285,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   uint64_t fetch_sin_cambio_ = 0;
   uint64_t encuadre_escritas_ = 0;
   uint64_t encuadre_sin_cambio_ = 0;
-   
   const bool diag_cpu_detallada_ = REXCVAR_GET(nfsmw_nativo_diag_cpu_detallada);
   const bool diag_entrega_anillo_ = REXCVAR_GET(nfsps_nativo_diag_entrega_anillo);
   uint64_t tiempo_anillo_ns_ = 0;
@@ -4951,19 +4292,17 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   uint64_t tiempo_copias_ns_ = 0;
   uint64_t tiempo_presentar_ns_ = 0;
   uint64_t dibujos_medidos_ = 0;
-  uint64_t fase_cronometro_dibujos_ = 0;   
+  uint64_t fase_cronometro_dibujos_ = 0;
   uint64_t copias_medidas_ = 0;
   uint64_t presentaciones_medidas_ = 0;
-   
   uint64_t tiempo_registros_ns_ = 0;
   uint64_t cuenta_registros_ = 0;
-  uint64_t palabras_bloque_ = 0;    
+  uint64_t palabras_bloque_ = 0;
 
   static constexpr uint64_t kBloquesAVerificar = 200000;
   int registros_vectoriales_ = -1;
   uint64_t bloques_verificados_ = 0;
   std::vector<uint32_t> copia_verificacion_;
-   
   InstantaneaEspejo sombra_foto_;
   uint64_t sombra_dibujos_ = 0;
   uint64_t sombra_perdidas_ = 0;
@@ -4974,25 +4313,23 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   uint64_t sombra_constantes_comparadas_ = 0;
   uint64_t sombra_constantes_distintas_ = 0;
   std::unordered_map<uint32_t, uint64_t> sombra_por_registro_;
-   
   static constexpr uint64_t kTramosRapidosAVerificar = 200000;
-  int marcador_rapido_ = 1;   
+  int marcador_rapido_ = 1;
   uint64_t tramos_rapidos_verificados_ = 0;
   std::vector<uint32_t> copia_marcador_;
-  std::vector<uint32_t> marcador_plano_;   
+  std::vector<uint32_t> marcador_plano_;
   uint64_t marcadores_aplicados_ = 0;
   uint64_t marcadores_comprobados_ = 0;
   uint64_t marcadores_distintos_ = 0;
   uint64_t marcadores_malos_ = 0;
   uint64_t marcador_tramos_ = 0;
-  uint64_t marcador_tramos_lentos_ = 0;   
+  uint64_t marcador_tramos_lentos_ = 0;
   uint64_t marcador_palabras_ = 0;
   uint32_t avisos_marcador_ = 0;
-   
 
   RegistroDibujo dibujo_marcador_;
-  uint32_t dibujo_marcador_modo_ = 0;   
-  uint16_t vegetacion_juego_ = 0;   
+  uint32_t dibujo_marcador_modo_ = 0;
+  uint16_t vegetacion_juego_ = 0;
   uint64_t dibujos_con_registro_de_marcador_ = 0;
   uint64_t registros_de_marcador_rechazados_ = 0;
   uint64_t comprobaciones_dibujo_ = 0;
@@ -5003,16 +4340,14 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   uint64_t cronometro_paquetes_ = 0;
   std::array<uint64_t, 128> tiempo_opcode_ns_{};
   std::array<uint64_t, 128> cuenta_opcode_{};
-   
   struct Espera {
     uint64_t veces = 0;
-    uint64_t vueltas = 0;   
+    uint64_t vueltas = 0;
     uint32_t referencia = 0;
     uint32_t mascara = 0;
     uint32_t info = 0;
   };
   std::unordered_map<uint64_t, Espera> esperas_;
-   
   uint64_t dibujados_previos_ = 0;
   uint64_t cronometrados_previos_ = 0;
   uint64_t vegetacion_pronto_previa_ = 0;
@@ -5020,8 +4355,8 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   uint64_t descarte_con_previo_ = 0;
   uint64_t descarte_sin_previo_ = 0;
   std::array<uint64_t, 20> contadores_previos_{};
-  std::array<uint64_t, 3> dedupe_previos_{};   
-  std::array<uint64_t, kGpuCategorias> texels_categoria_previos_{};   
+  std::array<uint64_t, 3> dedupe_previos_{};
+  std::array<uint64_t, kGpuCategorias> texels_categoria_previos_{};
   std::array<uint64_t, kGpuCategorias> pases_categoria_previos_{};
   uint64_t dibujos_ps_inutil_previos_ = 0;
   uint64_t sombras_alfa_activa_previa_ = 0;
@@ -5029,14 +4364,13 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   uint64_t dibujos_ps_necesario_previos_ = 0;
   std::array<uint64_t, kGpuCategorias> dibujos_categoria_previos_{};
   std::array<uint64_t, kGpuCategorias> triangulos_categoria_previos_{};
-  uint64_t envios_ubo_previos_ = 0;   
-  uint64_t compartidas_miradas_previas_ = 0;   
+  uint64_t envios_ubo_previos_ = 0;
+  uint64_t compartidas_miradas_previas_ = 0;
   uint64_t compartidas_cambiadas_previas_ = 0;
-  std::array<uint64_t, kCubetasSwap> cubetas_swap_previas_{};   
+  std::array<uint64_t, kCubetasSwap> cubetas_swap_previas_{};
   uint64_t solapes_gpu_previos_ = 0;
-  uint64_t coste_presentar_previo_[12] = {};   
+  uint64_t coste_presentar_previo_[12] = {};
   uint64_t envios_previos_ = 0;
-   
   std::array<std::array<uint16_t, 3>, 256> rampa_gamma_ = [] {
     std::array<std::array<uint16_t, 3>, 256> t{};
     for (uint32_t i = 0; i < 256; ++i) {
@@ -5045,41 +4379,35 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
     return t;
   }();
   uint32_t componente_rampa_ = 0;
-  uint32_t mascara_rampa_ = 0b111;   
+  uint32_t mascara_rampa_ = 0b111;
   uint64_t version_rampa_ = 0;
-  uint64_t version_rampa_enviada_ = 0;   
+  uint64_t version_rampa_enviada_ = 0;
   std::array<uint64_t, kRegRampaUltimo - kRegRampaPrimero + 1> escrituras_rampa_{};
   uint64_t escrituras_rampa_previas_ = 0;
-   
-  uint32_t oclusion_base_ = 0;                     
-  std::unordered_set<uint32_t> bases_oclusion_;    
-  uint32_t avisos_oclusion_ = 0;                   
-
+  uint32_t oclusion_base_ = 0;
+  std::unordered_set<uint32_t> bases_oclusion_;
+  uint32_t avisos_oclusion_ = 0;
 
   std::array<uint64_t, 2> oclusion_por_destino_{};
   std::array<uint32_t, 2> oclusion_max_por_destino_{};
   uint32_t avisos_oclusion_escena_ = 0;
-   
   std::string constantes_lista_texto_;
   std::unordered_set<uint32_t> constantes_lista_;
   std::unordered_map<uint32_t, Reloj::time_point> constantes_ultimo_;
-   
   bool oclusion_prueba_iniciada_ = false;
   bool oclusion_prueba_fingida_ = false;
   Reloj::time_point oclusion_prueba_inicio_{};
-   
-
 
   std::array<uint64_t, 7> oclusion_contadores_{};
   std::array<uint64_t, 7> oclusion_contadores_previos_{};
-  uint64_t oclusion_host_previo_[5] = {};   
+  uint64_t oclusion_host_previo_[5] = {};
 
   uint64_t gpu_ns_previo_ = 0;
-  uint64_t esperas_gpu_previas_ = 0;      
+  uint64_t esperas_gpu_previas_ = 0;
   uint64_t ns_esperas_gpu_previos_ = 0;
   uint64_t trabajos_gpu_previos_ = 0;
   uint64_t ns_trabajo_gpu_previo_ = 0;
-  uint64_t coste_grabar_previo_[6] = {};   
+  uint64_t coste_grabar_previo_[6] = {};
   uint64_t gpu_trabajos_previos_ = 0;
   uint64_t presentados_previos_gpu_ = 0;
   std::array<uint64_t, kGpuCategorias> gpu_categorias_previas_{};
@@ -5089,7 +4417,6 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   uint64_t fotogramas_diagnostico_previos_ = 0;
   std::array<uint64_t, 4> copias_cubeta_previas_{};
   std::array<uint64_t, 4> pixeles_cubeta_previos_{};
-   
   uint64_t marca_gpu_previa_ns_ = 0;
   uint64_t trabajos_precisos_previos_ = 0;
   Reloj::time_point reloj_marca_previo_{};
@@ -5097,28 +4424,23 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   double escala_marcas_ns_ = 0.0;
   Reloj::time_point ultimo_tiempo_informe_{};
   Reloj::time_point ultimo_informe_{};
-   
   Reloj::time_point inicio_sistema_{};
   bool trazando_ = false;
   bool traza_hecha_ = false;
-   
   static constexpr uint32_t kTrazasMaximas = 40;
   uint32_t trazas_hechas_ = 0;
   Reloj::time_point siguiente_traza_{};
-   
   bool diag_constantes_activo_ = false;
-  std::unordered_set<uint32_t> texturas_volcadas_;   
+  std::unordered_set<uint32_t> texturas_volcadas_;
   uint32_t trazas_ = 0;
-  uint32_t motivo_emparejado_ = 0;   
-  uint32_t objeto_vs_ = 0;            
+  uint32_t motivo_emparejado_ = 0;
+  uint32_t objeto_vs_ = 0;
   uint32_t objeto_ps_ = 0;
-   
   std::unordered_map<uint64_t, const EntradaShader*> vs_por_microcodigo_;
   uint64_t huella_vs_ = 0;
   uint64_t huella_vs_generacion_ = UINT64_MAX;
   uint64_t dibujos_por_im_load_ = 0;
 
-   
   VkRenderPass render_pass_ = VK_NULL_HANDLE;
   VkCommandPool pool_ = VK_NULL_HANDLE;
   VkCommandBuffer comandos_ = VK_NULL_HANDLE;
@@ -5129,7 +4451,7 @@ class SistemaGraficoNativo final : public rex::system::IGraphicsSystem {
   size_t siguiente_framebuffer_ = 0;
 };
 
-}   
+}
 
 uint64_t SwapsNativos() {
   return g_swaps_nativos.load(std::memory_order_relaxed);
@@ -5138,7 +4460,7 @@ uint64_t SwapsNativos() {
 #if defined(NFSPS_MWPORT)
 namespace {
 std::atomic<bool> g_activo_prostreet{false};
-}   
+}
 void ActivarPorProStreet() {
   g_activo_prostreet.store(true, std::memory_order_relaxed);
 }
@@ -5157,4 +4479,4 @@ std::unique_ptr<rex::system::IGraphicsSystem> CrearSistemaGrafico() {
   return std::make_unique<SistemaGraficoNativo>();
 }
 
-}   
+}

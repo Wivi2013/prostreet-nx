@@ -23,30 +23,14 @@ class Runtime;
 
 namespace rex::codegen {
 
- 
-
-
-
-
-
-
-
 class CodegenPipeline {
  public:
   ~CodegenPipeline();
 
-   
   CodegenPipeline(const CodegenPipeline&) = delete;
   CodegenPipeline& operator=(const CodegenPipeline&) = delete;
   CodegenPipeline(CodegenPipeline&&) noexcept;
   CodegenPipeline& operator=(CodegenPipeline&&) noexcept;
-
-   
-
-
-
-
-
 
   static Result<CodegenPipeline> Create(const std::filesystem::path& configPath);
 
@@ -64,4 +48,4 @@ class CodegenPipeline {
   std::unique_ptr<CodegenContext> ctx_;
 };
 
-}   
+}

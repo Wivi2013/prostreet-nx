@@ -1,6 +1,3 @@
-// A streaming ZIP writer: stored entries (no compression), ZIP64 everywhere, so files and archives over 4 GB work.
-// write(Uint8Array) is called in order with every byte of the archive.
-
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256 * 8);
   for (let n = 0; n < 256; n++) {
@@ -23,7 +20,6 @@ export function crc32Update(crc, bytes) {
   let i = 0;
   const n = bytes.length;
   const t = CRC_TABLE;
-  // slicing-by-8
   for (; i + 8 <= n; i += 8) {
     c ^= bytes[i] | (bytes[i + 1] << 8) | (bytes[i + 2] << 16) | (bytes[i + 3] << 24);
     const hi = bytes[i + 4] | (bytes[i + 5] << 8) | (bytes[i + 6] << 16) | (bytes[i + 7] << 24);
@@ -47,7 +43,6 @@ function u64(view, at, value) {
   view.setUint32(at + 4, Math.floor(value / 0x100000000), true);
 }
 
-// 2026-01-01 00:00 in DOS form
 const DOS_TIME = 0;
 const DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
@@ -63,26 +58,25 @@ export class ZipWriter {
     this.offset += bytes.length;
   }
 
-  // source: an async iterable of Uint8Array, exactly `size` bytes in all.
   async addFile(name, size, source, onBytes) {
     const nameBytes = enc.encode(name);
     const start = this.offset;
     const local = header(30 + nameBytes.length + 20);
     const v = local.view;
     v.setUint32(0, 0x04034b50, true);
-    v.setUint16(4, 45, true);           // version needed: ZIP64
-    v.setUint16(6, 0x0808, true);       // data descriptor follows; UTF-8 names
-    v.setUint16(8, 0, true);            // stored
+    v.setUint16(4, 45, true);
+    v.setUint16(6, 0x0808, true);
+    v.setUint16(8, 0, true);
     v.setUint16(10, DOS_TIME, true);
     v.setUint16(12, DOS_DATE, true);
-    v.setUint32(14, 0, true);           // CRC in the descriptor
+    v.setUint32(14, 0, true);
     v.setUint32(18, 0xFFFFFFFF, true);
     v.setUint32(22, 0xFFFFFFFF, true);
     v.setUint16(26, nameBytes.length, true);
     v.setUint16(28, 20, true);
     local.buf.set(nameBytes, 30);
     const x = 30 + nameBytes.length;
-    v.setUint16(x, 0x0001, true);       // ZIP64 extra: sizes in the descriptor
+    v.setUint16(x, 0x0001, true);
     v.setUint16(x + 2, 16, true);
     await this.emit(local.buf);
 
@@ -105,7 +99,6 @@ export class ZipWriter {
     this.entries.push({ nameBytes, crc, size, start });
   }
 
-  // An empty folder: a zero-length entry whose name ends in '/'.
   async addDirectory(name) {
     await this.addFile(name.endsWith('/') ? name : name + '/', 0, [], null);
     this.entries[this.entries.length - 1].directory = true;
@@ -117,7 +110,7 @@ export class ZipWriter {
       const c = header(46 + e.nameBytes.length + 28);
       const v = c.view;
       v.setUint32(0, 0x02014b50, true);
-      v.setUint16(4, (3 << 8) | 45, true);  // made by: Unix, 4.5
+      v.setUint16(4, (3 << 8) | 45, true);
       v.setUint16(6, 45, true);
       v.setUint16(8, 0x0808, true);
       v.setUint16(10, 0, true);

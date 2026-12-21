@@ -28,13 +28,9 @@ class ImGuiDialog {
  public:
   virtual ~ImGuiDialog();
 
-   
-
-
   static ImGuiDialog* ShowMessageBox(ImGuiDrawer* imgui_drawer, std::string title,
                                      std::string body);
 
-   
   void Then(rex::thread::Fence* fence);
 
   void Draw();
@@ -45,7 +41,6 @@ class ImGuiDialog {
   ImGuiDrawer* imgui_drawer() const { return imgui_drawer_; }
   ImGuiIO& GetIO();
 
-   
   void Close();
 
   virtual void OnShow() {}
@@ -58,7 +53,7 @@ class ImGuiDialog {
   std::vector<rex::thread::Fence*> waiting_fences_;
 };
 
-}   
-}   
+}
+}
 
-#endif   
+#endif

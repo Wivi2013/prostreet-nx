@@ -34,11 +34,9 @@ void XNotifyListener::Initialize(uint64_t mask, uint32_t max_version) {
 
 void XNotifyListener::EnqueueNotification(XNotificationID id, uint32_t data) {
   auto key = XNotificationKey(id);
-   
   if ((mask_ & uint64_t(1ULL << key.mask_index)) == 0) {
     return;
   }
-   
   if (key.version > max_version_) {
     return;
   }
@@ -120,4 +118,4 @@ object_ref<XNotifyListener> XNotifyListener::Restore(KernelState* kernel_state,
   return object_ref<XNotifyListener>(notify);
 }
 
-}   
+}

@@ -30,7 +30,6 @@ std::unique_ptr<MenuItem> MenuItem::Create(Type type, const std::string& text,
 std::unique_ptr<MenuItem> MenuItem::Create(Type type, const std::string& text,
                                            const std::string& hotkey,
                                            std::function<void()> callback) {
-   
 
   return std::unique_ptr<MenuItem>(new MenuItem(type, text, hotkey, std::move(callback)));
 }
@@ -76,10 +75,9 @@ MenuItem* MenuItem::child(size_t index) {
 void MenuItem::OnSelected() {
   if (callback_) {
     callback_();
-     
 
   }
 }
 
-}   
-}   
+}
+}

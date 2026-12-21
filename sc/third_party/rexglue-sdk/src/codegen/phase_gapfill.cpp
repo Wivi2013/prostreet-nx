@@ -31,11 +31,6 @@ namespace rex::codegen {
 
 namespace {
 
- 
-
-
-
- 
 std::vector<CodeRegion> splitRegionOnTerminators(
     const CodeRegion& region, const BinaryView& binary,
     const std::unordered_set<uint32_t>& knownCallables) {
@@ -52,13 +47,11 @@ std::vector<CodeRegion> splitRegionOnTerminators(
     bool shouldSplit = false;
     const char* reason = nullptr;
 
-     
     if (decoded.is_return()) {
       shouldSplit = true;
       reason = "blr";
     } else if (decoded.opcode == Opcode::b && decoded.branch_target.has_value()) {
       uint32_t target = decoded.branch_target.value();
-       
       if (target != segmentStart && knownCallables.contains(target)) {
         shouldSplit = true;
         reason = "tail call";
@@ -76,7 +69,6 @@ std::vector<CodeRegion> splitRegionOnTerminators(
     }
   }
 
-   
   if (segmentStart < region.end) {
     segments.push_back({segmentStart, region.end});
   }
@@ -84,24 +76,18 @@ std::vector<CodeRegion> splitRegionOnTerminators(
   return segments;
 }
 
- 
 bool looksLikeExceptionData(const BinaryView& binary, const FunctionGraph& graph, uint32_t addr) {
   const uint8_t* data = binary.translate(addr);
   if (!data)
     return false;
 
-   
-
-
   uint32_t firstDword = load_and_swap<uint32_t>(data);
   uint32_t secondDword = load_and_swap<uint32_t>(data + 4);
 
-   
   if (!graph.isEntryPoint(firstDword)) {
     return false;
   }
 
-   
   auto* rdataSection = binary.findSectionByName(".rdata");
   if (!rdataSection)
     return false;
@@ -126,7 +112,6 @@ void gapFillCodeRegions(CodegenContext& ctx) {
   auto& binary = ctx.binary();
   auto& scan = ctx.scan;
 
-   
   std::unordered_set<uint32_t> knownCallables;
   for (const auto& [addr, node] : graph.functions()) {
     knownCallables.insert(addr);
@@ -136,20 +121,16 @@ void gapFillCodeRegions(CodegenContext& ctx) {
   size_t segmentsCreated = 0;
 
   for (const auto& region : scan.codeRegions) {
-     
     auto segments = splitRegionOnTerminators(region, binary, knownCallables);
 
     for (const auto& segment : segments) {
-       
       if (graph.isEntryPoint(segment.start))
         continue;
 
-       
       if (auto* containingFunc = graph.getFunctionContaining(segment.start)) {
         continue;
       }
 
-       
       if (looksLikeExceptionData(binary, graph, segment.start))
         continue;
 
@@ -172,10 +153,6 @@ void gapFillCodeRegions(CodegenContext& ctx) {
   }
 }
 
- 
-
-
-
 void cleanupAbsorbedGapFills(CodegenContext& ctx) {
   auto& graph = ctx.graph;
   std::vector<uint32_t> toRemove;
@@ -190,13 +167,10 @@ void cleanupAbsorbedGapFills(CodegenContext& ctx) {
       if (!otherNode->containsAddress(addr))
         continue;
 
-       
       if (otherNode->authority() != FunctionAuthority::GAP_FILL) {
-         
         toRemove.push_back(addr);
         break;
       } else if (otherAddr < addr) {
-         
         toRemove.push_back(addr);
         break;
       }
@@ -212,7 +186,7 @@ void cleanupAbsorbedGapFills(CodegenContext& ctx) {
   }
 }
 
-}   
+}
 
 namespace phases {
 
@@ -220,7 +194,6 @@ VoidResult GapFill(CodegenContext& ctx, ProgressReporter* reporter) {
   (void)reporter;
   gapFillCodeRegions(ctx);
 
-   
   auto known = buildKnownFunctions(ctx.graph,  true);
   size_t discovered = discoverPendingFunctions(ctx, known);
   REXCODEGEN_TRACE("Analyze: discovered blocks for {} gap-filled functions", discovered);
@@ -230,6 +203,6 @@ VoidResult GapFill(CodegenContext& ctx, ProgressReporter* reporter) {
   return Ok();
 }
 
-}   
+}
 
-}   
+}

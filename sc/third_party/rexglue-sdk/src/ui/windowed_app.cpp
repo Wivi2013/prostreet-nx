@@ -18,10 +18,9 @@ namespace rex {
 namespace ui {
 
 #if XE_UI_WINDOWED_APPS_IN_LIBRARY
- 
 
 std::unordered_map<std::string, WindowedApp::Creator>* WindowedApp::creators_;
-#endif   
+#endif
 
-}   
-}   
+}
+}

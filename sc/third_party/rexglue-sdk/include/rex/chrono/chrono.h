@@ -24,16 +24,10 @@ namespace chrono {
 
 using hundrednanoseconds = std::chrono::duration<int64_t, hundrednano>;
 
- 
-
 namespace detail {
- 
-
 
 enum class Domain {
-   
   Host,
-   
   Guest
 };
 
@@ -43,12 +37,8 @@ struct NtSystemClock {
   using period = hundrednano;
   using duration = hundrednanoseconds;
   using time_point = std::chrono::time_point<NtSystemClock<domain_>>;
-   
-
 
  public:
-   
-
 
   static constexpr std::chrono::seconds unix_epoch_delta() {
     using std::chrono::steady_clock;
@@ -69,8 +59,6 @@ struct NtSystemClock {
   static constexpr time_point from_file_time(uint64_t const& tp) noexcept {
     return time_point{duration{tp}};
   }
-
-   
 
   static constexpr std::chrono::system_clock::time_point to_sys(const time_point& tp)
     requires(domain_ == Domain::Host)
@@ -95,29 +83,24 @@ struct NtSystemClock {
 
   [[nodiscard]] static time_point now() noexcept {
     if constexpr (domain_ == Domain::Host) {
-       
       return from_file_time(Clock::QueryHostSystemTime());
     } else if constexpr (domain_ == Domain::Guest) {
       return from_file_time(Clock::QueryGuestSystemTime());
     }
   }
 };
-}   
-
- 
+}
 
 using WinSystemClock = detail::NtSystemClock<detail::Domain::Host>;
 
- 
 using XSystemClock = detail::NtSystemClock<detail::Domain::Guest>;
 
-}   
-}   
+}
+}
 
 namespace std::chrono {
 
 #ifdef __APPLE__
- 
 template <class, class>
 struct clock_time_conversion {};
 
@@ -135,7 +118,6 @@ struct clock_time_conversion<::rex::chrono::WinSystemClock, ::rex::chrono::XSyst
   template <typename Duration>
   typename WClock_::time_point operator()(
       const std::chrono::time_point<XClock_, Duration>& t) const {
-     
     std::atomic_thread_fence(std::memory_order_acq_rel);
     auto w_now = WClock_::now();
     auto x_now = XClock_::now();
@@ -158,7 +140,6 @@ struct clock_time_conversion<::rex::chrono::XSystemClock, ::rex::chrono::WinSyst
   template <typename Duration>
   typename XClock_::time_point operator()(
       const std::chrono::time_point<WClock_, Duration>& t) const {
-     
     std::atomic_thread_fence(std::memory_order_acq_rel);
     auto w_now = WClock_::now();
     auto x_now = XClock_::now();
@@ -173,4 +154,4 @@ struct clock_time_conversion<::rex::chrono::XSystemClock, ::rex::chrono::WinSyst
   }
 };
 
-}   
+}

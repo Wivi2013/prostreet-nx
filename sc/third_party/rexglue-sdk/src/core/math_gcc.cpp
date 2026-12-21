@@ -44,4 +44,4 @@ bool bit_scan_forward(uint64_t v, uint32_t* out_first_set_index) {
   return i != 0;
 }
 
-}   
+}

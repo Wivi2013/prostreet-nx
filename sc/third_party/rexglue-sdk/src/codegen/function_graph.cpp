@@ -36,10 +36,6 @@ using rex::memory::load_and_swap;
 
 namespace rex::codegen {
 
- 
-
-
-
 const char* AuthorityName(FunctionAuthority auth) {
   switch (auth) {
     case FunctionAuthority::GAP_FILL:
@@ -61,31 +57,19 @@ const char* AuthorityName(FunctionAuthority auth) {
   }
 }
 
- 
-
-
-
 FunctionNode::FunctionNode(uint32_t base, uint32_t size, FunctionAuthority authority)
     : base_(base), size_(size), authority_(authority), state_(FunctionState::kRegistered) {
-   
   char buf[32];
   snprintf(buf, sizeof(buf), "sub_%08X", base);
   name_ = buf;
 
-   
-
 }
-
- 
-
-
 
 void FunctionNode::discover(std::vector<Block> blocks,
                             std::vector<rex::codegen::ppc::Instruction*> instructions,
                             std::set<uint32_t> labels) {
   assert(canDiscover() && "Invalid state transition: must be kRegistered");
 
-   
   if (!isImport()) {
     assert(!blocks.empty() && "Non-import function must have blocks");
   }
@@ -94,7 +78,6 @@ void FunctionNode::discover(std::vector<Block> blocks,
   instructions_ = std::move(instructions);
   labels_ = std::move(labels);
 
-   
   for (const auto& block : blocks_) {
     uint32_t blockEnd = block.base + block.size;
     if (blockEnd > base_ + size_) {
@@ -112,7 +95,6 @@ void FunctionNode::discoverAsImport() {
   assert(canDiscover() && "Invalid state transition: must be kRegistered");
   assert(isImport() && "Only imports can use discoverAsImport()");
 
-   
   state_ = FunctionState::kDiscovered;
   REXCODEGEN_DEBUG("FunctionNode 0x{:08X} ({}): DISCOVERED as import", base_, name_);
 }
@@ -121,11 +103,11 @@ bool FunctionNode::canSeal() const {
   if (state_ != FunctionState::kDiscovered)
     return false;
   if (isImport())
-    return true;   
+    return true;
   if (blocks_.empty())
-    return false;   
+    return false;
   if (!unresolvedJumps_.empty())
-    return false;   
+    return false;
   return true;
 }
 
@@ -138,7 +120,6 @@ const FunctionAnalysis& FunctionNode::analysis() const {
 void FunctionNode::addBlock(Block block) {
   blocks_.push_back(block);
 
-   
   uint32_t blockEnd = block.base + block.size;
   if (blockEnd > base_ + size_) {
     size_ = blockEnd - base_;
@@ -146,27 +127,22 @@ void FunctionNode::addBlock(Block block) {
 }
 
 bool FunctionNode::containsAddress(uint32_t addr) const {
-   
   if (addr < base_ || addr >= base_ + size_) {
     return false;
   }
 
-   
   if (blocks_.empty()) {
     return true;
   }
 
-   
   for (const auto& block : blocks_) {
     if (block.contains(addr)) {
       return true;
     }
   }
 
-   
-
   if (authority_ == FunctionAuthority::CONFIG || authority_ == FunctionAuthority::PDATA) {
-    return true;   
+    return true;
   }
 
   return false;
@@ -185,7 +161,6 @@ void FunctionNode::addTailCall(uint32_t site, CallTarget target) {
 }
 
 void FunctionNode::addJumpTable(JumpTable jt) {
-   
   for (uint32_t target : jt.targets) {
     labels_.insert(target);
   }
@@ -211,15 +186,12 @@ bool FunctionNode::tryResolveAgainst(FunctionNode* newFunction) {
 
   bool anyResolved = false;
 
-   
   for (auto it = unresolvedJumps_.begin(); it != unresolvedJumps_.end();) {
     if (it->target == newFunction->base()) {
-       
       REXCODEGEN_TRACE(
           "FunctionNode 0x{:08X}: resolved jump 0x{:08X} -> 0x{:08X} as external to {}", base_,
           it->site, it->target, newFunction->name());
 
-       
       addTailCall(it->site, CallTarget::function(newFunction));
 
       it = unresolvedJumps_.erase(it);
@@ -243,7 +215,6 @@ bool FunctionNode::tryResolveAgainstImport(uint32_t importAddr, const std::strin
       REXCODEGEN_TRACE("FunctionNode 0x{:08X}: resolved jump 0x{:08X} -> 0x{:08X} as import {}",
                        base_, it->site, it->target, importName);
 
-       
       addTailCall(it->site, CallTarget::import(importAddr, importName));
 
       it = unresolvedJumps_.erase(it);
@@ -257,12 +228,10 @@ bool FunctionNode::tryResolveAgainstImport(uint32_t importAddr, const std::strin
 }
 
 bool FunctionNode::tryResolveAsInternalLabel(uint32_t target) {
-   
   if (!containsAddress(target)) {
     return false;
   }
 
-   
   addLabel(target);
   return true;
 }
@@ -270,7 +239,6 @@ bool FunctionNode::tryResolveAsInternalLabel(uint32_t target) {
 void FunctionNode::absorbRegion(uint32_t regionBase, uint32_t regionSize) {
   assert(state_ != FunctionState::kSealed && "Cannot absorb into SEALED function");
 
-   
   addBlock({regionBase, regionSize});
 
   REXCODEGEN_DEBUG("FunctionNode 0x{:08X}: absorbed region 0x{:08X}-0x{:08X}, new size=0x{:X}",
@@ -280,11 +248,8 @@ void FunctionNode::absorbRegion(uint32_t regionBase, uint32_t regionSize) {
 void FunctionNode::seal() {
   assert(canSeal() && "Cannot seal: invariants not met");
 
-   
   std::sort(blocks_.begin(), blocks_.end(),
             [](const Block& a, const Block& b) { return a.base < b.base; });
-
-   
 
   if (blocks_.size() > 1) {
     std::vector<Block> merged;
@@ -295,9 +260,7 @@ void FunctionNode::seal() {
       Block& last = merged.back();
       const Block& curr = blocks_[i];
 
-       
       if (curr.base <= last.end()) {
-         
         uint32_t newEnd = std::max(last.end(), curr.end());
         last.size = newEnd - last.base;
         REXCODEGEN_TRACE(
@@ -316,7 +279,6 @@ void FunctionNode::seal() {
     }
   }
 
-   
   FunctionAnalysis analysis;
   analysis_ = std::move(analysis);
   state_ = FunctionState::kSealed;
@@ -326,13 +288,8 @@ void FunctionNode::seal() {
       base_, name_, blocks_.size(), labels_.size(), calls_.size(), tailCalls_.size());
 }
 
- 
-
-
-
 namespace {
 
- 
 template <class... Args>
 void emit_println(std::string& out, fmt::format_string<Args...> fmt, Args&&... args) {
   fmt::vformat_to(std::back_inserter(out), fmt.get(), fmt::make_format_args(args...));
@@ -344,7 +301,7 @@ void emit_print(std::string& out, fmt::format_string<Args...> fmt, Args&&... arg
   fmt::vformat_to(std::back_inserter(out), fmt.get(), fmt::make_format_args(args...));
 }
 
-}   
+}
 
 std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
   if (authority() == FunctionAuthority::IMPORT) {
@@ -353,7 +310,6 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
 
   std::string out;
 
-   
   if (blocks().empty()) {
     REXCODEGEN_WARN("Function 0x{:08X} has no blocks - generating stub", base());
 
@@ -373,7 +329,6 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
     return out;
   }
 
-   
   const SehExceptionInfo* sehInfo = nullptr;
   if (hasExceptionInfo()) {
     sehInfo = exceptionInfo()->asSeh();
@@ -382,7 +337,6 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
     }
   }
 
-   
   std::unordered_set<size_t> labels;
   labels.reserve(64);
 
@@ -402,14 +356,12 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
           labels.emplace(addr + PPC_BD(instruction));
       }
 
-       
       auto stIt = ctx.config.switchTables.find(static_cast<uint32_t>(addr));
       if (stIt != ctx.config.switchTables.end()) {
         for (auto label : stIt->second.targets)
           labels.emplace(label);
       }
 
-       
       auto hookIt = ctx.config.midAsmHooks.find(static_cast<uint32_t>(addr));
       if (hookIt != ctx.config.midAsmHooks.end()) {
         if (hookIt->second.returnOnFalse || hookIt->second.returnOnTrue ||
@@ -461,14 +413,12 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
     }
   }
 
-   
   for (const auto& jt : jumpTables()) {
     for (auto label : jt.targets) {
       labels.emplace(label);
     }
   }
 
-   
   std::string name;
   if (base() == ctx.entryPoint) {
     name = "xstart";
@@ -478,17 +428,14 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
     name = fmt::format("sub_{:08X}", base());
   }
 
-   
   emit_println(out, "DEFINE_REX_FUNC({}) {{", name);
   emit_println(out, "\tREX_FUNC_PROLOGUE();");
 
-   
   const JumpTable* activeJt = nullptr;
   bool allRecompiled = true;
   CSRState csrState = CSRState::Unknown;
   RecompilerLocalVariables localVariables;
 
-   
   std::unordered_map<uint32_t, JumpTable> lateJumpTables;
 
   std::string body;
@@ -508,13 +455,11 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
     }
 
     while (blockBase < blockEnd) {
-       
       if (labels.find(blockBase) != labels.end() && emittedLabels.insert(blockBase).second) {
         emit_println(body, "loc_{:X}:", blockBase);
         csrState = CSRState::Unknown;
       }
 
-       
       activeJt = nullptr;
       auto stIt = ctx.config.switchTables.find(blockBase);
       if (stIt != ctx.config.switchTables.end()) {
@@ -533,7 +478,6 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
         if (*data != 0)
           REXCODEGEN_WARN("Unable to decode instruction {:X} at {:X}", *data, blockBase);
       } else {
-         
         if (insn.opcode->id == PPC_INST_BCTR && !activeJt) {
           bool is_switch_pattern = false;
           constexpr uint32_t MTCTR_MASK = 0xFC1FFFFF;
@@ -570,15 +514,12 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
           }
         }
 
-         
         emit_println(body, "\t// {} {}", insn.opcode->name, insn.op_str);
 
-         
         auto hookIt = ctx.config.midAsmHooks.find(blockBase);
         bool hasHookBefore =
             (hookIt != ctx.config.midAsmHooks.end() && !hookIt->second.afterInstruction);
 
-         
         int id = insn.opcode->id;
         BuilderContext builderCtx{body,           ctx,      *this,   insn, blockBase, data,
                                   localVariables, csrState, activeJt};
@@ -592,7 +533,6 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
           allRecompiled = false;
         }
 
-         
         if (hookIt != ctx.config.midAsmHooks.end() && hookIt->second.afterInstruction) {
           builderCtx.emit_mid_asm_hook();
         }
@@ -603,7 +543,6 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
     }
   }
 
-   
   bool generateSeh = sehInfo && !sehInfo->scopes.empty() && ctx.config.generateExceptionHandlers;
   if (generateSeh) {
     emit_println(body, "\t\t}} SEH_CATCH_ALL {{");
@@ -637,7 +576,6 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
     emit_println(body, "}}\n");
   }
 
-   
   if (localVariables.ctr)
     emit_println(out, "\tPPCRegister ctr{{}};");
   if (localVariables.xer)
@@ -674,7 +612,6 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
   if (localVariables.ea)
     emit_println(out, "\tuint32_t ea{{}};");
 
-   
   if (generateSeh) {
     emit_println(out, "\tSEH_TRY {{");
     std::string indentedBody;
@@ -696,51 +633,25 @@ std::string FunctionNode::emitCpp(const EmitContext& ctx) const {
 void FunctionGraph::addCodeBuffer(uint32_t baseAddress, const uint8_t* data, size_t size) {
   assert_always("FunctionGraph::addCodeBuffer not implemented. Use Recompiler with builders");
   return;
-   
-
-
-
-
 
 }
 
 const uint8_t* FunctionGraph::translateCode(uint32_t addr) const {
   assert_always("FunctionGraph::translateCode not implemented. Use Recompiler with builders");
   return nullptr;
-   
-
-
-
-
 
 }
 
 void FunctionGraph::updateFunctionCodePointers() {
-   
-
-
-
-
-
-
-
-
-
 
 }
 
- 
-
-
-
 FunctionNode* FunctionGraph::addFunction(uint32_t base, uint32_t size, FunctionAuthority authority,
                                          bool hasXrefs) {
-   
   auto it = functions_.find(base);
   if (it != functions_.end()) {
     FunctionNode* existing = it->second.get();
 
-     
     if (existing->authority() >= authority) {
       REXCODEGEN_TRACE(
           "FunctionGraph: ignoring add of 0x{:08X} ({}) - existing has higher authority ({})", base,
@@ -748,21 +659,17 @@ FunctionNode* FunctionGraph::addFunction(uint32_t base, uint32_t size, FunctionA
       return existing;
     }
 
-     
     REXCODEGEN_DEBUG("FunctionGraph: replacing 0x{:08X} ({}) with ({})", base,
                      AuthorityName(existing->authority()), AuthorityName(authority));
   }
 
-   
   auto node = std::make_unique<FunctionNode>(base, size, authority);
   FunctionNode* nodePtr = node.get();
   functions_[base] = std::move(node);
   functionsByBase_[base] = nodePtr;
 
-   
   functionHasXrefs_[base] = hasXrefs;
 
-   
   notifyFunctionAdded(nodePtr);
 
   return nodePtr;
@@ -778,7 +685,6 @@ FunctionNode* FunctionGraph::addFunction(uint32_t base, uint32_t size, FunctionA
 }
 
 FunctionNode* FunctionGraph::addImportFunction(uint32_t address, std::string_view resolvedName) {
-   
   auto* node = addFunction(address, 4, FunctionAuthority::IMPORT, resolvedName, true);
   REXCODEGEN_TRACE("FunctionGraph: added import function 0x{:08X} -> {}", address, resolvedName);
   return node;
@@ -802,12 +708,11 @@ bool FunctionGraph::removeFunction(uint32_t entryPoint) {
   REXCODEGEN_TRACE("FunctionGraph: removing absorbed function 0x{:08X}", entryPoint);
   functionsByBase_.erase(entryPoint);
   functions_.erase(it);
-  functionHasXrefs_.erase(entryPoint);   
+  functionHasXrefs_.erase(entryPoint);
   return true;
 }
 
 FunctionNode* FunctionGraph::getFunctionContaining(uint32_t addr) {
-   
   auto it = functionsByBase_.upper_bound(addr);
   if (it != functionsByBase_.begin()) {
     --it;
@@ -876,10 +781,6 @@ size_t FunctionGraph::sealedCount() const {
   return count;
 }
 
- 
-
-
-
 void FunctionGraph::setFunctionName(uint32_t entry, std::string name) {
   if (auto* node = getFunction(entry)) {
     node->setName(std::move(name));
@@ -934,9 +835,7 @@ void FunctionGraph::addUnresolvedJumpToFunction(uint32_t entry, uint32_t site, u
   if (!node)
     return;
 
-   
   if (auto* targetFn = getFunction(target)) {
-     
     if (isCall) {
       node->addCall(site, CallTarget::function(targetFn));
     } else {
@@ -948,7 +847,6 @@ void FunctionGraph::addUnresolvedJumpToFunction(uint32_t entry, uint32_t site, u
   }
 
   if (isImport(target)) {
-     
     auto* importNode = getFunction(target);
     const std::string& importName = importNode->name();
     if (isCall) {
@@ -961,15 +859,10 @@ void FunctionGraph::addUnresolvedJumpToFunction(uint32_t entry, uint32_t site, u
     return;
   }
 
-   
   node->addUnresolvedJump(site, target, isCall, conditional);
   REXCODEGEN_TRACE("FunctionGraph: added unresolved {} 0x{:08X}->0x{:08X} to function 0x{:08X}",
                    isCall ? "call" : "jump", site, target, entry);
 }
-
- 
-
-
 
 size_t FunctionGraph::tryResolveFunction(uint32_t entry) {
   auto* node = getFunction(entry);
@@ -978,14 +871,12 @@ size_t FunctionGraph::tryResolveFunction(uint32_t entry) {
 
   size_t resolved = 0;
 
-   
   auto jumps = node->unresolvedJumps();
 
   REXCODEGEN_TRACE("FunctionGraph::tryResolveFunction 0x{:08X}: {} unresolved jumps", entry,
                    jumps.size());
 
   for (const auto& jump : jumps) {
-     
     if (node->tryResolveAsInternalLabel(jump.target)) {
       REXCODEGEN_TRACE("  0x{:08X}->0x{:08X}: resolved as internal label", jump.site, jump.target);
       node->removeUnresolvedJump(jump.site);
@@ -993,7 +884,6 @@ size_t FunctionGraph::tryResolveFunction(uint32_t entry) {
       continue;
     }
 
-     
     if (auto* targetFn = getFunction(jump.target)) {
       REXCODEGEN_TRACE("  0x{:08X}->0x{:08X}: resolved as {} to function {}", jump.site,
                        jump.target, jump.isCall ? "call" : "tail call", targetFn->name());
@@ -1007,7 +897,6 @@ size_t FunctionGraph::tryResolveFunction(uint32_t entry) {
       continue;
     }
 
-     
     if (isImport(jump.target)) {
       auto* importNode = getFunction(jump.target);
       const std::string& importName = importNode->name();
@@ -1107,20 +996,14 @@ void FunctionGraph::sealAll() {
   REXCODEGEN_TRACE("FunctionGraph::sealAll: all {} functions sealed", functions_.size());
 }
 
- 
-
-
-
 void FunctionGraph::registerChunk(uint32_t base, uint32_t size) {
   chunks_.emplace_back(base, size);
   REXCODEGEN_TRACE("FunctionGraph: registered chunk 0x{:08X}-0x{:08X}", base, base + size);
 }
 
 bool FunctionGraph::isVacant(uint32_t fromAddr, uint32_t targetAddr) const {
-   
   if (memoryReader_) {
     if (targetAddr > fromAddr) {
-       
       auto val = memoryReader_(targetAddr);
       if (val && *val == 0x00000000) {
         REXCODEGEN_TRACE("FunctionGraph::isVacant: null dword at 0x{:08X} blocks vacancy",
@@ -1130,7 +1013,6 @@ bool FunctionGraph::isVacant(uint32_t fromAddr, uint32_t targetAddr) const {
     }
   }
 
-   
   for (const auto& [chunkBase, chunkSize] : chunks_) {
     if (targetAddr >= chunkBase && targetAddr < chunkBase + chunkSize) {
       REXCODEGEN_TRACE("FunctionGraph::isVacant: chunk 0x{:08X}-0x{:08X} claims 0x{:08X}",
@@ -1139,37 +1021,24 @@ bool FunctionGraph::isVacant(uint32_t fromAddr, uint32_t targetAddr) const {
     }
   }
 
-   
   for (const auto& [base, node] : functions_) {
     if (node->containsAddress(targetAddr)) {
-       
       if (isMergeableEntryPoint(targetAddr)) {
-         
         REXCODEGEN_TRACE("FunctionGraph::isVacant: 0x{:08X} is mergeable (GAP_FILL)", targetAddr);
-        continue;   
+        continue;
       }
-       
       REXCODEGEN_TRACE("FunctionGraph::isVacant: 0x{:08X} is within protected function 0x{:08X}",
                        targetAddr, base);
       return false;
     }
   }
 
-   
   return true;
 }
 
 size_t FunctionGraph::markFuncletRegisterSharing() {
-   
 
-
-
-
-
-
-
-
-  std::vector<std::pair<uint32_t, uint32_t>> ranges;   
+  std::vector<std::pair<uint32_t, uint32_t>> ranges;
 
   for (auto& entry : functions_) {
     auto& node = entry.second;
@@ -1221,9 +1090,6 @@ size_t FunctionGraph::markFuncletRegisterSharing() {
     return it != ranges.begin() && addr < (--it)->second;
   };
 
-   
-
-
   size_t marked = 0;
   for (const auto& [base, node] : functions_) {
     if (insideFunclet(base) && !node->sharesRegisters()) {
@@ -1236,50 +1102,37 @@ size_t FunctionGraph::markFuncletRegisterSharing() {
 }
 
 bool FunctionGraph::isMergeableEntryPoint(uint32_t addr) const {
-   
   auto it = functions_.find(addr);
   if (it == functions_.end()) {
-    return false;   
+    return false;
   }
 
   const FunctionNode* node = it->second.get();
-
-   
 
   return node->authority() == FunctionAuthority::GAP_FILL;
 }
 
 TargetKind FunctionGraph::classifyTarget(uint32_t target, uint32_t callerAddr,
                                          bool isCallInstruction) const {
-   
   const FunctionNode* callerFn = getFunctionContaining(callerAddr);
 
-   
   if (isImport(target)) {
     return TargetKind::Import;
   }
 
-   
   if (callerFn && target == callerFn->base()) {
-     
 
     return isCallInstruction ? TargetKind::Function : TargetKind::InternalLabel;
   }
-
-   
-
 
   if (isEntryPoint(target)) {
     return TargetKind::Function;
   }
 
-   
-
   if (callerFn && callerFn->containsAddress(target)) {
     return TargetKind::InternalLabel;
   }
 
-   
   return TargetKind::Unknown;
 }
 
@@ -1291,4 +1144,4 @@ void FunctionGraph::notifyFunctionAdded(FunctionNode* newFunction) {
   }
 }
 
-}   
+}

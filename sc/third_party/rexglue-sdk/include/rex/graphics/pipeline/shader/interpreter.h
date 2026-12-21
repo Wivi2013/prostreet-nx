@@ -45,8 +45,6 @@ class ShaderInterpreter {
 
   static bool CanInterpretShader(const Shader& shader) {
     assert_true(shader.is_ucode_analyzed());
-     
-
 
     if (shader.uses_texture_fetch_instruction_results()) {
       return false;
@@ -85,8 +83,6 @@ class ShaderInterpreter {
         return 0;
       }
       xenos::LoopConstant loop_constant = loop_constants[loop_stack_depth];
-       
-
 
       return std::min(INT32_C(256),
                       std::max(INT32_C(-256), int32_t(int32_t(loop_iterators[loop_stack_depth]) *
@@ -126,10 +122,9 @@ class ShaderInterpreter {
   xenos::ShaderType shader_type_ = xenos::ShaderType::kVertex;
   const uint32_t* ucode_ = nullptr;
 
-   
   float temp_registers_[xenos::kMaxShaderTempRegisters][4];
 
   State state_;
 };
 
-}   
+}

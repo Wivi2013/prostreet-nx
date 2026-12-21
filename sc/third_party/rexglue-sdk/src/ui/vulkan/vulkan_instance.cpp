@@ -28,15 +28,13 @@
 REXCVAR_DEFINE_BOOL(vulkan_log_debug_messages, true, "UI/Vulkan", "Log Vulkan debug messages");
 
 #if REX_PLATFORM_SWITCH
- 
-
 
 extern "C" {
 VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance instance, const char* pName);
 VKAPI_ATTR void VKAPI_CALL vkDestroyInstance(VkInstance instance,
                                              const VkAllocationCallbacks* pAllocator);
 }
-#endif   
+#endif
 
 namespace rex {
 namespace ui {
@@ -46,11 +44,7 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
                                                        const bool try_enable_validation) {
   std::unique_ptr<VulkanInstance> vulkan_instance(new VulkanInstance());
 
-   
-
   vulkan_instance->renderdoc_api_ = RenderDocAPI::CreateIfConnected();
-
-   
 
   Functions& ifn = vulkan_instance->functions_;
 
@@ -86,8 +80,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
     return nullptr;
   }
 #elif REX_PLATFORM_SWITCH
-   
-
 
   ifn.vkGetInstanceProcAddr = &::vkGetInstanceProcAddr;
   ifn.vkDestroyInstance = &::vkDestroyInstance;
@@ -106,13 +98,11 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
   XE_VULKAN_LOAD_LOADER_FUNCTION(vkGetInstanceProcAddr);
   XE_VULKAN_LOAD_LOADER_FUNCTION(vkDestroyInstance);
 #undef XE_VULKAN_LOAD_LOADER_FUNCTION
-#endif   
+#endif
   if (!functions_loaded) {
     REXLOG_ERROR("Failed to get Vulkan loader function pointers");
     return nullptr;
   }
-
-   
 
   functions_loaded &= (ifn.vkCreateInstance = PFN_vkCreateInstance(
                            ifn.vkGetInstanceProcAddr(nullptr, "vkCreateInstance"))) != nullptr;
@@ -128,65 +118,48 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
         "vkGetInstanceProcAddr");
     return nullptr;
   }
-   
   ifn.vkEnumerateInstanceVersion = PFN_vkEnumerateInstanceVersion(
       ifn.vkGetInstanceProcAddr(nullptr, "vkEnumerateInstanceVersion"));
-
-   
 
   if (ifn.vkEnumerateInstanceVersion) {
     ifn.vkEnumerateInstanceVersion(&vulkan_instance->api_version_);
   }
 
-   
-
-   
-
   std::unordered_map<std::string, bool*> requested_extensions;
   if (vulkan_instance->api_version_ >= VK_MAKE_API_VERSION(0, 1, 1, 0)) {
     vulkan_instance->extensions_.ext_1_1_KHR_get_physical_device_properties2 = true;
   } else {
-     
     requested_extensions.emplace(
         "VK_KHR_get_physical_device_properties2",
         &vulkan_instance->extensions_.ext_1_1_KHR_get_physical_device_properties2);
   }
-   
   requested_extensions.emplace("VK_EXT_debug_utils",
                                &vulkan_instance->extensions_.ext_EXT_debug_utils);
-   
   requested_extensions.emplace("VK_KHR_portability_enumeration",
                                &vulkan_instance->extensions_.ext_KHR_portability_enumeration);
   if (with_surface) {
-     
     requested_extensions.emplace("VK_KHR_surface", &vulkan_instance->extensions_.ext_KHR_surface);
 #ifdef VK_USE_PLATFORM_XCB_KHR
-     
     requested_extensions.emplace("VK_KHR_xcb_surface",
                                  &vulkan_instance->extensions_.ext_KHR_xcb_surface);
 #endif
 #ifdef VK_USE_PLATFORM_WAYLAND_KHR
-     
     requested_extensions.emplace("VK_KHR_wayland_surface",
                                  &vulkan_instance->extensions_.ext_KHR_wayland_surface);
 #endif
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
-     
     requested_extensions.emplace("VK_KHR_android_surface",
                                  &vulkan_instance->extensions_.ext_KHR_android_surface);
 #endif
 #ifdef VK_USE_PLATFORM_WIN32_KHR
-     
     requested_extensions.emplace("VK_KHR_win32_surface",
                                  &vulkan_instance->extensions_.ext_KHR_win32_surface);
 #endif
 #ifdef VK_USE_PLATFORM_METAL_EXT
-     
     requested_extensions.emplace("VK_EXT_metal_surface",
                                  &vulkan_instance->extensions_.ext_EXT_metal_surface);
 #endif
 #ifdef VK_USE_PLATFORM_VI_NN
-     
     requested_extensions.emplace("VK_NN_vi_surface",
                                  &vulkan_instance->extensions_.ext_NN_vi_surface);
 #endif
@@ -236,12 +209,8 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
     }
   }
 
-   
-
   const size_t enabled_implementation_extension_count = enabled_extensions.size();
   std::vector<bool*> enabled_layer_extension_enablement_bools;
-
-   
 
   std::unordered_map<std::string, bool*> requested_layers;
   bool layer_khronos_validation = false;
@@ -253,7 +222,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
 
   if (!requested_layers.empty()) {
     std::vector<VkLayerProperties> available_layers;
-     
 
     while (true) {
       available_layers.clear();
@@ -269,14 +237,12 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
         const VkResult get_available_layers_result =
             ifn.vkEnumerateInstanceLayerProperties(&available_layer_count, available_layers.data());
         if (get_available_layers_result == VK_INCOMPLETE) {
-           
           continue;
         }
         if (get_available_layers_result != VK_SUCCESS) {
           available_layers.clear();
           break;
         }
-         
         available_layers.resize(available_layer_count);
       }
       break;
@@ -292,9 +258,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
         }
 
         bool got_layer_extensions = true;
-         
-
-
 
         while (true) {
           uint32_t supported_layer_extension_count = 0;
@@ -324,7 +287,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
           break;
         }
         if (!got_layer_extensions) {
-           
           continue;
         }
 
@@ -335,7 +297,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
             continue;
           }
           assert_not_null(requested_extension_it->second);
-           
 
           if (!*requested_extension_it->second) {
             enabled_extensions.emplace_back(requested_extension_it->first.c_str());
@@ -353,8 +314,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
     }
   }
 
-   
-
   VkApplicationInfo application_info;
   application_info.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
   application_info.pNext = nullptr;
@@ -362,9 +321,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
   application_info.applicationVersion = 1;
   application_info.pEngineName = nullptr;
   application_info.engineVersion = 0;
-   
-
-
 
   application_info.apiVersion = vulkan_instance->api_version_ >= VK_MAKE_API_VERSION(0, 1, 1, 0)
                                     ? VulkanDevice::kHighestUsedApiMinorVersion
@@ -374,7 +330,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
   instance_create_info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
   instance_create_info.pNext = nullptr;
   instance_create_info.flags = 0;
-   
 
   if (vulkan_instance->extensions_.ext_KHR_portability_enumeration &&
       vulkan_instance->extensions_.ext_1_1_KHR_get_physical_device_properties2) {
@@ -390,7 +345,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
 
   if (instance_create_result == VK_ERROR_LAYER_NOT_PRESENT ||
       instance_create_result == VK_ERROR_EXTENSION_NOT_PRESENT) {
-     
     for (bool* const extension_enablement : enabled_layer_extension_enablement_bools) {
       *extension_enablement = false;
     }
@@ -409,17 +363,13 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
     return nullptr;
   }
 
-   
-
 #define XE_UI_VULKAN_FUNCTION(name)                                                            \
   functions_loaded &=                                                                          \
       (ifn.name = PFN_##name(ifn.vkGetInstanceProcAddr(vulkan_instance->instance_, #name))) != \
       nullptr;
 
-   
 #include <rex/ui/vulkan/functions/instance_1_0.inc>
 
-   
 #define XE_UI_VULKAN_FUNCTION_PROMOTED(extension_name, core_name)                 \
   functions_loaded &= (ifn.core_name = PFN_##core_name(ifn.vkGetInstanceProcAddr( \
                            vulkan_instance->instance_, #core_name))) != nullptr;
@@ -427,8 +377,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
 #include <rex/ui/vulkan/functions/instance_1_1_khr_get_physical_device_properties2.inc>
   }
 #undef XE_UI_VULKAN_FUNCTION_PROMOTED
-
-   
 
 #define XE_UI_VULKAN_FUNCTION_PROMOTED(extension_name, core_name)                 \
   functions_loaded &= (ifn.core_name = PFN_##core_name(ifn.vkGetInstanceProcAddr( \
@@ -483,15 +431,11 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
     return nullptr;
   }
 
-   
-
   if (with_surface &&
       !VulkanPresenter::GetSurfaceTypesSupportedByInstance(vulkan_instance->extensions_)) {
     REXLOG_ERROR("The Vulkan instance doesn't support surface types used by Xenia");
     return nullptr;
   }
-
-   
 
   REXLOG_INFO("Vulkan instance API version {}.{}.{}. Enabled layers and extensions:",
               VK_VERSION_MAJOR(vulkan_instance->api_version_),
@@ -506,8 +450,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
        ++enabled_extension_index) {
     REXLOG_INFO("* {}", instance_create_info.ppEnabledExtensionNames[enabled_extension_index]);
   }
-
-   
 
   if (vulkan_instance->extensions_.ext_EXT_debug_utils && REXCVAR_GET(vulkan_log_debug_messages)) {
     VkDebugUtilsMessengerCreateInfoEXT debug_utils_messenger_create_info = {
@@ -531,7 +473,6 @@ std::unique_ptr<VulkanInstance> VulkanInstance::Create(const bool with_surface,
             VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
       }
     }
-     
 
     if (debug_utils_messenger_create_info.messageSeverity) {
       debug_utils_messenger_create_info.messageType =
@@ -630,7 +571,6 @@ VkBool32 VulkanInstance::DebugUtilsMessengerCallback(
   for (uint32_t object_index = 0; object_index < callback_data->objectCount; ++object_index) {
     begin_annotation();
     const VkDebugUtilsObjectNameInfoEXT& object_info = callback_data->pObjects[object_index];
-     
 
     log_str << "object " << object_index << ": "
             << vk::to_string(vk::ObjectType(object_info.objectType)) << " 0x" << std::hex
@@ -658,6 +598,6 @@ VkBool32 VulkanInstance::DebugUtilsMessengerCallback(
   return VK_FALSE;
 }
 
-}   
-}   
-}   
+}
+}
+}

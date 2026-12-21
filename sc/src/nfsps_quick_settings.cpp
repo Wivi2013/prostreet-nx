@@ -194,8 +194,6 @@ bool CycleValue(const Setting& setting, int direction) {
   return rex::cvar::SetFlagByName(setting.key, next);
 }
 
- 
-
 constexpr ImVec4 kAccent{184.0f / 255.0f, 210.0f / 255.0f, 52.0f / 255.0f, 1.0f};
 constexpr ImVec4 kPanel{0.035f, 0.04f, 0.05f, 0.95f};
 constexpr ImU32 kAccentU32 = IM_COL32(184, 210, 52, 255);
@@ -208,15 +206,14 @@ constexpr ImU32 kLine = IM_COL32(255, 255, 255, 18);
 constexpr ImU32 kDivider = IM_COL32(184, 210, 52, 110);
 constexpr ImU32 kBackdrop = IM_COL32(0, 0, 0, 120);
 
- 
 constexpr float kRowFont = 20.0f;
 constexpr float kHelpFont = 16.0f;
 constexpr float kHintFont = 15.0f;
 constexpr float kRowHeight = 38.0f;
 constexpr float kTabHeight = 34.0f;
 
-ImFont* g_font_handheld = nullptr;   
-ImFont* g_font_docked = nullptr;     
+ImFont* g_font_handheld = nullptr;
+ImFont* g_font_docked = nullptr;
 
 ImVec2 TextSize(float size, const char* text) {
   return ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, 0.0f, text);
@@ -226,7 +223,6 @@ void DrawText(ImDrawList* draw, float size, ImVec2 pos, ImU32 color, const char*
   draw->AddText(ImGui::GetFont(), size, pos, color, text);
 }
 
- 
 void DrawButtonChip(ImDrawList* draw, ImVec2 min, float height, const char* letter, ImU32 color) {
   const ImVec2 text = TextSize(kRowFont, letter);
   const float width = std::max(height, text.x + 14.0f);
@@ -239,7 +235,7 @@ float ChipWidth(float height, const char* letter) {
   return std::max(height, TextSize(kRowFont, letter).x + 14.0f);
 }
 
-}   
+}
 
 void AddQuickSettingsFonts(ImFontAtlas* atlas) {
   static const bool pl_ready = R_SUCCEEDED(plInitialize(PlServiceType_User));
@@ -249,17 +245,15 @@ void AddQuickSettingsFonts(ImFontAtlas* atlas) {
     REXLOG_WARN("Quick settings: system font unavailable, using the default font");
     return;
   }
-   
   static const ImWchar kRanges[] = {0x0020, 0x00FF, 0x2013, 0x2014, 0x2022, 0x2022, 0x2026, 0x2026, 0};
   const auto add = [&](float size, const char* name) {
     ImFontConfig config;
-    config.FontDataOwnedByAtlas = false;   
+    config.FontDataOwnedByAtlas = false;
     config.OversampleH = config.OversampleV = 1;
     config.PixelSnapH = true;
     std::snprintf(config.Name, sizeof(config.Name), "%s", name);
     return atlas->AddFontFromMemoryTTF(font.address, int(font.size), size, &config, kRanges);
   };
-   
   g_font_handheld = add(kRowFont, "Switch system font 20");
   g_font_docked = add(kRowFont * 1.5f, "Switch system font 30");
   REXLOG_INFO("Quick settings: system font loaded ({} bytes)", font.size);
@@ -298,7 +292,6 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
   const char* save_label = by_letter ? "A" : "B";
   const char* back_label = by_letter ? "B" : "A";
 
-   
   const bool plus_down = ImGui::IsKeyDown(ImGuiKey_GamepadStart);
   const bool l_down = ImGui::IsKeyDown(ImGuiKey_GamepadL1);
   const bool r_down = ImGui::IsKeyDown(ImGuiKey_GamepadR1);
@@ -315,7 +308,6 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
   const std::size_t tab_count = BuildTabs(native_graphics_, tab_storage);
   tab_ = std::min(tab_, tab_count - 1);
 
-   
   int tab_step = 0;
   if (ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false)) l_armed_ = true;
   if (ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false)) r_armed_ = true;
@@ -364,7 +356,6 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
     ImDrawList* draw = ImGui::GetWindowDrawList();
     const float content_width = ImGui::GetContentRegionAvail().x;
 
-     
     {
       const ImVec2 origin = ImGui::GetCursorScreenPos();
       const float chip_l = ChipWidth(kTabHeight - 4.0f, "L");
@@ -435,12 +426,9 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
       status_ = adjust(settings[selected_], direction, direction);
     }
 
-     
-
     const float chrome_below = 14.0f + 2.0f * TextSize(kHelpFont, "Ag").y + 20.0f + 44.0f;
     const float list_top_screen = ImGui::GetCursorScreenPos().y;
     const float max_list = std::max(kRowHeight, io.DisplaySize.y - 40.0f - list_top_screen - chrome_below);
-     
     std::size_t tallest = 0;
     for (std::size_t t = 0; t < tab_count; ++t) {
       tallest = std::max(tallest, tab_storage[t].rows.size());
@@ -464,7 +452,6 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
         ImGui::PushID(int(i));
         if (ImGui::InvisibleButton("##row", ImVec2(row_width, kRowHeight))) {
           if (selected) {
-             
             status_ = adjust(setting, io.MousePos.x < min.x + value_center ? -1 : 1, 0);
           } else {
             selected_ = i;
@@ -503,7 +490,6 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
     }
     ImGui::EndChild();
 
-     
     {
       const ImVec2 origin = ImGui::GetCursorScreenPos();
       draw->AddLine(ImVec2(origin.x - 4.0f, origin.y + 6.0f), ImVec2(origin.x + content_width + 4.0f, origin.y + 6.0f),
@@ -514,7 +500,6 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
       ImGui::Dummy(ImVec2(content_width, 14.0f + 2.0f * line + 20.0f));
     }
 
-     
     {
       ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(kAccent.x, kAccent.y, kAccent.z, 0.14f));
       ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(kAccent.x, kAccent.y, kAccent.z, 0.30f));
@@ -553,4 +538,4 @@ void QuickSettingsDialog::OnDraw(ImGuiIO& io) {
   ImGui::PopStyleVar(6);
 }
 
-}   
+}

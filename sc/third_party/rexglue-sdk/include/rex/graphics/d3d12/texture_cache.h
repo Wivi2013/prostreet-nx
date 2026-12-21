@@ -34,7 +34,6 @@ class D3D12CommandProcessor;
 
 class D3D12TextureCache final : public TextureCache {
  public:
-   
 
   struct TextureSRVKey {
     TextureKey key;
@@ -42,23 +41,20 @@ class D3D12TextureCache final : public TextureCache {
     uint8_t swizzled_signs;
   };
 
-   
-
   union SamplerParameters {
     uint32_t value;
     struct {
-      xenos::ClampMode clamp_x : 3;          
-      xenos::ClampMode clamp_y : 3;          
-      xenos::ClampMode clamp_z : 3;          
-      xenos::BorderColor border_color : 2;   
+      xenos::ClampMode clamp_x : 3;
+      xenos::ClampMode clamp_y : 3;
+      xenos::ClampMode clamp_z : 3;
+      xenos::BorderColor border_color : 2;
 
-      uint32_t mag_linear : 1;               
-      uint32_t min_linear : 1;               
-      uint32_t mip_linear : 1;               
-      xenos::AnisoFilter aniso_filter : 3;   
-      uint32_t mip_min_level : 4;            
-      uint32_t mip_base_map : 1;             
-
+      uint32_t mag_linear : 1;
+      uint32_t min_linear : 1;
+      uint32_t mip_linear : 1;
+      xenos::AnisoFilter aniso_filter : 3;
+      uint32_t mip_min_level : 4;
+      uint32_t mip_base_map : 1;
 
     };
 
@@ -90,21 +86,11 @@ class D3D12TextureCache final : public TextureCache {
   void BeginFrame() override;
   void EndFrame();
 
-   
-
-
-
   void RequestTextures(uint32_t used_texture_mask) override;
-
-   
-
-
 
   bool AreActiveTextureSRVKeysUpToDate(const TextureSRVKey* keys,
                                        const D3D12Shader::TextureBinding* host_shader_bindings,
                                        size_t host_shader_binding_count) const;
-   
-
 
   void WriteActiveTextureSRVKeys(TextureSRVKey* keys,
                                  const D3D12Shader::TextureBinding* host_shader_bindings,
@@ -116,20 +102,13 @@ class D3D12TextureCache final : public TextureCache {
   SamplerParameters GetSamplerParameters(const D3D12Shader::SamplerBinding& binding) const;
   void WriteSampler(SamplerParameters parameters, D3D12_CPU_DESCRIPTOR_HANDLE handle) const;
 
-   
   static bool ClampDrawResolutionScaleToMaxSupported(uint32_t& scale_x, uint32_t& scale_y,
                                                      const ui::d3d12::D3D12Provider& provider);
-   
   bool EnsureScaledResolveMemoryCommitted(uint32_t start_unscaled, uint32_t length_unscaled,
                                           uint32_t length_scaled_alignment_log2 = 0) override;
-   
-
-
 
   bool MakeScaledResolveRangeCurrent(uint32_t start_unscaled, uint32_t length_unscaled,
                                      uint32_t length_scaled_alignment_log2 = 0);
-   
-
 
   void CreateCurrentScaledResolveRangeUintPow2SRV(D3D12_CPU_DESCRIPTOR_HANDLE handle,
                                                   uint32_t element_size_bytes_pow2);
@@ -153,10 +132,6 @@ class D3D12TextureCache final : public TextureCache {
     GetCurrentScaledResolveBuffer().SetUAVBarrierPending();
   }
 
-   
-
-
-
   ID3D12Resource* RequestSwapTexture(D3D12_SHADER_RESOURCE_VIEW_DESC& srv_desc_out,
                                      xenos::TextureFormat& format_out,
                                      uint32_t* width_unscaled_out = nullptr,
@@ -172,7 +147,6 @@ class D3D12TextureCache final : public TextureCache {
 
   std::unique_ptr<Texture> CreateTexture(TextureKey key) override;
 
-   
   bool LoadTextureDataFromResidentMemoryImpl(Texture& texture, bool load_base,
                                              bool load_mips) override;
 
@@ -183,43 +157,20 @@ class D3D12TextureCache final : public TextureCache {
   static constexpr uint32_t kLoadGuestYBlocksPerGroupLog2 = 5;
 
   struct HostFormat {
-     
-
 
     DXGI_FORMAT dxgi_format_resource;
-     
     DXGI_FORMAT dxgi_format_unsigned;
-     
 
     LoadShaderIndex load_shader;
-     
     DXGI_FORMAT dxgi_format_signed;
-     
-
-
 
     LoadShaderIndex load_shader_signed;
 
-     
-
-
-
-
-
-     
-
-
     bool is_block_compressed;
-     
-
-
-
-
 
     DXGI_FORMAT dxgi_format_uncompressed;
     LoadShaderIndex load_shader_decompress;
 
-     
     uint32_t swizzle;
   };
 
@@ -273,10 +224,6 @@ class D3D12TextureCache final : public TextureCache {
     D3D12_RESOURCE_STATES resource_state_;
     std::unique_ptr<D3D12Texture> texture_3d_as_2d_;
 
-     
-
-
-
     std::unordered_map<SRVDescriptorKey, uint32_t, SRVDescriptorKey::Hasher> srv_descriptors_;
   };
 
@@ -307,7 +254,6 @@ class D3D12TextureCache final : public TextureCache {
   };
 
   struct D3D12TextureBinding {
-     
 
     uint32_t descriptor_index;
     uint32_t descriptor_index_signed;
@@ -334,13 +280,11 @@ class D3D12TextureCache final : public TextureCache {
       resource_state_ = new_state;
       return old_state;
     }
-     
     void SetUAVBarrierPending() {
       if (resource_state_ == D3D12_RESOURCE_STATE_UNORDERED_ACCESS) {
         uav_barrier_pending_ = true;
       }
     }
-     
     void ClearUAVBarrierPending() { uav_barrier_pending_ = false; }
 
    private:
@@ -355,8 +299,6 @@ class D3D12TextureCache final : public TextureCache {
                              bool bindless_resources_used);
 
   bool Initialize();
-
-   
 
   bool IsDecompressionNeeded(xenos::TextureFormat format, uint32_t width, uint32_t height) const;
   DXGI_FORMAT GetDXGIResourceFormat(xenos::TextureFormat format, uint32_t width,
@@ -397,9 +339,6 @@ class D3D12TextureCache final : public TextureCache {
     }
   }
 
-   
-
-
   uint32_t FindOrCreateTextureDescriptor(D3D12Texture& texture, xenos::DataDimension dimension,
                                          bool is_signed, uint32_t host_swizzle);
   void ReleaseTextureDescriptor(uint32_t descriptor_index);
@@ -407,38 +346,20 @@ class D3D12TextureCache final : public TextureCache {
 
   size_t GetScaledResolveBufferCount() const {
     assert_true(IsDrawResolutionScaled());
-     
-
-
-
-
-
-
-
-
-
-
-
 
     uint64_t address_space_size = uint64_t(SharedMemory::kBufferSize) *
                                   (draw_resolution_scale_x() * draw_resolution_scale_y());
     return size_t((address_space_size - 1) >> 30);
   }
-   
-
 
   std::array<size_t, 2> GetPossibleScaledResolveBufferIndices(uint64_t address_scaled) const {
     assert_true(IsDrawResolutionScaled());
     size_t address_gb = size_t(address_scaled >> 30);
     size_t max_index = GetScaledResolveBufferCount() - 1;
-     
-
-
 
     return std::array<size_t, 2>{std::min(address_gb, max_index),
                                  std::min(std::max(address_gb, size_t(1)) - size_t(1), max_index)};
   }
-   
 
   size_t GetCurrentScaledResolveBufferIndex() const {
     return scaled_resolve_1gb_buffer_indices_[scaled_resolve_current_range_start_scaled_ >> 30];
@@ -459,12 +380,10 @@ class D3D12TextureCache final : public TextureCache {
 
   Microsoft::WRL::ComPtr<ID3D12RootSignature> load_root_signature_;
   std::array<Microsoft::WRL::ComPtr<ID3D12PipelineState>, kLoadShaderCount> load_pipelines_;
-   
   std::array<Microsoft::WRL::ComPtr<ID3D12PipelineState>, kLoadShaderCount> load_pipelines_scaled_;
 
   std::vector<SRVDescriptorCachePage> srv_descriptor_cache_;
   uint32_t srv_descriptor_cache_allocated_;
-   
   std::vector<uint32_t> srv_descriptor_cache_free_;
 
   enum class NullSRVDescriptorIndex {
@@ -474,14 +393,11 @@ class D3D12TextureCache final : public TextureCache {
 
     kCount,
   };
-   
 
   Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> null_srv_descriptor_heap_;
   D3D12_CPU_DESCRIPTOR_HANDLE null_srv_descriptor_heap_start_;
 
   std::array<D3D12TextureBinding, xenos::kTextureFetchConstantCount> d3d12_texture_bindings_;
-
-   
 
   enum : uint8_t {
     kUnsupportedResourceBit = 1,
@@ -490,29 +406,12 @@ class D3D12TextureCache final : public TextureCache {
   };
   uint8_t unsupported_format_features_used_[64];
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   std::array<std::unique_ptr<ScaledResolveVirtualBuffer>,
              (uint64_t(SharedMemory::kBufferSize) *
                   (kMaxDrawResolutionScaleAlongAxis * kMaxDrawResolutionScaleAlongAxis) -
               1) /
                  (UINT32_C(1) << 30)>
       scaled_resolve_2gb_buffers_;
-   
 
   static constexpr uint32_t kScaledResolveHeapSizeLog2 = 24;
   static constexpr uint32_t kScaledResolveHeapSize = uint32_t(1) << kScaledResolveHeapSizeLog2;
@@ -525,20 +424,16 @@ class D3D12TextureCache final : public TextureCache {
   static_assert(kScaledResolveHeapSizeLog2 <= 30,
                 "Scaled resolve heaps are assumed to only be wholly mappable to up to "
                 "two 2 GB buffers");
-   
   std::vector<Microsoft::WRL::ComPtr<ID3D12Heap>> scaled_resolve_heaps_;
-   
   uint32_t scaled_resolve_heap_count_ = 0;
-   
 
   size_t scaled_resolve_1gb_buffer_indices_[(uint64_t(SharedMemory::kBufferSize) *
                                                  kMaxDrawResolutionScaleAlongAxis *
                                                  kMaxDrawResolutionScaleAlongAxis +
                                              ((uint32_t(1) << 30) - 1)) >>
                                             30];
-   
   uint64_t scaled_resolve_current_range_start_scaled_;
   uint64_t scaled_resolve_current_range_length_scaled_;
 };
 
-}   
+}

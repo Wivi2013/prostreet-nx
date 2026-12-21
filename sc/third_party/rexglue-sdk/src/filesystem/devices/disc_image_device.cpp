@@ -63,15 +63,12 @@ void DiscImageDevice::Dump(string::StringBuffer* string_buffer) {
 }
 
 Entry* DiscImageDevice::ResolvePath(const std::string_view path) {
-   
-
 
   REXFS_DEBUG("DiscImageDevice::ResolvePath({})", path);
   return root_entry_->ResolvePath(path);
 }
 
 DiscImageDevice::Error DiscImageDevice::Verify(ParseState* state) {
-   
   static const size_t likely_offsets[] = {
       0x00000000, 0x0000FB20, 0x00020600, 0x02080000, 0x0FD90000,
   };
@@ -84,11 +81,9 @@ DiscImageDevice::Error DiscImageDevice::Verify(ParseState* state) {
     }
   }
   if (!magic_found) {
-     
     return Error::kErrorFileMismatch;
   }
 
-   
   if (state->size < state->game_offset + (32 * kXESectorSize)) {
     return Error::kErrorReadError;
   }
@@ -113,7 +108,6 @@ bool DiscImageDevice::VerifyMagic(ParseState* state, size_t offset) {
     return false;
   }
 
-   
   return std::memcmp(state->ptr + offset, "MICROSOFT*XBOX*MEDIA", 20) == 0;
 }
 
@@ -153,39 +147,31 @@ bool DiscImageDevice::ReadEntry(ParseState* state, const uint8_t* buffer, uint16
   entry->size_ = length;
   entry->allocation_size_ = rex::round_up(length, bytes_per_sector());
 
-   
   entry->create_timestamp_ = 10000 * 11644473600000LL;
   entry->access_timestamp_ = 10000 * 11644473600000LL;
   entry->write_timestamp_ = 10000 * 11644473600000LL;
 
   if (attributes & kFileAttributeDirectory) {
-     
     entry->data_offset_ = 0;
     entry->data_size_ = 0;
     if (length) {
-       
       if (state->size < state->game_offset + (sector * kXESectorSize)) {
-         
         return false;
       }
-       
       uint8_t* folder_ptr = state->ptr + state->game_offset + (sector * kXESectorSize);
       if (!ReadEntry(state, folder_ptr, 0, entry.get())) {
         return false;
       }
     }
   } else {
-     
     entry->data_offset_ = state->game_offset + (sector * kXESectorSize);
     entry->data_size_ = length;
     ++file_count_;
     total_file_size_ += length;
   }
 
-   
   parent->children_.emplace_back(std::move(entry));
 
-   
   if (node_r && !ReadEntry(state, buffer, node_r, parent)) {
     return false;
   }
@@ -193,4 +179,4 @@ bool DiscImageDevice::ReadEntry(ParseState* state, const uint8_t* buffer, uint16
   return true;
 }
 
-}   
+}

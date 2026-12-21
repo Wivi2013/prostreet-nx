@@ -6,11 +6,6 @@
  * @license     BSD 3-Clause License
  */
 
- 
-
-
-
-
 #pragma once
 
 #if defined(__clang__) || defined(__GNUC__)

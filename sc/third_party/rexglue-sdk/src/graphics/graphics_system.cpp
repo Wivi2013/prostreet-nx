@@ -56,21 +56,16 @@ rex::graphics::CommandProcessor::SwapPostEffect ParseSwapPostEffect(
   }
   return rex::graphics::CommandProcessor::SwapPostEffect::kNone;
 }
-}   
+}
 
 namespace rex::graphics {
-
- 
-
-
-
 
 #if REX_PLATFORM_WIN32
 extern "C" {
 __declspec(dllexport) uint32_t NvOptimusEnablement = 0x00000001;
 __declspec(dllexport) uint32_t AmdPowerXpressRequestHighPerformance = 1;
-}   
-#endif   
+}
+#endif
 
 GraphicsSystem::GraphicsSystem() : vsync_worker_running_(false) {}
 
@@ -89,7 +84,6 @@ X_STATUS GraphicsSystem::SetupPresentation(ui::WindowedAppContext* app_context) 
     }
     provider_supports_presentation_ = true;
   } else if (!provider_supports_presentation_) {
-     
 
     REXGPU_ERROR("SetupPresentation called after headless SetupGuestGpu; call order is reversed");
     return X_STATUS_UNSUCCESSFUL;
@@ -100,11 +94,9 @@ X_STATUS GraphicsSystem::SetupPresentation(ui::WindowedAppContext* app_context) 
     OnHostGpuLossFromAnyThread(is_responsible);
   };
   if (app_context_) {
-     
     app_context_->CallInUIThreadSynchronous(
         [this, loss_cb]() { presenter_ = provider_->CreatePresenter(loss_cb); });
   } else {
-     
     presenter_ = provider_->CreatePresenter(loss_cb);
   }
 
@@ -121,14 +113,10 @@ X_STATUS GraphicsSystem::SetupGuestGpu(runtime::FunctionDispatcher* function_dis
   function_dispatcher_ = function_dispatcher;
   kernel_state_ = kernel_state;
 
-   
-
   if (!provider_) {
     CreateProvider(false);
     provider_supports_presentation_ = false;
   }
-
-   
 
   command_processor_ = CreateCommandProcessor();
   if (!command_processor_->Initialize()) {
@@ -137,16 +125,13 @@ X_STATUS GraphicsSystem::SetupGuestGpu(runtime::FunctionDispatcher* function_dis
   }
   command_processor_->SetDesiredSwapPostEffect(ParseSwapPostEffect(REXCVAR_GET(swap_post_effect)));
 
-   
-
-  memory_->AddVirtualMappedRange(0x7FC80000,   
-                                 0xFFFF0000,   
-                                 0x0000FFFF,   
-                                 this,         
+  memory_->AddVirtualMappedRange(0x7FC80000,
+                                 0xFFFF0000,
+                                 0x0000FFFF,
+                                 this,
                                  reinterpret_cast<runtime::MMIOReadCallback>(ReadRegisterThunk),
                                  reinterpret_cast<runtime::MMIOWriteCallback>(WriteRegisterThunk));
 
-   
   vsync_worker_running_ = true;
   vsync_worker_thread_ = system::object_ref<system::XHostThread>(
       new system::XHostThread(kernel_state_, 128 * 1024, 0, [this]() {
@@ -170,7 +155,6 @@ X_STATUS GraphicsSystem::SetupGuestGpu(runtime::FunctionDispatcher* function_dis
         }
         return 0;
       }));
-   
 
   vsync_worker_thread_->set_name("GPU VSync");
   vsync_worker_thread_->Create();
@@ -194,8 +178,6 @@ void GraphicsSystem::Shutdown() {
     if (app_context_) {
       app_context_->CallInUIThreadSynchronous([this]() { presenter_.reset(); });
     }
-     
-
 
     presenter_.reset();
   }
@@ -204,15 +186,6 @@ void GraphicsSystem::Shutdown() {
 }
 
 void GraphicsSystem::OnHostGpuLossFromAnyThread([[maybe_unused]] bool is_responsible) {
-   
-
-
-
-
-
-
-
-
 
   if (host_gpu_loss_reported_.test_and_set(std::memory_order_relaxed)) {
     return;
@@ -233,18 +206,18 @@ uint32_t GraphicsSystem::ReadRegister(uint32_t addr) {
   uint32_t r = (addr & 0xFFFF) / 4;
 
   switch (r) {
-    case 0x0F00:   
+    case 0x0F00:
       return 0x08100748;
-    case 0x0F01:   
+    case 0x0F01:
       return 0x0000200E;
-    case 0x194C: {   
+    case 0x194C: {
       system::X_VIDEO_MODE video_mode;
       kernel::xboxkrnl::VdQueryVideoMode(&video_mode);
       return std::min(uint32_t(video_mode.display_height), uint32_t(0x0FFF));
     }
-    case 0x1951:     
-      return 1;      
-    case 0x1961: {   
+    case 0x1951:
+      return 1;
+    case 0x1961: {
 
       system::X_VIDEO_MODE video_mode;
       kernel::xboxkrnl::VdQueryVideoMode(&video_mode);
@@ -266,10 +239,10 @@ void GraphicsSystem::WriteRegister(uint32_t addr, uint32_t value) {
   uint32_t r = (addr & 0xFFFF) / 4;
 
   switch (r) {
-    case 0x01C5:   
+    case 0x01C5:
       command_processor_->UpdateWritePointer(value);
       break;
-    case 0x1844:   
+    case 0x1844:
       break;
     default:
       REXGPU_WARN("Unknown GPU register {:04X} write: {:08X}", r, value);
@@ -302,14 +275,10 @@ void GraphicsSystem::DispatchInterruptCallback(uint32_t source, uint32_t cpu) {
   auto thread = system::XThread::GetCurrentThread();
   assert_not_null(thread);
 
-   
   if (cpu == 0xFFFFFFFF) {
     cpu = 2;
   }
   thread->SetActiveCpu(cpu);
-
-   
-
 
   uint64_t args[] = {source, interrupt_callback_data_};
   function_dispatcher_->ExecuteInterrupt(thread->thread_state(), interrupt_callback_, args,
@@ -317,16 +286,10 @@ void GraphicsSystem::DispatchInterruptCallback(uint32_t source, uint32_t cpu) {
 }
 
 void GraphicsSystem::MarkVblank() {
-   
 
-
-   
   if (command_processor_) {
     command_processor_->increment_counter();
   }
-
-   
-
 
   DispatchInterruptCallback(0, 2);
 }
@@ -346,7 +309,6 @@ void GraphicsSystem::InitializeShaderStorage(const std::filesystem::path& cache_
   }
   if (blocking) {
     if (command_processor_->is_paused()) {
-       
 
       command_processor_->InitializeShaderStorage(cache_root, title_id, true);
     } else {
@@ -386,4 +348,4 @@ bool GraphicsSystem::Restore(::rex::stream::ByteStream* stream) {
   return command_processor_->Restore(stream);
 }
 
-}   
+}

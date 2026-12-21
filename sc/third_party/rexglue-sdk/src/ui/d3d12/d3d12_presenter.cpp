@@ -35,7 +35,6 @@ REXCVAR_DEFINE_BOOL(d3d12_allow_variable_refresh_rate_and_tearing, true, "UI/D3D
 
 namespace rex::ui::d3d12 {
 
- 
 namespace shaders {
 #include "ui/shaders/bytecode/d3d12_5_1/guest_output_bilinear_dither_ps.h"
 #include "ui/shaders/bytecode/d3d12_5_1/guest_output_bilinear_ps.h"
@@ -49,11 +48,9 @@ namespace shaders {
 #include "ui/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_rcas_ps.h"
 #endif
 #include "ui/shaders/bytecode/d3d12_5_1/guest_output_triangle_strip_rect_vs.h"
-}   
+}
 
 D3D12Presenter::~D3D12Presenter() {
-   
-
 
   paint_context_.AwaitSwapChainUsageCompletion();
   guest_output_resource_refresher_submission_tracker_.Shutdown();
@@ -174,7 +171,6 @@ bool D3D12Presenter::DispatchTemporalUpscaler(ID3D12GraphicsCommandList* command
   dispatch_desc.upscaleSize.height = output_height;
   dispatch_desc.enableSharpening = true;
   dispatch_desc.sharpness = std::clamp(1.0f - config.GetFsrSharpnessReduction() * 0.5f, 0.0f, 1.0f);
-   
 
   dispatch_desc.reset = true;
   dispatch_desc.frameTimeDelta = 16.666f;
@@ -211,7 +207,6 @@ bool D3D12Presenter::CaptureGuestOutput(RawImage& image_out) {
     if (guest_output_mailbox_index != UINT32_MAX) {
       guest_output_resource = guest_output_resources_[guest_output_mailbox_index].second;
     }
-     
 
   }
   if (!guest_output_resource) {
@@ -229,7 +224,6 @@ bool D3D12Presenter::CaptureGuestOutput(RawImage& image_out) {
   D3D12_RESOURCE_DESC buffer_desc;
   util::FillBufferResourceDesc(buffer_desc, copy_dest_size, D3D12_RESOURCE_FLAG_NONE);
   Microsoft::WRL::ComPtr<ID3D12Resource> buffer;
-   
   if (FAILED(device->CreateCommittedResource(&util::kHeapPropertiesReadback, D3D12_HEAP_FLAG_NONE,
                                              &buffer_desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
                                              IID_PPV_ARGS(&buffer)))) {
@@ -285,11 +279,6 @@ bool D3D12Presenter::CaptureGuestOutput(RawImage& image_out) {
 
     ID3D12CommandQueue* direct_queue = provider_.GetDirectQueue();
 
-     
-
-
-
-
     D3D12SubmissionTracker submission_tracker;
     if (!submission_tracker.Initialize(device, direct_queue)) {
       return false;
@@ -328,7 +317,6 @@ bool D3D12Presenter::CaptureGuestOutput(RawImage& image_out) {
       dest_row[x] = Packed10bpcRGBTo8bpcBytes(source_row[x]);
     }
   }
-   
 
   return true;
 }
@@ -344,9 +332,6 @@ D3D12Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_sur
   uint32_t new_swap_chain_height =
       std::min(new_surface_height, uint32_t(D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION));
 
-   
-
-
   if (paint_context_.swap_chain) {
     if (was_paintable && paint_context_.swap_chain_width == new_swap_chain_width &&
         paint_context_.swap_chain_height == new_swap_chain_height) {
@@ -354,8 +339,6 @@ D3D12Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_sur
       return SurfacePaintConnectResult::kSuccessUnchanged;
     }
     paint_context_.AwaitSwapChainUsageCompletion();
-     
-
 
     for (Microsoft::WRL::ComPtr<ID3D12Resource>& swap_chain_buffer_ref :
          paint_context_.swap_chain_buffers) {
@@ -379,13 +362,11 @@ D3D12Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_sur
     }
     if (!swap_chain_resized) {
       REXLOG_ERROR("D3D12Presenter: Failed to resize a swap chain");
-       
       paint_context_.DestroySwapChain();
     }
   }
 
   if (!paint_context_.swap_chain) {
-     
     Surface::TypeIndex surface_type = new_surface.GetType();
     DXGI_SWAP_CHAIN_DESC1 swap_chain_desc;
     swap_chain_desc.Width = UINT(new_swap_chain_width);
@@ -396,10 +377,6 @@ D3D12Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_sur
     swap_chain_desc.SampleDesc.Quality = 0;
     swap_chain_desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
     swap_chain_desc.BufferCount = UINT(PaintContext::kSwapChainBufferCount);
-     
-
-
-
 
     swap_chain_desc.Scaling =
         (new_swap_chain_width == new_surface_width && new_swap_chain_height == new_surface_height)
@@ -409,7 +386,6 @@ D3D12Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_sur
     swap_chain_desc.AlphaMode = DXGI_ALPHA_MODE_IGNORE;
     swap_chain_desc.Flags = 0;
     if (REXCVAR_GET(d3d12_allow_variable_refresh_rate_and_tearing) && dxgi_supports_tearing_) {
-       
 
       swap_chain_desc.Flags |= DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
     }
@@ -425,8 +401,6 @@ D3D12Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_sur
           REXLOG_ERROR("D3D12Presenter: Failed to create a swap chain for the HWND");
           return SurfacePaintConnectResult::kFailure;
         }
-         
-
 
         dxgi_factory->MakeWindowAssociation(surface_hwnd, DXGI_MWA_NO_ALT_ENTER);
       } break;
@@ -444,7 +418,6 @@ D3D12Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_sur
           "interface");
       return SurfacePaintConnectResult::kFailure;
     }
-     
 
     paint_context_.swap_chain_width = new_swap_chain_width;
     paint_context_.swap_chain_height = new_swap_chain_height;
@@ -463,7 +436,6 @@ D3D12Presenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_sur
 
   ID3D12Device* device = provider_.GetDevice();
 
-   
   D3D12_CPU_DESCRIPTOR_HANDLE rtv_heap_start =
       paint_context_.rtv_heap->GetCPUDescriptorHandleForHeapStart();
   D3D12_RENDER_TARGET_VIEW_DESC rtv_desc;
@@ -498,7 +470,6 @@ bool D3D12Presenter::RefreshGuestOutputImpl(
         guest_output_resource_ref.second->GetDesc();
     if (guest_output_resource_current_desc.Width != frontbuffer_width ||
         guest_output_resource_current_desc.Height != frontbuffer_height) {
-       
 
       guest_output_resource_refresher_submission_tracker_.AwaitSubmissionCompletion(
           guest_output_resource_ref.first);
@@ -530,9 +501,6 @@ bool D3D12Presenter::RefreshGuestOutputImpl(
   }
   D3D12GuestOutputRefreshContext context(is_8bpc_out_ref, guest_output_resource_ref.second.Get());
   bool refresher_succeeded = refresher(context);
-   
-
-
 
   guest_output_resource_ref.first =
       guest_output_resource_refresher_submission_tracker_.GetCurrentSubmission();
@@ -555,7 +523,6 @@ void D3D12Presenter::PaintContext::DestroySwapChain() {
 }
 
 Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawers) {
-   
 
   UINT64 current_paint_submission = paint_context_.paint_submission_tracker.GetCurrentSubmission();
   UINT64 command_allocator_count = UINT64(paint_context_.command_allocators.size());
@@ -571,7 +538,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
 
   ID3D12Device* device = provider_.GetDevice();
 
-   
   D3D12_CPU_DESCRIPTOR_HANDLE rtv_heap_start =
       paint_context_.rtv_heap->GetCPUDescriptorHandleForHeapStart();
   UINT back_buffer_index = paint_context_.swap_chain->GetCurrentBackBufferIndex();
@@ -583,8 +549,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
   bool back_buffer_clear_needed = true;
   const float kBackBufferClearColor[] = {0.0f, 0.0f, 0.0f, 1.0f};
 
-   
-
   GuestOutputProperties guest_output_properties;
   GuestOutputPaintConfig guest_output_paint_config;
   Microsoft::WRL::ComPtr<ID3D12Resource> guest_output_resource;
@@ -595,9 +559,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
     if (guest_output_mailbox_index != UINT32_MAX) {
       guest_output_resource = guest_output_resources_[guest_output_mailbox_index].second;
     }
-     
-
-
 
   }
 
@@ -606,8 +567,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
         guest_output_properties, paint_context_.swap_chain_width, paint_context_.swap_chain_height,
         D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION, D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION,
         guest_output_paint_config);
-
-     
 
     if (guest_output_flow.effect_count) {
       if (!guest_output_paint_final_pipelines_[size_t(
@@ -627,12 +586,8 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
       D3D12_CPU_DESCRIPTOR_HANDLE view_heap_cpu_start =
           view_heap->GetCPUDescriptorHandleForHeapStart();
 
-       
-
-
       size_t guest_output_resource_paint_ref_index = SIZE_MAX;
       size_t guest_output_resource_paint_ref_new_index = SIZE_MAX;
-       
 
       for (size_t i = 0; i < paint_context_.guest_output_resource_paint_refs.size(); ++i) {
         const std::pair<UINT64, Microsoft::WRL::ComPtr<ID3D12Resource>>&
@@ -647,9 +602,7 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
         }
       }
       if (guest_output_resource_paint_ref_index == SIZE_MAX) {
-         
         if (guest_output_resource_paint_ref_new_index == SIZE_MAX) {
-           
           guest_output_resource_paint_ref_new_index = 0;
           for (size_t i = 1; i < paint_context_.guest_output_resource_paint_refs.size(); ++i) {
             if (paint_context_.guest_output_resource_paint_refs[i].first <
@@ -659,7 +612,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
               guest_output_resource_paint_ref_new_index = i;
             }
           }
-           
 
           paint_context_.paint_submission_tracker.AwaitSubmissionCompletion(
               paint_context_
@@ -667,11 +619,9 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
                   .first);
         }
         guest_output_resource_paint_ref_index = guest_output_resource_paint_ref_new_index;
-         
 
         paint_context_.guest_output_resource_paint_refs[guest_output_resource_paint_ref_index] =
             std::make_pair(UINT64(0), guest_output_resource);
-         
         D3D12_SHADER_RESOURCE_VIEW_DESC guest_output_resource_srv_desc;
         guest_output_resource_srv_desc.Format = kGuestOutputFormat;
         guest_output_resource_srv_desc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
@@ -688,8 +638,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
                                                uint32_t(guest_output_resource_paint_ref_index)));
       }
 
-       
-
       for (size_t i = 0; i < kMaxGuestOutputPaintEffects - 1; ++i) {
         std::pair<uint32_t, uint32_t> intermediate_needed_size(0, 0);
         if (i + 1 < guest_output_flow.effect_count) {
@@ -705,14 +653,12 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
         }
         if (intermediate_current_size != intermediate_needed_size) {
           if (intermediate_needed_size.first && intermediate_needed_size.second) {
-             
 
             if (intermediate_texture_ptr_ref) {
               paint_context_.paint_submission_tracker.AwaitSubmissionCompletion(
                   paint_context_.guest_output_intermediate_texture_last_usage);
               intermediate_texture_ptr_ref.Reset();
             }
-             
             D3D12_RESOURCE_DESC intermediate_desc;
             intermediate_desc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
             intermediate_desc.Alignment = 0;
@@ -733,13 +679,11 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
               REXLOG_ERROR(
                   "D3D12Presenter: Failed to create a guest output "
                   "presentation intermediate texture");
-               
 
               guest_output_flow.effect_count = 0;
               continue;
             }
             ID3D12Resource* intermediate_texture = intermediate_texture_ptr_ref.Get();
-             
             D3D12_SHADER_RESOURCE_VIEW_DESC intermediate_srv_desc;
             intermediate_srv_desc.Format = kGuestOutputIntermediateFormat;
             intermediate_srv_desc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
@@ -754,7 +698,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
                 provider_.OffsetViewDescriptor(
                     view_heap_cpu_start,
                     uint32_t(PaintContext::kViewIndexGuestOutputIntermediate0Srv + i)));
-             
             D3D12_RENDER_TARGET_VIEW_DESC intermediate_rtv_desc;
             intermediate_rtv_desc.Format = kGuestOutputIntermediateFormat;
             intermediate_rtv_desc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
@@ -765,7 +708,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
                 provider_.OffsetRTVDescriptor(
                     rtv_heap_start, uint32_t(PaintContext::kRTVIndexGuestOutputIntermediate0 + i)));
           } else {
-             
             if (intermediate_texture_ptr_ref &&
                 paint_context_.paint_submission_tracker.GetCompletedSubmission() >=
                     paint_context_.guest_output_intermediate_texture_last_usage) {
@@ -784,8 +726,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
 
         command_list->SetDescriptorHeaps(1, &view_heap);
       }
-
-       
 
       D3D12_GPU_DESCRIPTOR_HANDLE view_heap_gpu_start =
           view_heap->GetGPUDescriptorHandleForHeapStart();
@@ -836,7 +776,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
         } else {
           effect_dest_resource = paint_context_.guest_output_intermediate_textures[i].Get();
           if (!i) {
-             
 
             D3D12_RESOURCE_BARRIER barrier_srv_to_write;
             barrier_srv_to_write.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
@@ -935,7 +874,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
           float effect_x_to_ndc = 2.0f / viewport.Width;
           float effect_y_to_ndc = 2.0f / viewport.Height;
           effect_rect_constants.x = -1.0f + float(effect_rect_x) * effect_x_to_ndc;
-           
           effect_rect_constants.y = 1.0f - float(effect_rect_y) * effect_y_to_ndc;
           effect_rect_constants.width =
               float(guest_output_flow.effect_output_sizes[i].first) * effect_x_to_ndc;
@@ -996,7 +934,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
 
         if (is_final_effect) {
           if (drew_graphics_effect) {
-             
 
             if (guest_output_flow.letterbox_clear_rectangle_count) {
               D3D12_RECT
@@ -1025,7 +962,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
           D3D12_RESOURCE_STATES effect_write_state = drew_graphics_effect
                                                          ? D3D12_RESOURCE_STATE_RENDER_TARGET
                                                          : D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
-           
 
           {
             assert_true(barrier_count < rex::countof(barriers));
@@ -1037,10 +973,8 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
             barrier_write_to_srv.Transition.StateBefore = effect_write_state;
             barrier_write_to_srv.Transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
           }
-           
 
           if (i + 2 < guest_output_flow.effect_count) {
-             
 
             D3D12_RESOURCE_STATES next_write_state = is_temporal_easu_effect(i + 1)
                                                          ? D3D12_RESOURCE_STATE_UNORDERED_ACCESS
@@ -1056,7 +990,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
                 D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
             barrier_srv_to_write.Transition.StateAfter = next_write_state;
           } else {
-             
 
             if (!back_buffer_acquired) {
               assert_true(barrier_count < rex::countof(barriers));
@@ -1079,10 +1012,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
     }
   }
 
-   
-
-
-
   UINT64 completed_paint_submission =
       paint_context_.paint_submission_tracker.GetCompletedSubmission();
   for (std::pair<UINT64, Microsoft::WRL::ComPtr<ID3D12Resource>>& guest_output_resource_paint_ref :
@@ -1095,9 +1024,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
       guest_output_resource_paint_ref.second.Reset();
     }
   }
-
-   
-
 
   if (!back_buffer_acquired) {
     D3D12_RESOURCE_BARRIER barrier_present_to_rtv;
@@ -1117,7 +1043,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
   }
 
   if (execute_ui_drawers) {
-     
     if (!back_buffer_bound) {
       command_list->OMSetRenderTargets(1, &back_buffer_rtv, TRUE, nullptr);
       back_buffer_bound = true;
@@ -1129,7 +1054,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
     ExecuteUIDrawersFromUIThread(ui_draw_context);
   }
 
-   
   D3D12_RESOURCE_BARRIER barrier_rtv_to_present;
   barrier_rtv_to_present.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
   barrier_rtv_to_present.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
@@ -1139,7 +1063,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
   barrier_rtv_to_present.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
   command_list->ResourceBarrier(1, &barrier_rtv_to_present);
 
-   
   command_list->Close();
   ID3D12CommandList* execute_command_list = command_list;
   provider_.GetDirectQueue()->ExecuteCommandLists(1, &execute_command_list);
@@ -1147,19 +1070,10 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
     ui_submission_tracker_.NextSubmission();
   }
   paint_context_.paint_submission_tracker.NextSubmission();
-   
-
-
-
-
-
-
 
   HRESULT present_result = paint_context_.swap_chain->Present(
       0, DXGI_PRESENT_RESTART |
              (paint_context_.swap_chain_allows_tearing ? DXGI_PRESENT_ALLOW_TEARING : 0));
-   
-
 
   paint_context_.present_submission_tracker.NextSubmission();
   switch (present_result) {
@@ -1173,7 +1087,6 @@ Presenter::PaintResult D3D12Presenter::PaintAndPresentImpl(bool execute_ui_drawe
 }
 
 bool D3D12Presenter::InitializeSurfaceIndependent() {
-   
   {
     Microsoft::WRL::ComPtr<IDXGIFactory5> dxgi_factory_5;
     if (SUCCEEDED(provider_.GetDXGIFactory()->QueryInterface(IID_PPV_ARGS(&dxgi_factory_5)))) {
@@ -1187,14 +1100,8 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
 
   ID3D12Device* device = provider_.GetDevice();
 
-   
-
-   
-
-
   D3D12_ROOT_PARAMETER
   guest_output_paint_root_parameters[UINT(GuestOutputPaintRootParameter::kCount)];
-   
   D3D12_DESCRIPTOR_RANGE guest_output_paint_root_descriptor_range_source;
   guest_output_paint_root_descriptor_range_source.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
   guest_output_paint_root_descriptor_range_source.NumDescriptors = 1;
@@ -1211,7 +1118,6 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
         &guest_output_paint_root_descriptor_range_source;
     guest_output_paint_root_parameter_source.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
   }
-   
   {
     D3D12_ROOT_PARAMETER& guest_output_paint_root_parameter_rect =
         guest_output_paint_root_parameters[UINT(GuestOutputPaintRootParameter::kRectangle)];
@@ -1223,7 +1129,6 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
         sizeof(GuestOutputPaintRectangleConstants) / sizeof(uint32_t);
     guest_output_paint_root_parameter_rect.ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
   }
-   
   D3D12_ROOT_PARAMETER& guest_output_paint_root_parameter_effect_constants =
       guest_output_paint_root_parameters[UINT(GuestOutputPaintRootParameter::kEffectConstants)];
   guest_output_paint_root_parameter_effect_constants.ParameterType =
@@ -1232,7 +1137,6 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
   guest_output_paint_root_parameter_effect_constants.Constants.RegisterSpace = 0;
   guest_output_paint_root_parameter_effect_constants.ShaderVisibility =
       D3D12_SHADER_VISIBILITY_PIXEL;
-   
   D3D12_STATIC_SAMPLER_DESC guest_output_paint_root_sampler;
   guest_output_paint_root_sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
   guest_output_paint_root_sampler.AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -1254,7 +1158,6 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
   guest_output_paint_root_signature_desc.NumStaticSamplers = 1;
   guest_output_paint_root_signature_desc.pStaticSamplers = &guest_output_paint_root_sampler;
   guest_output_paint_root_signature_desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_NONE;
-   
   guest_output_paint_root_parameter_effect_constants.Constants.Num32BitValues =
       sizeof(BilinearConstants) / sizeof(uint32_t);
   {
@@ -1270,7 +1173,6 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
           .ReleaseAndGetAddressOf()) = guest_output_paint_root_signature;
   }
 #if defined(REX_HAS_FIDELITYFX_SDK)
-   
   guest_output_paint_root_parameter_effect_constants.Constants.Num32BitValues =
       sizeof(FsrEasuConstants) / sizeof(uint32_t);
   {
@@ -1285,9 +1187,7 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
     *(guest_output_paint_root_signatures_[kGuestOutputPaintRootSignatureIndexFsrEasu]
           .ReleaseAndGetAddressOf()) = guest_output_paint_root_signature;
   }
-   
   guest_output_paint_root_signature_desc.NumStaticSamplers = 0;
-   
   guest_output_paint_root_parameter_effect_constants.Constants.Num32BitValues =
       sizeof(FsrRcasConstants) / sizeof(uint32_t);
   {
@@ -1302,7 +1202,6 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
     *(guest_output_paint_root_signatures_[kGuestOutputPaintRootSignatureIndexFsrRcas]
           .ReleaseAndGetAddressOf()) = guest_output_paint_root_signature;
   }
-   
   guest_output_paint_root_parameter_effect_constants.Constants.Num32BitValues =
       sizeof(CasSharpenConstants) / sizeof(uint32_t);
   {
@@ -1317,7 +1216,6 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
     *(guest_output_paint_root_signatures_[kGuestOutputPaintRootSignatureIndexCasSharpen]
           .ReleaseAndGetAddressOf()) = guest_output_paint_root_signature;
   }
-   
   guest_output_paint_root_parameter_effect_constants.Constants.Num32BitValues =
       sizeof(CasResampleConstants) / sizeof(uint32_t);
   {
@@ -1332,9 +1230,8 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
     *(guest_output_paint_root_signatures_[kGuestOutputPaintRootSignatureIndexCasResample]
           .ReleaseAndGetAddressOf()) = guest_output_paint_root_signature;
   }
-#endif   
+#endif
 
-   
   D3D12_GRAPHICS_PIPELINE_STATE_DESC guest_output_paint_pipeline_desc = {};
   guest_output_paint_pipeline_desc.VS.pShaderBytecode =
       shaders::guest_output_triangle_strip_rect_vs;
@@ -1406,7 +1303,6 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
         break;
 #endif
       default:
-         
         continue;
     }
     guest_output_paint_pipeline_desc.pRootSignature =
@@ -1439,17 +1335,13 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
     }
   }
 
-   
-
   ID3D12CommandQueue* direct_queue = provider_.GetDirectQueue();
 
-   
   if (!paint_context_.paint_submission_tracker.Initialize(device, direct_queue) ||
       !paint_context_.present_submission_tracker.Initialize(device, direct_queue)) {
     return false;
   }
 
-   
   for (Microsoft::WRL::ComPtr<ID3D12CommandAllocator>& paint_command_allocator_ref :
        paint_context_.command_allocators) {
     if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT,
@@ -1468,10 +1360,8 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
         "swap chain");
     return false;
   }
-   
   paint_context_.command_list->Close();
 
-   
   D3D12_DESCRIPTOR_HEAP_DESC rtv_heap_desc;
   rtv_heap_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
   rtv_heap_desc.NumDescriptors = PaintContext::kRTVCount;
@@ -1486,7 +1376,6 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
     return false;
   }
 
-   
   D3D12_DESCRIPTOR_HEAP_DESC view_heap_desc;
   view_heap_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
   view_heap_desc.NumDescriptors = PaintContext::kViewCount;
@@ -1512,4 +1401,4 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
   return InitializeCommonSurfaceIndependent();
 }
 
-}   
+}

@@ -1,22 +1,3 @@
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
 function(rex_compute_version out_var)
     set(one_value FLOOR_MAJOR FLOOR_MINOR GIT_DESCRIBE_LONG GIT_DESCRIBE_EXACT BRANCH_NAME)
     cmake_parse_arguments(ARG "" "${one_value}" "" ${ARGN})
@@ -58,7 +39,6 @@ function(rex_compute_version out_var)
         set(id "dev.g${short_sha}")
     endif()
 
-     
     if(ARG_FLOOR_MAJOR LESS tag_major OR
        (ARG_FLOOR_MAJOR EQUAL tag_major AND ARG_FLOOR_MINOR LESS tag_minor))
         message(FATAL_ERROR
@@ -67,23 +47,12 @@ function(rex_compute_version out_var)
     endif()
 
     if(ARG_FLOOR_MAJOR EQUAL tag_major AND ARG_FLOOR_MINOR EQUAL tag_minor)
-         
-         
         set(${out_var} "${ARG_FLOOR_MAJOR}.${ARG_FLOOR_MINOR}.${tag_patch}.${commit_count}-${id}" PARENT_SCOPE)
     else()
-         
-         
-         
         set(${out_var} "${ARG_FLOOR_MAJOR}.${ARG_FLOOR_MINOR}.0-${id}" PARENT_SCOPE)
     endif()
 endfunction()
 
- 
- 
- 
- 
- 
- 
 function(rex_version_channel out_var)
     set(one_value VERSION)
     cmake_parse_arguments(ARG "" "${one_value}" "" ${ARGN})
@@ -97,14 +66,6 @@ function(rex_version_channel out_var)
     endif()
 endfunction()
 
- 
- 
- 
- 
- 
- 
- 
- 
 function(rex_resolve_version out_var)
     set(one_value FLOOR_MAJOR FLOOR_MINOR SOURCE_DIR)
     cmake_parse_arguments(ARG "" "${one_value}" "" ${ARGN})

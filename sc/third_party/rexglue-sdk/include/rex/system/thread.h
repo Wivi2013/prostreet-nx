@@ -18,7 +18,6 @@ namespace rex::runtime {
 
 class ThreadState;
 
- 
 class Thread {
  public:
   Thread();
@@ -28,9 +27,6 @@ class Thread {
   static Thread* GetCurrentThread();
   static uint32_t GetCurrentThreadId();
   ThreadState* thread_state() const { return thread_state_; }
-
-   
-
 
   bool can_debugger_suspend() const { return can_debugger_suspend_; }
   void set_can_debugger_suspend(bool value) { can_debugger_suspend_ = value; }
@@ -48,4 +44,4 @@ class Thread {
   std::string thread_name_;
 };
 
-}   
+}

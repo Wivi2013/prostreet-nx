@@ -1,41 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
@@ -343,8 +306,7 @@ mul r0.xyz, r0.xxxx, r1.xyzx
 max r0.xyz, r0.xyzx, r16.xyzx
 min o0.xyz, r0.xyzx, r19.xyzx
 mov o0.w, l(1.000000)
-ret 
- 
+ret
 #endif
 
 const BYTE guest_output_ffx_fsr_easu_ps[] = {

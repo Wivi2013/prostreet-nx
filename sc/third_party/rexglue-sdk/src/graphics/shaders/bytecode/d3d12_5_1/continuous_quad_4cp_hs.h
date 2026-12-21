@@ -1,90 +1,7 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 hs_5_1
-hs_decls 
+hs_decls
 dcl_input_control_point_count 4
 dcl_output_control_point_count 4
 dcl_tessellator_domain domain_quad
@@ -92,7 +9,7 @@ dcl_tessellator_partitioning partitioning_fractional_even
 dcl_tessellator_output_primitive output_triangle_cw
 dcl_globalFlags refactoringAllowed
 dcl_constantbuffer CB0[0:0][1], immediateIndexed, space=0
-hs_fork_phase 
+hs_fork_phase
 dcl_hs_fork_phase_instance_count 4
 dcl_input vForkInstanceID
 dcl_output_siv o0.x, finalQuadUeq0EdgeTessFactor
@@ -103,8 +20,8 @@ dcl_temps 1
 dcl_indexrange o0.x 4
 mov r0.x, vForkInstanceID.x
 mov o[r0.x + 0].x, CB0[0][0].z
-ret 
-hs_fork_phase 
+ret
+hs_fork_phase
 dcl_hs_fork_phase_instance_count 2
 dcl_input vForkInstanceID
 dcl_output_siv o4.x, finalQuadUInsideTessFactor
@@ -113,8 +30,7 @@ dcl_temps 1
 dcl_indexrange o4.x 2
 mov r0.x, vForkInstanceID.x
 mov o[r0.x + 4].x, CB0[0][0].z
-ret 
- 
+ret
 #endif
 
 const BYTE continuous_quad_4cp_hs[] = {

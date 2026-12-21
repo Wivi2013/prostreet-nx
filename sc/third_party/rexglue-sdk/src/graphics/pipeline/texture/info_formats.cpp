@@ -9,8 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
-
 #include <rex/graphics/pipeline/texture/info.h>
 
 namespace rex::graphics {
@@ -90,4 +88,4 @@ const FormatInfo* FormatInfo::Get(uint32_t gpu_format) {
 }
 #undef FORMAT_INFO
 
-}   
+}

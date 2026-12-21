@@ -1,22 +1,8 @@
- 
-
-
-
-
-
-
-
 #include <rex/platform.h>
 
 #if REX_PLATFORM_SWITCH
 
 #include "threading_switch.h"
-
- 
-
-
-
-
 
 #include <switch.h>
 
@@ -28,16 +14,6 @@
 
 namespace {
 
- 
-
-
-
-
-
-
-
-
-
 struct Registro {
   std::mutex m;
   std::unordered_map<uintptr_t, RexSwitchHandle> mapa;
@@ -48,7 +24,7 @@ Registro& registro() {
   return r;
 }
 
-}   
+}
 
 extern "C" {
 
@@ -73,8 +49,6 @@ RexSwitchHandle RexSwitchHandleFor(pthread_t thread) {
   auto it = r.mapa.find(reinterpret_cast<uintptr_t>(thread));
   return it == r.mapa.end() ? REX_SWITCH_INVALID_HANDLE : it->second;
 }
-
- 
 
 int pthread_getaffinity_np(pthread_t thread, size_t size, cpu_set_t* set) {
   if (set == nullptr || size < sizeof(cpu_set_t))
@@ -101,21 +75,12 @@ int pthread_setaffinity_np(pthread_t thread, size_t size, const cpu_set_t* set) 
   if (h == REX_SWITCH_INVALID_HANDLE)
     return ESRCH;
 
-   
-
-
-
-
   s32 preferido = -1;
   for (int i = 0; i < 4; i++) {
     if (set->bits & (1ull << i)) { preferido = i; break; }
   }
   if (preferido < 0)
-    return EINVAL;   
-
-   
-
-
+    return EINVAL;
 
   const u32 mascara = static_cast<u32>(set->bits & 0xF);
 
@@ -123,17 +88,6 @@ int pthread_setaffinity_np(pthread_t thread, size_t size, const cpu_set_t* set) 
     return EPERM;
   return 0;
 }
-
- 
-
-
-
-
-
-
-
-
-
 
 int pthread_getschedparam(pthread_t thread, int* policy, struct sched_param* param) {
   RexSwitchHandle h = RexSwitchHandleFor(thread);
@@ -166,18 +120,11 @@ int pthread_setschedparam(pthread_t thread, int policy, const struct sched_param
 int pthread_attr_setschedpolicy(pthread_attr_t* attr, int policy) {
   (void)attr;
   (void)policy;
-   
   return 0;
 }
 
- 
-
 int pthread_mutexattr_setrobust(pthread_mutexattr_t* attr, int robustness) {
   (void)attr;
-   
-
-
-
 
   if (robustness != PTHREAD_MUTEX_STALLED && robustness != PTHREAD_MUTEX_ROBUST)
     return EINVAL;
@@ -195,26 +142,12 @@ int pthread_mutexattr_getrobust(const pthread_mutexattr_t* attr, int* robustness
   return 0;
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
 int RexSwitchPauseThread(pthread_t thread) {
   RexSwitchHandle h = RexSwitchHandleFor(thread);
   if (h == REX_SWITCH_INVALID_HANDLE)
     return ESRCH;
   if (pthread_equal(thread, pthread_self()))
-    return EDEADLK;   
+    return EDEADLK;
   return R_SUCCEEDED(svcSetThreadActivity(h, ThreadActivity_Paused)) ? 0 : EPERM;
 }
 
@@ -225,22 +158,9 @@ int RexSwitchResumeThread(pthread_t thread) {
   return R_SUCCEEDED(svcSetThreadActivity(h, ThreadActivity_Runnable)) ? 0 : EPERM;
 }
 
- 
-
 uint32_t RexSwitchCurrentThreadId(void) {
-   
   return static_cast<uint32_t>(threadGetCurHandle());
 }
-
- 
-
-
-
-
-
-
-
-
 
 bool RexSwitchSetCurrentThreadPriorityOk(int priority) {
   Thread* yo = threadGetSelf();
@@ -258,22 +178,6 @@ void RexSwitchSetCurrentThreadPriority(int priority) {
   (void)RexSwitchSetCurrentThreadPriorityOk(priority);
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool RexSwitchSetCurrentThreadCore(int core) {
   Thread* yo = threadGetSelf();
   Handle h = (yo != nullptr) ? yo->handle : CUR_THREAD_HANDLE;
@@ -287,20 +191,10 @@ bool RexSwitchSetCurrentThreadCore(int core) {
     h = CUR_THREAD_HANDLE;
   }
   if (core >= 0 && (mascara & (u64(1) << core)) == 0) {
-    return false;   
+    return false;
   }
   return R_SUCCEEDED(svcSetThreadCoreMask(h, core, mascara));
 }
-
- 
-
-
-
-
-
-
-
-
 
 bool RexSwitchPinCurrentThreadToCore(int core) {
   if (core < 0) {
@@ -319,18 +213,13 @@ bool RexSwitchPinCurrentThreadToCore(int core) {
   }
   const u64 solo_ese = u64(1) << core;
   if ((mascara & solo_ese) == 0) {
-    return false;   
+    return false;
   }
   return R_SUCCEEDED(svcSetThreadCoreMask(h, core, solo_ese));
 }
 
- 
-
-
-
-
 int RexSwitchCurrentCore(void) { return int(svcGetCurrentProcessorNumber()); }
 
-}   
+}
 
-#endif   
+#endif

@@ -21,14 +21,11 @@ class DeviceAssignment {
  public:
   virtual ~DeviceAssignment() = default;
 
-   
   virtual void OnDevicesChanged(const std::vector<DeviceInfo>& devices) = 0;
 
-   
   virtual void DevicesForUser(uint32_t user_index, std::vector<DeviceId>& out) const = 0;
 };
 
- 
 class SlotAssignment final : public DeviceAssignment {
  public:
   void OnDevicesChanged(const std::vector<DeviceInfo>& devices) override;
@@ -37,8 +34,6 @@ class SlotAssignment final : public DeviceAssignment {
  private:
   std::vector<std::vector<DeviceId>> users_ = std::vector<std::vector<DeviceId>>(kMaxGuestUsers);
 };
-
- 
 
 class SharedAssignment final : public DeviceAssignment {
  public:
@@ -49,4 +44,4 @@ class SharedAssignment final : public DeviceAssignment {
   std::vector<DeviceId> user0_;
 };
 
-}   
+}

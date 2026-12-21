@@ -1,6 +1,3 @@
- 
-
- 
 set(CODEGEN_CORE_SOURCES
     codegen.cpp
     codegen_flags.cpp
@@ -30,14 +27,12 @@ set(CODEGEN_CORE_SOURCES
     project_recompiler.cpp
 )
 
- 
 set(CODEGEN_PPC_SOURCES
     ppc/opcode.cpp
     ppc/instruction.cpp
     ppc/disasm.cpp
 )
 
- 
 set(CODEGEN_BUILDER_SOURCES
     builders/context.cpp
     builders/comparison.cpp
@@ -50,13 +45,11 @@ set(CODEGEN_BUILDER_SOURCES
     builders/vector.cpp
 )
 
- 
 set(TEMPLATE_SOURCE_DIR "${REXGLUE_ROOT}/resources/templates")
 set(TEMPLATE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/templates")
 
 file(GLOB_RECURSE INJA_TEMPLATE_FILES CONFIGURE_DEPENDS "${TEMPLATE_SOURCE_DIR}/*.inja")
 
- 
 set(EMBEDDED_HEADERS "")
 foreach(TEMPLATE_FILE ${INJA_TEMPLATE_FILES})
     file(RELATIVE_PATH REL_PATH "${TEMPLATE_SOURCE_DIR}" "${TEMPLATE_FILE}")
@@ -114,4 +107,3 @@ target_link_libraries(rexcodegen
         xxHash::xxhash
         simde
 )
-

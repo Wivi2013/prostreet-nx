@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <rex/dbg.h>
@@ -29,7 +28,6 @@ void DbgBreakPoint_entry() {
   rex::debug::Break();
 }
 
- 
 typedef struct {
   rex::be<uint32_t> type;
   rex::be<uint32_t> name_ptr;
@@ -39,10 +37,6 @@ typedef struct {
 static_assert_size(X_THREADNAME_INFO, 0x10);
 
 void HandleSetThreadName(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
-   
-
-
-   
 
   auto thread_info = reinterpret_cast<X_THREADNAME_INFO*>(&record->exception_information[0]);
 
@@ -53,21 +47,14 @@ void HandleSetThreadName(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
     return;
   }
 
-   
-
-
-   
-
   auto name =
       std::string(REX_KERNEL_MEMORY()->TranslateVirtual<const char*>(thread_info->name_ptr));
   std::replace_if(name.begin(), name.end(), [](auto c) { return c < 32 || c > 127; }, '?');
 
   object_ref<XThread> thread;
   if (thread_info->thread_id == -1) {
-     
     thread = retain_object(XThread::GetCurrentThread());
   } else {
-     
     thread = REX_KERNEL_STATE()->GetThreadByID(thread_info->thread_id);
   }
 
@@ -76,7 +63,6 @@ void HandleSetThreadName(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
     thread->set_name(name);
   }
 
-   
 }
 
 typedef struct {
@@ -106,10 +92,6 @@ typedef struct {
 } x_s__ThrowInfo;
 
 void HandleCppException(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
-   
-
-
-
 
   assert_true(record->number_parameters == 3);
   assert_true(record->exception_information[0] == 0x19930520);
@@ -138,8 +120,6 @@ void RtlRaiseException_entry(ppc_ptr_t<X_EXCEPTION_RECORD> record) {
     }
   }
 
-   
-
   rex::debug::Break();
 }
 
@@ -155,7 +135,7 @@ void KeBugCheck_entry(u32 code) {
   KeBugCheckEx_entry(code, 0, 0, 0, 0);
 }
 
-}   
+}
 
 REX_EXPORT(__imp__DbgBreakPoint, rex::kernel::xboxkrnl::DbgBreakPoint_entry)
 REX_EXPORT(__imp__RtlRaiseException, rex::kernel::xboxkrnl::RtlRaiseException_entry)

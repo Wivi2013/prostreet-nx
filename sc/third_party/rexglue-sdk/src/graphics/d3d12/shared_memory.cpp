@@ -64,7 +64,6 @@ bool D3D12SharedMemory::Initialize() {
         "because a full {} MB buffer will be created",
         kBufferSize >> 20);
     if (provider.GetGraphicsAnalysis()) {
-       
 
       REXGPU_INFO(
           "This is caused by PIX being attached, which doesn't support tiled "
@@ -146,15 +145,12 @@ void D3D12SharedMemory::Shutdown(bool from_destructor) {
 
   ui::d3d12::util::ReleaseAndNull(buffer_descriptor_heap_);
 
-   
   ui::d3d12::util::ReleaseAndNull(buffer_);
 
   for (ID3D12Heap* heap : buffer_tiled_heaps_) {
     heap->Release();
   }
   buffer_tiled_heaps_.clear();
-
-   
 
   if (!from_destructor) {
     ShutdownCommon();
@@ -172,7 +168,6 @@ void D3D12SharedMemory::CompletedSubmissionUpdated() {
 }
 
 void D3D12SharedMemory::BeginSubmission() {
-   
   buffer_uav_writes_commit_needed_ = false;
 }
 
@@ -186,7 +181,6 @@ void D3D12SharedMemory::CommitUAVWritesAndTransitionBuffer(D3D12_RESOURCE_STATES
   }
   command_processor_.PushTransitionBarrier(buffer_, buffer_state_, new_state);
   buffer_state_ = new_state;
-   
   buffer_uav_writes_commit_needed_ = false;
 }
 
@@ -338,4 +332,4 @@ bool D3D12SharedMemory::UploadRanges(
   return true;
 }
 
-}   
+}

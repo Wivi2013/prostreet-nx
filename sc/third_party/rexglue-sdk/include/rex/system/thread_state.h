@@ -20,7 +20,6 @@ namespace rex::runtime {
 
 class ThreadState {
  public:
-   
   ThreadState(uint32_t thread_id, uint32_t stack_base, uint32_t pcr_address,
               memory::Memory* memory);
   ~ThreadState();
@@ -39,12 +38,9 @@ class ThreadState {
   uint32_t pcr_address_ = 0;
   uint32_t thread_id_ = 0;
 
-   
   alignas(64)::PPCContext context_storage_{};
   ::PPCContext* context_ = &context_storage_;
 };
-
- 
 
 inline PPCContext* current_ppc_context() {
   auto* ts = ThreadState::Get();
@@ -52,13 +48,12 @@ inline PPCContext* current_ppc_context() {
   return ts->context();
 }
 
-}   
+}
 
- 
 namespace rex::system {
 class KernelState;
 KernelState* kernel_state();
-}   
+}
 
 namespace rex::runtime {
 
@@ -66,4 +61,4 @@ inline rex::system::KernelState* current_kernel_state() {
   return rex::system::kernel_state();
 }
 
-}   
+}

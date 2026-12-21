@@ -34,7 +34,6 @@ class XIOCompletion : public XObject {
 
   void QueueNotification(IONotification& notification);
 
-   
   bool WaitForNotification(uint64_t wait_ticks, IONotification* notify);
 
  private:
@@ -45,4 +44,4 @@ class XIOCompletion : public XObject {
   std::unique_ptr<rex::thread::Semaphore> notification_semaphore_ = nullptr;
 };
 
-}   
+}

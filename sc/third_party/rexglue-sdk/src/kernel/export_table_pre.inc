@@ -7,21 +7,6 @@
  ******************************************************************************
  */
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #define XE_EXPORT(module, ordinal, name, type) \
   rex::runtime::Export(ordinal, rex::runtime::Export::Type::type, #name)
 

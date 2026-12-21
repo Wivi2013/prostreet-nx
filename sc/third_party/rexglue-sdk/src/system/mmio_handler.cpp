@@ -37,7 +37,6 @@ std::unique_ptr<MMIOHandler> MMIOHandler::Install(uint8_t* virtual_membase,
                                                   const void* host_to_guest_virtual_context,
                                                   AccessViolationCallback access_violation_callback,
                                                   void* access_violation_callback_context) {
-   
   assert_null(global_handler_);
   if (global_handler_) {
     return nullptr;
@@ -46,9 +45,6 @@ std::unique_ptr<MMIOHandler> MMIOHandler::Install(uint8_t* virtual_membase,
   auto handler = std::unique_ptr<MMIOHandler>(new MMIOHandler(
       virtual_membase, physical_membase, membase_end, host_to_guest_virtual,
       host_to_guest_virtual_context, access_violation_callback, access_violation_callback_context));
-
-   
-
 
   arch::ExceptionHandler::Install(ExceptionCallbackThunk, handler.get());
 
@@ -126,54 +122,33 @@ bool MMIOHandler::CheckStore(uint32_t virtual_address, uint32_t value) {
 bool MMIOHandler::TryDecodeLoadStore(const uint8_t* p, DecodedLoadStore& decoded_out) {
   std::memset(&decoded_out, 0, sizeof(decoded_out));
 #if REX_ARCH_AMD64
-  uint8_t i = 0;   
+  uint8_t i = 0;
   uint8_t rex = 0;
   if ((p[i] & 0xF0) == 0x40) {
     rex = p[0];
     ++i;
   }
   if (p[i] == 0x0F && p[i + 1] == 0x38 && p[i + 2] == 0xF1) {
-     
-
-
-
 
     decoded_out.is_load = false;
     decoded_out.byte_swap = true;
     i += 3;
   } else if (p[i] == 0x0F && p[i + 1] == 0x38 && p[i + 2] == 0xF0) {
-     
-
-
-
-
-
 
     decoded_out.is_load = true;
     decoded_out.byte_swap = true;
     i += 3;
   } else if (p[i] == 0x89) {
-     
-
-
-
 
     decoded_out.is_load = false;
     decoded_out.byte_swap = false;
     ++i;
   } else if (p[i] == 0x8B) {
-     
-
-
-
-
 
     decoded_out.is_load = true;
     decoded_out.byte_swap = false;
     ++i;
   } else if (p[i] == 0xC7) {
-     
-
 
     decoded_out.is_load = false;
     decoded_out.byte_swap = false;
@@ -188,8 +163,6 @@ bool MMIOHandler::TryDecodeLoadStore(const uint8_t* p, DecodedLoadStore& decoded
   uint8_t rex_r = rex & 0b0100;
   uint8_t rex_w = rex & 0b1000;
 
-   
-
   uint8_t modrm = p[i++];
   uint8_t mod = (modrm & 0b11000000) >> 6;
   uint8_t reg = (modrm & 0b00111000) >> 3;
@@ -203,12 +176,11 @@ bool MMIOHandler::TryDecodeLoadStore(const uint8_t* p, DecodedLoadStore& decoded
   decoded_out.mem_displacement = 0;
   bool has_sib = false;
   switch (rm) {
-    case 0b100:   
+    case 0b100:
       has_sib = true;
       break;
     case 0b101:
       if (mod == 0b00) {
-         
         return false;
       }
       decoded_out.mem_has_base = true;
@@ -226,7 +198,6 @@ bool MMIOHandler::TryDecodeLoadStore(const uint8_t* p, DecodedLoadStore& decoded
     uint8_t sib_base = (sib & 0b00000111);
     switch (sib_index) {
       case 0b100:
-         
         break;
       default:
         decoded_out.mem_has_index = true;
@@ -236,7 +207,6 @@ bool MMIOHandler::TryDecodeLoadStore(const uint8_t* p, DecodedLoadStore& decoded
     }
     switch (sib_base) {
       case 0b101:
-         
         assert_zero(mod);
         return false;
       default:
@@ -268,15 +238,11 @@ bool MMIOHandler::TryDecodeLoadStore(const uint8_t* p, DecodedLoadStore& decoded
   decoded_out.length = sizeof(uint32_t);
   uint32_t instruction = *reinterpret_cast<const uint32_t*>(p);
 
-   
-
   if ((instruction & kArm64LoadStoreAnyFMask) != kArm64LoadStoreAnyFixed) {
-     
     return false;
   }
 
   if ((instruction & kArm64LoadStorePairAnyFMask) == kArm64LoadStorePairAnyFixed) {
-     
     return false;
   }
 
@@ -302,23 +268,19 @@ bool MMIOHandler::TryDecodeLoadStore(const uint8_t* p, DecodedLoadStore& decoded
       return false;
   }
 
-   
   decoded_out.value_reg = value_reg_base + (instruction & 31);
   if (decoded_out.is_load && decoded_out.value_reg == DecodedLoadStore::kArm64ValueRegZero) {
-     
     decoded_out.is_constant = true;
     decoded_out.constant = 0;
   }
 
   decoded_out.mem_has_base = true;
-   
 
   decoded_out.mem_base_reg = (instruction >> 5) & 31;
 
   bool is_unsigned_offset =
       (instruction & kArm64LoadStoreUnsignedOffsetFMask) == kArm64LoadStoreUnsignedOffsetFixed;
   if (is_unsigned_offset) {
-     
     uint32_t unsigned_offset = (instruction >> 10) & 4095;
     decoded_out.mem_displacement = ptrdiff_t(sizeof(uint32_t) * unsigned_offset);
   } else {
@@ -361,7 +323,7 @@ bool MMIOHandler::TryDecodeLoadStore(const uint8_t* p, DecodedLoadStore& decoded
 #else
 #error TryDecodeLoadStore not implemented for the target CPU architecture.
   return false;
-#endif   
+#endif
 }
 
 bool MMIOHandler::ExceptionCallbackThunk(arch::Exception* ex, void* data) {
@@ -375,18 +337,14 @@ bool MMIOHandler::ExceptionCallback(arch::Exception* ex) {
   arch::Exception::AccessViolationOperation operation = ex->access_violation_operation();
   if (operation != arch::Exception::AccessViolationOperation::kRead &&
       operation != arch::Exception::AccessViolationOperation::kWrite) {
-     
     return false;
   }
   bool is_write = operation == arch::Exception::AccessViolationOperation::kWrite;
   if (ex->fault_address() < uint64_t(virtual_membase_) ||
       ex->fault_address() > uint64_t(memory_end_)) {
-     
     return false;
   }
   void* fault_host_address = reinterpret_cast<void*>(ex->fault_address());
-
-   
 
   const MMIORange* range = nullptr;
   uint32_t fault_guest_virtual_address = 0;
@@ -395,15 +353,12 @@ bool MMIOHandler::ExceptionCallback(arch::Exception* ex) {
         host_to_guest_virtual_(host_to_guest_virtual_context_, fault_host_address);
     for (const auto& test_range : mapped_ranges_) {
       if ((fault_guest_virtual_address & test_range.mask) == test_range.address) {
-         
         range = &test_range;
         break;
       }
     }
   }
   if (!range) {
-     
-
 
     auto lock = global_critical_region_.Acquire();
     memory::PageAccess cur_access;
@@ -411,10 +366,8 @@ bool MMIOHandler::ExceptionCallback(arch::Exception* ex) {
     memory::QueryProtect(fault_host_address, page_length, cur_access);
     if (cur_access != memory::PageAccess::kNoAccess &&
         (!is_write || cur_access != memory::PageAccess::kReadOnly)) {
-       
       return true;
     }
-     
 
     if (access_violation_callback_) {
       return access_violation_callback_(std::move(lock), access_violation_callback_context_,
@@ -436,9 +389,6 @@ bool MMIOHandler::ExceptionCallback(arch::Exception* ex) {
   arch::HostThreadContext& thread_context = *ex->thread_context();
 
 #if REX_ARCH_ARM64
-   
-
-
 
   uintptr_t mem_base_writeback_address = 0;
   if (decoded_load_store.mem_has_base && decoded_load_store.mem_base_writeback) {
@@ -450,15 +400,13 @@ bool MMIOHandler::ExceptionCallback(arch::Exception* ex) {
     }
     mem_base_writeback_address += decoded_load_store.mem_base_writeback_offset;
   }
-#endif   
+#endif
 
   uint8_t value_reg = decoded_load_store.value_reg;
   if (decoded_load_store.is_load) {
-     
 
     uint32_t value = range->read(nullptr, range->callback_context, fault_guest_virtual_address);
     if (!decoded_load_store.byte_swap) {
-       
       value = rex::byte_swap(value);
     }
 #if REX_ARCH_AMD64
@@ -472,13 +420,11 @@ bool MMIOHandler::ExceptionCallback(arch::Exception* ex) {
       ex->ModifyVRegister(value_reg - DecodedLoadStore::kArm64ValueRegV0).u32[0] = value;
     } else {
       assert_true(value_reg == DecodedLoadStore::kArm64ValueRegZero);
-       
     }
 #else
 #error Register value writing not implemented for the target CPU architecture.
-#endif   
+#endif
   } else {
-     
     uint32_t value;
     if (decoded_load_store.is_constant) {
       value = uint32_t(decoded_load_store.constant);
@@ -498,9 +444,8 @@ bool MMIOHandler::ExceptionCallback(arch::Exception* ex) {
       }
 #else
 #error Register value reading not implemented for the target CPU architecture.
-#endif   
+#endif
       if (!decoded_load_store.byte_swap) {
-         
         value = rex::byte_swap(value);
       }
     }
@@ -508,7 +453,6 @@ bool MMIOHandler::ExceptionCallback(arch::Exception* ex) {
   }
 
 #if REX_ARCH_ARM64
-   
 
   if (decoded_load_store.mem_has_base && decoded_load_store.mem_base_writeback) {
     if (decoded_load_store.mem_base_reg == DecodedLoadStore::kArm64MemBaseRegSp) {
@@ -518,12 +462,11 @@ bool MMIOHandler::ExceptionCallback(arch::Exception* ex) {
       ex->ModifyXRegister(decoded_load_store.mem_base_reg) = mem_base_writeback_address;
     }
   }
-#endif   
+#endif
 
-   
   ex->set_resume_pc(rip + decoded_load_store.length);
 
   return true;
 }
 
-}   
+}

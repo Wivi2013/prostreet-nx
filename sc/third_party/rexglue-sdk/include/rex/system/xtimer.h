@@ -19,11 +19,11 @@ namespace rex::system {
 struct XDPC;
 
 struct X_KTIMER {
-  X_DISPATCH_HEADER header;          
-  rex::be<uint64_t> due_time;        
-  X_LIST_ENTRY table_bucket_entry;   
-  TypedGuestPointer<XDPC> dpc;       
-  rex::be<uint32_t> period;          
+  X_DISPATCH_HEADER header;
+  rex::be<uint64_t> due_time;
+  X_LIST_ENTRY table_bucket_entry;
+  TypedGuestPointer<XDPC> dpc;
+  rex::be<uint32_t> period;
 };
 static_assert_size(X_KTIMER, 0x28);
 
@@ -53,4 +53,4 @@ class XTimer : public XObject {
   uint32_t callback_routine_arg_ = 0;
 };
 
-}   
+}

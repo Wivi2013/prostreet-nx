@@ -250,24 +250,21 @@ static void FillFindData(mapped_void lpFindFileData, rex::filesystem::Entry* ent
   std::memset(buf, 0, 0x140);
 
   auto* fields = reinterpret_cast<be<uint32_t>*>(buf);
-  fields[0] = entry->attributes();   
+  fields[0] = entry->attributes();
   fields[1] =
-      static_cast<uint32_t>(entry->create_timestamp() & 0xFFFFFFFF);    
-  fields[2] = static_cast<uint32_t>(entry->create_timestamp() >> 32);   
+      static_cast<uint32_t>(entry->create_timestamp() & 0xFFFFFFFF);
+  fields[2] = static_cast<uint32_t>(entry->create_timestamp() >> 32);
   fields[3] =
-      static_cast<uint32_t>(entry->access_timestamp() & 0xFFFFFFFF);    
-  fields[4] = static_cast<uint32_t>(entry->access_timestamp() >> 32);   
+      static_cast<uint32_t>(entry->access_timestamp() & 0xFFFFFFFF);
+  fields[4] = static_cast<uint32_t>(entry->access_timestamp() >> 32);
   fields[5] =
-      static_cast<uint32_t>(entry->write_timestamp() & 0xFFFFFFFF);    
-  fields[6] = static_cast<uint32_t>(entry->write_timestamp() >> 32);   
-  fields[7] = static_cast<uint32_t>(entry->size() >> 32);              
-  fields[8] = static_cast<uint32_t>(entry->size() & 0xFFFFFFFF);       
+      static_cast<uint32_t>(entry->write_timestamp() & 0xFFFFFFFF);
+  fields[6] = static_cast<uint32_t>(entry->write_timestamp() >> 32);
+  fields[7] = static_cast<uint32_t>(entry->size() >> 32);
+  fields[8] = static_cast<uint32_t>(entry->size() & 0xFFFFFFFF);
 
-
-   
   const auto& name = entry->name();
   rex::string::copy_truncating(reinterpret_cast<char*>(buf + 0x2C), name, 260);
-   
 }
 
 u32 FindFirstFileA_entry(mapped_string lpFileName, mapped_void lpFindFileData) {
@@ -335,7 +332,6 @@ u32 MoveFileA_entry(mapped_string lpExistingFileName, mapped_string lpNewFileNam
     REXKRNL_DEBUG("rexcrt_MoveFileA: source not found '{}'", src);
     return 0;
   }
-   
 
   if (fs->ResolvePath(dst)) {
     REXKRNL_DEBUG("rexcrt_MoveFileA: destination exists '{}'", dst);
@@ -362,7 +358,7 @@ u32 GetFileAttributesA_entry(mapped_string lpFileName) {
   auto* entry = REX_KERNEL_FS()->ResolvePath(path);
   if (!entry) {
     REXKRNL_DEBUG("rexcrt_GetFileAttributesA: not found '{}'", path);
-    return kInvalidHandleValue;   
+    return kInvalidHandleValue;
   }
   REXKRNL_TRACE("rexcrt_GetFileAttributesA: '{}' -> attrs={:#x}", path, entry->attributes());
   return entry->attributes();
@@ -377,18 +373,17 @@ u32 GetFileAttributesExA_entry(u32 fInfoLevelId, mapped_string lpFileName,
     return 0;
   }
 
-   
   auto* buf =
       reinterpret_cast<be<uint32_t>*>(static_cast<uint8_t*>(static_cast<void*>(lpFileInformation)));
-  buf[0] = entry->attributes();                                             
-  buf[1] = static_cast<uint32_t>(entry->create_timestamp() & 0xFFFFFFFF);   
-  buf[2] = static_cast<uint32_t>(entry->create_timestamp() >> 32);          
-  buf[3] = static_cast<uint32_t>(entry->access_timestamp() & 0xFFFFFFFF);   
-  buf[4] = static_cast<uint32_t>(entry->access_timestamp() >> 32);          
-  buf[5] = static_cast<uint32_t>(entry->write_timestamp() & 0xFFFFFFFF);    
-  buf[6] = static_cast<uint32_t>(entry->write_timestamp() >> 32);           
-  buf[7] = static_cast<uint32_t>(entry->size() >> 32);                      
-  buf[8] = static_cast<uint32_t>(entry->size() & 0xFFFFFFFF);               
+  buf[0] = entry->attributes();
+  buf[1] = static_cast<uint32_t>(entry->create_timestamp() & 0xFFFFFFFF);
+  buf[2] = static_cast<uint32_t>(entry->create_timestamp() >> 32);
+  buf[3] = static_cast<uint32_t>(entry->access_timestamp() & 0xFFFFFFFF);
+  buf[4] = static_cast<uint32_t>(entry->access_timestamp() >> 32);
+  buf[5] = static_cast<uint32_t>(entry->write_timestamp() & 0xFFFFFFFF);
+  buf[6] = static_cast<uint32_t>(entry->write_timestamp() >> 32);
+  buf[7] = static_cast<uint32_t>(entry->size() >> 32);
+  buf[8] = static_cast<uint32_t>(entry->size() & 0xFFFFFFFF);
   return 1;
 }
 
@@ -422,15 +417,14 @@ u32 SetFilePointerEx_entry(u32 hFile, u32 distHigh, u32 distLow, mapped_void lpN
   if (lpNewFilePointer) {
     auto* out = reinterpret_cast<be<uint32_t>*>(
         static_cast<uint8_t*>(static_cast<void*>(lpNewFilePointer)));
-    out[0] = static_cast<uint32_t>(new_pos & 0xFFFFFFFF);   
-    out[1] = static_cast<uint32_t>(new_pos >> 32);          
+    out[0] = static_cast<uint32_t>(new_pos & 0xFFFFFFFF);
+    out[1] = static_cast<uint32_t>(new_pos >> 32);
   }
   return 1;
 }
 
 u32 SetFileTime_entry(u32 hFile, mapped_void lpCreationTime, mapped_void lpLastAccessTime,
                       mapped_void lpLastWriteTime) {
-   
   (void)hFile;
   (void)lpCreationTime;
   (void)lpLastAccessTime;
@@ -443,7 +437,6 @@ u32 CompareFileTime_entry(mapped_void lpFileTime1, mapped_void lpFileTime2) {
       reinterpret_cast<be<uint32_t>*>(static_cast<uint8_t*>(static_cast<void*>(lpFileTime1)));
   auto* ft2 =
       reinterpret_cast<be<uint32_t>*>(static_cast<uint8_t*>(static_cast<void*>(lpFileTime2)));
-   
   uint64_t t1 =
       (static_cast<uint64_t>(static_cast<uint32_t>(ft1[1])) << 32) | static_cast<uint32_t>(ft1[0]);
   uint64_t t2 =
@@ -462,7 +455,6 @@ u32 CopyFileA_entry(mapped_string lpExistingFileName, mapped_string lpNewFileNam
 
   auto* ks = REX_KERNEL_STATE();
 
-   
   rex::filesystem::File* src_file = nullptr;
   rex::filesystem::FileAction action;
   X_STATUS status = ks->file_system()->OpenFile(
@@ -473,7 +465,6 @@ u32 CopyFileA_entry(mapped_string lpExistingFileName, mapped_string lpNewFileNam
     return 0;
   }
 
-   
   auto disp = static_cast<uint32_t>(bFailIfExists) ? rex::filesystem::FileDisposition::kCreate
                                                    : rex::filesystem::FileDisposition::kOverwriteIf;
   rex::filesystem::File* dst_file = nullptr;
@@ -486,7 +477,6 @@ u32 CopyFileA_entry(mapped_string lpExistingFileName, mapped_string lpNewFileNam
     return 0;
   }
 
-   
   constexpr size_t kBufSize = 65536;
   auto buf = std::make_unique<uint8_t[]>(kBufSize);
   uint64_t offset = 0;
@@ -524,8 +514,8 @@ u32 RemoveDirectoryA_entry(mapped_string lpPathName) {
 u32 GetFileType_entry(u32 hFile) {
   auto file = REX_KERNEL_OBJECTS()->LookupObject<rex::system::XFile>(static_cast<uint32_t>(hFile));
   if (!file)
-    return 0;   
-  return 1;     
+    return 0;
+  return 1;
 }
 
 u32 GetDiskFreeSpaceExA_entry(mapped_string lpDirectoryName,
@@ -569,7 +559,7 @@ u32 GetDiskFreeSpaceExA_entry(mapped_string lpDirectoryName,
   return 1;
 }
 
-}   
+}
 
 REX_HOOK(rexcrt_CreateFileA, rex::kernel::crt::CreateFileA_entry)
 REX_HOOK(rexcrt_ReadFile, rex::kernel::crt::ReadFile_entry)
@@ -596,7 +586,6 @@ REX_HOOK(rexcrt_CopyFileA, rex::kernel::crt::CopyFileA_entry)
 REX_HOOK(rexcrt_RemoveDirectoryA, rex::kernel::crt::RemoveDirectoryA_entry)
 REX_HOOK(rexcrt_GetFileType, rex::kernel::crt::GetFileType_entry)
 
- 
 REX_EXPORT(__imp__CreateFileA, rex::kernel::crt::CreateFileA_entry)
 REX_EXPORT(__imp__ReadFile, rex::kernel::crt::ReadFile_entry)
 REX_EXPORT(__imp__WriteFile, rex::kernel::crt::WriteFile_entry)

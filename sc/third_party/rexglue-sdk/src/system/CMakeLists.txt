@@ -22,13 +22,11 @@ set(REXSYSTEM_SOURCES
     xmodule.cpp
     guest_path.cpp
 
-     
     util/object_table.cpp
     util/native_list.cpp
     util/xdbf_utils.cpp
     util/gameinfo_utils.cpp
 
-     
     xam/app_manager.cpp
     xam/content_manager.cpp
     xam/user_profile.cpp
@@ -49,8 +47,6 @@ set(REXSYSTEM_SOURCES
 )
 
 if(REXGLUE_PLATFORM_SWITCH)
-     
-     
     add_library(rexruntime STATIC ${REXSYSTEM_SOURCES})
 else()
     add_library(rexruntime SHARED ${REXSYSTEM_SOURCES})
@@ -99,9 +95,6 @@ if(NOT REXGLUE_PLATFORM_SWITCH)
 endif()
 
 if(REXGLUE_ENABLE_TRACY)
-     
-     
-     
     target_link_libraries(rexruntime PUBLIC
         $<$<NOT:$<CONFIG:Release>>:$<TARGET_NAME:TracyClient>>)
     target_compile_definitions(rexruntime PUBLIC

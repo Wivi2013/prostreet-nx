@@ -44,14 +44,12 @@ class MnkInputDriver final : public InputDriver,
 
   void OnWindowAvailable(rex::ui::Window* window) override;
 
-   
   void OnKeyDown(rex::ui::KeyEvent& e) override;
   void OnKeyUp(rex::ui::KeyEvent& e) override;
   void OnMouseDown(rex::ui::MouseEvent& e) override;
   void OnMouseUp(rex::ui::MouseEvent& e) override;
   void OnMouseMove(rex::ui::MouseEvent& e) override;
 
-   
   void OnClosing(rex::ui::UIEvent& e) override;
   void OnLostFocus(rex::ui::UISetupEvent& e) override;
   void OnGotFocus(rex::ui::UISetupEvent& e) override;
@@ -61,49 +59,36 @@ class MnkInputDriver final : public InputDriver,
   void SetKeyState(uint16_t vk, bool down);
   void EnqueueKeystroke(uint16_t vk_pad, bool down);
 
-   
-
   void QueueMouseCaptureUpdate(bool should_capture);
   void ApplyMouseCaptureFromUIThread();
   void ReleaseMouseCaptureFromUIThread(rex::ui::Window* window);
   void RecenterCursorFromUIThread(int32_t x, int32_t y);
-   
   void DetachFromWindow();
 
-   
   rex::ui::Window* attached_window_ = nullptr;
 
   std::mutex state_mutex_;
   bool key_down_[256] = {};
 
-   
-
-
   float mouse_dx_ = 0.0f;
   float mouse_dy_ = 0.0f;
 
-   
   int32_t prev_mouse_x_ = 0;
   int32_t prev_mouse_y_ = 0;
   bool mouse_captured_ = false;
-   
   bool relative_mouse_mode_ = false;
-   
 
   rex::ui::Window::CursorVisibility precapture_cursor_visibility_ =
       rex::ui::Window::CursorVisibility::kVisible;
 
-   
   std::atomic<bool> mouse_capture_requested_{false};
   std::atomic<bool> mouse_capture_update_queued_{false};
 
   std::atomic<bool> has_focus_{true};
 
-   
   std::queue<X_INPUT_KEYSTROKE> keystroke_queue_;
 
-   
   uint32_t packet_number_ = 0;
 };
 
-}   
+}

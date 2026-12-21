@@ -31,12 +31,10 @@ namespace system {
 namespace xam {
 
 struct X_USER_PROFILE_SETTING_DATA {
-   
 
   uint8_t type;
   uint8_t unk_1[3];
   rex::be<uint32_t> unk_4;
-   
 
   union {
     rex::be<int32_t> s32;
@@ -237,11 +235,10 @@ class UserProfile {
   void SaveSetting(UserProfile::Setting*);
 };
 
-}   
-}   
-}   
+}
+}
+}
 
- 
 template <>
 struct fmt::formatter<rex::system::xam::UserProfile::Setting::Type> : fmt::formatter<int> {
   template <typename FormatContext>

@@ -106,7 +106,6 @@ std::vector<XdbfAchievementTableEntry> XdbfWrapper::GetAchievements() const {
 }
 
 XLanguage XdbfGameData::GetExistingLanguage(XLanguage language_to_check) const {
-   
 
   return title(language_to_check).empty() ? default_language() : language_to_check;
 }
@@ -133,6 +132,6 @@ std::string XdbfGameData::title(XLanguage language) const {
   return GetStringTableEntry(language, kXdbfIdTitle);
 }
 
-}   
-}   
-}   
+}
+}
+}

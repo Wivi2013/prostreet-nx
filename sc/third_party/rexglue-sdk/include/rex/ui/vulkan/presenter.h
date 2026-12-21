@@ -54,28 +54,16 @@ class VulkanUIDrawContext final : public UIDrawContext {
   VkCommandBuffer draw_command_buffer_;
   uint64_t submission_index_current_;
   uint64_t submission_index_completed_;
-   
   VkRenderPass render_pass_;
   VkFormat render_pass_format_;
 };
 
 class VulkanPresenter final : public Presenter {
  public:
-   
-
-
-
-
 
   static constexpr size_t kMaxActiveGuestOutputImageVersions = kGuestOutputMailboxSize;
 
   static constexpr VkFormat kGuestOutputFormat = VK_FORMAT_A2B10G10R10_UNORM_PACK32;
-   
-
-
-
-
-
 
   static constexpr VkPipelineStageFlagBits kGuestOutputInternalStageMask =
       VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
@@ -83,7 +71,6 @@ class VulkanPresenter final : public Presenter {
   static constexpr VkImageLayout kGuestOutputInternalLayout =
       VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
-   
   class VulkanGuestOutputRefreshContext final : public GuestOutputRefreshContext {
    public:
     VulkanGuestOutputRefreshContext(bool& is_8bpc_out_ref, VkImage image, VkImageView image_view,
@@ -94,13 +81,9 @@ class VulkanPresenter final : public Presenter {
           image_version_(image_version),
           image_ever_written_previously_(image_ever_written_previously) {}
 
-     
-
-
     VkImage image() const { return image_; }
     VkImageView image_view() const { return image_view_; }
     uint64_t image_version() const { return image_version_; }
-     
     bool image_ever_written_previously() const { return image_ever_written_previously_; }
 
    private:
@@ -150,7 +133,6 @@ class VulkanPresenter final : public Presenter {
   PaintResult PaintAndPresentImpl(bool execute_ui_drawers) override;
 
  private:
-   
   class GuestOutputImage {
    public:
     static std::unique_ptr<GuestOutputImage> Create(const VulkanDevice* const vulkan_device,
@@ -194,13 +176,10 @@ class VulkanPresenter final : public Presenter {
   };
 
   struct GuestOutputImageInstance {
-     
 
     std::shared_ptr<GuestOutputImage> image;
     uint64_t version = UINT64_MAX;
     uint64_t last_refresher_submission = 0;
-     
-
 
     bool ever_successfully_refreshed = false;
 
@@ -282,7 +261,6 @@ class VulkanPresenter final : public Presenter {
       ~Submission();
 
       VkSemaphore acquire_semaphore() const { return acquire_semaphore_; }
-       
       VkFence acquire_fence() const { return acquire_fence_; }
       VkSemaphore present_semaphore() const { return present_semaphore_; }
       VkCommandPool draw_command_pool() const { return draw_command_pool_; }
@@ -301,34 +279,10 @@ class VulkanPresenter final : public Presenter {
       VkCommandBuffer draw_command_buffer_ = VK_NULL_HANDLE;
     };
 
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-     
-
-
-
-
     static constexpr uint32_t kSubmissionCount = 3;
 
     struct GuestOutputPaintPipeline {
-       
       VkPipeline intermediate_pipeline = VK_NULL_HANDLE;
-       
-
-
 
       VkPipeline swapchain_pipeline = VK_NULL_HANDLE;
       VkFormat swapchain_format = VK_FORMAT_UNDEFINED;
@@ -369,49 +323,19 @@ class VulkanPresenter final : public Presenter {
     PaintContext(const PaintContext& paint_context) = delete;
     PaintContext& operator=(const PaintContext& paint_context) = delete;
 
-     
-
-
-
     static VkSwapchainKHR CreateSwapchainForVulkanSurface(
         const VulkanDevice* vulkan_device, VkSurfaceKHR surface, uint32_t width, uint32_t height,
         VkSwapchainKHR old_swapchain, uint32_t& present_queue_family_out,
         VkFormat& image_format_out, VkExtent2D& image_extent_out, bool& is_fifo_out,
         bool& ui_surface_unusable_out);
 
-     
-
-
     VkSwapchainKHR PrepareForSwapchainRetirement();
-     
     void DestroySwapchainAndVulkanSurface();
-
-     
 
     const VulkanDevice* vulkan_device;
 
     std::array<std::unique_ptr<PaintContext::Submission>, kSubmissionCount> submissions;
     VulkanSubmissionTracker submission_tracker;
-
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     std::array<VkSemaphore, kSubmissionCount + 1> semaforos_anticipados{};
     uint32_t anticipado_siguiente = 0;
@@ -425,38 +349,21 @@ class VulkanPresenter final : public Presenter {
         guest_output_paint_pipelines;
 
     VkDescriptorPool guest_output_descriptor_pool = VK_NULL_HANDLE;
-     
     VkDescriptorSet guest_output_descriptor_sets[kGuestOutputDescriptorSetCount];
-
-     
-
-
-
-
-
 
     std::array<std::pair<uint64_t, std::shared_ptr<GuestOutputImage>>, kGuestOutputMailboxSize>
         guest_output_image_paint_refs;
-     
     uint64_t guest_output_image_paint_last_submission = 0;
-
-     
 
     std::array<std::unique_ptr<GuestOutputImage>, kMaxGuestOutputPaintEffects - 1>
         guest_output_intermediate_images;
-     
     std::array<VkFramebuffer, kMaxGuestOutputPaintEffects - 1>
         guest_output_intermediate_framebuffers = {};
     uint64_t guest_output_intermediate_image_last_submission = 0;
 
-     
-
     std::vector<UISetupCommandBuffer> ui_setup_command_buffers;
     size_t ui_setup_command_buffer_current_index = SIZE_MAX;
 
-     
-
-     
     VkRenderPass swapchain_render_pass = VK_NULL_HANDLE;
     VkFormat swapchain_render_pass_format = VK_FORMAT_UNDEFINED;
     bool swapchain_render_pass_clear_load_op = false;
@@ -484,13 +391,6 @@ class VulkanPresenter final : public Presenter {
 
   bool InitializeSurfaceIndependent();
 
-   
-
-
-
-
-
-
   void SellarRefrescosYEsperar();
 
   [[nodiscard]] VkPipeline CreateGuestOutputPaintPipeline(GuestOutputPaintEffect effect,
@@ -509,43 +409,21 @@ class VulkanPresenter final : public Presenter {
   const VulkanDevice* vulkan_device_;
   const UISamplers* ui_samplers_;
 
-   
-
-
   VkDescriptorSetLayout guest_output_paint_image_descriptor_set_layout_ = VK_NULL_HANDLE;
   std::array<VkPipelineLayout, kGuestOutputPaintPipelineLayoutCount>
       guest_output_paint_pipeline_layouts_ = {};
   VkShaderModule guest_output_paint_vs_ = VK_NULL_HANDLE;
   std::array<VkShaderModule, size_t(GuestOutputPaintEffect::kCount)> guest_output_paint_fs_ = {};
-   
-
 
   VkRenderPass guest_output_intermediate_render_pass_ = VK_NULL_HANDLE;
-
-   
-
-
-
-
 
   uint64_t guest_output_image_next_version_ = 0;
   std::array<GuestOutputImageInstance, kGuestOutputMailboxSize> guest_output_images_;
   VulkanSubmissionTracker guest_output_image_refresher_submission_tracker_;
-   
-
-
-
-
 
   std::atomic<bool> refrescos_sin_sellar_{false};
 
-   
-
   VulkanSubmissionTracker ui_submission_tracker_;
-
-   
-
-
 
   PaintContext paint_context_;
 
@@ -559,6 +437,6 @@ class VulkanPresenter final : public Presenter {
 #endif
 };
 
-}   
-}   
-}   
+}
+}
+}

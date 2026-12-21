@@ -1,31 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <rex/platform.h>
 
 #if REX_PLATFORM_SWITCH
@@ -44,11 +16,6 @@ namespace rex::memory {
 
 namespace {
 
- 
-
-
-
-
 constexpr size_t kMaxInMemoryFile = 256 * 1024 * 1024;
 
 constexpr size_t kPage = 0x1000;
@@ -62,7 +29,6 @@ class SwitchMappedMemory : public MappedMemory {
 
   void Close(uint64_t truncate_size) override {
     if (data_) {
-       
       if (mode_ == Mode::kReadWrite && file_) {
         WriteBack();
       }
@@ -98,7 +64,7 @@ class SwitchMappedMemory : public MappedMemory {
   size_t offset_;
 };
 
-}   
+}
 
 std::unique_ptr<MappedMemory> MappedMemory::Open(const std::filesystem::path& path, Mode mode,
                                                  size_t offset, size_t length) {
@@ -122,7 +88,6 @@ std::unique_ptr<MappedMemory> MappedMemory::Open(const std::filesystem::path& pa
     len = static_cast<size_t>(fin) - offset;
   }
 
-   
   if (len == 0) {
     fclose(f);
     return nullptr;
@@ -149,13 +114,11 @@ std::unique_ptr<MappedMemory> MappedMemory::Open(const std::filesystem::path& pa
   if (fseeko(f, static_cast<off_t>(offset), SEEK_SET) == 0) {
     leido = fread(datos, 1, len, f);
   }
-   
 
   if (leido < reservado) {
     std::memset(datos + leido, 0, reservado - leido);
   }
 
-   
   if (mode == Mode::kRead) {
     fclose(f);
     f = nullptr;
@@ -169,10 +132,9 @@ std::unique_ptr<ChunkedMappedMemoryWriter> ChunkedMappedMemoryWriter::Open(
   (void)path;
   (void)chunk_size;
   (void)low_address_space;
-   
   return nullptr;
 }
 
-}   
+}
 
-#endif   
+#endif

@@ -60,8 +60,6 @@ void D3D12PrimitiveProcessor::CompletedSubmissionUpdated() {
 
 void D3D12PrimitiveProcessor::BeginSubmission() {
   if (builtin_index_buffer_upload_ && builtin_index_buffer_upload_submission_ == UINT64_MAX) {
-     
-
 
     command_processor_.GetDeferredCommandList().D3DCopyResource(builtin_index_buffer_.Get(),
                                                                 builtin_index_buffer_upload_.Get());
@@ -127,11 +125,9 @@ bool D3D12PrimitiveProcessor::InitializeBuiltinIndexBuffer(
   fill_callback(reinterpret_cast<uint16_t*>(mapping));
   upload_resource->Unmap(0, nullptr);
 
-   
   builtin_index_buffer_ = std::move(draw_resource);
   builtin_index_buffer_gpu_address_ = builtin_index_buffer_->GetGPUVirtualAddress();
   builtin_index_buffer_upload_ = std::move(upload_resource);
-   
   builtin_index_buffer_upload_submission_ = UINT64_MAX;
   return true;
 }
@@ -158,4 +154,4 @@ void* D3D12PrimitiveProcessor::RequestHostConvertedIndexBufferForCurrentFrame(
   return mapping;
 }
 
-}   
+}

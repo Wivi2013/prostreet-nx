@@ -10,43 +10,10 @@
 
 namespace disruptorplus
 {
-     
-
-
-
-
-
-
-
-
-
-
 
     class spin_wait_strategy
     {
     public:
-    
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         sequence_t wait_until_published(
             sequence_t sequence,
@@ -64,36 +31,6 @@ namespace disruptorplus
             return result;
         }
 
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         template<typename Rep, typename Period>
         sequence_t wait_until_published(
             sequence_t sequence,
@@ -107,37 +44,6 @@ namespace disruptorplus
                 sequences,
                 std::chrono::high_resolution_clock::now() + timeout);
         }
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<typename Clock, typename Duration>
         sequence_t wait_until_published(
@@ -153,7 +59,6 @@ namespace disruptorplus
             {
                 if (spinner.next_spin_will_yield() && timeoutTime < Clock::now())
                 {
-                     
                     return result;
                 }
                 spinner.spin_once();
@@ -162,15 +67,10 @@ namespace disruptorplus
             return result;
         }
 
-         
-
         void signal_all_when_blocking()
         {
-             
-
 
         }
-    
     };
 }
 

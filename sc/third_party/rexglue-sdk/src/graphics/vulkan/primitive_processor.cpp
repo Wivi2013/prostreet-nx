@@ -44,12 +44,8 @@ VulkanPrimitiveProcessor::~VulkanPrimitiveProcessor() {
 bool VulkanPrimitiveProcessor::Initialize() {
   const ui::vulkan::VulkanDevice* const vulkan_device = command_processor_.GetVulkanDevice();
   const ui::vulkan::VulkanDevice::Properties& device_properties = vulkan_device->properties();
-   
 
   constexpr bool triangle_fans_supported_without_conversion = false;
-
-   
-
 
   bool geometry_shader_primitive_emulation_allowed = device_properties.geometryShader;
   bool quad_lists_supported_without_conversion =
@@ -110,9 +106,6 @@ void VulkanPrimitiveProcessor::CompletedSubmissionUpdated() {
 void VulkanPrimitiveProcessor::BeginSubmission() {
   if (builtin_index_buffer_upload_ != VK_NULL_HANDLE &&
       builtin_index_buffer_upload_submission_ == UINT64_MAX) {
-     
-
-
 
     command_processor_.EndRenderPass();
 
@@ -199,12 +192,10 @@ bool VulkanPrimitiveProcessor::InitializeBuiltinIndexBuffer(
     return false;
   }
   fill_callback(mapping);
-   
   ui::vulkan::util::FlushMappedMemoryRange(vulkan_device, builtin_index_buffer_upload_memory_,
                                            upload_memory_type);
   dfn.vkUnmapMemory(device, builtin_index_buffer_upload_memory_);
 
-   
   builtin_index_buffer_upload_submission_ = UINT64_MAX;
   return true;
 }
@@ -232,4 +223,4 @@ void* VulkanPrimitiveProcessor::RequestHostConvertedIndexBufferForCurrentFrame(
   return mapping;
 }
 
-}   
+}

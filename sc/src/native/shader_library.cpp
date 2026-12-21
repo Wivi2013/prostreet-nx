@@ -18,8 +18,6 @@ bool Within(size_t offset, size_t length, size_t total) {
   return offset <= total && length <= total-offset;
 }
 
- 
-
 bool StoresFullColor0OnReturn(std::span<const uint32_t> words) {
   std::vector<uint32_t> color_locations, vectors, output_pointers;
   uint32_t entry=0, color=0;
@@ -30,49 +28,49 @@ bool StoresFullColor0OnReturn(std::span<const uint32_t> words) {
     const uint32_t op=words[at]&65535;
     at+=length;
     switch(op) {
-      case 15:   
+      case 15:
         entry=args[1];
         break;
-      case 23:   
+      case 23:
         if(args.size()==3&&args[2]==4)vectors.push_back(args[0]);
         break;
-      case 32:   
+      case 32:
         if(args.size()==3&&args[1]==3&&std::ranges::find(vectors,args[2])!=vectors.end())
           output_pointers.push_back(args[0]);
         break;
-      case 59:   
+      case 59:
         if(args.size()>=3&&args[2]==3&&std::ranges::find(color_locations,args[1])!=color_locations.end()) {
           if(color||std::ranges::find(output_pointers,args[0])==output_pointers.end())return false;
           color=args[1];
         }
         break;
-      case 71:   
+      case 71:
         if(args.size()==3&&args[1]==30&&args[2]==0)color_locations.push_back(args[0]);
         if(args.size()==3&&args[1]==11&&args[2]==20)return false;
         break;
-      case 72:   
+      case 72:
         if(args.size()==4&&args[2]==11&&args[3]==20)return false;
         break;
-      case 54:   
+      case 54:
         in_entry=args.size()>=2&&args[1]==entry;
         break;
-      case 56:   
+      case 56:
         in_entry=false;
         break;
-      case 248:   
+      case 248:
         stored=false;
         break;
-      case 62:   
+      case 62:
         if(in_entry&&args.size()>=2&&args[0]==color)stored=true;
         break;
-      case 253:   
+      case 253:
         if(in_entry) {
           if(!stored)return false;
           saw_return=true;
         }
         break;
-      case 4416:   
-      case 5380:   
+      case 4416:
+      case 5380:
         return false;
     }
   }
@@ -142,13 +140,12 @@ bool ShaderLibrary::Load(std::span<const uint8_t> bytes, std::string& error, uin
     for(size_t word=5;word<spirv_bytes/4;) {
       const uint32_t instruction=LE(spirv+word*4), words=instruction>>16;
       if(!words || words>spirv_bytes/4-word) return fail("SPIR-V instruction bounds invalid");
-      if((instruction&65535)==15) {  
+      if((instruction&65535)==15) {
         if(words<5 || LE(spirv+(word+1)*4)!=(shader.stage==0 ? 0u:4u) ||
             std::memcmp(spirv+(word+3)*4,"main\0",5))
           return fail("SPIR-V entry point/stage mismatch");
         ++entry_points;
       }
-       
 
       if(shader.stage==1 && (instruction&65535)==87 && words>=7 &&
          (LE(spirv+(word+5)*4)&1)) shader.has_texture_lod_bias=true;
@@ -227,7 +224,7 @@ bool ShaderLibrary::VertexInputs(const NativeShader& shader,
   std::set<uint32_t> seen;
   for(const auto& [variable,pointer]:variables) {
     auto location=locations.find(variable);
-    if(location==locations.end())continue;  
+    if(location==locations.end())continue;
     auto pointee=pointers.find(pointer);
     if(pointee==pointers.end()||!types.contains(pointee->second)){error="vertex pointer type missing";return false;}
     auto type=types.at(pointee->second);uint32_t components=1;

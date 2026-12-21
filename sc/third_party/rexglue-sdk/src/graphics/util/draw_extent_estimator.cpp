@@ -30,33 +30,6 @@ REXCVAR_DEFINE_BOOL(execute_unclipped_draw_vs_on_cpu, false, "GPU",
 REXCVAR_DEFINE_BOOL(execute_unclipped_draw_vs_on_cpu_with_scissor, false, "GPU",
                     "Execute unclipped draw VS on CPU with scissor");
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace rex::graphics {
 
 void DrawExtentEstimator::PositionYExportSink::Export(ucode::ExportRegister export_register,
@@ -89,11 +62,9 @@ uint32_t DrawExtentEstimator::EstimateVertexMaxY(const Shader& vertex_shader) {
   }
   if (vgt_draw_initiator.source_select != xenos::SourceSelect::kDMA &&
       vgt_draw_initiator.source_select != xenos::SourceSelect::kAutoIndex) {
-     
     return xenos::kTexture2DCubeMaxWidthHeight;
   }
 
-   
   if (xenos::IsMajorModeExplicit(vgt_draw_initiator.major_mode, vgt_draw_initiator.prim_type) &&
       regs.Get<reg::VGT_OUTPUT_PATH_CNTL>().path_select ==
           xenos::VGTOutputPath::kTessellationEnable) {
@@ -117,7 +88,6 @@ uint32_t DrawExtentEstimator::EstimateVertexMaxY(const Shader& vertex_shader) {
     xenos::IndexFormat index_format = vgt_draw_initiator.index_size;
     uint32_t index_buffer_base = regs[XE_GPU_REG_VGT_DMA_BASE];
     if (vgt_draw_initiator.index_size == xenos::IndexFormat::kInt16) {
-       
       if (index_endian == xenos::Endian::k8in32) {
         index_endian = xenos::Endian::k8in16;
       } else if (index_endian == xenos::Endian::k16in32) {
@@ -169,7 +139,6 @@ uint32_t DrawExtentEstimator::EstimateVertexMaxY(const Shader& vertex_shader) {
         } else {
           vertex_index = index_buffer_32[i];
         }
-         
         vertex_index = xenos::GpuSwap(vertex_index, index_endian) & 0xFFFFFF;
       } else {
         vertex_index = 0;
@@ -209,8 +178,6 @@ uint32_t DrawExtentEstimator::EstimateVertexMaxY(const Shader& vertex_shader) {
     if (vgt_draw_initiator.prim_type == xenos::PrimitiveType::kPointList) {
       float point_radius_y;
       if (position_y_export_sink.point_size().has_value()) {
-         
-
 
         point_radius_y = 0.5f * rex::memory::Reinterpret<float>(std::min(
                                     point_vertex_max_diameter_float,
@@ -218,24 +185,16 @@ uint32_t DrawExtentEstimator::EstimateVertexMaxY(const Shader& vertex_shader) {
                                              rex::memory::Reinterpret<int32_t>(
                                                  position_y_export_sink.point_size().value()))));
       } else {
-         
         point_radius_y = point_constant_radius_y;
       }
       vertex_y += point_radius_y;
     }
-
-     
 
     max_y = std::max(max_y, vertex_y);
   }
   shader_interpreter_.SetExportSink(nullptr);
 
   int32_t max_y_24p8 = ui::FloatToD3D11Fixed16p8(max_y);
-   
-
-
-
-
 
   if (regs.Get<reg::PA_SU_VTX_CNTL>().pix_center == xenos::PixelCenter::kD3DZero) {
     max_y_24p8 += 128;
@@ -243,7 +202,6 @@ uint32_t DrawExtentEstimator::EstimateVertexMaxY(const Shader& vertex_shader) {
   if (pa_su_sc_mode_cntl.vtx_window_offset_enable) {
     max_y_24p8 += regs.Get<reg::PA_SC_WINDOW_OFFSET>().window_y_offset * 256;
   }
-   
   auto rb_surface_info = regs.Get<reg::RB_SURFACE_INFO>();
   return (uint32_t(std::max(int32_t(0), max_y_24p8)) +
           ((rb_surface_info.msaa_samples == xenos::MsaaSamples::k1X) ? 127 : 255)) >>
@@ -259,7 +217,6 @@ uint32_t DrawExtentEstimator::EstimateMaxY(bool try_to_estimate_vertex_max_y,
   auto pa_sc_window_offset = regs.Get<reg::PA_SC_WINDOW_OFFSET>();
   int32_t window_y_offset = pa_sc_window_offset.window_y_offset;
 
-   
   auto pa_sc_window_scissor_br = regs.Get<reg::PA_SC_WINDOW_SCISSOR_BR>();
   int32_t scissor_bottom = int32_t(pa_sc_window_scissor_br.br_y);
   bool scissor_window_offset = !regs.Get<reg::PA_SC_WINDOW_SCISSOR_TL>().window_offset_disable;
@@ -271,7 +228,6 @@ uint32_t DrawExtentEstimator::EstimateMaxY(bool try_to_estimate_vertex_max_y,
   uint32_t max_y = uint32_t(std::max(scissor_bottom, int32_t(0)));
 
   if (regs.Get<reg::PA_CL_CLIP_CNTL>().clip_disable) {
-     
     if (try_to_estimate_vertex_max_y && REXCVAR_GET(execute_unclipped_draw_vs_on_cpu)) {
       bool estimate_vertex_max_y;
       if (REXCVAR_GET(execute_unclipped_draw_vs_on_cpu_with_scissor)) {
@@ -279,9 +235,6 @@ uint32_t DrawExtentEstimator::EstimateMaxY(bool try_to_estimate_vertex_max_y,
       } else {
         estimate_vertex_max_y = false;
         if (scissor_bottom >= xenos::kTexture2DCubeMaxWidthHeight) {
-           
-
-
 
           int32_t scissor_right = int32_t(pa_sc_window_scissor_br.br_x);
           if (scissor_window_offset) {
@@ -298,12 +251,9 @@ uint32_t DrawExtentEstimator::EstimateMaxY(bool try_to_estimate_vertex_max_y,
       }
     }
   } else {
-     
-
 
     auto pa_cl_vte_cntl = regs.Get<reg::PA_CL_VTE_CNTL>();
     float viewport_bottom = 0.0f;
-     
 
     if (regs.Get<reg::PA_SU_SC_MODE_CNTL>().vtx_window_offset_enable) {
       viewport_bottom += float(window_y_offset);
@@ -311,19 +261,12 @@ uint32_t DrawExtentEstimator::EstimateMaxY(bool try_to_estimate_vertex_max_y,
     if (regs.Get<reg::PA_SU_VTX_CNTL>().pix_center == xenos::PixelCenter::kD3DZero) {
       viewport_bottom += 0.5f;
     }
-     
     if (pa_cl_vte_cntl.vport_y_offset_ena) {
       viewport_bottom += regs.Get<float>(XE_GPU_REG_PA_CL_VPORT_YOFFSET);
     }
     viewport_bottom += pa_cl_vte_cntl.vport_y_scale_ena
                            ? std::abs(regs.Get<float>(XE_GPU_REG_PA_CL_VPORT_YSCALE))
                            : 1.0f;
-     
-
-
-
-
-
 
     max_y = uint32_t(std::min(float(max_y), std::max(0.0f, viewport_bottom)));
   }
@@ -331,4 +274,4 @@ uint32_t DrawExtentEstimator::EstimateMaxY(bool try_to_estimate_vertex_max_y,
   return max_y;
 }
 
-}   
+}

@@ -1,37 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <rex/platform.h>
 
 #if REX_PLATFORM_SWITCH
@@ -54,7 +20,6 @@ namespace {
 
 constexpr size_t kPage = 0x1000;
 
- 
 constexpr FileMappingHandle kSwitchMapping = 1;
 
 constexpr size_t AlignUp(size_t v) { return (v + kPage - 1) & ~(kPage - 1); }
@@ -93,7 +58,7 @@ bool InWindow(void* p, size_t len) {
   return a >= b && a + len <= b + RexGmSize();
 }
 
-}   
+}
 
 size_t page_size() {
   return kPage;
@@ -104,13 +69,9 @@ size_t allocation_granularity() {
 }
 
 bool IsWritableExecutableMemorySupported() {
-   
-
 
   return false;
 }
-
- 
 
 void* GetFileMappingBase(FileMappingHandle handle) {
   return handle == kSwitchMapping ? RexGmBase() : nullptr;
@@ -123,7 +84,6 @@ void* AllocFixed(void* base_address, size_t length, AllocationType allocation_ty
   }
 
   if (!base_address) {
-     
 
     const size_t len = AlignUp(length);
     void* p = memalign(kPage, len);
@@ -141,7 +101,6 @@ void* AllocFixed(void* base_address, size_t length, AllocationType allocation_ty
   }
 
   if (allocation_type == AllocationType::kReserve) {
-     
 
     return base_address;
   }
@@ -154,24 +113,14 @@ void* AllocFixed(void* base_address, size_t length, AllocationType allocation_ty
   }
 
   if (!RexGmCommit(offset, length, ToGm(access))) {
-     
-
-
-
-
-
 
     REXLOG_ERROR("AllocFixed: no se pudo confirmar 0x{:X} bytes en 0x{:016X}. Fallo 0x{:08X}; "
                  "respaldo {} MB, mapeado {} MB contando espejos.",
                  length, reinterpret_cast<uintptr_t>(base_address), RexGmLastResult(),
                  RexGmCommittedBytes() >> 20, RexGmMappedBytes() >> 20);
-     
 
     RexSwitchFatalError("Guest backing commitment failed; see rex_stderr.log for mapping diagnostics");
   }
-
-   
-
 
   if (!RexGmProtect(static_cast<uint8_t*>(base_address), length, ToGm(access), nullptr)) {
     REXLOG_ERROR("AllocFixed: confirmado pero no se pudo aplicar el permiso en 0x{:016X} "
@@ -188,20 +137,15 @@ bool DeallocFixed(void* base_address, size_t length, DeallocationType deallocati
   }
 
   if (!InWindow(base_address, length ? length : 1)) {
-     
     if (deallocation_type == DeallocationType::kRelease) {
       free(base_address);
     }
     return true;
   }
 
-   
-
   if (length == 0) {
     return false;
   }
-
-   
 
   switch (deallocation_type) {
     case DeallocationType::kDecommit:
@@ -241,8 +185,6 @@ bool QueryProtect(void* base_address, size_t& length, PageAccess& access_out) {
     return false;
   }
 
-   
-
   size_t len = length;
   RexGmAccess a = REX_GM_NONE;
   if (!RexGmQueryProtect(static_cast<uint8_t*>(base_address), &len, &a)) {
@@ -259,8 +201,6 @@ FileMappingHandle CreateFileMappingHandle(const std::filesystem::path& path, siz
   (void)path;
   (void)access;
   (void)commit;
-   
-
 
   if (!RexGmBase() && !RexGmInit(AlignUp(length))) {
     REXLOG_ERROR("No se pudo reservar la ventana del invitado de 0x{:X} bytes. "
@@ -300,12 +240,10 @@ void* MapFileView(FileMappingHandle handle, void* base_address, size_t length, P
 bool UnmapFileView(FileMappingHandle handle, void* base_address, size_t length) {
   (void)base_address;
   (void)length;
-   
-
 
   return handle == kSwitchMapping;
 }
 
-}   
+}
 
-#endif   
+#endif

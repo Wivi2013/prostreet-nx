@@ -24,8 +24,6 @@
 
 namespace rex::filesystem {
 
- 
-
 class StfsContainerEntry;
 
 class StfsContainerDevice : public Device {
@@ -49,9 +47,6 @@ class StfsContainerDevice : public Device {
   uint32_t attributes() const override { return 0; }
   uint32_t component_name_max_length() const override { return 40; }
   const StfsHeader& header() const { return header_; }
-
-   
-
 
   static std::unique_ptr<StfsHeader> ReadPackageHeader(const std::filesystem::path& file_path);
 
@@ -139,4 +134,4 @@ class StfsContainerDevice : public Device {
   std::unordered_map<size_t, StfsHashTable> cached_hash_tables_;
 };
 
-}   
+}

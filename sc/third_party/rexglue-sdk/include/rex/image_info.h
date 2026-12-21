@@ -21,9 +21,6 @@ class KernelState;
 
 namespace rex {
 
- 
-
-
 using RegisterModulesFunc = void (*)(system::KernelState*);
 
 struct PPCCodegenFlags {
@@ -37,16 +34,15 @@ struct PPCCodegenFlags {
   bool non_volatile_as_local = false;
 };
 
- 
 struct PPCImageInfo {
   u32 code_base;
   u32 code_size;
   u32 image_base;
   u32 image_size;
   const PPCFuncMapping* func_mappings;
-  bool rexcrt_heap = false;   
-  RegisterModulesFunc register_modules = nullptr;   
-  PPCCodegenFlags codegen_flags{};                  
+  bool rexcrt_heap = false;
+  RegisterModulesFunc register_modules = nullptr;
+  PPCCodegenFlags codegen_flags{};
 };
 
-}   
+}

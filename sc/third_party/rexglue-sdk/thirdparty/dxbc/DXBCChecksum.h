@@ -1,5 +1,3 @@
- 
-
 //=====================================================================
 // Copyright 2008-2016 (c), Advanced Micro Devices, Inc. All rights reserved.
 //
@@ -8,43 +6,9 @@
 ///
 //=====================================================================
 
- 
-
-
-
-
-
-
 #pragma once
 #ifndef DXBCCHECKSUM_H
 #define DXBCCHECKSUM_H
-
- 
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /*
  **********************************************************************
@@ -70,10 +34,6 @@
  **********************************************************************
  */
 
- 
-
-
-
 void CalculateDXBCChecksum(unsigned char* pData, unsigned int dwSize, unsigned int dwHash[4]);
 
-#endif  
+#endif

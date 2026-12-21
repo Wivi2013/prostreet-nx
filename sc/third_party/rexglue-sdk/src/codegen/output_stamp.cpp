@@ -23,7 +23,6 @@
 
 namespace rex::codegen {
 
- 
 constexpr int kStampVersion = 1;
 
 std::optional<OutputStamp> OutputStamp::Load(const std::filesystem::path& path) {
@@ -79,13 +78,11 @@ std::string ComputeInputFingerprint(std::span<const std::filesystem::path> input
   }
 
   for (const auto& path : inputFiles) {
-     
     std::error_code ec;
     std::string digest = "<missing>";
     if (std::filesystem::exists(path, ec)) {
       digest = rex::hash_file(path);
       if (digest.empty()) {
-         
 
         REXCODEGEN_WARN("Could not read {} for fingerprinting", path.string());
         digest = fmt::format("<unreadable:{}:{}>", std::filesystem::file_size(path, ec),
@@ -114,7 +111,7 @@ std::string EscapeDepfilePath(const std::filesystem::path& path) {
   return escaped;
 }
 
-}   
+}
 
 bool WriteDepfile(const std::filesystem::path& path, const std::filesystem::path& target,
                   std::span<const std::filesystem::path> inputs) {
@@ -144,4 +141,4 @@ bool OutputsAreUpToDate(const OutputStamp& stamp, std::string_view fingerprint,
   return true;
 }
 
-}   
+}

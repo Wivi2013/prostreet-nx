@@ -21,7 +21,7 @@
 namespace rex::arch {
 class Exception;
 class HostThreadContext;
-}   
+}
 
 namespace rex::runtime {
 
@@ -38,7 +38,6 @@ struct MMIORange {
   MMIOWriteCallback write;
 };
 
- 
 class MMIOHandler {
  public:
   virtual ~MMIOHandler();
@@ -47,9 +46,6 @@ class MMIOHandler {
   typedef bool (*AccessViolationCallback)(
       std::unique_lock<std::recursive_mutex> global_lock_locked_once, void* context,
       void* host_address, bool is_write);
-
-   
-
 
   static std::unique_ptr<MMIOHandler> Install(uint8_t* virtual_membase, uint8_t* physical_membase,
                                               uint8_t* membase_end,
@@ -93,11 +89,8 @@ class MMIOHandler {
 
  private:
   struct DecodedLoadStore {
-     
 
     static constexpr uint8_t kArm64RegZero = 31;
-
-     
 
     static constexpr uint8_t kArm64MemBaseRegSp = kArm64RegZero;
 
@@ -106,29 +99,13 @@ class MMIOHandler {
     static constexpr uint8_t kArm64ValueRegV0 = 32;
 
     size_t length;
-     
     bool is_load;
-     
     bool byte_swap;
-     
-
-
-
-
-
-
-
-
-
 
     uint8_t value_reg;
-     
     bool mem_has_base;
-     
 
     uint8_t mem_base_reg;
-     
-
 
     bool mem_base_writeback;
     int32_t mem_base_writeback_offset;
@@ -145,4 +122,4 @@ class MMIOHandler {
   static bool TryDecodeLoadStore(const uint8_t* p, DecodedLoadStore& decoded_out);
 };
 
-}   
+}

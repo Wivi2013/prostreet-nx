@@ -22,114 +22,6 @@
 
 namespace rex::graphics::dxbc {
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 constexpr uint8_t kAlignmentPadding = 0xAB;
 
 constexpr uint32_t MakeFourCC(uint32_t ch0, uint32_t ch1, uint32_t ch2, uint32_t ch3) {
@@ -141,8 +33,6 @@ struct alignas(uint32_t) ContainerHeader {
   static constexpr uint16_t kVersionMajor = 1;
   static constexpr uint16_t kVersionMinor = 0;
   uint32_t fourcc;
-   
-
 
   uint32_t hash[4];
   uint16_t version_major;
@@ -154,14 +44,12 @@ struct alignas(uint32_t) ContainerHeader {
     version_major = kVersionMajor;
     version_minor = kVersionMinor;
   }
-   
 
 };
 static_assert_size(ContainerHeader, sizeof(uint32_t) * 8);
 
 struct alignas(uint32_t) BlobHeader {
   enum class FourCC : uint32_t {
-     
     kResourceDefinition = MakeFourCC('R', 'D', 'E', 'F'),
     kInputSignature = MakeFourCC('I', 'S', 'G', 'N'),
     kInputSignature_11_1 = MakeFourCC('I', 'S', 'G', '1'),
@@ -178,29 +66,23 @@ struct alignas(uint32_t) BlobHeader {
 };
 static_assert_size(BlobHeader, sizeof(uint32_t) * 2);
 
- 
 inline uint32_t AppendAlignedString(std::vector<uint32_t>& dest, const char* source) {
   size_t size = std::strlen(source) + 1;
   size_t size_aligned = rex::align(size, sizeof(uint32_t));
   size_t dest_position = dest.size();
   dest.resize(dest_position + size_aligned / sizeof(uint32_t));
   std::memcpy(&dest[dest_position], source, size);
-   
 
   std::memset(reinterpret_cast<uint8_t*>(&dest[dest_position]) + size, dxbc::kAlignmentPadding,
               size_aligned - size);
   return uint32_t(size_aligned);
 }
 
- 
-
 inline uint32_t GetAlignedStringLength(const char* source) {
   return uint32_t(rex::align(std::strlen(source) + 1, sizeof(uint32_t)));
 }
 
- 
 enum CompileFlags : uint32_t {
-   
   kCompileFlagNoPreshader = 1 << 8,
   kCompileFlagPreferFlowControl = 1 << 10,
   kCompileFlagIeeeStrictness = 1 << 13,
@@ -208,7 +90,6 @@ enum CompileFlags : uint32_t {
   kCompileFlagAllResourcesBound = 1 << 21,
 };
 
- 
 enum class RdefVariableClass : uint16_t {
   kScalar,
   kVector,
@@ -220,14 +101,12 @@ enum class RdefVariableClass : uint16_t {
   kInterfacePointer,
 };
 
- 
 enum class RdefVariableType : uint16_t {
   kInt = 2,
   kFloat = 3,
   kUInt = 19,
 };
 
- 
 enum RdefVariableFlags : uint32_t {
   kRdefVariableFlagUserPacked = 1 << 0,
   kRdefVariableFlagUsed = 1 << 1,
@@ -235,12 +114,10 @@ enum RdefVariableFlags : uint32_t {
   kRdefVariableFlagInterfaceParameter = 1 << 3,
 };
 
- 
 enum RdefCbufferFlags : uint32_t {
   kRdefCbufferFlagUserPacked = 1 << 0,
 };
 
- 
 enum class RdefCbufferType : uint32_t {
   kCbuffer,
   kTbuffer,
@@ -248,7 +125,6 @@ enum class RdefCbufferType : uint32_t {
   kResourceBindInfo,
 };
 
- 
 enum class RdefInputType : uint32_t {
   kCbuffer,
   kTbuffer,
@@ -264,7 +140,6 @@ enum class RdefInputType : uint32_t {
   kUAVRWStructuredWithCounter,
 };
 
- 
 enum class ResourceReturnType : uint32_t {
   kVoid,
   kUNorm,
@@ -277,7 +152,6 @@ enum class ResourceReturnType : uint32_t {
   kContinued,
 };
 
- 
 enum class RdefDimension : uint32_t {
   kUnknown = 0,
 
@@ -300,16 +174,10 @@ enum class RdefDimension : uint32_t {
   kUAVTexture3D,
 };
 
- 
 enum RdefInputFlags : uint32_t {
-   
-
-
-
 
   kRdefInputFlagUserPacked = 1 << 0,
   kRdefInputFlagComparisonSampler = 1 << 1,
-   
   kRdefInputFlagsComponentsShift = 2,
   kRdefInputFlags2Component = 1 << kRdefInputFlagsComponentsShift,
   kRdefInputFlags3Component = 2 << kRdefInputFlagsComponentsShift,
@@ -325,23 +193,15 @@ enum class RdefShaderModel : uint32_t {
   kComputeShader5_1 = 0x43530501u,
 };
 
- 
 struct alignas(uint32_t) RdefType {
   RdefVariableClass variable_class;
   RdefVariableType variable_type;
-   
   uint16_t row_count;
-   
   uint16_t column_count;
-   
   uint16_t element_count;
-   
   uint16_t member_count;
-   
   uint32_t members_ptr;
-   
   uint32_t unknown_0[4];
-   
   uint32_t name_ptr;
 };
 static_assert_size(RdefType, sizeof(uint32_t) * 9);
@@ -353,57 +213,40 @@ struct alignas(uint32_t) RdefStructureMember {
 };
 static_assert_size(RdefStructureMember, sizeof(uint32_t) * 3);
 
- 
-
 struct alignas(uint32_t) RdefVariable {
   uint32_t name_ptr;
   uint32_t start_offset_bytes;
   uint32_t size_bytes;
-   
   uint32_t flags;
   uint32_t type_ptr;
   uint32_t default_value_ptr;
-   
   uint32_t start_texture;
-   
   uint32_t texture_size;
-   
   uint32_t start_sampler;
-   
   uint32_t sampler_size;
 };
 static_assert_size(RdefVariable, sizeof(uint32_t) * 10);
 
- 
 struct alignas(uint32_t) RdefCbuffer {
   uint32_t name_ptr;
   uint32_t variable_count;
   uint32_t variables_ptr;
-   
   uint32_t size_vector_aligned_bytes;
   RdefCbufferType type;
-   
   uint32_t flags;
 };
 static_assert_size(RdefCbuffer, sizeof(uint32_t) * 6);
-
- 
 
 struct alignas(uint32_t) RdefInputBind {
   uint32_t name_ptr;
   RdefInputType type;
   ResourceReturnType return_type;
   RdefDimension dimension;
-   
-
 
   uint32_t sample_count;
   uint32_t bind_point;
-   
   uint32_t bind_count;
-   
   uint32_t flags;
-   
   uint32_t bind_point_space;
   uint32_t id;
 };
@@ -411,9 +254,7 @@ static_assert_size(RdefInputBind, sizeof(uint32_t) * 10);
 
 struct alignas(uint32_t) RdefHeader {
   enum class FourCC : uint32_t {
-     
     k5_0 = MakeFourCC('R', 'D', '1', '1'),
-     
     k5_1 = 0x25441313u,
   };
   uint32_t cbuffer_count;
@@ -421,7 +262,6 @@ struct alignas(uint32_t) RdefHeader {
   uint32_t input_bind_count;
   uint32_t input_binds_ptr;
   RdefShaderModel shader_model;
-   
   uint32_t compile_flags;
   uint32_t generator_name_ptr;
   FourCC fourcc;
@@ -431,7 +271,6 @@ struct alignas(uint32_t) RdefHeader {
   uint32_t sizeof_variable_bytes;
   uint32_t sizeof_type_bytes;
   uint32_t sizeof_structure_member_bytes;
-   
   uint32_t unknown_0;
   void InitializeSizes() {
     sizeof_header_bytes = sizeof(*this);
@@ -444,7 +283,6 @@ struct alignas(uint32_t) RdefHeader {
 };
 static_assert_size(RdefHeader, sizeof(uint32_t) * 15);
 
- 
 enum class Name : uint32_t {
   kUndefined = 0,
   kPosition = 1,
@@ -459,7 +297,6 @@ enum class Name : uint32_t {
   kFinalTriInsideTessFactor = 14,
 };
 
- 
 enum class SignatureRegisterComponentType : uint32_t {
   kUnknown,
   kUInt32,
@@ -467,7 +304,6 @@ enum class SignatureRegisterComponentType : uint32_t {
   kFloat32,
 };
 
- 
 enum class MinPrecision : uint32_t {
   kDefault,
   kFloat16,
@@ -478,31 +314,23 @@ enum class MinPrecision : uint32_t {
   kAny10,
 };
 
- 
 struct alignas(uint32_t) SignatureParameter {
   uint32_t semantic_name_ptr;
   uint32_t semantic_index;
-   
 
   Name system_value;
   SignatureRegisterComponentType component_type;
-   
 
   uint32_t register_index;
   uint8_t mask;
   union {
-     
     uint8_t never_writes_mask;
-     
     uint8_t always_reads_mask;
   };
 };
 static_assert_size(SignatureParameter, sizeof(uint32_t) * 6);
 
- 
-
 struct alignas(uint32_t) SignatureParameterForGS {
-   
   uint32_t stream;
   uint32_t semantic_name_ptr;
   uint32_t semantic_index;
@@ -516,8 +344,6 @@ struct alignas(uint32_t) SignatureParameterForGS {
   };
 };
 static_assert_size(SignatureParameterForGS, sizeof(uint32_t) * 7);
-
- 
 
 struct alignas(uint32_t) SignatureParameter_11_1 {
   uint32_t stream;
@@ -535,15 +361,11 @@ struct alignas(uint32_t) SignatureParameter_11_1 {
 };
 static_assert_size(SignatureParameter_11_1, sizeof(uint32_t) * 8);
 
- 
 struct alignas(uint32_t) Signature {
   uint32_t parameter_count;
-   
   uint32_t parameter_info_ptr;
 };
 static_assert_size(Signature, sizeof(uint32_t) * 2);
-
- 
 
 enum ShaderFeature0 : uint32_t {
   kShaderFeature0_Doubles = 1 << 0,
@@ -563,12 +385,10 @@ enum ShaderFeature0 : uint32_t {
 };
 
 struct alignas(uint32_t) ShaderFeatureInfo {
-   
   uint32_t feature_flags[2];
 };
 static_assert_size(ShaderFeatureInfo, sizeof(uint32_t) * 2);
 
- 
 enum class TessellatorDomain : uint32_t {
   kUndefined,
   kIsoline,
@@ -576,7 +396,6 @@ enum class TessellatorDomain : uint32_t {
   kQuad,
 };
 
- 
 enum class PrimitiveTopology : uint32_t {
   kUndefined = 0,
   kPointList = 1,
@@ -590,7 +409,6 @@ enum class PrimitiveTopology : uint32_t {
   kTriangleStripWithAdjacency = 13,
 };
 
- 
 enum class Primitive : uint32_t {
   kUndefined = 0,
   kPoint = 1,
@@ -632,65 +450,59 @@ enum class Primitive : uint32_t {
   k32ControlPointPatch = 39,
 };
 
- 
 struct alignas(uint32_t) Statistics {
-   
-  uint32_t instruction_count;     
-  uint32_t temp_register_count;   
+  uint32_t instruction_count;
+  uint32_t temp_register_count;
 
-  uint32_t def_count;   
+  uint32_t def_count;
 
-  uint32_t dcl_count;                 
-  uint32_t float_instruction_count;   
-  uint32_t int_instruction_count;     
-  uint32_t uint_instruction_count;    
+  uint32_t dcl_count;
+  uint32_t float_instruction_count;
+  uint32_t int_instruction_count;
+  uint32_t uint_instruction_count;
 
-  uint32_t static_flow_control_count;   
+  uint32_t static_flow_control_count;
 
-  uint32_t dynamic_flow_control_count;   
+  uint32_t dynamic_flow_control_count;
 
-  uint32_t macro_instruction_count;         
-  uint32_t temp_array_count;                
-  uint32_t array_instruction_count;         
-  uint32_t cut_instruction_count;           
-  uint32_t emit_instruction_count;          
-  uint32_t texture_normal_instructions;     
-  uint32_t texture_load_instructions;       
-  uint32_t texture_comp_instructions;       
-  uint32_t texture_bias_instructions;       
-  uint32_t texture_gradient_instructions;   
+  uint32_t macro_instruction_count;
+  uint32_t temp_array_count;
+  uint32_t array_instruction_count;
+  uint32_t cut_instruction_count;
+  uint32_t emit_instruction_count;
+  uint32_t texture_normal_instructions;
+  uint32_t texture_load_instructions;
+  uint32_t texture_comp_instructions;
+  uint32_t texture_bias_instructions;
+  uint32_t texture_gradient_instructions;
 
-  uint32_t mov_instruction_count;   
+  uint32_t mov_instruction_count;
 
-  uint32_t movc_instruction_count;         
-  uint32_t conversion_instruction_count;   
+  uint32_t movc_instruction_count;
+  uint32_t conversion_instruction_count;
 
-  uint32_t unknown_22;                    
-  Primitive input_primitive;              
-  PrimitiveTopology gs_output_topology;   
-  uint32_t gs_max_output_vertex_count;    
-  uint32_t unknown_26;                    
+  uint32_t unknown_22;
+  Primitive input_primitive;
+  PrimitiveTopology gs_output_topology;
+  uint32_t gs_max_output_vertex_count;
+  uint32_t unknown_26;
 
-  uint32_t lod_instructions;              
-  uint32_t unknown_28;                    
-  uint32_t unknown_29;                    
-  uint32_t c_control_points;              
-  uint32_t hs_output_primitive;           
-  uint32_t hs_partitioning;               
-  TessellatorDomain tessellator_domain;   
+  uint32_t lod_instructions;
+  uint32_t unknown_28;
+  uint32_t unknown_29;
+  uint32_t c_control_points;
+  uint32_t hs_output_primitive;
+  uint32_t hs_partitioning;
+  TessellatorDomain tessellator_domain;
 
-  uint32_t c_barrier_instructions;   
+  uint32_t c_barrier_instructions;
 
-  uint32_t c_interlocked_instructions;   
+  uint32_t c_interlocked_instructions;
 
-  uint32_t c_texture_store_instructions;   
+  uint32_t c_texture_store_instructions;
 };
 static_assert_size(Statistics, sizeof(uint32_t) * 37);
 
- 
-
-
- 
 enum class ProgramType : uint32_t {
   kPixelShader,
   kVertexShader,
@@ -705,7 +517,6 @@ constexpr uint32_t VersionToken(ProgramType program_type, uint32_t major_version
   return (uint32_t(program_type) << 16) | (major_version << 4) | minor_version;
 }
 
- 
 enum class CustomDataClass : uint32_t {
   kComment,
   kDebugInfo,
@@ -715,12 +526,10 @@ enum class CustomDataClass : uint32_t {
   kShaderClipPlaneConstantMappingsForDX9,
 };
 
- 
 enum class OperandType : uint32_t {
   kTemp = 0,
   kInput = 1,
   kOutput = 2,
-   
 
   kIndexableTemp = 3,
   kImmediate32 = 4,
@@ -744,11 +553,10 @@ enum class OperandType : uint32_t {
   kOutputStencilRef = 41,
 };
 
- 
 enum class OperandDimension : uint32_t {
-  kNoData,   
-  kScalar,   
-  kVector,   
+  kNoData,
+  kScalar,
+  kVector,
 };
 
 constexpr OperandDimension GetOperandDimension(OperandType type, bool in_dcl = false) {
@@ -772,7 +580,6 @@ constexpr OperandDimension GetOperandDimension(OperandType type, bool in_dcl = f
   }
 }
 
- 
 enum class ComponentSelection {
   kMask,
   kSwizzle,
@@ -780,7 +587,6 @@ enum class ComponentSelection {
 };
 
 struct Index {
-   
   enum class Representation : uint32_t {
     kImmediate32,
     kImmediate64,
@@ -790,12 +596,9 @@ struct Index {
   };
 
   uint32_t index_;
-   
-
 
   uint32_t relative_to_temp_;
 
-   
   Index(uint32_t index = 0) : index_(index), relative_to_temp_(UINT32_MAX) {}
   Index(uint32_t temp, uint32_t temp_component, uint32_t offset = 0)
       : index_(offset), relative_to_temp_((temp << 2) | temp_component) {}
@@ -812,7 +615,6 @@ struct Index {
       code.push_back(index_);
     }
     if (relative_to_temp_ != UINT32_MAX) {
-       
       code.push_back(uint32_t(OperandDimension::kVector) |
                      (uint32_t(ComponentSelection::kSelect1) << 2) |
                      ((relative_to_temp_ & 3) << 4) | (uint32_t(OperandType::kTemp) << 12) |
@@ -881,13 +683,11 @@ struct OperandAddress {
   }
 };
 
- 
 enum class ExtendedOperandType : uint32_t {
   kEmpty,
   kModifier,
 };
 
- 
 enum class OperandModifier : uint32_t {
   kNone,
   kNegate,
@@ -896,14 +696,8 @@ enum class OperandModifier : uint32_t {
 };
 
 struct Dest : OperandAddress {
-   
-
 
   uint32_t write_mask_;
-
-   
-
-
 
   explicit Dest(OperandType type, uint32_t write_mask)
       : OperandAddress(type), write_mask_(write_mask) {}
@@ -1019,11 +813,9 @@ struct Src : OperandAddress {
     kWWWW = 0b11111111,
   };
 
-   
   uint32_t swizzle_;
   bool absolute_ = false;
   bool negate_ = false;
-   
   uint32_t immediate_[4];
 
   explicit Src(OperandType type, uint32_t swizzle) : OperandAddress(type), swizzle_(swizzle) {}
@@ -1034,7 +826,6 @@ struct Src : OperandAddress {
   explicit Src(OperandType type, uint32_t swizzle, Index index_1d, Index index_2d, Index index_3d)
       : OperandAddress(type, index_1d, index_2d, index_3d), swizzle_(swizzle) {}
 
-   
   struct DclT {};
   static constexpr DclT Dcl = {};
 
@@ -1214,7 +1005,6 @@ struct Src : OperandAddress {
           operand_token |= uint32_t(OperandDimension::kVector);
           if (is_vector) {
             operand_token |= uint32_t(ComponentSelection::kSwizzle) << 2;
-             
 
             uint32_t used_component;
             if (!rex::bit_scan_forward(mask, &used_component)) {
@@ -1252,41 +1042,31 @@ struct Src : OperandAddress {
   }
 };
 
- 
 enum GlobalFlags : uint32_t {
-   
   kGlobalFlagRefactoringAllowed = 1 << 11,
   kGlobalFlagEnableDoublePrecisionFloatOps = 1 << 12,
   kGlobalFlagForceEarlyDepthStencil = 1 << 13,
-   
   kGlobalFlagEnableRawAndStructuredBuffers = 1 << 14,
-   
 
   kGlobalFlagSkipOptimization = 1 << 15,
   kGlobalFlagEnableMinimumPrecision = 1 << 16,
-   
 
   kGlobalFlagEnableDoubleExtensions = 1 << 17,
-   
   kGlobalFlagEnableShaderExtensions = 1 << 18,
-   
   kGlobalFlagAllResourcesBound = 1 << 19,
 };
 
- 
 enum class SamplerMode : uint32_t {
   kDefault,
   kComparison,
   kMono,
 };
 
- 
 enum class ConstantBufferAccessPattern : uint32_t {
   kImmediateIndexed,
   kDynamicIndexed,
 };
 
- 
 enum class InterpolationMode : uint32_t {
   kUndefined,
   kConstant,
@@ -1298,7 +1078,6 @@ enum class InterpolationMode : uint32_t {
   kLinearNoPerspectiveSample,
 };
 
- 
 enum class ResourceDimension : uint32_t {
   kUnknown,
   kBuffer,
@@ -1315,14 +1094,12 @@ enum class ResourceDimension : uint32_t {
   kStructuredBuffer,
 };
 
- 
 enum UAVFlags : uint32_t {
   kUAVFlagGloballyCoherentAccess = 1 << 16,
   kUAVFlagRasterizerOrderedAccess = 1 << 17,
   kUAVFlagHasOrderPreservingCounter = 1 << 23,
 };
 
- 
 enum class Opcode : uint32_t {
   kAdd = 0,
   kAnd = 1,
@@ -1447,7 +1224,6 @@ enum class Opcode : uint32_t {
   kEvalCentroid = 205,
 };
 
- 
 enum class ExtendedOpcodeType : uint32_t {
   kEmpty,
   kSampleControls,
@@ -1479,13 +1255,10 @@ constexpr uint32_t ResourceReturnTypeToken(ResourceReturnType x, ResourceReturnT
   return uint32_t(x) | (uint32_t(y) << 4) | (uint32_t(z) << 8) | (uint32_t(w) << 12);
 }
 
- 
-
 constexpr uint32_t ResourceReturnTypeX4Token(ResourceReturnType xyzw) {
   return ResourceReturnTypeToken(xyzw, xyzw, xyzw, xyzw);
 }
 
- 
 class Assembler {
  public:
   Assembler(std::vector<uint32_t>& code, Statistics& stat) : code_(code), stat_(stat) {}
@@ -1647,13 +1420,11 @@ class Assembler {
     ++stat_.conversion_instruction_count;
   }
   void OpLabel(const Src& label) {
-     
 
     uint32_t operands_length = label.GetLength(0b0000);
     code_.reserve(code_.size() + 1 + operands_length);
     code_.push_back(OpcodeToken(Opcode::kLabel, operands_length));
     label.Write(code_, true, 0b0000);
-     
   }
   void OpLd(const Dest& dest, const Src& address, uint32_t address_mask, const Src& resource,
             int32_t aoffimmi_u = 0, int32_t aoffimmi_v = 0, int32_t aoffimmi_w = 0) {
@@ -1723,18 +1494,14 @@ class Assembler {
     EmitAluOp(Opcode::kMax, 0b00, dest, src0, src1, saturate);
     ++stat_.float_instruction_count;
   }
-   
   void* OpCustomData(CustomDataClass custom_data_class, uint32_t length_bytes) {
     uint32_t length_bytes_aligned = rex::align(length_bytes, uint32_t(sizeof(uint32_t)));
     uint32_t total_length_dwords = length_bytes_aligned / sizeof(uint32_t) + 2;
     size_t offset_dwords = code_.size();
     code_.resize(offset_dwords + total_length_dwords);
     uint32_t* data = code_.data() + offset_dwords;
-     
     *(data++) = uint32_t(Opcode::kCustomData) | (uint32_t(custom_data_class) << 11);
     *(data++) = total_length_dwords;
-     
-
 
     std::memset(reinterpret_cast<uint8_t*>(data) + length_bytes, dxbc::kAlignmentPadding,
                 length_bytes_aligned - length_bytes);
@@ -1823,7 +1590,6 @@ class Assembler {
                  const Src& resource, const Src& sampler, const Src& x_derivatives,
                  const Src& y_derivatives, uint32_t derivatives_components, int32_t aoffimmi_u = 0,
                  int32_t aoffimmi_v = 0, int32_t aoffimmi_w = 0) {
-     
 
     assert_true(derivatives_components <= address_components);
     uint32_t dest_write_mask = dest.GetMask();
@@ -1915,7 +1681,6 @@ class Assembler {
     code_.push_back(return_type_token);
     code_.push_back(space);
   }
-   
 
   void OpDclConstantBuffer(
       const Src& operand, uint32_t size_vectors,
@@ -1937,19 +1702,16 @@ class Assembler {
     operand.Write(code_, false, 0b1111, false, true);
     code_.push_back(space);
   }
-   
 
   void OpDclOutputTopology(PrimitiveTopology output_topology) {
     code_.push_back(OpcodeToken(Opcode::kDclOutputTopology, 0) | (uint32_t(output_topology) << 11));
     stat_.gs_output_topology = output_topology;
   }
-   
 
   void OpDclInputPrimitive(Primitive input_primitive) {
     code_.push_back(OpcodeToken(Opcode::kDclInputPrimitive, 0) | (uint32_t(input_primitive) << 11));
     stat_.input_primitive = input_primitive;
   }
-   
   size_t OpDclMaxOutputVertexCount(uint32_t count) {
     code_.reserve(code_.size() + 2);
     code_.push_back(OpcodeToken(Opcode::kDclMaxOutputVertexCount, 1));
@@ -1991,8 +1753,6 @@ class Assembler {
   void OpDclInputPSSGV(const Dest& operand, Name name) {
     uint32_t operands_length = operand.GetLength();
     code_.reserve(code_.size() + 2 + operands_length);
-     
-
 
     code_.push_back(OpcodeToken(Opcode::kDclInputPSSGV, 1 + operands_length) |
                     (uint32_t(InterpolationMode::kConstant) << 11));
@@ -2024,7 +1784,6 @@ class Assembler {
     code_.push_back(uint32_t(name));
     ++stat_.dcl_count;
   }
-   
   size_t OpDclTemps(uint32_t count) {
     code_.reserve(code_.size() + 2);
     code_.push_back(OpcodeToken(Opcode::kDclTemps, 1));
@@ -2040,7 +1799,6 @@ class Assembler {
     code_.push_back(component_count);
     stat_.temp_array_count += count;
   }
-   
   void OpDclGlobalFlags(uint32_t flags) {
     code_.push_back(OpcodeToken(Opcode::kDclGlobalFlags, 0) | flags);
   }
@@ -2075,7 +1833,6 @@ class Assembler {
     ++stat_.instruction_count;
     ++stat_.cut_instruction_count;
   }
-   
 
   void OpEmitThenCutStream(const Dest& stream) {
     uint32_t operands_length = stream.GetLength();
@@ -2083,8 +1840,6 @@ class Assembler {
     code_.push_back(OpcodeToken(Opcode::kEmitThenCutStream, operands_length));
     stream.Write(code_);
     ++stat_.instruction_count;
-     
-
 
     ++stat_.emit_instruction_count;
     ++stat_.cut_instruction_count;
@@ -2163,7 +1918,6 @@ class Assembler {
     code_.push_back(y);
     code_.push_back(z);
   }
-   
 
   void OpDclUnorderedAccessViewTyped(ResourceDimension dimension, uint32_t flags,
                                      uint32_t return_type_token, const Src& operand,
@@ -2176,7 +1930,6 @@ class Assembler {
     code_.push_back(return_type_token);
     code_.push_back(space);
   }
-   
 
   void OpDclUnorderedAccessViewRaw(uint32_t flags, const Src& operand, uint32_t space = 0) {
     uint32_t operands_length = operand.GetLength(0b1111, false);
@@ -2209,7 +1962,6 @@ class Assembler {
   void OpStoreUAVTyped(const Dest& dest, const Src& address, uint32_t address_components,
                        const Src& value) {
     uint32_t dest_write_mask = dest.GetMask();
-     
     assert_true(dest_write_mask == 0b1111);
     uint32_t address_mask = (1 << address_components) - 1;
     uint32_t operands_length =
@@ -2223,9 +1975,6 @@ class Assembler {
     ++stat_.c_texture_store_instructions;
   }
   void OpLdRaw(const Dest& dest, const Src& byte_offset, const Src& src) {
-     
-
-
 
     uint32_t dest_write_mask = dest.GetMask();
     assert_true(dest_write_mask == 0b0001 || dest_write_mask == 0b0010 ||
@@ -2382,7 +2131,6 @@ class Assembler {
   }
   void EmitAtomicOp(Opcode opcode, const Dest& dest, const Src& address,
                     uint32_t address_components, const Src& value) {
-     
     assert_zero(dest.GetMask());
     uint32_t address_mask = (1 << address_components) - 1;
     uint32_t operands_length =
@@ -2400,4 +2148,4 @@ class Assembler {
   Statistics& stat_;
 };
 
-}   
+}

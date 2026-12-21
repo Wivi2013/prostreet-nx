@@ -1,20 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
@@ -28,12 +11,6 @@ extern "C" [[noreturn]] void RexSwitchFatalExit(const char* reason, const Thread
                                               u64 stack, u64 pc);
 
 namespace {
-
- 
-
-
-
-
 
 [[noreturn]] void RexSwitchTerminate() {
   char reason[768] = "std::terminate sin excepcion activa";
@@ -59,46 +36,12 @@ __attribute__((constructor(101))) void RexSwitchInstallTerminate() {
   std::set_terminate(RexSwitchTerminate);
 }
 
-}   
+}
 
 extern "C" {
 
- 
-
-
-
-
 u32 __nx_applet_type = AppletType_Application;
 
- 
+size_t __nx_heap_size = 1024ull * 1024 * 1024;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-size_t __nx_heap_size = 1024ull * 1024 * 1024;   
-
- 
-
-
-
-
-
-
-
-}   
+}

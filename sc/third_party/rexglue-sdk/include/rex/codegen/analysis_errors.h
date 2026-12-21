@@ -17,9 +17,6 @@
 
 namespace rex::codegen {
 
- 
-
-
 class AnalysisErrors {
  public:
   enum class Category {
@@ -55,4 +52,4 @@ class AnalysisErrors {
   std::vector<Entry> entries_;
 };
 
-}   
+}

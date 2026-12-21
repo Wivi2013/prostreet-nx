@@ -19,22 +19,16 @@
 
 namespace rex::codegen::phases {
 
- 
 VoidResult Register(CodegenContext& ctx, ProgressReporter* reporter = nullptr);
 
- 
 VoidResult Scan(CodegenContext& ctx, ProgressReporter* reporter = nullptr);
 
- 
 VoidResult Discover(CodegenContext& ctx, ProgressReporter* reporter = nullptr);
 
- 
 VoidResult Merge(CodegenContext& ctx, ProgressReporter* reporter = nullptr);
 
- 
 VoidResult GapFill(CodegenContext& ctx, ProgressReporter* reporter = nullptr);
 
- 
 VoidResult Validate(CodegenContext& ctx, ProgressReporter* reporter = nullptr);
 
-}   
+}

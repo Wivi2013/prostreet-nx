@@ -25,21 +25,14 @@
 #include <rex/ui/windowed_app_context.h>
 
 #if REX_PLATFORM_ANDROID
- 
 #define XE_UI_WINDOWED_APPS_IN_LIBRARY 1
 #endif
 
 namespace rex {
 namespace ui {
 
- 
-
 class WindowedApp {
  public:
-   
-
-
-
 
   using Creator =
       std::unique_ptr<rex::ui::WindowedApp> (*)(rex::ui::WindowedAppContext& app_context);
@@ -50,18 +43,13 @@ class WindowedApp {
 
   WindowedAppContext& app_context() const { return app_context_; }
 
-   
   const std::string& GetName() const { return name_; }
   const std::string& GetPositionalOptionsUsage() const { return positional_options_usage_; }
   const std::vector<std::string>& GetPositionalOptions() const { return positional_options_; }
 
-   
-
   void SetParsedArguments(std::map<std::string, std::string> args) {
     parsed_args_ = std::move(args);
   }
-
-   
 
   std::optional<std::string> GetArgument(const std::string& name) const {
     auto it = parsed_args_.find(name);
@@ -71,23 +59,14 @@ class WindowedApp {
     return std::nullopt;
   }
 
-   
-
-
-
   virtual bool OnInitialize() = 0;
-   
   void InvokeOnDestroy() {
-     
-
 
     app_context().ExecutePendingFunctionsFromUIThread();
     OnDestroy();
   }
 
  protected:
-   
-
 
   explicit WindowedApp(WindowedAppContext& app_context, const std::string_view name,
                        const std::string_view positional_options_usage = std::string_view())
@@ -95,22 +74,9 @@ class WindowedApp {
         name_(name),
         positional_options_usage_(positional_options_usage) {}
 
-   
   void AddPositionalOption(const std::string_view option) {
     positional_options_.emplace_back(option);
   }
-
-   
-
-
-
-
-
-
-
-
-
-
 
   virtual void OnDestroy() {}
 
@@ -120,7 +86,6 @@ class WindowedApp {
   std::string name_;
   std::string positional_options_usage_;
   std::vector<std::string> positional_options_;
-   
   std::map<std::string, std::string> parsed_args_;
 
 #if XE_UI_WINDOWED_APPS_IN_LIBRARY
@@ -129,7 +94,6 @@ class WindowedApp {
    public:
     CreatorRegistration(const std::string_view identifier, Creator creator) {
       if (!creators_) {
-         
 
         creators_ = new std::unordered_map<std::string, WindowedApp::Creator>;
       }
@@ -160,11 +124,10 @@ class WindowedApp {
 
  private:
   static std::unordered_map<std::string, Creator>* creators_;
-#endif   
+#endif
 };
 
 #if XE_UI_WINDOWED_APPS_IN_LIBRARY
- 
 #define REX_DEFINE_APP(identifier, creator)                                   \
   namespace rex {                                                             \
   namespace ui {                                                              \
@@ -174,16 +137,14 @@ class WindowedApp {
   }                                                                           \
   }
 #else
- 
 std::unique_ptr<WindowedApp> (*GetWindowedAppCreator())(WindowedAppContext& app_context);
 #define REX_DEFINE_APP(identifier, creator)                        \
   rex::ui::WindowedApp::Creator rex::ui::GetWindowedAppCreator() { \
     return creator;                                                \
   }
-#endif   
+#endif
 
- 
 #define XE_DEFINE_WINDOWED_APP(identifier, creator) REX_DEFINE_APP(identifier, creator)
 
-}   
-}   
+}
+}

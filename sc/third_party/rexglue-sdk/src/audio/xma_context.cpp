@@ -49,10 +49,7 @@ extern "C" {
 #if REX_COMPILER_MSVC
 #pragma warning(pop)
 #endif
-}   
-
- 
-
+}
 
 REXCVAR_DEFINE_INT32(audio_volcado_xma_s, 0, "Audio",
                      "Diagnostico: segundos de cada contexto XMA que se guardan en "
@@ -68,29 +65,24 @@ REXCVAR_DEFINE_INT32(audio_volcado_xma_min_s, 2, "Audio",
 
 namespace {
 
- 
-
 struct VolcadoXma {
   uint32_t frecuencia = 0;
   uint32_t canales = 0;
   std::vector<int16_t> muestras;
   bool escrito = false;
-  uint32_t secuencia = 0;   
+  uint32_t secuencia = 0;
 };
 
 std::mutex volcado_xma_mutex;
-std::map<std::pair<uint32_t, int>, VolcadoXma> volcados_xma;   
+std::map<std::pair<uint32_t, int>, VolcadoXma> volcados_xma;
 uint32_t ficheros_volcados_xma = 0;
 uint32_t secuencia_volcados_xma = 0;
 uint32_t anotados_xma = 0;
-size_t muestras_acumuladas_xma = 0;   
-
+size_t muestras_acumuladas_xma = 0;
 
 std::set<uint32_t> contextos_volcados_xma;
 bool volcado_xma_con_reloj = false;
 std::chrono::steady_clock::time_point volcado_xma_inicio;
-
- 
 
 void EscribirVolcadoXmaEnHilo(uint32_t contexto, int tipo, const VolcadoXma& v) {
   const std::string numero = std::to_string(contexto);
@@ -109,7 +101,7 @@ void EscribirVolcadoXmaEnHilo(uint32_t contexto, int tipo, const VolcadoXma& v) 
   u32(36 + bytes);
   fichero.write("WAVEfmt ", 8);
   u32(16);
-  u16(1);   
+  u16(1);
   u16(uint16_t(v.canales));
   u32(v.frecuencia);
   u32(v.frecuencia * v.canales * 2);
@@ -123,14 +115,10 @@ void EscribirVolcadoXmaEnHilo(uint32_t contexto, int tipo, const VolcadoXma& v) 
               v.frecuencia, v.canales);
 }
 
- 
-
-
-
 class EscritorVolcados {
  public:
   static void Encolar(std::function<void()> trabajo) {
-    static EscritorVolcados* const escritor = Crear();   
+    static EscritorVolcados* const escritor = Crear();
     if (!escritor) {
       trabajo();
       return;
@@ -169,7 +157,7 @@ class EscritorVolcados {
   std::mutex mutex_;
   std::condition_variable aviso_;
   std::deque<std::function<void()>> cola_;
-  std::thread hilo_;   
+  std::thread hilo_;
 };
 
 void EscribirVolcadoXma(uint32_t contexto, int tipo, VolcadoXma& v) {
@@ -214,7 +202,6 @@ void VolcarXma(uint32_t contexto, int tipo, uint32_t frecuencia, uint32_t canale
   }
   VolcadoXma& v = volcados_xma[{contexto, tipo}];
   if (!v.muestras.empty() && (v.frecuencia != frecuencia || v.canales != canales)) {
-     
     muestras_acumuladas_xma -= v.muestras.size();
     v.muestras = std::vector<int16_t>();
   }
@@ -229,7 +216,6 @@ void VolcarXma(uint32_t contexto, int tipo, uint32_t frecuencia, uint32_t canale
   v.canales = canales;
   const size_t tope = size_t(std::max(REXCVAR_GET(audio_volcado_xma_mb), 1)) * (1024 * 1024 / 2);
   if (muestras_acumuladas_xma + bytes / 2 > tope) {
-     
     muestras_acumuladas_xma -= v.muestras.size();
     v.muestras = std::vector<int16_t>();
     return;
@@ -242,16 +228,15 @@ void VolcarXma(uint32_t contexto, int tipo, uint32_t frecuencia, uint32_t canale
     ++ficheros_volcados_xma;
     v.escrito = true;
     muestras_acumuladas_xma -= v.muestras.size();
-    EscribirVolcadoXma(contexto, tipo, v);   
+    EscribirVolcadoXma(contexto, tipo, v);
     v.muestras = std::vector<int16_t>();
     const auto otro = volcados_xma.find({contexto, 1 - tipo});
     if (otro == volcados_xma.end() || otro->second.escrito) {
-      contextos_volcados_xma.erase(contexto);   
+      contextos_volcados_xma.erase(contexto);
     }
   }
 }
 
- 
 void ReiniciarVolcadoXma(uint32_t contexto) {
   if (REXCVAR_GET(audio_volcado_xma_s) <= 0) {
     return;
@@ -262,7 +247,6 @@ void ReiniciarVolcadoXma(uint32_t contexto) {
     if (it != volcados_xma.end() && !it->second.escrito) {
       VolcadoXma& v = it->second;
       muestras_acumuladas_xma -= v.muestras.size();
-       
       const size_t minimo = size_t(std::max(REXCVAR_GET(audio_volcado_xma_min_s), 1)) *
                             std::max<uint32_t>(v.frecuencia, 1) * std::max<uint32_t>(v.canales, 1);
       if (v.frecuencia && v.muestras.size() >= minimo &&
@@ -273,10 +257,10 @@ void ReiniciarVolcadoXma(uint32_t contexto) {
       volcados_xma.erase(it);
     }
   }
-  contextos_volcados_xma.erase(contexto);   
+  contextos_volcados_xma.erase(contexto);
 }
 
-}   
+}
 
 namespace rex::audio {
 
@@ -302,12 +286,10 @@ int XmaContext::Setup(uint32_t id, memory::Memory* memory, uint32_t guest_ptr) {
   memory_ = memory;
   guest_ptr_ = guest_ptr;
 
-   
   av_packet_ = av_packet_alloc();
   assert_not_null(av_packet_);
   av_packet_->buf = av_buffer_alloc(128 * 1024);
 
-   
   av_codec_ = avcodec_find_decoder(AV_CODEC_ID_XMAFRAMES);
   if (!av_codec_) {
     REXAPU_ERROR("XmaContext {}: Codec not found", id);
@@ -320,7 +302,6 @@ int XmaContext::Setup(uint32_t id, memory::Memory* memory, uint32_t guest_ptr) {
     return 1;
   }
 
-   
   av_context_->channels = 0;
   av_context_->sample_rate = 0;
 
@@ -330,20 +311,8 @@ int XmaContext::Setup(uint32_t id, memory::Memory* memory, uint32_t guest_ptr) {
     return 1;
   }
 
-   
   return 0;
 }
-
- 
-
-
-
-
-
-
-
-
-
 
 void XmaContext::AnotarProduccion(bool produjo, uint8_t motivo, const XMA_CONTEXT_DATA& data) {
   static std::atomic<uint32_t> lineas{0};
@@ -378,10 +347,6 @@ bool XmaContext::Work() {
   }
 
   std::lock_guard<std::mutex> lock(lock_);
-   
-
-
-
 
   if (!is_allocated() || !is_enabled_.exchange(false, std::memory_order_acq_rel)) {
     return false;
@@ -395,7 +360,6 @@ bool XmaContext::Work() {
     return true;
   }
 
-   
   if (!data.output_buffer_block_count ||
       data.output_buffer_read_offset >= data.output_buffer_block_count ||
       data.output_buffer_write_offset >= data.output_buffer_block_count) {
@@ -408,12 +372,10 @@ bool XmaContext::Work() {
   memory::RingBuffer output_rb = PrepareOutputRingBuffer(&data);
   uint32_t output_bytes_written = 0;
 
-   
   if (data.IsConsumeOnlyContext()) {
     if (current_frame_remaining_subframes_ == 0) {
       return true;
     }
-     
 
     while (current_frame_remaining_subframes_) {
       const uint32_t written = Consume(&output_rb, &data);
@@ -427,11 +389,9 @@ bool XmaContext::Work() {
       data.output_buffer_valid = 0;
     }
     StoreContextMerged(data, initial_data, context_ptr);
-    AnotarProduccion(output_bytes_written != 0, 1, data);   
+    AnotarProduccion(output_bytes_written != 0, 1, data);
     return true;
   }
-
-   
 
   const uint32_t effective_sdc = std::max(static_cast<uint32_t>(1), data.subframe_decode_count);
   const int32_t minimum_subframe_decode_count =
@@ -439,11 +399,11 @@ bool XmaContext::Work() {
 
   if (minimum_subframe_decode_count > remaining_subframe_blocks_in_output_buffer_) {
     StoreContextMerged(data, initial_data, context_ptr);
-    AnotarProduccion(true, 0, data);   
+    AnotarProduccion(true, 0, data);
     return true;
   }
 
-  uint8_t motivo_silencio = 0;   
+  uint8_t motivo_silencio = 0;
   while (remaining_subframe_blocks_in_output_buffer_ >= minimum_subframe_decode_count) {
     const uint32_t previous_offset = data.input_buffer_read_offset;
     const uint32_t previous_buffer = data.current_buffer;
@@ -454,16 +414,11 @@ bool XmaContext::Work() {
     const uint32_t written = Consume(&output_rb, &data);
     output_bytes_written += written;
 
-     
-
-
     if ((!data.IsAnyInputBufferValid() && !current_frame_remaining_subframes_) ||
         data.error_status == 4) {
       motivo_silencio = data.error_status == 4 ? 4 : 2;
       break;
     }
-     
-
 
     if (!written && previous_offset == data.input_buffer_read_offset &&
         previous_buffer == data.current_buffer &&
@@ -477,25 +432,14 @@ bool XmaContext::Work() {
 
   data.output_buffer_write_offset = output_rb.write_offset() / kOutputBytesPerBlock;
 
-   
   if (output_bytes_written && output_rb.empty()) {
     data.output_buffer_valid = 0;
   }
 
   StoreContextMerged(data, initial_data, context_ptr);
-  AnotarProduccion(output_bytes_written != 0, motivo_silencio, data);   
+  AnotarProduccion(output_bytes_written != 0, motivo_silencio, data);
   return true;
 }
-
- 
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(audio_xma_kick_sin_cerrojo, true, "Audio",
                     "XMAEnableContext marca el contexto sin esperar al cerrojo del contexto (que tiene el hilo XMA "
@@ -543,15 +487,6 @@ void XmaContext::ClearLocked(XMA_CONTEXT_DATA* data) {
   ResetDecoderState();
 }
 
- 
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(audio_xma_reinicio_rapido, true, "Audio",
                     "XMA: al reiniciar un contexto con el mismo formato, restaura el estado del descodificador recien "
                     "abierto en vez de cerrar y reabrir FFmpeg (comprobado contra una apertura real). false = reabrir");
@@ -560,7 +495,7 @@ namespace {
 constexpr uint64_t kReiniciosAComprobar = 128;
 std::atomic<bool> g_reinicio_rapido_valido{true};
 std::atomic<uint64_t> g_reinicios_rapidos{0}, g_reaperturas{0}, g_reinicios_comprobados{0};
-}   
+}
 
 void XmaContext::GuardarEstadoAbierto() {
   const int bytes = av_codec_ ? av_codec_->priv_data_size : 0;
@@ -603,7 +538,6 @@ bool XmaContext::ComprobarReinicio(bool decoded, int sample_rate, uint32_t chann
     REXAPU_ERROR("XmaContext {}: reinicio rapido (audio_xma_reinicio_rapido) NO coincide con una apertura real "
                  "(descodificado {} / {}, {} Hz, {} canales). Se APAGA; este contexto pasa a la apertura real.",
                  id(), decoded, decoded_nuevo, sample_rate, channels);
-     
     avcodec_free_context(&av_context_);
     av_context_ = nuevo;
     av_frame_unref(av_frame_);
@@ -623,24 +557,19 @@ bool XmaContext::ComprobarReinicio(bool decoded, int sample_rate, uint32_t chann
 }
 
 void XmaContext::ResetDecoderState() {
-  ReiniciarVolcadoXma(id());   
-
-
-
-
-
+  ReiniciarVolcadoXma(id());
 
   if (av_context_) {
     if (REXCVAR_GET(audio_xma_reinicio_rapido) && !estado_abierto_.empty() &&
         g_reinicio_rapido_valido.load(std::memory_order_relaxed)) {
-      reinicio_pendiente_ = true;   
+      reinicio_pendiente_ = true;
     } else {
       av_context_->sample_rate = 0;
       av_context_->channels = 0;
     }
   }
   raw_frame_.fill(0);
-  en_silencio_ = false;   
+  en_silencio_ = false;
   current_frame_remaining_subframes_ = 0;
   loop_frame_output_limit_ = 0;
   loop_start_skip_pending_ = false;
@@ -740,8 +669,6 @@ const uint8_t* XmaContext::GetNextPacket(XMA_CONTEXT_DATA* data, uint32_t next_p
     return nullptr;
   }
 
-   
-
   return memory()->TranslatePhysical(next_buffer_address) + next_packet_index * kBytesPerPacket;
 }
 
@@ -751,21 +678,16 @@ uint32_t XmaContext::GetNextPacketReadOffset(uint8_t* buffer, uint32_t next_pack
     uint8_t* next_packet = buffer + (next_packet_index * kBytesPerPacket);
     const uint32_t packet_frame_offset = xma::GetPacketFrameOffset(next_packet);
 
-     
-
-
     if (packet_frame_offset < kBitsPerPacket) {
       return (next_packet_index * kBitsPerPacket) + packet_frame_offset;
     }
     next_packet_index++;
   }
 
-   
   return UINT32_MAX;
 }
 
 void XmaContext::AdvanceInputPacket(XMA_CONTEXT_DATA* data, uint32_t next_packet_index) {
-   
 
   for (unsigned buffer = 0; buffer < 2; ++buffer) {
     if (!data->IsCurrentInputBufferValid()) {
@@ -828,8 +750,6 @@ kPacketInfo XmaContext::GetPacketInfo(uint8_t* packet, uint32_t frame_offset) {
 
   while (true) {
     if (stream.BitsRemaining() < kBitsPerFrameHeader) {
-       
-
 
       if (stream.BitsRemaining()) {
         if (stream.offset_bits() == frame_offset) {
@@ -931,8 +851,6 @@ uint32_t XmaContext::Consume(memory::RingBuffer* output_rb, const XMA_CONTEXT_DA
     }
   }
 
-   
-
   if (remaining_subframe_blocks_in_output_buffer_ < subframes_to_write ||
       output_rb->write_count() < uint32_t(subframes_to_write) * kOutputBytesPerBlock) {
     return 0;
@@ -945,7 +863,6 @@ uint32_t XmaContext::Consume(memory::RingBuffer* output_rb, const XMA_CONTEXT_DA
   const uint32_t written = static_cast<uint32_t>(output_rb->Write(
       raw_frame_.data() + (kOutputBytesPerBlock * raw_frame_read_offset),
       subframes_to_write * kOutputBytesPerBlock));
-   
   VolcarXma(id(), 1, GetSampleRate(data->sample_rate), data->is_stereo ? 2 : 1,
             raw_frame_.data() + (kOutputBytesPerBlock * raw_frame_read_offset), written);
 
@@ -978,7 +895,6 @@ int XmaContext::PrepareDecoder(int sample_rate, bool is_two_channel) {
       }
       return 1;
     }
-     
     av_context_->sample_rate = 0;
   }
   reinicio_pendiente_ = false;
@@ -1062,8 +978,6 @@ void XmaContext::Decode(XMA_CONTEXT_DATA* data) {
 
   input_buffer_.fill(0);
 
-   
-
   bool is_loop_end_frame = false;
   if (data->loop_count > 0) {
     const uint32_t loop_end = std::max(kBitsPerPacketHeader, data->loop_end);
@@ -1087,7 +1001,6 @@ void XmaContext::Decode(XMA_CONTEXT_DATA* data) {
   if (packet_index == -1) {
     REXAPU_ERROR("XmaContext {}: Invalid packet index. Input read offset: {}", id(),
                  static_cast<uint32_t>(data->input_buffer_read_offset));
-     
 
     data->error_status = 4;
     return;
@@ -1104,7 +1017,6 @@ void XmaContext::Decode(XMA_CONTEXT_DATA* data) {
 
   const uint8_t skip_count = xma::GetPacketSkipCount(packet);
 
-   
   if (skip_count == 0xFF) {
     AdvanceInputPacket(data, packet_index + 1);
     return;
@@ -1114,11 +1026,9 @@ void XmaContext::Decode(XMA_CONTEXT_DATA* data) {
   const uint32_t packet_to_skip = skip_count + 1;
   const uint32_t next_packet_index = packet_index + packet_to_skip;
 
-   
   if (packet_info.current_frame_size_ == 0) {
     const uint8_t* next_packet = GetNextPacket(data, next_packet_index, current_input_packet_count);
     if (!next_packet) {
-       
 
       if (kBitsPerPacket - relative_offset < kBitsPerFrameHeader &&
           next_packet_index >= current_input_packet_count &&
@@ -1197,13 +1107,8 @@ void XmaContext::Decode(XMA_CONTEXT_DATA* data) {
   if (decoded) {
     ConvertFrame(reinterpret_cast<const uint8_t**>(&av_frame_->data), bool(data->is_stereo),
                  raw_frame_.data());
-     
     VolcarXma(id(), 0, GetSampleRate(data->sample_rate), data->is_stereo ? 2 : 1, raw_frame_.data(),
               size_t(kBytesPerFrameChannel) << data->is_stereo);
-
-     
-
-
 
     current_frame_remaining_subframes_ = 4 << data->is_stereo;
     loop_frame_output_limit_ =
@@ -1217,7 +1122,6 @@ void XmaContext::Decode(XMA_CONTEXT_DATA* data) {
         std::min(decoded_start_skip, current_frame_remaining_subframes_);
   }
 
-   
   if (is_loop_end_frame) {
     UpdateLoopStatus(data);
     return;
@@ -1235,15 +1139,9 @@ void XmaContext::Decode(XMA_CONTEXT_DATA* data) {
 
 void XmaContext::ConvertFrame(const uint8_t** samples, bool is_two_channel,
                               uint8_t* output_buffer) {
-   
-
-
 
   constexpr float scale = (1 << 15) - 1;
   auto out = reinterpret_cast<int16_t*>(output_buffer);
-
-   
-
 
 #if REX_ARCH_AMD64
   static_assert(kSamplesPerFrame % 8 == 0);
@@ -1253,40 +1151,28 @@ void XmaContext::ConvertFrame(const uint8_t** samples, bool is_two_channel,
     const auto in_channel_1 = reinterpret_cast<const float*>(samples[1]);
     const __m128i shufmask = _mm_set_epi8(14, 15, 6, 7, 12, 13, 4, 5, 10, 11, 2, 3, 8, 9, 0, 1);
     for (uint32_t i = 0; i < kSamplesPerFrame; i += 4) {
-       
       __m128 in_mm0 = _mm_loadu_ps(&in_channel_0[i]);
       __m128 in_mm1 = _mm_loadu_ps(&in_channel_1[i]);
-       
       in_mm0 = _mm_mul_ps(in_mm0, scale_mm);
       in_mm1 = _mm_mul_ps(in_mm1, scale_mm);
-       
       __m128i out_mm0 = _mm_cvtps_epi32(in_mm0);
       __m128i out_mm1 = _mm_cvtps_epi32(in_mm1);
-       
       __m128i out_mm = _mm_packs_epi32(out_mm0, out_mm1);
-       
       out_mm = _mm_shuffle_epi8(out_mm, shufmask);
-       
       _mm_storeu_si128(reinterpret_cast<__m128i*>(&out[i * 2]), out_mm);
     }
   } else {
     const __m128i shufmask = _mm_set_epi8(14, 15, 12, 13, 10, 11, 8, 9, 6, 7, 4, 5, 2, 3, 0, 1);
     for (uint32_t i = 0; i < kSamplesPerFrame; i += 8) {
-       
 
       __m128 in_mm0 = _mm_loadu_ps(&in_channel_0[i]);
       __m128 in_mm1 = _mm_loadu_ps(&in_channel_0[i + 4]);
-       
       in_mm0 = _mm_mul_ps(in_mm0, scale_mm);
       in_mm1 = _mm_mul_ps(in_mm1, scale_mm);
-       
       __m128i out_mm0 = _mm_cvtps_epi32(in_mm0);
       __m128i out_mm1 = _mm_cvtps_epi32(in_mm1);
-       
       __m128i out_mm = _mm_packs_epi32(out_mm0, out_mm1);
-       
       out_mm = _mm_shuffle_epi8(out_mm, shufmask);
-       
       _mm_storeu_si128(reinterpret_cast<__m128i*>(&out[i]), out_mm);
     }
   }
@@ -1322,13 +1208,10 @@ void XmaContext::ConvertFrame(const uint8_t** samples, bool is_two_channel,
   uint32_t o = 0;
   for (uint32_t i = 0; i < kSamplesPerFrame; i++) {
     for (uint32_t j = 0; j <= uint32_t(is_two_channel); j++) {
-       
       auto in = reinterpret_cast<const float*>(samples[j]);
 
-       
       float scaled_sample = rex::clamp_float(in[i], -1.0f, 1.0f) * scale;
 
-       
       auto sample = static_cast<int16_t>(scaled_sample);
       out[o++] = rex::byte_swap(sample);
     }
@@ -1336,4 +1219,4 @@ void XmaContext::ConvertFrame(const uint8_t** samples, bool is_two_channel,
 #endif
 }
 
-}   
+}

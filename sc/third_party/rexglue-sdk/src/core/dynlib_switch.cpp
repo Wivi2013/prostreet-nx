@@ -1,20 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <rex/platform.h>
 #include <rex/platform/dynlib.h>
 
@@ -55,4 +38,4 @@ void* DynamicLibrary::GetRawSymbol(const char* name) const {
   return nullptr;
 }
 
-}   
+}

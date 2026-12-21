@@ -1,4 +1,3 @@
- 
 #if 0
 ; SPIR-V
 ; Version: 1.0

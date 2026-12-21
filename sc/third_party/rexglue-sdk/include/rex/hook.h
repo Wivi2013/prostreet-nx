@@ -24,13 +24,6 @@
 #include <rex/system/thread_state.h>
 #include <rex/types.h>
 
- 
-
-
-
- 
-
-
 #ifdef REXGLUE_ENABLE_PROFILING
 #include <tracy/Tracy.hpp>
 #define REX_HOOK(subroutine, function)                           \
@@ -45,10 +38,8 @@
   }
 #endif
 
- 
 #define REX_HOOK_RAW(name) extern "C" REX_FUNC(name)
 
- 
 #define REX_STUB(subroutine)              \
   extern "C" REX_FUNC(subroutine) {       \
     (void)base;                           \
@@ -68,7 +59,6 @@
     ctx.r3.u64 = (value);                                                                 \
   }
 
- 
 #define REX_EXPORT(name, function) \
   REX_HOOK(name, function)         \
   static rex::ppc::detail::PPCFuncRegistrar _ppc_reg_##name(#name, &name);
@@ -82,13 +72,6 @@
   static rex::ppc::detail::PPCFuncRegistrar _ppc_reg_##name(#name, &name);
 
 namespace rex {
-
- 
-
-
-
-
-
 
 struct CallFrame {
   PPCContext ctx;
@@ -108,13 +91,9 @@ struct CallFrame {
   CallFrame& operator=(const CallFrame&) = delete;
 };
 
-}   
+}
 
 namespace rex::ppc {
-
- 
-
-
 
 template <typename S>
 struct ImportFunction;
@@ -139,8 +118,6 @@ struct ImportFunction<R(Args...)> {
   R operator()(rex::CallFrame& frame, uint8_t* base, Args... args) const {
     return (*this)(frame.ctx, base, args...);
   }
-
-   
 
   R operator()(Args... args) const {
     auto* ts = rex::runtime::ThreadState::Get();
@@ -171,13 +148,9 @@ struct ImportFunction<R(Args...)> {
   }
 };
 
-}   
+}
 
 namespace rex {
-
- 
-
-
 
 class [[deprecated("Use rex::ppc::stack_push / stack_guard instead")]] StackFrame {
   PPCContext& ctx_;
@@ -211,30 +184,13 @@ class [[deprecated("Use rex::ppc::stack_push / stack_guard instead")]] StackFram
   StackFrame& operator=(const StackFrame&) = delete;
 };
 
-}   
-
- 
-
-
-
-
-
-
-
-
-
-
-
+}
 
 #define REX_IMPORT(symbol, callable, sig)                          \
   REX_EXTERN(symbol);                                              \
   [[maybe_unused]] static rex::ppc::ImportFunction<sig> callable { \
     symbol                                                         \
   }
-
- 
-
-
 
 #define XBOXKRNL_EXPORT(n, f) REX_EXPORT(n, f)
 #define XBOXKRNL_EXPORT_STUB(n) REX_EXPORT_STUB(n)

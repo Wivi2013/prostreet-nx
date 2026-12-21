@@ -25,7 +25,6 @@
 
 namespace rexglue::ui {
 
- 
 class ProgressView final : public rex::codegen::ProgressReporter {
  public:
   explicit ProgressView(std::string_view title);
@@ -70,4 +69,4 @@ class ProgressView final : public rex::codegen::ProgressReporter {
   std::thread spinner_thread_;
 };
 
-}   
+}

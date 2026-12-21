@@ -1,24 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include "nfsps_audio_float.h"
 
 #include <bit>
@@ -34,8 +13,6 @@
 
 namespace nfsps_audio_float {
 namespace {
-
- 
 
 #if defined(_WIN32) || (defined(__APPLE__) && defined(__aarch64__))
 constexpr bool kPhysicalOffset = true;
@@ -70,7 +47,6 @@ constexpr uint32_t kAdpcmTableA = 0x82B2D910;
 constexpr uint32_t kAdpcmTableB = 0x82B2D920;
 constexpr uint32_t kAdpcmSamples = 0x82B2D930;
 
- 
 #if NFSPS_AUDIO_FLOAT_NEON
 using V4 = float32x4_t;
 inline V4 Dup(float a) { return vdupq_n_f32(a); }
@@ -79,7 +55,7 @@ inline void ToArray(float* a, V4 v) { vst1q_f32(a, v); }
 inline V4 Mul(V4 a, V4 b) { return vmulq_f32(a, b); }
 inline V4 Sub(V4 a, V4 b) { return vsubq_f32(a, b); }
 inline V4 Add(V4 a, V4 b) { return vaddq_f32(a, b); }
-inline V4 Fma(V4 a, V4 b, V4 c) { return vfmaq_f32(c, a, b); }   
+inline V4 Fma(V4 a, V4 b, V4 c) { return vfmaq_f32(c, a, b); }
 #else
 struct V4 {
   float v[4];
@@ -96,15 +72,11 @@ inline V4 Fma(V4 a, V4 b, V4 c) {
 }
 #endif
 
- 
 struct IirChannel {
   float f0, f2, f4, f6, f7, f8, f9, f10, f11, f12, f13;
 };
 
-}   
-
- 
-
+}
 
 FilterResult Filter(uint8_t* base, uint32_t state, uint32_t out, uint32_t in, uint32_t coefficients) {
   const uint32_t end = in + 1024;
@@ -197,7 +169,6 @@ FilterResult Filter(uint8_t* base, uint32_t state, uint32_t out, uint32_t in, ui
   return {out, in, end, {f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13}};
 }
 
- 
 ResamplerResult Resample(uint8_t* base, uint32_t n, uint32_t source, uint32_t destination, uint32_t pos,
                          uint32_t frac, uint32_t step) {
   const float k = LoadF(base, kResamplerConstant);
@@ -205,7 +176,6 @@ ResamplerResult Resample(uint8_t* base, uint32_t n, uint32_t source, uint32_t de
     const uint32_t address = (pos << 2) + source;
     const float s0 = LoadF(base, address);
     const float s1 = LoadF(base, address + 4);
-     
     const float d = s1 - s0;
     const float t = float(int32_t(frac)) * k;
     StoreF(base, destination + i * 4, std::fmaf(d, t, s0));
@@ -216,7 +186,6 @@ ResamplerResult Resample(uint8_t* base, uint32_t n, uint32_t source, uint32_t de
   return {pos, frac, k};
 }
 
- 
 IirBankResult IirBank(uint8_t* base, uint32_t obj, uint32_t r4, bool lanes) {
   const uint32_t r29 = r4 + 0x3000C;
   const uint32_t r28 = r4 + 0x30010;
@@ -225,7 +194,6 @@ IirBankResult IirBank(uint8_t* base, uint32_t obj, uint32_t r4, bool lanes) {
   const uint32_t out_state = Load16(base, obj + 46) + obj;
   const uint32_t r7 = Load32(base, r29);
   const uint32_t r6 = Load32(base, r28);
-   
   const uint32_t stride_in = Load16(base, r7 + 14);
   const uint32_t stride_out = Load16(base, r6 + 14);
   const uint32_t in_samples = Load32(base, r7 + 4);
@@ -273,7 +241,7 @@ IirBankResult IirBank(uint8_t* base, uint32_t obj, uint32_t r4, bool lanes) {
       IirChannel s[4];
       uint32_t in[4], out[4];
       for (uint32_t l = 0; l < 4; ++l) {
-        const uint32_t c = ch + (l < m ? l : 0);   
+        const uint32_t c = ch + (l < m ? l : 0);
         s[l] = load_channel(c);
         in[l] = in_of(c);
         out[l] = out_of(c);
@@ -359,11 +327,10 @@ IirBankResult IirBank(uint8_t* base, uint32_t obj, uint32_t r4, bool lanes) {
   r.r6 = r6;
   r.r7 = r7;
   r.r8 = count;
-  r.r9 = count;   
+  r.r9 = count;
   r.r10 = out_state + 12 + 20 * count;
   r.r11 = in_state + 8 + 20 * count;
   {
-     
     const uint32_t lc = count - 1;
     r.r5 = in_of(lc) - out_of(lc);
   }
@@ -373,7 +340,6 @@ IirBankResult IirBank(uint8_t* base, uint32_t obj, uint32_t r4, bool lanes) {
   return r;
 }
 
- 
 SectionResult Section(uint8_t* base, uint32_t sp, int32_t n, uint32_t r6, uint32_t r9, uint32_t r10, float f1,
                       float f2, float f3, float f4, float f5) {
   uint32_t r11 = Load32(base, sp + 100);
@@ -427,19 +393,17 @@ SectionResult Section(uint8_t* base, uint32_t sp, int32_t n, uint32_t r6, uint32
       f0 = LoadF(base, r8 + r11);
       r11 += 4;
     } while (r9 != 0);
-     
   }
   return {r6, r7, r8, r9, r10, r11, f0, f12, f13};
 }
 
- 
 AdpcmResult Adpcm(uint8_t* base, uint32_t state, uint32_t index, uint32_t r5_in) {
   Store32(base, state + 208, index);
   const uint32_t block = (r5_in & 0xFF) == 0 ? Load32(base, state + 200) + index * 19
                                              : (index - Load32(base, state + 152)) * 19 + state;
   const auto seed = [&](uint32_t low, uint32_t high) {
     const uint32_t v = (Load8(base, block + low) & 0xF0) + (uint32_t(int32_t(int8_t(Load8(base, block + high)))) << 8);
-    return float(int32_t(v));   
+    return float(int32_t(v));
   };
   StoreF(base, state + 212, seed(0, 1));
   StoreF(base, state + 216, seed(2, 3));
@@ -471,4 +435,4 @@ AdpcmResult Adpcm(uint8_t* base, uint32_t state, uint32_t index, uint32_t r5_in)
   return {b2, r5, block + 4, shift, out, r11, f0, f10, f11, f12, f13};
 }
 
-}   
+}

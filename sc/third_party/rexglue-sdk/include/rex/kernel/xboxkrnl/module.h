@@ -19,7 +19,6 @@
 #include <rex/system/kernel_state.h>
 #include <rex/thread.h>
 
- 
 #include <rex/kernel/xboxkrnl/rtl.h>
 
 namespace rex::kernel::xboxkrnl {
@@ -42,4 +41,4 @@ class XboxkrnlModule : public system::KernelModule {
   std::unique_ptr<rex::thread::HighResolutionTimer> timestamp_timer_;
 };
 
-}   
+}

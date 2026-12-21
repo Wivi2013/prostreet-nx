@@ -1,6 +1,3 @@
- 
- 
- 
 set_target_properties(rexcore PROPERTIES EXPORT_NAME core)
 set_target_properties(rexfilesystem PROPERTIES EXPORT_NAME filesystem)
 set_target_properties(rexui PROPERTIES EXPORT_NAME ui)
@@ -11,7 +8,6 @@ set_target_properties(rexcodegen PROPERTIES EXPORT_NAME codegen)
 
 include(${CMAKE_CURRENT_LIST_DIR}/rexglue_helpers.cmake)
 
- 
 set(REXGLUE_INSTALL_TARGETS
     rexruntime
     rexgpu-xenos
@@ -22,7 +18,7 @@ set(REXGLUE_INSTALL_TARGETS
 
 if(REXGLUE_USE_VULKAN)
     list(APPEND REXGLUE_INSTALL_TARGETS
-        SPIRV glslang MachineIndependent GenericCodeGen OSDependent OGLCompiler   
+        SPIRV glslang MachineIndependent GenericCodeGen OSDependent OGLCompiler
         spirv-tools-headers
     )
 endif()
@@ -51,7 +47,6 @@ install(TARGETS ${REXGLUE_INSTALL_TARGETS}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
- 
 install(TARGETS rexglue
     EXPORT rexglueTargets
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -67,18 +62,15 @@ if(REXGLUE_INSTALL_FIDELITYFX_TARGETS)
     )
 endif()
 
- 
 install(DIRECTORY include/rex
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
- 
 install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/include/rex/version.h
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/rex
 )
 
- 
 install(DIRECTORY thirdparty/disruptorplus/include/
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/disruptorplus
 )
@@ -112,7 +104,6 @@ install(FILES
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
- 
 if(REXGLUE_USE_VULKAN)
     install(FILES
         thirdparty/spirv-tools/include/spirv-tools/libspirv.h
@@ -121,14 +112,12 @@ if(REXGLUE_USE_VULKAN)
     )
 endif()
 
- 
 install(FILES
     src/ui/windowed_app_main_sdl.cpp
     src/ui/rex_app.cpp
     DESTINATION ${CMAKE_INSTALL_DATADIR}/rexglue
 )
 
- 
 if(REXGLUE_USE_D3D12)
     install(FILES
         thirdparty/dxc/include/DxbcConverter.h
@@ -154,7 +143,6 @@ if(APPLE AND REXGLUE_USE_VULKAN)
     )
 endif()
 
- 
 configure_package_config_file(
     cmake/rexglueConfig.cmake.in
     ${CMAKE_CURRENT_BINARY_DIR}/rexglueConfig.cmake
@@ -178,19 +166,12 @@ install(FILES
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/rexglue
 )
 
- 
 install(EXPORT rexglueTargets
     FILE rexglueTargets.cmake
     NAMESPACE rex::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/rexglue
 )
 
- 
- 
- 
- 
- 
- 
 install(CODE [[
     # Normalize path casing on Windows before hashing to avoid duplicate entries
     if(CMAKE_HOST_WIN32)

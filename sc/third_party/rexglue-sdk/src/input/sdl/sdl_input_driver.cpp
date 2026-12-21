@@ -27,10 +27,9 @@ namespace rex::input::sdl {
 
 namespace {
 
- 
 constexpr uint32_t kRumbleDurationMs = 0xFFFF;
 
-}   
+}
 
 SDLInputDriver::SDLInputDriver(rex::ui::Window* window, size_t window_z_order)
     : InputDriver(window, window_z_order),
@@ -56,15 +55,12 @@ void SDLInputDriver::OnWindowAvailable(rex::ui::Window* window) {
     attached_window_ = window;
     window->AddListener(this);
     window->app_context().CallInUIThreadSynchronous([this]() {
-       
       if (!SDL_InitSubSystem(SDL_INIT_EVENTS)) {
         REXLOG_ERROR("SDL: Failed to init events subsystem: {}", SDL_GetError());
         return;
       }
       sdl_events_initialized_ = true;
       pending_events_.reserve(64);
-
-       
 
       SDL_AddEventWatch(
           [](void* userdata, SDL_Event* event) -> bool {
@@ -78,9 +74,6 @@ void SDLInputDriver::OnWindowAvailable(rex::ui::Window* window) {
               return false;
             }
 
-             
-
-
             const auto driver = static_cast<SDLInputDriver*>(userdata);
             driver->HandleEvent(*event);
 
@@ -88,14 +81,12 @@ void SDLInputDriver::OnWindowAvailable(rex::ui::Window* window) {
           },
           this);
 
-       
       if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
         REXLOG_ERROR("SDL: Failed to init gamecontroller subsystem: {}", SDL_GetError());
         return;
       }
       SDL_Gamepad_initialized_ = true;
 
-       
       if (!REXCVAR_GET(hid_mappings_file).empty()) {
         std::filesystem::path mappings_path(REXCVAR_GET(hid_mappings_file));
         if (!std::filesystem::exists(mappings_path)) {
@@ -145,7 +136,6 @@ void SDLInputDriver::OnLostFocus(rex::ui::UISetupEvent&) {}
 void SDLInputDriver::OnGotFocus(rex::ui::UISetupEvent&) {}
 
 void SDLInputDriver::EnumerateDevices(std::vector<DeviceInfo>& out) {
-   
   if (!sdl_events_initialized_ || !SDL_Gamepad_initialized_) {
     return;
   }
@@ -182,8 +172,6 @@ X_RESULT SDLInputDriver::GetDeviceCapabilities(DeviceId id, uint32_t flags,
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
-   
-
   UpdateXCapabilities(*controller);
 
   std::memcpy(out_caps, &controller->caps, sizeof(*out_caps));
@@ -207,9 +195,6 @@ X_RESULT SDLInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state) {
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
-   
-
-
   if ((is_active != controller->is_active) || (is_active && controller->state_changed)) {
     controller->state.packet_number++;
     controller->is_active = is_active;
@@ -217,7 +202,6 @@ X_RESULT SDLInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state) {
   }
   std::memcpy(out_state, &controller->state, sizeof(*out_state));
   if (!is_active) {
-     
 
     std::memset(&out_state->gamepad, 0, sizeof(out_state->gamepad));
   }
@@ -236,9 +220,6 @@ X_RESULT SDLInputDriver::SetDeviceVibration(DeviceId id, X_INPUT_VIBRATION* vibr
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
-   
-
-
   return SDL_RumbleGamepad(controller->sdl, vibration->left_motor_speed,
                            vibration->right_motor_speed, kRumbleDurationMs)
              ? X_ERROR_SUCCESS
@@ -247,18 +228,14 @@ X_RESULT SDLInputDriver::SetDeviceVibration(DeviceId id, X_INPUT_VIBRATION* vibr
 
 X_RESULT SDLInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
                                             X_INPUT_KEYSTROKE* out_keystroke) {
-   
 
   assert(sdl_events_initialized_ && SDL_Gamepad_initialized_);
   if (!out_keystroke) {
     return X_ERROR_BAD_ARGUMENTS;
   }
 
-   
-
   static_assert(sizeof(X_INPUT_GAMEPAD::buttons) == 2);
   static constexpr std::array<rex::ui::VirtualKey, 34> kVkLookup = {
-       
       rex::ui::VirtualKey::kXInputPadDpadUp,
       rex::ui::VirtualKey::kXInputPadDpadDown,
       rex::ui::VirtualKey::kXInputPadDpadLeft,
@@ -269,16 +246,14 @@ X_RESULT SDLInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
       rex::ui::VirtualKey::kXInputPadRThumbPress,
       rex::ui::VirtualKey::kXInputPadLShoulder,
       rex::ui::VirtualKey::kXInputPadRShoulder,
-      rex::ui::VirtualKey::kNone,  
-      rex::ui::VirtualKey::kNone,  
+      rex::ui::VirtualKey::kNone,
+      rex::ui::VirtualKey::kNone,
       rex::ui::VirtualKey::kXInputPadA,
       rex::ui::VirtualKey::kXInputPadB,
       rex::ui::VirtualKey::kXInputPadX,
       rex::ui::VirtualKey::kXInputPadY,
-       
       rex::ui::VirtualKey::kXInputPadLTrigger,
       rex::ui::VirtualKey::kXInputPadRTrigger,
-       
       rex::ui::VirtualKey::kXInputPadLThumbUp,
       rex::ui::VirtualKey::kXInputPadLThumbDown,
       rex::ui::VirtualKey::kXInputPadLThumbRight,
@@ -287,7 +262,6 @@ X_RESULT SDLInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
       rex::ui::VirtualKey::kXInputPadLThumbUpRight,
       rex::ui::VirtualKey::kXInputPadLThumbDownRight,
       rex::ui::VirtualKey::kXInputPadLThumbDownLeft,
-       
       rex::ui::VirtualKey::kXInputPadRThumbUp,
       rex::ui::VirtualKey::kXInputPadRThumbDown,
       rex::ui::VirtualKey::kXInputPadRThumbRight,
@@ -311,16 +285,12 @@ X_RESULT SDLInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
-   
-
-
   const uint64_t curr_butts =
       is_active ? (static_cast<uint64_t>(static_cast<uint16_t>(controller->state.gamepad.buttons)) |
                    AnalogToKeyfield(controller->state.gamepad))
                 : uint64_t(0);
   KeystrokeState& last = controller->keystroke;
 
-   
   auto guest_now = rex::chrono::Clock::QueryGuestUptimeMillis();
   static_assert(HID_SDL_REPEAT_DELAY >= HID_SDL_REPEAT_RATE);
   if (last.repeat_state == RepeatState::Waiting &&
@@ -334,7 +304,6 @@ X_RESULT SDLInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
     assert_true(vk != rex::ui::VirtualKey::kNone);
     out_keystroke->virtual_key = uint16_t(vk);
     out_keystroke->unicode = 0;
-     
     out_keystroke->user_index = 0;
     out_keystroke->hid_code = 0;
     out_keystroke->flags = X_INPUT_KEYSTROKE_KEYDOWN | X_INPUT_KEYSTROKE_REPEAT;
@@ -345,9 +314,6 @@ X_RESULT SDLInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
   if (!butts_changed) {
     return X_ERROR_EMPTY;
   }
-
-   
-
 
   for (auto [clear_pass, pass] = std::tuple{true, 0}; pass < 2; clear_pass = false, pass++) {
     for (uint8_t i = 0; i < uint8_t(std::size(kVkLookup)); i++) {
@@ -367,14 +333,12 @@ X_RESULT SDLInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
 
       bool is_pressed = curr_butts & fbutton;
       if (clear_pass && !is_pressed) {
-         
         out_keystroke->flags = X_INPUT_KEYSTROKE_KEYUP;
         last.buttons &= ~fbutton;
         last.repeat_state = RepeatState::Idle;
         return X_ERROR_SUCCESS;
       }
       if (!clear_pass && is_pressed) {
-         
         out_keystroke->flags = X_INPUT_KEYSTROKE_KEYDOWN;
         last.buttons |= fbutton;
         last.repeat_state = RepeatState::Waiting;
@@ -388,20 +352,13 @@ X_RESULT SDLInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
 }
 
 void SDLInputDriver::HandleEvent(const SDL_Event& event) {
-   
 
-
-   
   assert(SDL_PeepEvents(nullptr, 0, SDL_PEEKEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST) < 0xFFFF);
 
-   
   if (++sdl_events_unflushed_ > 64) {
     SDL_FlushEvents(SDL_EVENT_JOYSTICK_AXIS_MOTION, SDL_EVENT_FINGER_DOWN - 1);
     sdl_events_unflushed_ = 0;
   }
-
-   
-
 
   std::lock_guard<std::mutex> guard(event_queue_mutex_);
   pending_events_.push_back(event);
@@ -457,13 +414,10 @@ void SDLInputDriver::OnControllerDeviceAddedLocked(const SDL_Event& event) {
       static_cast<int>(SDL_GetGamepadType(controller)), SDL_GetGamepadVendor(controller),
       SDL_GetGamepadProduct(controller));
 
-   
-
-
   ControllerState state = {};
   state.sdl = controller;
   state.id = AllocateDeviceId();
-  state.state_changed = true;   
+  state.state_changed = true;
   UpdateXCapabilities(state);
   controllers_.push_back(state);
 
@@ -483,8 +437,6 @@ void SDLInputDriver::OnControllerDeviceRemovedLocked(const SDL_Event& event) {
   SDL_CloseGamepad(controllers_.at(*idx).sdl);
   controllers_.erase(controllers_.begin() + static_cast<ptrdiff_t>(*idx));
 
-   
-
   for (size_t i = 0; i < controllers_.size(); i++) {
     SDL_SetGamepadPlayerIndex(controllers_[i].sdl, static_cast<int>(i));
   }
@@ -494,7 +446,6 @@ void SDLInputDriver::OnControllerDeviceRemovedLocked(const SDL_Event& event) {
 void SDLInputDriver::OnControllerDeviceAxisMotionLocked(const SDL_Event& event) {
   auto idx = GetControllerIndexFromInstanceID(event.gaxis.which);
   if (!idx) {
-     
     return;
   }
   auto& pad = controllers_.at(*idx).state.gamepad;
@@ -525,11 +476,9 @@ void SDLInputDriver::OnControllerDeviceAxisMotionLocked(const SDL_Event& event) 
 }
 
 void SDLInputDriver::OnControllerDeviceButtonChangedLocked(const SDL_Event& event) {
-   
 
   static constexpr std::array<std::underlying_type<X_INPUT_GAMEPAD_BUTTON>::type, 21>
       xbutton_lookup = {
-           
           X_INPUT_GAMEPAD_A,
           X_INPUT_GAMEPAD_B,
           X_INPUT_GAMEPAD_X,
@@ -545,16 +494,12 @@ void SDLInputDriver::OnControllerDeviceButtonChangedLocked(const SDL_Event& even
           X_INPUT_GAMEPAD_DPAD_DOWN,
           X_INPUT_GAMEPAD_DPAD_LEFT,
           X_INPUT_GAMEPAD_DPAD_RIGHT,
-           
-
 
           X_INPUT_GAMEPAD_GUIDE,
-           
           X_INPUT_GAMEPAD_Y,
           X_INPUT_GAMEPAD_B,
           X_INPUT_GAMEPAD_X,
           X_INPUT_GAMEPAD_A,
-           
           X_INPUT_GAMEPAD_GUIDE,
       };
   static_assert(SDL_GAMEPAD_BUTTON_SOUTH == 0);
@@ -562,20 +507,16 @@ void SDLInputDriver::OnControllerDeviceButtonChangedLocked(const SDL_Event& even
 
   auto idx = GetControllerIndexFromInstanceID(event.gdevice.which);
   if (!idx) {
-     
     return;
   }
   auto& controller = controllers_.at(*idx);
 
   uint16_t xbuttons = controller.state.gamepad.buttons;
-   
   if (event.gbutton.button >= xbutton_lookup.size()) {
-     
     REXLOG_INFO("SDL HID: Unknown button was pressed: {}.", event.gbutton.button);
     return;
   }
   auto xbutton = xbutton_lookup.at(event.gbutton.button);
-   
   if (event.gbutton.down) {
     if (xbutton == X_INPUT_GAMEPAD_GUIDE && !REXCVAR_GET(guide_button)) {
       return;
@@ -589,7 +530,6 @@ void SDLInputDriver::OnControllerDeviceButtonChangedLocked(const SDL_Event& even
 }
 
 std::optional<size_t> SDLInputDriver::GetControllerIndexFromInstanceID(SDL_JoystickID instance_id) {
-   
   for (size_t i = 0; i < controllers_.size(); i++) {
     auto controller = controllers_.at(i).sdl;
     auto joystick = SDL_GetGamepadJoystick(controller);
@@ -629,19 +569,11 @@ void SDLInputDriver::UpdateXCapabilities(ControllerState& state) {
   assert(state.sdl);
   uint16_t cap_flags = 0x0;
 
-   
-
-
-
-
-
-
   if (SDL_GetJoystickConnectionState(SDL_GetGamepadJoystick(state.sdl)) ==
       SDL_JOYSTICK_CONNECTION_WIRELESS) {
     cap_flags |= X_INPUT_CAPS_WIRELESS;
   }
 
-   
   static constexpr std::array<SDL_GamepadButton, 6> nav_buttons = {
       SDL_GAMEPAD_BUTTON_START,     SDL_GAMEPAD_BUTTON_BACK,      SDL_GAMEPAD_BUTTON_DPAD_UP,
       SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT, SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
@@ -654,8 +586,8 @@ void SDLInputDriver::UpdateXCapabilities(ControllerState& state) {
   }
 
   auto& c = state.caps;
-  c.type = 0x01;       
-  c.sub_type = 0x01;   
+  c.type = 0x01;
+  c.sub_type = 0x01;
   c.flags = cap_flags;
   c.gamepad.buttons = 0xF3FF | (REXCVAR_GET(guide_button) ? X_INPUT_GAMEPAD_GUIDE : 0x0);
   c.gamepad.left_trigger = 0xFF;
@@ -669,7 +601,6 @@ void SDLInputDriver::UpdateXCapabilities(ControllerState& state) {
 }
 
 void SDLInputDriver::QueueControllerUpdate() {
-   
   bool is_queued = false;
   sdl_pumpevents_queued_.compare_exchange_strong(is_queued, true);
   if (!is_queued) {
@@ -679,8 +610,6 @@ void SDLInputDriver::QueueControllerUpdate() {
     });
   }
 }
-
- 
 
 inline uint64_t SDLInputDriver::AnalogToKeyfield(const X_INPUT_GAMEPAD& gamepad) const {
   uint64_t f = 0;
@@ -722,4 +651,4 @@ inline uint64_t SDLInputDriver::AnalogToKeyfield(const X_INPUT_GAMEPAD& gamepad)
   return f;
 }
 
-}   
+}

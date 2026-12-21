@@ -11,13 +11,10 @@
 
 #pragma once
 
- 
 #include <rex/system/xtypes.h>
 
- 
 #include <rex/system/xio.h>
 
- 
 #include <rex/system/xevent.h>
 #include <rex/system/xfile.h>
 #include <rex/system/xmutant.h>
@@ -26,8 +23,6 @@
 #include <rex/system/xthread.h>
 #include <rex/system/xtimer.h>
 
- 
 #include <rex/system/xmemory.h>
 
- 
 #include <rex/system/kernel_state.h>

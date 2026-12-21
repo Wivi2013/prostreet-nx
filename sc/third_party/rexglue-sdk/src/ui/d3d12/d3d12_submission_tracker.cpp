@@ -23,7 +23,6 @@ bool D3D12SubmissionTracker::Initialize(ID3D12Device* device, ID3D12CommandQueue
     Shutdown();
     return false;
   }
-   
   if (FAILED(device->CreateFence(submission_current_ - 1, D3D12_FENCE_FLAG_NONE,
                                  IID_PPV_ARGS(&fence_)))) {
     REXLOG_ERROR("D3D12SubmissionTracker: Failed to create the fence");
@@ -47,23 +46,10 @@ void D3D12SubmissionTracker::Shutdown() {
 
 bool D3D12SubmissionTracker::AwaitSubmissionCompletion(UINT64 submission_index) {
   if (!fence_ || !fence_completion_event_) {
-     
     return false;
   }
-   
-
-
 
   assert_true(submission_index <= submission_current_);
-   
-
-
-
-
-
-
-
-
 
   UINT64 fence_value = submission_index;
   if (submission_index > submission_signal_queued_) {
@@ -86,8 +72,6 @@ void D3D12SubmissionTracker::SetQueue(ID3D12CommandQueue* new_queue) {
     return;
   }
   if (queue_) {
-     
-
 
     AwaitAllSubmissionsCompletion();
   }
@@ -115,4 +99,4 @@ bool D3D12SubmissionTracker::TrySignalEnqueueing() {
   return true;
 }
 
-}   
+}

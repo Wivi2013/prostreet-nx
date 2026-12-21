@@ -6,79 +6,17 @@
 #include <cstdint>
 #include <cassert>
 
- 
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
 namespace disruptorplus
 {
-     
-
-
-
-
-
 
     typedef uint64_t sequence_t;
-    
-     
-
-
 
     typedef int64_t sequence_diff_t;
-
-     
-
-
-
-
-
-
-
-
-
-
-
 
     inline sequence_diff_t difference(sequence_t a, sequence_t b)
     {
         return static_cast<sequence_diff_t>(a - b);
     }
-    
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     inline sequence_t minimum_sequence(
         size_t count,
@@ -96,30 +34,6 @@ namespace disruptorplus
         }
         return minimum;
     }
-    
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     inline sequence_t minimum_sequence_after(
         sequence_t minimum,

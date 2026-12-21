@@ -26,11 +26,8 @@ class WindowSwitch final : public Window {
                uint32_t desired_logical_width, uint32_t desired_logical_height);
   ~WindowSwitch() override;
 
-   
-
   static void QueryDisplayResolution(uint32_t& width_out, uint32_t& height_out);
 
-   
   void HandleDisplayModeChange();
   void HandleFocusChange(bool has_focus);
   void HandlePendingPaint();
@@ -41,7 +38,6 @@ class WindowSwitch final : public Window {
   void RequestCloseImpl() override;
 
   std::unique_ptr<Surface> CreateSurfaceImpl(Surface::TypeFlags allowed_types) override;
-   
   void RequestPaintImpl() override;
 
  private:
@@ -53,4 +49,4 @@ class WindowSwitch final : public Window {
   std::atomic<bool> paint_pending_{false};
 };
 
-}   
+}

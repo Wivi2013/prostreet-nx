@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <cstring>
@@ -49,10 +48,6 @@ namespace rex::kernel::xboxkrnl {
 using namespace rex::system;
 
 bool XboxkrnlModule::SendPIXCommand(const char* cmd) {
-   
-
-
-
 
   (void)cmd;
   return false;
@@ -62,12 +57,7 @@ XboxkrnlModule::XboxkrnlModule(Runtime* emulator, KernelState* kernel_state)
     : KernelModule(kernel_state, "xe:\\xboxkrnl.exe"), timestamp_timer_(nullptr) {
   RegisterExportTable(export_resolver_);
 
-   
   RegisterVideoExports(export_resolver_, kernel_state_);
-
-   
-
-
 
   uint32_t pKeDebugMonitorData;
   if (!REXCVAR_GET(kernel_debug_monitor)) {
@@ -81,13 +71,9 @@ XboxkrnlModule::XboxkrnlModule(Runtime* emulator, KernelState* kernel_state)
     auto lpKeDebugMonitorData =
         memory_->TranslateVirtual<X_KEDEBUGMONITORDATA*>(pKeDebugMonitorData + 4);
     std::memset(lpKeDebugMonitorData, 0, sizeof(X_KEDEBUGMONITORDATA));
-     
-
 
   }
   export_resolver_->SetVariableMapping("xboxkrnl.exe", 0x0059, pKeDebugMonitorData);
-
-   
 
   uint32_t pKeCertMonitorData;
   if (!REXCVAR_GET(kernel_cert_monitor)) {
@@ -101,61 +87,26 @@ XboxkrnlModule::XboxkrnlModule(Runtime* emulator, KernelState* kernel_state)
     auto lpKeCertMonitorData =
         memory_->TranslateVirtual<X_KECERTMONITORDATA*>(pKeCertMonitorData + 4);
     std::memset(lpKeCertMonitorData, 0, sizeof(X_KECERTMONITORDATA));
-     
-
 
   }
   export_resolver_->SetVariableMapping("xboxkrnl.exe", 0x0266, pKeCertMonitorData);
 
-   
-
-
-
-
-
-
-
-
-
-
   uint32_t pXboxHardwareInfo = memory_->SystemHeapAlloc(16);
   auto lpXboxHardwareInfo = memory_->TranslateVirtual(pXboxHardwareInfo);
   export_resolver_->SetVariableMapping("xboxkrnl.exe", 0x0156, pXboxHardwareInfo);
-  memory::store_and_swap<uint32_t>(lpXboxHardwareInfo + 0, 0x20);   
-  memory::store_and_swap<uint8_t>(lpXboxHardwareInfo + 4, 0x06);    
-
-
-   
+  memory::store_and_swap<uint32_t>(lpXboxHardwareInfo + 0, 0x20);
+  memory::store_and_swap<uint8_t>(lpXboxHardwareInfo + 4, 0x06);
 
   uint32_t pExConsoleGameRegion = memory_->SystemHeapAlloc(4);
   auto lpExConsoleGameRegion = memory_->TranslateVirtual(pExConsoleGameRegion);
   export_resolver_->SetVariableMapping("xboxkrnl.exe", 0x000C, pExConsoleGameRegion);
   memory::store<uint32_t>(lpExConsoleGameRegion, 0xFFFFFFFF);
 
-   
-
-
-
-
-
-
-
-
   uint32_t ppXexExecutableModuleHandle = memory_->SystemHeapAlloc(4);
   export_resolver_->SetVariableMapping("xboxkrnl.exe", 0x0193, ppXexExecutableModuleHandle);
 
-   
-
-
-
-
   uint32_t ppExLoadedImageName = memory_->SystemHeapAlloc(kExLoadedImageNameSize);
   export_resolver_->SetVariableMapping("xboxkrnl.exe", 0x01AF, ppExLoadedImageName);
-
-   
-
-
-
 
   std::string command_line("\"default.xex\"");
   if (!REXCVAR_GET(cl).empty()) {
@@ -169,9 +120,6 @@ XboxkrnlModule::XboxkrnlModule(Runtime* emulator, KernelState* kernel_state)
   std::memset(lpExLoadedCommandLine, 0, command_line_length);
   std::memcpy(lpExLoadedCommandLine, command_line.c_str(), command_line.length());
 
-   
-
-
   uint32_t pXboxKrnlVersion = memory_->SystemHeapAlloc(8);
   auto lpXboxKrnlVersion = memory_->TranslateVirtual(pXboxKrnlVersion);
   export_resolver_->SetVariableMapping("xboxkrnl.exe", 0x0158, pXboxKrnlVersion);
@@ -180,9 +128,6 @@ XboxkrnlModule::XboxkrnlModule(Runtime* emulator, KernelState* kernel_state)
   memory::store_and_swap<uint16_t>(lpXboxKrnlVersion + 4, 0xFFFF);
   memory::store_and_swap<uint8_t>(lpXboxKrnlVersion + 6, 0x80);
   memory::store_and_swap<uint8_t>(lpXboxKrnlVersion + 7, 0x00);
-
-   
-
 
   uint32_t pKeTimeStampBundle = memory_->SystemHeapAlloc(24);
   auto lpKeTimeStampBundle = memory_->TranslateVirtual(pKeTimeStampBundle);
@@ -197,8 +142,6 @@ XboxkrnlModule::XboxkrnlModule(Runtime* emulator, KernelState* kernel_state)
         memory::store_and_swap<uint32_t>(lpKeTimeStampBundle + 16,
                                          chrono::Clock::QueryGuestUptimeMillis());
       });
-
-   
 
   auto kgg = kernel_state_->GetKernelGuestGlobals();
   assert_not_zero(kgg);
@@ -241,7 +184,6 @@ rex::runtime::Export* RegisterExport_xboxkrnl(rex::runtime::Export* export_entry
 void XboxkrnlModule::RegisterExportTable(rex::runtime::ExportResolver* export_resolver) {
   assert_not_null(export_resolver);
 
- 
 #include "../export_table_pre.inc"
   static rex::runtime::Export xboxkrnl_export_table[] = {
 #include "export_table.inc"
@@ -260,4 +202,4 @@ void XboxkrnlModule::RegisterExportTable(rex::runtime::ExportResolver* export_re
 
 XboxkrnlModule::~XboxkrnlModule() = default;
 
-}   
+}

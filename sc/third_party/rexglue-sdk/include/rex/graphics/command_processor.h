@@ -32,7 +32,7 @@
 
 namespace rex::stream {
 class ByteStream;
-}   
+}
 
 namespace rex::graphics {
 
@@ -47,18 +47,12 @@ enum class ReadbackResolveMode {
 };
 
 struct SwapState {
-   
   std::mutex mutex;
-   
   uint32_t width = 0;
   uint32_t height = 0;
-   
   uintptr_t front_buffer_texture = 0;
-   
   uintptr_t back_buffer_texture = 0;
-   
   void* backend_data = nullptr;
-   
   bool pending = false;
 };
 
@@ -98,19 +92,11 @@ class CommandProcessor {
   virtual void ClearCaches();
   virtual void InvalidateGpuMemory();
 
-   
   SwapPostEffect GetDesiredSwapPostEffect() const { return swap_post_effect_desired_; }
   void SetDesiredSwapPostEffect(SwapPostEffect swap_post_effect);
-   
-
-
-
 
   virtual void IssueSwap(uint32_t frontbuffer_ptr, uint32_t frontbuffer_width,
                          uint32_t frontbuffer_height) = 0;
-
-   
-
 
   virtual void InitializeShaderStorage(const std::filesystem::path& cache_root, uint32_t title_id,
                                        bool blocking);
@@ -121,8 +107,6 @@ class CommandProcessor {
   void UpdateWritePointer(uint32_t value);
 
   void ExecutePacket(uint32_t ptr, uint32_t count);
-
-   
 
   using PacketObserver = void (*)(void*, const uint8_t*, uint32_t, uint32_t, uint32_t);
   void SetPacketObserver(PacketObserver callback, void* user) {
@@ -175,13 +159,10 @@ class CommandProcessor {
 
   virtual void MakeCoherent();
   virtual void PrepareForWait();
-   
 
   virtual void WaitRegMemPollSleep(uint32_t wait);
   virtual void ReturnFromWait();
-   
   virtual void OnGuestMemoryRead(uint32_t, uint32_t) {}
-   
   virtual void OnGuestMemoryWrite(uint32_t, uint32_t) {}
 
   uint32_t ExecutePrimaryBuffer(uint32_t start_index, uint32_t end_index);
@@ -231,7 +212,6 @@ class CommandProcessor {
 
   virtual Shader* LoadShader(xenos::ShaderType shader_type, uint32_t guest_address,
                              const uint32_t* host_address, uint32_t dword_count) = 0;
-   
   virtual Shader* LoadInlineShader(xenos::ShaderType shader_type, uint32_t packet_address,
                                    const uint32_t* host_address, uint32_t dword_count) {
     return LoadShader(shader_type, packet_address, host_address, dword_count);
@@ -241,13 +221,9 @@ class CommandProcessor {
                          IndexBufferInfo* index_buffer_info, bool major_mode_explicit) = 0;
   virtual bool IssueCopy() = 0;
 
-   
-
   SwapPostEffect GetActualSwapPostEffect() const { return swap_post_effect_actual_; }
 
-   
   ReadbackResolveMode GetReadbackResolveMode(bool legacy_readback_resolve_enabled) const;
-   
   bool IsReadbackMemexportEnabled(bool legacy_backend_flag) const;
 
   memory::Memory* memory_ = nullptr;
@@ -260,7 +236,6 @@ class CommandProcessor {
 
   std::queue<std::function<void()>> pending_fns_;
 
-   
   std::vector<uint32_t> me_bin_;
 
   uint32_t counter_ = 0;
@@ -277,9 +252,6 @@ class CommandProcessor {
   std::unique_ptr<rex::thread::Event> write_ptr_index_event_;
   std::atomic<uint32_t> write_ptr_index_;
 
-   
-
-
   std::unordered_map<uint32_t, uint32_t> extended_register_values_;
 
   uint64_t bin_select_ = 0xFFFFFFFFull;
@@ -290,12 +262,8 @@ class CommandProcessor {
 
   bool paused_ = false;
 
-   
-
   SwapPostEffect swap_post_effect_desired_ = SwapPostEffect::kNone;
   SwapPostEffect swap_post_effect_actual_ = SwapPostEffect::kNone;
-
-   
 
   const char* legacy_readback_memexport_cvar_name_ = nullptr;
 
@@ -305,4 +273,4 @@ class CommandProcessor {
   uint32_t gamma_ramp_rw_component_ = 0;
 };
 
-}   
+}

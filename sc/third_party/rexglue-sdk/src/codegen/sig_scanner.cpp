@@ -24,8 +24,6 @@ SigScanner::SigScanner(const runtime::Module& module) : module_(module) {}
 std::vector<uint32_t> SigScanner::scan(const Signature& sig) {
   std::vector<uint32_t> matches;
 
-   
-
   for (const auto& section : module_.binary_sections()) {
     if (!section.host_data)
       continue;
@@ -63,7 +61,6 @@ std::vector<uint32_t> SigScanner::scanRange(uint32_t start, uint32_t end,
     return matches;
   }
 
-   
   const auto* section = module_.FindSectionByAddress(start);
   if (!section || !section->host_data) {
     return matches;
@@ -80,7 +77,6 @@ std::vector<uint32_t> SigScanner::scanRange(uint32_t start, uint32_t end,
   const uint8_t* data = section->host_data;
   uint32_t sectionBase = section->virtual_address;
 
-   
   for (uint32_t addr = start; addr + patternBytes <= scanEnd; addr += 4) {
     bool matched = true;
     uint32_t offset = addr - sectionBase;
@@ -108,50 +104,28 @@ std::vector<uint32_t> SigScanner::scanRange(uint32_t start, uint32_t end,
 std::vector<Signature> SigScanner::helperSignatures() {
   std::vector<Signature> sigs;
 
-   
-
-
-
-
-
-
-
-
-
   sigs.push_back({
       "__savegprlr_14",
-      {0x91CBFFB8},   
-      {0xFFFFFFFF},   
-      0,              
-      std::nullopt    
+      {0x91CBFFB8},
+      {0xFFFFFFFF},
+      0,
+      std::nullopt
   });
 
-   
-
-
-
   sigs.push_back({"__restgprlr_14",
-                  {0x81CBFFB8},   
-                  {0xFFFFFFFF},   
-                  0,
-                  std::nullopt});
-
-   
-
-
-
-  sigs.push_back({"__savefpr_14",
-                  {0xD9CCFF68},   
+                  {0x81CBFFB8},
                   {0xFFFFFFFF},
                   0,
                   std::nullopt});
 
-   
-
-
+  sigs.push_back({"__savefpr_14",
+                  {0xD9CCFF68},
+                  {0xFFFFFFFF},
+                  0,
+                  std::nullopt});
 
   sigs.push_back({"__restfpr_14",
-                  {0xC9CCFF68},   
+                  {0xC9CCFF68},
                   {0xFFFFFFFF},
                   0,
                   std::nullopt});
@@ -160,8 +134,7 @@ std::vector<Signature> SigScanner::helperSignatures() {
 }
 
 std::vector<Signature> SigScanner::hleSignatures() {
-   
   return {};
 }
 
-}   
+}

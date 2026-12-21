@@ -19,11 +19,6 @@ namespace rex {
 namespace ui {
 namespace vulkan {
 
- 
-
-
-
-
 class UISamplers {
  public:
   static std::unique_ptr<UISamplers> Create(const VulkanDevice* vulkan_device);
@@ -54,6 +49,6 @@ class UISamplers {
   std::array<VkSampler, kSamplerCount> samplers_;
 };
 
-}   
-}   
-}   
+}
+}
+}

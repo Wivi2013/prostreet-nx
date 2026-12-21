@@ -121,7 +121,6 @@ bool D3D12Provider::EnableIncreaseBasePriorityPrivilege() {
 }
 
 bool D3D12Provider::Initialize() {
-   
   library_dxgi_ = LoadLibraryW(L"dxgi.dll");
   library_d3d12_ = LoadLibraryW(L"D3D12.dll");
   if (!library_dxgi_ || !library_d3d12_) {
@@ -145,7 +144,6 @@ bool D3D12Provider::Initialize() {
     return false;
   }
 
-   
   pfn_d3d_disassemble_ = nullptr;
   library_d3dcompiler_ = LoadLibraryW(L"D3DCompiler_47.dll");
   if (library_d3dcompiler_) {
@@ -161,7 +159,6 @@ bool D3D12Provider::Initialize() {
         "will be unavailable");
   }
 
-   
   pfn_dxilconv_dxc_create_instance_ = nullptr;
   library_dxilconv_ = LoadLibraryW(L"dxilconv.dll");
   if (library_dxilconv_) {
@@ -178,7 +175,6 @@ bool D3D12Provider::Initialize() {
         "will be unavailable - DXIL may be unsupported by your OS version");
   }
 
-   
   pfn_dxcompiler_dxc_create_instance_ = nullptr;
   library_dxcompiler_ = LoadLibraryW(L"dxcompiler.dll");
   if (library_dxcompiler_) {
@@ -198,7 +194,6 @@ bool D3D12Provider::Initialize() {
         "the DLL in the Xenia directory");
   }
 
-   
   if (REXCVAR_GET(d3d12_break_on_error) || REXCVAR_GET(d3d12_break_on_warning)) {
     IDXGIInfoQueue* dxgi_info_queue;
     if (SUCCEEDED(pfn_dxgi_get_debug_interface1_(0, IID_PPV_ARGS(&dxgi_info_queue)))) {
@@ -216,7 +211,6 @@ bool D3D12Provider::Initialize() {
     }
   }
 
-   
   bool debug = REXCVAR_GET(d3d12_debug);
   if (debug) {
     ID3D12Debug* debug_interface;
@@ -228,7 +222,6 @@ bool D3D12Provider::Initialize() {
       debug = false;
     }
 
-     
     {
       Microsoft::WRL::ComPtr<ID3D12DeviceRemovedExtendedDataSettings> dred_settings;
       if (SUCCEEDED(pfn_d3d12_get_debug_interface_(IID_PPV_ARGS(&dred_settings)))) {
@@ -242,7 +235,6 @@ bool D3D12Provider::Initialize() {
       }
     }
   }
-   
   IDXGIFactory2* dxgi_factory;
   if (FAILED(pfn_create_dxgi_factory2_(debug ? DXGI_CREATE_FACTORY_DEBUG : 0,
                                        IID_PPV_ARGS(&dxgi_factory)))) {
@@ -250,7 +242,6 @@ bool D3D12Provider::Initialize() {
     return false;
   }
 
-   
   uint32_t adapter_index = 0;
   IDXGIAdapter1* adapter = nullptr;
   while (dxgi_factory->EnumAdapters1(adapter_index, &adapter) == S_OK) {
@@ -303,7 +294,6 @@ bool D3D12Provider::Initialize() {
     }
   }
 
-   
   ID3D12Device* device;
   if (FAILED(pfn_d3d12_create_device_(adapter, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device)))) {
     REXLOG_ERROR("Failed to create a Direct3D 12 feature level 11_0 device");
@@ -313,27 +303,19 @@ bool D3D12Provider::Initialize() {
   }
   adapter->Release();
 
-   
   ID3D12InfoQueue* d3d12_info_queue;
   if (SUCCEEDED(device->QueryInterface(IID_PPV_ARGS(&d3d12_info_queue)))) {
     D3D12_MESSAGE_SEVERITY d3d12_info_queue_denied_severities[] = {
         D3D12_MESSAGE_SEVERITY_INFO,
     };
     D3D12_MESSAGE_ID d3d12_info_queue_denied_messages[] = {
-         
         D3D12_MESSAGE_ID_CREATEINPUTLAYOUT_EMPTY_LAYOUT,
-         
-
-
 
         D3D12_MESSAGE_ID_RENDER_TARGET_FORMAT_MISMATCH_PIPELINE_STATE,
-         
 
         D3D12_MESSAGE_ID_CREATEGRAPHICSPIPELINESTATE_RENDERTARGETVIEW_NOT_SET,
-         
 
         D3D12_MESSAGE_ID_DRAW_EMPTY_SCISSOR_RECTANGLE,
-         
         D3D12_MESSAGE_ID_CLEARRENDERTARGETVIEW_MISMATCHINGCLEARVALUE,
         D3D12_MESSAGE_ID_CLEARDEPTHSTENCILVIEW_MISMATCHINGCLEARVALUE,
     };
@@ -354,7 +336,6 @@ bool D3D12Provider::Initialize() {
     d3d12_info_queue->Release();
   }
 
-   
   D3D12_COMMAND_QUEUE_DESC queue_desc;
   queue_desc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
   if (REXCVAR_GET(d3d12_queue_priority) >= 2) {
@@ -397,13 +378,9 @@ bool D3D12Provider::Initialize() {
   device_ = device;
   direct_queue_ = direct_queue;
 
-   
   for (uint32_t i = 0; i < D3D12_DESCRIPTOR_HEAP_TYPE_NUM_TYPES; ++i) {
     descriptor_sizes_[i] = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE(i));
   }
-
-   
-
 
   heap_flag_create_not_zeroed_ = D3D12_HEAP_FLAG_NONE;
   D3D12_FEATURE_DATA_D3D12_OPTIONS7 options7;
@@ -460,8 +437,6 @@ bool D3D12Provider::Initialize() {
       rasterizer_ordered_views_supported_ ? "yes" : "no", uint32_t(resource_binding_tier_),
       uint32_t(tiled_resources_tier_), unaligned_block_textures_supported_ ? "yes" : "no");
 
-   
-
   pfn_dxgi_get_debug_interface1_(0, IID_PPV_ARGS(&graphics_analysis_));
 
   return true;
@@ -476,4 +451,4 @@ std::unique_ptr<ImmediateDrawer> D3D12Provider::CreateImmediateDrawer() {
   return D3D12ImmediateDrawer::Create(*this);
 }
 
-}   
+}

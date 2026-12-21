@@ -44,21 +44,15 @@ using AchievementCallback = std::function<void(const AchievementEvent&)>;
 
 class AchievementManager {
  public:
-   
-
 
   bool RegisterAchievement(AchievementInfo info);
   void RegisterAchievements(std::span<const AchievementInfo> achievements);
   void ReplaceAchievements(std::vector<AchievementInfo> achievements);
 
-   
   bool LoadMetadataFile(const std::filesystem::path& path);
 
   std::vector<AchievementInfo> ListAchievements() const;
   std::optional<AchievementInfo> FindAchievement(uint32_t id) const;
-
-   
-
 
   AchievementUnlockResult UnlockAchievement(
       uint32_t id, AchievementNotification notification = AchievementNotification::kSuppress);
@@ -91,4 +85,4 @@ class AchievementManager {
   AchievementListenerHandle next_listener_handle_ = 1;
 };
 
-}   
+}

@@ -29,34 +29,25 @@ class Runtime;
 namespace runtime {
 class ExportResolver;
 }
-}   
+}
 
 namespace rex::codegen {
 
- 
 class DecodedBinary;
 struct SectionInfo;
 struct FunctionEntry;
 struct FunctionConfig;
 
- 
-
-
-
-
 struct AnalysisState {
-   
-  std::string format;         
-  uint64_t loadAddress = 0;   
-  uint64_t entryPoint = 0;    
-  uint64_t imageSize = 0;     
+  std::string format;
+  uint64_t loadAddress = 0;
+  uint64_t entryPoint = 0;
+  uint64_t imageSize = 0;
 
-   
-  std::vector<SectionInfo> sections;                                    
-  std::vector<FunctionEntry> analyzedFunctions;                         
-  std::unordered_map<uint32_t, std::vector<uint32_t>> chunksByParent;   
+  std::vector<SectionInfo> sections;
+  std::vector<FunctionEntry> analyzedFunctions;
+  std::unordered_map<uint32_t, std::vector<uint32_t>> chunksByParent;
 
-   
   uint32_t restGpr14Address = 0;
   uint32_t saveGpr14Address = 0;
   uint32_t restFpr14Address = 0;
@@ -66,80 +57,39 @@ struct AnalysisState {
   uint32_t restVmx64Address = 0;
   uint32_t saveVmx64Address = 0;
 
-   
-  std::unordered_map<uint32_t, uint32_t> invalidInstructions;   
-  std::unordered_set<uint32_t> knownIndirectCalls;              
-  std::vector<uint32_t> exceptionHandlerFuncs;                  
-  std::vector<uint32_t> ehDiscoveredFuncs;                      
+  std::unordered_map<uint32_t, uint32_t> invalidInstructions;
+  std::unordered_set<uint32_t> knownIndirectCalls;
+  std::vector<uint32_t> exceptionHandlerFuncs;
+  std::vector<uint32_t> ehDiscoveredFuncs;
 };
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
 
 class CodegenContext {
  public:
-   
-   
-
-
-
-
-
-
-
-
-
-
 
   static Result<CodegenContext> Create(const std::filesystem::path& configPath, Runtime& runtime);
 
-   
-
-
-
-
-
-
   static CodegenContext Create(BinaryView binary, RecompilerConfig config);
 
-   
   CodegenContext(const CodegenContext&) = delete;
   CodegenContext& operator=(const CodegenContext&) = delete;
   CodegenContext(CodegenContext&&);
   CodegenContext& operator=(CodegenContext&&);
   ~CodegenContext();
 
-   
-  FunctionGraph graph;     
-  AnalysisErrors errors;   
+  FunctionGraph graph;
+  AnalysisErrors errors;
 
-   
   struct {
-    std::vector<CodeRegion> codeRegions;   
+    std::vector<CodeRegion> codeRegions;
     std::vector<std::pair<uint32_t, uint32_t>> dataRegions;
-    std::unordered_map<uint32_t, uint32_t> pdataSizes;   
+    std::unordered_map<uint32_t, uint32_t> pdataSizes;
   } scan;
 
-   
   const BinaryView& binary() const { return binary_; }
   BinaryView& binary() { return binary_; }
 
-   
   DecodedBinary& decoded();
   const DecodedBinary& decoded() const;
-
-   
 
   void initDecoded();
 
@@ -166,14 +116,14 @@ class CodegenContext {
  private:
   CodegenContext() = default;
 
-  BinaryView binary_;                        
-  RecompilerConfig config_;                  
-  AnalysisState analysisState_;              
-  std::unique_ptr<DecodedBinary> decoded_;   
-  runtime::ExportResolver* resolver_ = nullptr;   
-  std::filesystem::path configDir_;   
-  bool is_dll_module_ = false;        
-  bool has_dll_modules_ = false;      
+  BinaryView binary_;
+  RecompilerConfig config_;
+  AnalysisState analysisState_;
+  std::unique_ptr<DecodedBinary> decoded_;
+  runtime::ExportResolver* resolver_ = nullptr;
+  std::filesystem::path configDir_;
+  bool is_dll_module_ = false;
+  bool has_dll_modules_ = false;
 };
 
-}   
+}

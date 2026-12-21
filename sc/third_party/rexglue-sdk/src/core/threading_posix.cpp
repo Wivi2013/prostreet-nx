@@ -31,7 +31,6 @@ static_assert(REX_PLATFORM_LINUX || REX_PLATFORM_MAC, "This file is POSIX-only")
 #include <fcntl.h>
 #endif
 #if defined(__SWITCH__)
- 
 
 #include "threading_switch.h"
 #else
@@ -56,7 +55,6 @@ static_assert(REX_PLATFORM_LINUX || REX_PLATFORM_MAC, "This file is POSIX-only")
 #endif
 
 #if REX_PLATFORM_LINUX
- 
 #define REX_HAS_SIGEV_THREAD_ID 1
 #ifdef __GLIBC__
 #define sigev_notify_thread_id _sigev_un._tid
@@ -71,9 +69,7 @@ static_assert(REX_PLATFORM_LINUX || REX_PLATFORM_MAC, "This file is POSIX-only")
 namespace rex::thread {
 
 #if REX_PLATFORM_ANDROID
- 
 static void* android_libc_;
- 
 static int (*android_pthread_getname_np_)(pthread_t pthread, char* buf, size_t n);
 
 void AndroidInitialize() {
@@ -104,16 +100,10 @@ inline timespec DurationToTimeSpec(std::chrono::duration<_Rep, _Period> duration
   return timespec{div.quot, div.rem};
 }
 
- 
-
-
-
 enum class SignalType {
   kThreadSuspend,
   kThreadUserCallback,
 #if REX_PLATFORM_ANDROID
-   
-
 
   kThreadTerminate,
 #endif
@@ -122,7 +112,6 @@ enum class SignalType {
 
 int GetSystemSignal(SignalType num) {
 #if defined(__APPLE__) || defined(__SWITCH__)
-   
 
   switch (num) {
     case SignalType::kThreadSuspend:
@@ -163,11 +152,6 @@ static void signal_handler(int signal, siginfo_t* info, void* context);
 
 void install_signal_handler(SignalType type) {
 #if defined(__SWITCH__)
-   
-
-
-
-
 
   (void)type;
 #else
@@ -186,10 +170,7 @@ void install_signal_handler(SignalType type) {
 #endif
 }
 
- 
 void EnableAffinityConfiguration() {}
-
- 
 
 uint32_t current_thread_system_id() {
 #if defined(__APPLE__)
@@ -218,13 +199,11 @@ void Sleep(std::chrono::microseconds duration) {
   int ret = 0;
   do {
     ret = nanosleep(p_rqtp, p_rmtp);
-     
 
     std::swap(p_rqtp, p_rmtp);
   } while (ret == -1 && errno == EINTR);
 }
 
- 
 thread_local bool alertable_state_ = false;
 bool DispatchCurrentThreadUserCallback();
 SleepResult AlertableSleep(std::chrono::microseconds duration) {
@@ -267,10 +246,6 @@ bool SetTlsValue(TlsHandle handle, uintptr_t value) {
 }
 
 #if defined(__APPLE__)
- 
-
-
-
 
 static sem_t* RexCreateAnonymousSemaphore() {
   static std::atomic<uint64_t> counter{0};
@@ -283,13 +258,12 @@ static sem_t* RexCreateAnonymousSemaphore() {
   }
   return sem;
 }
-#endif   
+#endif
 
 class PosixConditionBase {
  public:
   PosixConditionBase() {
 #if REX_PLATFORM_LINUX
-     
     pthread_mutexattr_t attr;
     if (pthread_mutexattr_init(&attr) == 0) {
       if (pthread_mutexattr_setrobust(&attr, PTHREAD_MUTEX_ROBUST) == 0) {
@@ -309,7 +283,6 @@ class PosixConditionBase {
     bool executed;
     auto predicate = [this] { return this->signaled(); };
 #if defined(__SWITCH__)
-     
 
     const auto deadline = timeout == std::chrono::milliseconds::max()
                               ? std::chrono::steady_clock::time_point::max()
@@ -323,7 +296,6 @@ class PosixConditionBase {
         if (now >= deadline) {
           return WaitResult::kTimeout;
         }
-         
         const auto remaining = std::chrono::ceil<std::chrono::microseconds>(deadline - now);
         std::this_thread::sleep_for(std::min(remaining, std::chrono::microseconds(100)));
       }
@@ -345,10 +317,9 @@ class PosixConditionBase {
     } else {
       if (timeout == std::chrono::milliseconds::max()) {
         cond_.wait(lock, predicate);
-        executed = true;   
+        executed = true;
       } else {
 #if defined(__SWITCH__)
-         
         executed = cond_.wait_until(lock, deadline, predicate);
 #else
         executed = cond_.wait_for(lock, timeout, predicate);
@@ -378,7 +349,6 @@ class PosixConditionBase {
                         ? std::chrono::steady_clock::time_point::max()
                         : start_time + timeout;
 
-     
     std::vector<std::unique_lock<std::mutex>> locks;
     locks.reserve(handles.size());
     while (true) {
@@ -410,16 +380,12 @@ class PosixConditionBase {
 
       if (!all_locked) {
         locks.clear();
-         
 
         const auto now = std::chrono::steady_clock::now();
         if (now >= end_time) {
           return std::make_pair<WaitResult, size_t>(WaitResult::kTimeout, 0);
         }
 #if defined(__SWITCH__)
-         
-
-
 
         const auto pause = timeout == std::chrono::milliseconds::max()
                                ? std::chrono::microseconds(100)
@@ -475,9 +441,6 @@ class PosixConditionBase {
       if (timeout == std::chrono::milliseconds::max()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
       } else {
-         
-
-
 
         auto remaining = std::chrono::duration_cast<std::chrono::microseconds>(end_time - now);
         auto sleep_time = std::min(remaining, std::chrono::microseconds(1000));
@@ -496,10 +459,6 @@ class PosixConditionBase {
   std::condition_variable cond_;
   std::mutex mutex_;
 };
-
- 
-
-
 
 template <typename T>
 class PosixCondition {};
@@ -581,7 +540,6 @@ class PosixCondition<Mutant> : public PosixConditionBase {
     if (owner_ == std::this_thread::get_id() && count_ > 0) {
       auto lock = std::unique_lock<std::mutex>(mutex_);
       --count_;
-       
       if (count_ == 0) {
         cond_.notify_all();
       }
@@ -656,7 +614,6 @@ class PosixCondition<Timer> : public PosixConditionBase {
     assert_not_null(userdata);
     auto timer = reinterpret_cast<PosixCondition<Timer>*>(userdata);
     timer->Signal();
-     
     std::function<void()> callback;
     {
       std::lock_guard<std::mutex> lock(timer->mutex_);
@@ -676,7 +633,7 @@ class PosixCondition<Timer> : public PosixConditionBase {
   }
   std::weak_ptr<TimerQueueWaitItem> wait_item_;
   std::function<void()> callback_;
-  bool signal_;   
+  bool signal_;
   const bool manual_reset_;
 };
 
@@ -740,8 +697,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
     return true;
   }
 
-   
-
   explicit PosixCondition(pthread_t thread)
       : thread_(thread),
         signaled_(false),
@@ -759,8 +714,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
   }
 
   virtual ~PosixCondition() {
-     
-
 
   }
 
@@ -772,8 +725,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
     std::unique_lock<std::mutex> lock(state_mutex_);
     if (state_ != State::kUninitialized && state_ != State::kFinished) {
 #if REX_PLATFORM_ANDROID
-       
-
 
       if (android_pthread_getname_np_) {
         if (android_pthread_getname_np_(thread_, result.data(), result.size() - 1) != 0) {
@@ -797,7 +748,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
     std::unique_lock<std::mutex> lock(state_mutex_);
     if (state_ != State::kUninitialized && state_ != State::kFinished) {
 #if defined(__APPLE__)
-       
       if (pthread_equal(thread_, pthread_self())) {
         pthread_setname_np(std::string(name).c_str());
       }
@@ -824,7 +774,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
 #if defined(__APPLE__)
   uint32_t system_id() const { return static_cast<uint32_t>(pthread_mach_thread_np(thread_)); }
 #elif defined(__SWITCH__)
-   
   uint32_t system_id() const {
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(thread_));
   }
@@ -835,7 +784,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
   uint64_t affinity_mask() {
     WaitStarted();
 #if defined(__APPLE__)
-     
 
     auto cpu_count = std::min<uint32_t>(logical_processor_count(), 64);
     if (cpu_count == 64) {
@@ -866,7 +814,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
   void set_affinity_mask(uint64_t mask) {
     WaitStarted();
 #if defined(__APPLE__)
-     
 
     (void)mask;
 #else
@@ -929,8 +876,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
       has_pending_user_callbacks_.store(true, std::memory_order_release);
     }
 
-     
-
     if (pthread_equal(thread_, pthread_self())) {
       if (alertable_state_) {
         DispatchQueuedUserCallbacks();
@@ -939,17 +884,9 @@ class PosixCondition<Thread> : public PosixConditionBase {
     }
 
 #if defined(__SWITCH__)
-     
-
-
-
-
-
-
 
     int result = 0;
 #elif defined(__APPLE__)
-     
 
     int result = pthread_kill(thread_, GetSystemSignal(SignalType::kThreadUserCallback));
 #else
@@ -1005,15 +942,11 @@ class PosixCondition<Thread> : public PosixConditionBase {
     if (suspend_count_ == 0 && state_ == State::kSuspended) {
       state_ = State::kRunning;
 #if defined(__SWITCH__)
-       
-
-
 
       if (!pthread_equal(thread_, pthread_self())) {
         RexSwitchResumeThread(thread_);
       }
 #endif
-       
       sem_post(suspend_sem_ptr());
     }
     state_signal_.notify_all();
@@ -1041,14 +974,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
     }
 
 #if defined(__SWITCH__)
-     
-
-
-
-
-
-
-
 
     return RexSwitchPauseThread(thread_) == 0;
 #else
@@ -1063,11 +988,9 @@ class PosixCondition<Thread> : public PosixConditionBase {
       std::unique_lock<std::mutex> lock(state_mutex_);
       if (state_ == State::kFinished) {
         if (is_current_thread) {
-           
 
           assert_always();
           for (;;) {
-             
           }
         }
         return;
@@ -1102,7 +1025,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
     state_signal_.wait(lock, [this] { return state_ != State::kUninitialized; });
   }
 
-   
   void WaitSuspended() {
     int ret;
     do {
@@ -1131,8 +1053,8 @@ class PosixCondition<Thread> : public PosixConditionBase {
   pthread_t thread_;
   bool signaled_;
   int exit_code_;
-  State state_;              
-  uint32_t suspend_count_;   
+  State state_;
+  uint32_t suspend_count_;
 #if defined(__APPLE__)
   sem_t* suspend_sem_ = SEM_FAILED;
   sem_t* suspend_sem_ptr() { return suspend_sem_; }
@@ -1146,7 +1068,6 @@ class PosixCondition<Thread> : public PosixConditionBase {
   std::deque<std::function<void()>> user_callbacks_;
   std::atomic<bool> has_pending_user_callbacks_{false};
 #if REX_PLATFORM_ANDROID
-   
 
   mutable std::mutex android_pre_api_26_name_mutex_;
   char android_pre_api_26_name_[16];
@@ -1208,7 +1129,6 @@ std::chrono::milliseconds ComputeAlertableWaitTimeout(
   if (deadline == std::chrono::steady_clock::time_point::max()) {
     return kAlertablePollSlice;
   }
-   
 
   auto remaining = std::chrono::ceil<std::chrono::milliseconds>(
       deadline - std::chrono::steady_clock::now());
@@ -1218,9 +1138,7 @@ std::chrono::milliseconds ComputeAlertableWaitTimeout(
   return std::min(remaining, kAlertablePollSlice);
 }
 
-}   
-
- 
+}
 
 template <typename T>
 class PosixConditionHandle : public T, public PosixWaitHandle {
@@ -1278,7 +1196,6 @@ WaitResult Wait(WaitHandle* wait_handle, bool is_alertable, std::chrono::millise
     if (result != WaitResult::kTimeout) {
       return result;
     }
-     
     if (HasAlertableTimeoutElapsed(deadline)) {
       return WaitResult::kTimeout;
     }
@@ -1525,10 +1442,6 @@ void* PosixCondition<Thread>::ThreadStartRoutine(void* parameter) {
   {
     std::unique_lock<std::mutex> lock(thread->handle_.state_mutex_);
     thread->handle_.state_ = create_suspended ? State::kSuspended : State::kRunning;
-     
-
-
-
 
     if (create_suspended) {
       thread->handle_.suspend_count_ = 1;
@@ -1580,24 +1493,16 @@ Thread* Thread::GetCurrentThread() {
     return current_thread_;
   }
 
-   
-
   install_signal_handler(SignalType::kThreadSuspend);
   install_signal_handler(SignalType::kThreadUserCallback);
 #if REX_PLATFORM_ANDROID
   install_signal_handler(SignalType::kThreadTerminate);
 #endif
 
-   
-
   pthread_t handle = pthread_self();
 
   current_thread_ = new PosixThread(handle);
   current_thread_condition_ = &current_thread_->condition();
-   
-
-
-
 
   return current_thread_;
 }
@@ -1606,10 +1511,8 @@ void Thread::Exit(int exit_code) {
   if (current_thread_) {
     current_thread_->Terminate(exit_code);
   } else {
-     
     pthread_exit(reinterpret_cast<void*>(exit_code));
   }
-   
   assert_always();
 }
 
@@ -1635,7 +1538,6 @@ static void signal_handler(int signal, siginfo_t*  , void*  ) {
       current_thread_->WaitSuspended();
     } break;
     case SignalType::kThreadUserCallback: {
-       
 
     } break;
 #if REX_PLATFORM_ANDROID
@@ -1648,4 +1550,4 @@ static void signal_handler(int signal, siginfo_t*  , void*  ) {
   }
 }
 
-}   
+}

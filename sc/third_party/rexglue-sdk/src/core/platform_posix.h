@@ -11,7 +11,4 @@
 
 #pragma once
 
- 
-
-
 #include <cstddef>

@@ -84,7 +84,7 @@ fs::path ResolveDir(const std::string& raw, std::error_code& ec) {
   return canon;
 }
 
-}   
+}
 
 Result<void> InitProject(const InitOptions& opts, const CliContext& ctx) {
   (void)ctx;
@@ -377,7 +377,6 @@ Result<void> InitAchievements(const InitAchievementsOptions& opts, const CliCont
     return Err<void>(ErrorCategory::IO, "Cannot create output directory: " + outDir.string());
   }
 
-   
   fs::path gameRoot = xexPath.parent_path();
   fs::path entryRel = xexPath.filename();
   std::string entryRelStr = entryRel.string();
@@ -472,7 +471,6 @@ Result<void> InitAchievements(const InitAchievementsOptions& opts, const CliCont
 
   REXLOG_INFO("Wrote {} achievements to {}", achievements.size(), outPath.string());
 
-   
   fs::path iconsDir = outDir / "icons";
   fs::create_directories(iconsDir, ec);
   if (ec) {
@@ -514,7 +512,6 @@ Result<void> InitAchievements(const InitAchievementsOptions& opts, const CliCont
       REXLOG_WARN("{} achievement(s) had no icon in XDBF", icons_missing);
     }
 
-     
     if (auto game_icon = db.icon(); game_icon && game_icon.size > 0) {
       fs::path game_icon_path = iconsDir / "title.png";
       std::ofstream f(game_icon_path, std::ios::binary);
@@ -558,7 +555,7 @@ struct InitAchievementsArgs {
   uint32_t language = static_cast<uint32_t>(rex::system::XLanguage::kEnglish);
 };
 
-}   
+}
 
 void RegisterInit(CLI::App& parent, const CliContext& ctx, DeferredAction& pending) {
   auto* init = parent.add_subcommand("init", "Initialize a new project")->fallthrough();
@@ -595,7 +592,7 @@ void RegisterInit(CLI::App& parent, const CliContext& ctx, DeferredAction& pendi
 
   init->callback([args, &ctx, &pending]() {
     if (pending)
-      return;   
+      return;
     pending = [args, &ctx]() -> Result<void> {
       InitOptions opts;
       opts.project_name = args->project_name;
@@ -639,4 +636,4 @@ void RegisterInit(CLI::App& parent, const CliContext& ctx, DeferredAction& pendi
   });
 }
 
-}   
+}

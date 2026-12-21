@@ -11,7 +11,6 @@
 
 #pragma once
 
- 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -27,9 +26,6 @@
 #include <d3dcompiler.h>
 #include <dxgi1_5.h>
 #include <dxgidebug.h>
- 
 #include <wrl/client.h>
 #include <dxcapi.h>
 #include "DxbcConverter.h"
-
- 

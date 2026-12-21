@@ -22,22 +22,6 @@ namespace rex {
 namespace ui {
 namespace vulkan {
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class VulkanSubmissionTracker {
  public:
   class FenceAcquisition {
@@ -60,25 +44,13 @@ class VulkanSubmissionTracker {
     }
     ~FenceAcquisition();
 
-     
     VkFence fence() { return fence_; }
 
-     
-
-
-
-
     void SubmissionFailedOrDropped();
-     
-
-
-
-
 
     void SubmissionSucceededSignalFailed() { signal_failed_ = true; }
 
    private:
-     
 
     VulkanSubmissionTracker* submission_tracker_;
     VkFence fence_;
@@ -99,11 +71,6 @@ class VulkanSubmissionTracker {
   uint64_t GetCurrentSubmission() const { return submission_current_; }
   uint64_t UpdateAndGetCompletedSubmission();
 
-   
-
-
-
-
   bool AwaitSubmissionCompletion(uint64_t submission_index);
   bool AwaitAllSubmissionsCompletion() {
     return AwaitSubmissionCompletion(submission_current_ - 1);
@@ -114,20 +81,14 @@ class VulkanSubmissionTracker {
  private:
   const VulkanDevice* vulkan_device_;
   uint64_t submission_current_ = 1;
-   
 
   uint64_t submission_completed_on_gpu_ = 0;
-   
-
-
 
   VkFence fence_acquired_ = VK_NULL_HANDLE;
-   
   std::deque<std::pair<uint64_t, VkFence>> fences_pending_;
-   
   std::vector<VkFence> fences_reclaimed_;
 };
 
-}   
-}   
-}   
+}
+}
+}

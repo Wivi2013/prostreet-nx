@@ -24,54 +24,6 @@
 
 namespace rex::codegen {
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
 bool build_vaddfp(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(true);
   ctx.emit_vec_fp_binary("add");
@@ -101,7 +53,6 @@ bool build_vmaddfp(BuilderContext& ctx) {
 }
 
 bool build_vnmsubfp(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(true);
   ctx.println(
       "\tsimde_mm_store_ps({}.f32, "
@@ -126,14 +77,12 @@ bool build_vminfp(BuilderContext& ctx) {
 }
 
 bool build_vrefp(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(true);
   ctx.emit_vec_fp_unary_expr("simde_mm_div_ps(simde_mm_set1_ps(1), simde_mm_load_ps({vA}.f32))");
   return true;
 }
 
 bool build_vrsqrtefp(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(true);
   ctx.emit_vec_fp_unary_expr(
       "simde_mm_div_ps(simde_mm_set1_ps(1), simde_mm_sqrt_ps(simde_mm_load_ps({vA}.f32)))");
@@ -141,7 +90,6 @@ bool build_vrsqrtefp(BuilderContext& ctx) {
 }
 
 bool build_vexptefp(BuilderContext& ctx) {
-   
 
   auto vD = ctx.v(ctx.insn.operands[0]);
   auto vA = ctx.v(ctx.insn.operands[1]);
@@ -152,14 +100,12 @@ bool build_vexptefp(BuilderContext& ctx) {
       "\t\tsimde__m128 n = simde_mm_round_ps(x, "
       "SIMDE_MM_FROUND_TO_NEG_INF | SIMDE_MM_FROUND_NO_EXC);");
   ctx.println("\t\tsimde__m128 f = simde_mm_sub_ps(x, n);");
-   
   ctx.println("\t\tsimde__m128 p = simde_mm_set1_ps(1.8775767e-3f);");
   ctx.println("\t\tp = simde_mm_add_ps(simde_mm_mul_ps(p, f), simde_mm_set1_ps(8.9893397e-3f));");
   ctx.println("\t\tp = simde_mm_add_ps(simde_mm_mul_ps(p, f), simde_mm_set1_ps(5.5826318e-2f));");
   ctx.println("\t\tp = simde_mm_add_ps(simde_mm_mul_ps(p, f), simde_mm_set1_ps(2.4015361e-1f));");
   ctx.println("\t\tp = simde_mm_add_ps(simde_mm_mul_ps(p, f), simde_mm_set1_ps(6.9315308e-1f));");
   ctx.println("\t\tp = simde_mm_add_ps(simde_mm_mul_ps(p, f), simde_mm_set1_ps(1.0f));");
-   
   ctx.println("\t\tsimde__m128i exp_bits = simde_mm_slli_epi32(");
   ctx.println("\t\t\tsimde_mm_add_epi32(simde_mm_cvttps_epi32(n), simde_mm_set1_epi32(127)), 23);");
   ctx.println(
@@ -171,7 +117,6 @@ bool build_vexptefp(BuilderContext& ctx) {
 }
 
 bool build_vlogefp(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(true);
   for (size_t i = 0; i < 4; i++)
     ctx.println("\t{}.f32[{}] = log2f({}.f32[{}]);", ctx.v(ctx.insn.operands[0]), i,
@@ -179,12 +124,7 @@ bool build_vlogefp(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_vmsum3fp128(BuilderContext& ctx) {
-   
 
   ctx.emit_set_flush_mode(true);
   ctx.println(
@@ -195,7 +135,6 @@ bool build_vmsum3fp128(BuilderContext& ctx) {
 }
 
 bool build_vmsum4fp128(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(true);
   ctx.println(
       "\tsimde_mm_store_ps({}.f32, simde_mm_dp_ps(simde_mm_load_ps({}.f32), "
@@ -203,10 +142,6 @@ bool build_vmsum4fp128(BuilderContext& ctx) {
       ctx.v(ctx.insn.operands[0]), ctx.v(ctx.insn.operands[1]), ctx.v(ctx.insn.operands[2]));
   return true;
 }
-
- 
-
-
 
 bool build_vrfim(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(true);
@@ -240,10 +175,6 @@ bool build_vrfiz(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_vaddsbs(BuilderContext& ctx) {
   ctx.emit_vec_int_binary("adds_epi8", "s8");
   return true;
@@ -255,27 +186,21 @@ bool build_vaddshs(BuilderContext& ctx) {
 }
 
 bool build_vaddsws(BuilderContext& ctx) {
-   
   auto vD = ctx.v(ctx.insn.operands[0]);
   auto vA = ctx.v(ctx.insn.operands[1]);
   auto vB = ctx.v(ctx.insn.operands[2]);
 
   ctx.println("\t{{");
-   
   ctx.println("\t\tsimde__m128i a = simde_mm_load_si128((simde__m128i*){}.u8);", vA);
   ctx.println("\t\tsimde__m128i b = simde_mm_load_si128((simde__m128i*){}.u8);", vB);
   ctx.println("\t\tsimde__m128i sum = simde_mm_add_epi32(a, b);");
-   
   ctx.println(
       "\t\tsimde__m128i overflow = simde_mm_and_si128(simde_mm_xor_si128(a, sum), "
       "simde_mm_xor_si128(b, sum));");
-   
-
 
   ctx.println(
       "\t\tsimde__m128i sat_val = simde_mm_xor_si128(simde_mm_srai_epi32(a, 31), "
       "simde_mm_set1_epi32(0x7FFFFFFF));");
-   
   ctx.println(
       "\t\tsimde_mm_store_si128((simde__m128i*){}.u8, "
       "simde_mm_castps_si128(simde_mm_blendv_ps("
@@ -322,7 +247,6 @@ bool build_vadduhs(BuilderContext& ctx) {
 }
 
 bool build_vsubsws(BuilderContext& ctx) {
-   
   for (size_t i = 0; i < 4; i++) {
     ctx.println("\t{}.s64 = int64_t({}.s32[{}]) - int64_t({}.s32[{}]);", ctx.temp(),
                 ctx.v(ctx.insn.operands[1]), i, ctx.v(ctx.insn.operands[2]), i);
@@ -433,10 +357,6 @@ bool build_vsubshs(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_vavgsb(BuilderContext& ctx) {
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u8, "
@@ -475,23 +395,17 @@ bool build_vavguh(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_vand(BuilderContext& ctx) {
   ctx.emit_vec_int_binary("and_si128", "u8");
   return true;
 }
 
 bool build_vandc128(BuilderContext& ctx) {
-   
   ctx.emit_vec_int_binary_swapped("andnot_si128", "u8");
   return true;
 }
 
 bool build_vandc(BuilderContext& ctx) {
-   
   ctx.emit_vec_int_binary_swapped("andnot_si128", "u8");
   return true;
 }
@@ -525,7 +439,6 @@ bool build_vxor(BuilderContext& ctx) {
 }
 
 bool build_vnor(BuilderContext& ctx) {
-   
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u8, "
       "simde_mm_xor_si128("
@@ -549,41 +462,27 @@ bool build_vsel(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_vcmpbfp(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(true);
-   
-
-
 
   auto vA = ctx.v(ctx.insn.operands[1]);
   auto vB = ctx.v(ctx.insn.operands[2]);
   auto vD = ctx.v(ctx.insn.operands[0]);
 
-   
-
   ctx.println(
       "\tsimde_mm_store_ps({}.f32, simde_mm_and_ps(simde_mm_cmpgt_ps(simde_mm_load_ps({}.f32), "
       "simde_mm_load_ps({}.f32)), simde_mm_castsi128_ps(simde_mm_set1_epi32(int(0x80000000)))));",
       ctx.v_temp(), vA, vB);
-   
   ctx.println(
       "\tsimde_mm_store_ps({}.f32, simde_mm_and_ps(simde_mm_cmplt_ps(simde_mm_load_ps({}.f32), "
       "simde_mm_xor_ps(simde_mm_load_ps({}.f32), "
       "simde_mm_castsi128_ps(simde_mm_set1_epi32(int(0x80000000))))), "
       "simde_mm_castsi128_ps(simde_mm_set1_epi32(int(0x40000000)))));",
       vD, vA, vB);
-   
   ctx.println(
       "\tsimde_mm_store_ps({}.f32, simde_mm_or_ps(simde_mm_load_ps({}.f32), "
       "simde_mm_load_ps({}.f32)));",
       vD, ctx.v_temp(), vD);
-
-   
-
 
   if (isRecordForm(ctx.insn))
     ctx.println(
@@ -722,10 +621,6 @@ bool build_vcmpgtsw(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_vctsxs(BuilderContext& ctx) {
   ctx.emit_set_flush_mode(true);
   ctx.print("\tsimde_mm_store_si128((simde__m128i*){}.s32, rex::ppc::simde_mm_vctsxs(",
@@ -772,7 +667,6 @@ bool build_vcfux(BuilderContext& ctx) {
 }
 
 bool build_vctuxs(BuilderContext& ctx) {
-   
   ctx.emit_set_flush_mode(true);
   ctx.print("\tsimde_mm_store_si128((simde__m128i*){}.u32, rex::ppc::simde_mm_vctuxs(",
             ctx.v(ctx.insn.operands[0]));
@@ -783,10 +677,6 @@ bool build_vctuxs(BuilderContext& ctx) {
     ctx.println("simde_mm_load_ps({}.f32)));", ctx.v(ctx.insn.operands[1]));
   return true;
 }
-
- 
-
-
 
 bool build_vmrghb(BuilderContext& ctx) {
   ctx.emit_vec_int_binary_swapped("unpackhi_epi8", "u8");
@@ -818,10 +708,6 @@ bool build_vmrglw(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_vperm(BuilderContext& ctx) {
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u8, "
@@ -833,7 +719,6 @@ bool build_vperm(BuilderContext& ctx) {
 }
 
 bool build_vpermwi128(BuilderContext& ctx) {
-   
   uint32_t x = 3 - (ctx.insn.operands[2] & 0x3);
   uint32_t y = 3 - ((ctx.insn.operands[2] >> 2) & 0x3);
   uint32_t z = 3 - ((ctx.insn.operands[2] >> 4) & 0x3);
@@ -856,10 +741,6 @@ bool build_vrlimi128(BuilderContext& ctx) {
       shuffles[ctx.insn.operands[3]], ctx.insn.operands[2]);
   return true;
 }
-
- 
-
-
 
 bool build_vslb(BuilderContext& ctx) {
   ctx.emit_vec_var_shift("sllv", "epi8", 0x7);
@@ -887,7 +768,6 @@ bool build_vsrh(BuilderContext& ctx) {
 }
 
 bool build_vsrb(BuilderContext& ctx) {
-   
   for (size_t i = 0; i < 16; i++)
     ctx.println("\t{}.u8[{}] = {}.u8[{}] >> ({}.u8[{}] & 0x7);", ctx.v(ctx.insn.operands[0]), i,
                 ctx.v(ctx.insn.operands[1]), i, ctx.v(ctx.insn.operands[2]), i);
@@ -895,7 +775,6 @@ bool build_vsrb(BuilderContext& ctx) {
 }
 
 bool build_vsrab(BuilderContext& ctx) {
-   
   for (size_t i = 0; i < 16; i++)
     ctx.println("\t{}.s8[{}] = {}.s8[{}] >> ({}.u8[{}] & 0x7);", ctx.v(ctx.insn.operands[0]), i,
                 ctx.v(ctx.insn.operands[1]), i, ctx.v(ctx.insn.operands[2]), i);
@@ -925,7 +804,6 @@ bool build_vrlh(BuilderContext& ctx) {
 }
 
 bool build_vrlw(BuilderContext& ctx) {
-   
   for (size_t i = 0; i < 4; i++) {
     ctx.println("\t{{ uint32_t sh = {}.u32[{}] & 0x1F;", ctx.v(ctx.insn.operands[2]), i);
     ctx.println("\t{}.u32[{}] = ({}.u32[{}] << sh) | (sh ? ({}.u32[{}] >> (32 - sh)) : 0); }}",
@@ -936,7 +814,6 @@ bool build_vrlw(BuilderContext& ctx) {
 }
 
 bool build_vsl(BuilderContext& ctx) {
-   
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u8, "
       "rex::ppc::simde_mm_vsl(simde_mm_load_si128((simde__m128i*){}.u8), "
@@ -946,7 +823,6 @@ bool build_vsl(BuilderContext& ctx) {
 }
 
 bool build_vslo(BuilderContext& ctx) {
-   
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u8, "
       "rex::ppc::simde_mm_vslo(simde_mm_load_si128((simde__m128i*){}.u8), "
@@ -956,7 +832,6 @@ bool build_vslo(BuilderContext& ctx) {
 }
 
 bool build_vsro(BuilderContext& ctx) {
-   
 
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u8, "
@@ -992,7 +867,6 @@ bool build_vsr(BuilderContext& ctx) {
 }
 
 bool build_vsraw(BuilderContext& ctx) {
-   
   for (size_t i = 0; i < 4; i++)
     ctx.println("\t{}.s32[{}] = {}.s32[{}] >> ({}.u8[{}] & 0x1F);", ctx.v(ctx.insn.operands[0]), i,
                 ctx.v(ctx.insn.operands[1]), i, ctx.v(ctx.insn.operands[2]), i * 4);
@@ -1000,19 +874,13 @@ bool build_vsraw(BuilderContext& ctx) {
 }
 
 bool build_vsrw(BuilderContext& ctx) {
-   
   for (size_t i = 0; i < 4; i++)
     ctx.println("\t{}.u32[{}] = {}.u32[{}] >> ({}.u8[{}] & 0x1F);", ctx.v(ctx.insn.operands[0]), i,
                 ctx.v(ctx.insn.operands[1]), i, ctx.v(ctx.insn.operands[2]), i * 4);
   return true;
 }
 
- 
-
-
-
 bool build_vspltb(BuilderContext& ctx) {
-   
   uint32_t perm = 15 - ctx.insn.operands[2];
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u8, "
@@ -1023,7 +891,6 @@ bool build_vspltb(BuilderContext& ctx) {
 }
 
 bool build_vsplth(BuilderContext& ctx) {
-   
   uint32_t perm = 7 - ctx.insn.operands[2];
   perm = (perm * 2) | ((perm * 2 + 1) << 8);
   ctx.println(
@@ -1035,7 +902,6 @@ bool build_vsplth(BuilderContext& ctx) {
 }
 
 bool build_vspltisb(BuilderContext& ctx) {
-   
   int8_t imm5 = static_cast<int8_t>(ctx.insn.operands[1] << 3) >> 3;
   ctx.println("\tsimde_mm_store_si128((simde__m128i*){}.u8, simde_mm_set1_epi8(char(0x{:X})));",
               ctx.v(ctx.insn.operands[0]), static_cast<uint8_t>(imm5));
@@ -1043,7 +909,6 @@ bool build_vspltisb(BuilderContext& ctx) {
 }
 
 bool build_vspltisw(BuilderContext& ctx) {
-   
   int8_t imm5 = static_cast<int8_t>(ctx.insn.operands[1] << 3) >> 3;
   ctx.println("\tsimde_mm_store_si128((simde__m128i*){}.u32, simde_mm_set1_epi32(int(0x{:X})));",
               ctx.v(ctx.insn.operands[0]), static_cast<uint32_t>(static_cast<int32_t>(imm5)));
@@ -1051,7 +916,6 @@ bool build_vspltisw(BuilderContext& ctx) {
 }
 
 bool build_vspltish(BuilderContext& ctx) {
-   
   int8_t imm5 = static_cast<int8_t>(ctx.insn.operands[1] << 3) >> 3;
   ctx.println("\tsimde_mm_store_si128((simde__m128i*){}.s16, simde_mm_set1_epi16(short(0x{:X})));",
               ctx.v(ctx.insn.operands[0]), static_cast<uint16_t>(static_cast<int16_t>(imm5)));
@@ -1059,7 +923,6 @@ bool build_vspltish(BuilderContext& ctx) {
 }
 
 bool build_vspltw(BuilderContext& ctx) {
-   
   uint32_t perm = 3 - ctx.insn.operands[2];
   perm |= (perm << 2) | (perm << 4) | (perm << 6);
   ctx.println(
@@ -1068,10 +931,6 @@ bool build_vspltw(BuilderContext& ctx) {
       ctx.v(ctx.insn.operands[0]), ctx.v(ctx.insn.operands[1]), perm);
   return true;
 }
-
- 
-
-
 
 bool build_vpkshus(BuilderContext& ctx) {
   ctx.println(
@@ -1083,7 +942,6 @@ bool build_vpkshus(BuilderContext& ctx) {
 }
 
 bool build_vpkuhum(BuilderContext& ctx) {
-   
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u8, "
       "simde_mm_packus_epi16(simde_mm_and_si128(simde_mm_load_si128((simde__m128i*){}.u16), "
@@ -1094,9 +952,6 @@ bool build_vpkuhum(BuilderContext& ctx) {
 }
 
 bool build_vpkuhus(BuilderContext& ctx) {
-   
-
-
 
   for (size_t i = 0; i < 8; i++) {
     ctx.println("\t{}.u8[{}] = {}.u16[{}] > 0xFF ? 0xFF : (uint8_t){}.u16[{}];",
@@ -1110,7 +965,6 @@ bool build_vpkuhus(BuilderContext& ctx) {
 }
 
 bool build_vpkuwum(BuilderContext& ctx) {
-   
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u16, "
       "simde_mm_packus_epi32(simde_mm_and_si128(simde_mm_load_si128((simde__m128i*){}.u32), "
@@ -1122,11 +976,6 @@ bool build_vpkuwum(BuilderContext& ctx) {
 }
 
 bool build_vpkuwus(BuilderContext& ctx) {
-   
-
-   
-
-
 
   ctx.println("\t{{");
   ctx.println("\tconst auto pack_a = {};", ctx.v(ctx.insn.operands[1]));
@@ -1142,7 +991,6 @@ bool build_vpkuwus(BuilderContext& ctx) {
 }
 
 bool build_vpkshss(BuilderContext& ctx) {
-   
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.s8, "
       "simde_mm_packs_epi16(simde_mm_load_si128((simde__m128i*){}.s16), "
@@ -1152,7 +1000,6 @@ bool build_vpkshss(BuilderContext& ctx) {
 }
 
 bool build_vpkswss(BuilderContext& ctx) {
-   
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.s16, "
       "simde_mm_packs_epi32(simde_mm_load_si128((simde__m128i*){}.s32), "
@@ -1162,7 +1009,6 @@ bool build_vpkswss(BuilderContext& ctx) {
 }
 
 bool build_vpkswus(BuilderContext& ctx) {
-   
   ctx.println(
       "\tsimde_mm_store_si128((simde__m128i*){}.u16, "
       "simde_mm_packus_epi32(simde_mm_load_si128((simde__m128i*){}.s32), "
@@ -1172,20 +1018,17 @@ bool build_vpkswus(BuilderContext& ctx) {
 }
 
 bool build_vpkd3d128(BuilderContext& ctx) {
-   
 
   ctx.emit_set_flush_mode(true);
   switch (ctx.insn.operands[2]) {
-    case 0:   
+    case 0:
     {
       uint32_t mask = ctx.insn.operands[3];
       uint32_t shift = ctx.insn.operands[4];
 
-       
       for (size_t i = 0; i < 4; i++) {
         constexpr size_t indices[] = {3, 0, 1, 2};
         ctx.println("\t{}.u32[{}] = 0x404000FF;", ctx.v_temp(), i);
-         
         ctx.println(
             "\t{}.f32[{}] = !({}.f32[{}] >= 3.0f) ? 3.0f : ({}.f32[{}] > {}.f32[{}] ? {}.f32[{}] : "
             "{}.f32[{}]);",
@@ -1195,17 +1038,10 @@ bool build_vpkd3d128(BuilderContext& ctx) {
                     ctx.v_temp(), i * 4, indices[i] * 8);
       }
 
-       
-
-
-
       if (mask == 3 && shift == 3) {
-         
         ctx.println("\t{}.u32[0] = 0;", ctx.v(ctx.insn.operands[0]));
       } else {
-         
         ctx.println("\t{}.u32[{}] = {}.u32;", ctx.v(ctx.insn.operands[0]), shift, ctx.temp());
-         
         if (mask >= 2 && shift < 3) {
           ctx.println("\t{}.u32[{}] = 0;", ctx.v(ctx.insn.operands[0]), shift + 1);
         }
@@ -1213,37 +1049,29 @@ bool build_vpkd3d128(BuilderContext& ctx) {
       break;
     }
 
-    case 1:   
+    case 1:
     {
-       
-
-
-
 
       ctx.println("\t{}.s32 = {}.s32[3] - 0x40400000;", ctx.temp(), ctx.v(ctx.insn.operands[1]));
       ctx.println("\t{}.s32 = {}.s32 > 32767 ? 32767 : ({}.s32 < -32767 ? -32767 : {}.s32);",
                   ctx.temp(), ctx.temp(), ctx.temp(), ctx.temp());
       ctx.println("\t{}.u32[0] = uint32_t(uint16_t({}.s32)) << 16;", ctx.v_temp(),
-                  ctx.temp());   
+                  ctx.temp());
       ctx.println("\t{}.s32 = {}.s32[2] - 0x40400000;", ctx.temp(), ctx.v(ctx.insn.operands[1]));
       ctx.println("\t{}.s32 = {}.s32 > 32767 ? 32767 : ({}.s32 < -32767 ? -32767 : {}.s32);",
                   ctx.temp(), ctx.temp(), ctx.temp(), ctx.temp());
       ctx.println("\t{}.u32[0] |= uint16_t({}.s32);", ctx.v_temp(),
-                  ctx.temp());   
+                  ctx.temp());
       ctx.println("\t{}.u32[{}] = {}.u32[0];", ctx.v(ctx.insn.operands[0]), ctx.insn.operands[4],
                   ctx.v_temp());
       break;
     }
 
-    case 2:   
+    case 2:
     {
-       
-
-
 
       ctx.println("\t{}.u32[0] = 0;", ctx.v_temp());
 
-       
       ctx.println(
           "\t{}.f32 = {}.f32[3] < kPack2101010_Min10 ? kPack2101010_Min10 : ({}.f32[3] > "
           "kPack2101010_Max10 ? kPack2101010_Max10 : {}.f32[3]);",
@@ -1251,7 +1079,6 @@ bool build_vpkd3d128(BuilderContext& ctx) {
           ctx.v(ctx.insn.operands[1]));
       ctx.println("\t{}.u32[0] = {}.u32 & 0x3FF;", ctx.v_temp(), ctx.temp());
 
-       
       ctx.println(
           "\t{}.f32 = {}.f32[2] < kPack2101010_Min10 ? kPack2101010_Min10 : ({}.f32[2] > "
           "kPack2101010_Max10 ? kPack2101010_Max10 : {}.f32[2]);",
@@ -1259,7 +1086,6 @@ bool build_vpkd3d128(BuilderContext& ctx) {
           ctx.v(ctx.insn.operands[1]));
       ctx.println("\t{}.u32[0] |= ({}.u32 & 0x3FF) << 10;", ctx.v_temp(), ctx.temp());
 
-       
       ctx.println(
           "\t{}.f32 = {}.f32[1] < kPack2101010_Min10 ? kPack2101010_Min10 : ({}.f32[1] > "
           "kPack2101010_Max10 ? kPack2101010_Max10 : {}.f32[1]);",
@@ -1267,7 +1093,6 @@ bool build_vpkd3d128(BuilderContext& ctx) {
           ctx.v(ctx.insn.operands[1]));
       ctx.println("\t{}.u32[0] |= ({}.u32 & 0x3FF) << 20;", ctx.v_temp(), ctx.temp());
 
-       
       ctx.println(
           "\t{}.f32 = {}.f32[0] < kPack2101010_Min2 ? kPack2101010_Min2 : ({}.f32[0] > "
           "kPack2101010_Max2 ? kPack2101010_Max2 : {}.f32[0]);",
@@ -1280,15 +1105,13 @@ bool build_vpkd3d128(BuilderContext& ctx) {
       break;
     }
 
-    case 3:   
+    case 3:
     {
-       
-
 
       for (size_t i = 0; i < 2; i++) {
-        size_t srcIdx = 3 - i;   
+        size_t srcIdx = 3 - i;
         size_t dstIdx =
-            (1 - i) + (2 * ctx.insn.operands[4]);   
+            (1 - i) + (2 * ctx.insn.operands[4]);
         ctx.println("\t{}.u32 = ({}.u32[{}]&0x7FFFFFFF);", ctx.temp(), ctx.v(ctx.insn.operands[1]),
                     srcIdx);
         ctx.println(
@@ -1308,14 +1131,12 @@ bool build_vpkd3d128(BuilderContext& ctx) {
       break;
     }
 
-    case 4:   
+    case 4:
     {
-       
-
 
       for (size_t i = 0; i < 4; i++) {
-        size_t srcIdx = 3 - i;   
-        size_t dstIdx = (3 - i) + (2 * ctx.insn.operands[4]);   
+        size_t srcIdx = 3 - i;
+        size_t dstIdx = (3 - i) + (2 * ctx.insn.operands[4]);
         ctx.println("\t{}.s32 = {}.s32[{}] - 0x40400000;", ctx.temp(), ctx.v(ctx.insn.operands[1]),
                     srcIdx);
         ctx.println("\t{}.s32 = {}.s32 > 32767 ? 32767 : ({}.s32 < -32767 ? -32767 : {}.s32);",
@@ -1326,17 +1147,15 @@ bool build_vpkd3d128(BuilderContext& ctx) {
       break;
     }
 
-    case 5:   
+    case 5:
     {
-       
-
 
       if (ctx.insn.operands[3] != 2 || ctx.insn.operands[4] > 2)
         REXCODEGEN_WARN("Unexpected float16_4 pack instruction at {:X}", ctx.base);
 
       for (size_t i = 0; i < 4; i++) {
-        size_t srcIdx = 3 - i;   
-        size_t dstIdx = (3 - i) + (2 * ctx.insn.operands[4]);   
+        size_t srcIdx = 3 - i;
+        size_t dstIdx = (3 - i) + (2 * ctx.insn.operands[4]);
         ctx.println("\t{}.u32 = ({}.u32[{}]&0x7FFFFFFF);", ctx.temp(), ctx.v(ctx.insn.operands[1]),
                     srcIdx);
         ctx.println(
@@ -1356,20 +1175,15 @@ bool build_vpkd3d128(BuilderContext& ctx) {
       break;
     }
 
-    case 6:   
+    case 6:
     {
-       
       ctx.println("\t{}.u64[0] = 0;", ctx.v_temp());
-       
       ctx.println("\t{}.s32 = int32_t({}.f32[0]);", ctx.temp(), ctx.v(ctx.insn.operands[1]));
       ctx.println("\t{}.u64[0] = uint64_t({}.s32 & 0xFFFFF);", ctx.v_temp(), ctx.temp());
-       
       ctx.println("\t{}.s32 = int32_t({}.f32[1]);", ctx.temp(), ctx.v(ctx.insn.operands[1]));
       ctx.println("\t{}.u64[0] |= uint64_t({}.s32 & 0xFFFFF) << 20;", ctx.v_temp(), ctx.temp());
-       
       ctx.println("\t{}.s32 = int32_t({}.f32[2]);", ctx.temp(), ctx.v(ctx.insn.operands[1]));
       ctx.println("\t{}.u64[0] |= uint64_t({}.s32 & 0xFFFFF) << 40;", ctx.v_temp(), ctx.temp());
-       
       ctx.println("\t{}.s32 = int32_t({}.f32[3]);", ctx.temp(), ctx.v(ctx.insn.operands[1]));
       ctx.println("\t{}.u64[0] |= uint64_t({}.s32 & 0xF) << 60;", ctx.v_temp(), ctx.temp());
       ctx.println("\t{}.u64[{}] = {}.u64[0];", ctx.v(ctx.insn.operands[0]),
@@ -1384,15 +1198,10 @@ bool build_vpkd3d128(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_vupkd3d128(BuilderContext& ctx) {
-   
 
   switch (ctx.insn.operands[2] >> 2) {
-    case 0:   
+    case 0:
       for (size_t i = 0; i < 4; i++) {
         constexpr size_t indices[] = {3, 0, 1, 2};
         ctx.println("\t{}.u32[{}] = {}.u8[{}] | 0x3F800000;", ctx.v_temp(), i,
@@ -1401,7 +1210,7 @@ bool build_vupkd3d128(BuilderContext& ctx) {
       ctx.println("\t{} = {};", ctx.v(ctx.insn.operands[0]), ctx.v_temp());
       break;
 
-    case 1:   
+    case 1:
       for (size_t i = 0; i < 2; i++) {
         ctx.println("\t{}.f32 = 3.0f;", ctx.temp());
         ctx.println("\t{}.s32 += {}.s16[{}];", ctx.temp(), ctx.v(ctx.insn.operands[1]), 1 - i);
@@ -1412,49 +1221,39 @@ bool build_vupkd3d128(BuilderContext& ctx) {
       ctx.println("\t{} = {};", ctx.v(ctx.insn.operands[0]), ctx.v_temp());
       break;
 
-    case 2:   
+    case 2:
     {
-       
-
-
 
       auto vSrc = ctx.v(ctx.insn.operands[1]);
       auto vDst = ctx.v(ctx.insn.operands[0]);
-       
       ctx.println("\t{}.s32 = ({}.s32[0] << 22) >> 22;", ctx.temp(), vSrc);
       ctx.println("\t{}.s32[0] = {}.s32 == -512 ? 0x7FC00000 : ({}.s32 + 0x40400000);",
                   ctx.v_temp(), ctx.temp(), ctx.temp());
       ctx.println("\t{}.u32[3] = {}.u32[0];", vDst, ctx.v_temp());
-       
       ctx.println("\t{}.s32 = ({}.s32[0] << 12) >> 22;", ctx.temp(), vSrc);
       ctx.println("\t{}.s32[0] = {}.s32 + 0x40400000;", ctx.v_temp(), ctx.temp());
       ctx.println("\t{}.u32[2] = {}.u32[0];", vDst, ctx.v_temp());
-       
       ctx.println("\t{}.s32 = ({}.s32[0] << 2) >> 22;", ctx.temp(), vSrc);
       ctx.println("\t{}.s32[0] = {}.s32 + 0x40400000;", ctx.v_temp(), ctx.temp());
       ctx.println("\t{}.u32[1] = {}.u32[0];", vDst, ctx.v_temp());
-       
       ctx.println("\t{}.u32[0] = ({}.u32[0] >> 30) | 0x3F800000;", ctx.v_temp(), vSrc);
       ctx.println("\t{}.u32[0] = {}.u32[0];", vDst, ctx.v_temp());
       break;
     }
 
-    case 3:   
+    case 3:
     {
       auto vSrc = ctx.v(ctx.insn.operands[1]);
       auto vDst = ctx.v(ctx.insn.operands[0]);
-       
 
       for (size_t i = 0; i < 2; i++) {
-        size_t srcIdx = 1 - i;   
-        size_t dstIdx = 3 - i;   
+        size_t srcIdx = 1 - i;
+        size_t dstIdx = 3 - i;
         ctx.println("\t{}.u32 = {}.u16[{}];", ctx.temp(), vSrc, srcIdx);
-         
         ctx.println(
             "\t{}.u32[0] = (({}.u32 & 0x8000) << 16) | ((({}.u32 & 0x7C00) + 0x1C000) << 13) | "
             "(({}.u32 & 0x03FF) << 13);",
             ctx.v_temp(), ctx.temp(), ctx.temp(), ctx.temp());
-         
         ctx.println("\tif (({}.u32 & 0x7C00) == 0) {}.u32[0] = ({}.u32 & 0x8000) << 16;",
                     ctx.temp(), ctx.v_temp(), ctx.temp());
         ctx.println("\t{}.u32[{}] = {}.u32[0];", vDst, dstIdx, ctx.v_temp());
@@ -1464,13 +1263,12 @@ bool build_vupkd3d128(BuilderContext& ctx) {
       break;
     }
 
-    case 4:   
+    case 4:
     {
-       
 
       for (size_t i = 0; i < 4; i++) {
-        size_t srcIdx = 3 - i;   
-        size_t dstIdx = 3 - i;   
+        size_t srcIdx = 3 - i;
+        size_t dstIdx = 3 - i;
         ctx.println("\t{}.f32 = 3.0f;", ctx.temp());
         ctx.println("\t{}.s32 += {}.s16[{}];", ctx.temp(), ctx.v(ctx.insn.operands[1]), srcIdx);
         ctx.println("\t{}.f32[{}] = {}.f32;", ctx.v(ctx.insn.operands[0]), dstIdx, ctx.temp());
@@ -1478,22 +1276,19 @@ bool build_vupkd3d128(BuilderContext& ctx) {
       break;
     }
 
-    case 5:   
+    case 5:
     {
       auto vSrc = ctx.v(ctx.insn.operands[1]);
       auto vDst = ctx.v(ctx.insn.operands[0]);
-       
 
       for (size_t i = 0; i < 4; i++) {
-        size_t srcIdx = 3 - i;   
-        size_t dstIdx = 3 - i;   
+        size_t srcIdx = 3 - i;
+        size_t dstIdx = 3 - i;
         ctx.println("\t{}.u32 = {}.u16[{}];", ctx.temp(), vSrc, srcIdx);
-         
         ctx.println(
             "\t{}.u32[0] = (({}.u32 & 0x8000) << 16) | ((({}.u32 & 0x7C00) + 0x1C000) << 13) | "
             "(({}.u32 & 0x03FF) << 13);",
             ctx.v_temp(), ctx.temp(), ctx.temp(), ctx.temp());
-         
         ctx.println("\tif (({}.u32 & 0x7C00) == 0) {}.u32[0] = ({}.u32 & 0x8000) << 16;",
                     ctx.temp(), ctx.v_temp(), ctx.temp());
         ctx.println("\t{}.u32[{}] = {}.u32[0];", vDst, dstIdx, ctx.v_temp());
@@ -1501,23 +1296,18 @@ bool build_vupkd3d128(BuilderContext& ctx) {
       break;
     }
 
-    case 6:   
+    case 6:
     {
       auto vSrc = ctx.v(ctx.insn.operands[1]);
       auto vDst = ctx.v(ctx.insn.operands[0]);
-       
 
       ctx.println("\t{}.u64[0] = {}.u64[1];", ctx.v_temp(), vSrc);
-       
       ctx.println("\t{}.s32 = (int32_t({}.u64[0] << 44) >> 44);", ctx.temp(), ctx.v_temp());
       ctx.println("\t{}.f32[0] = float({}.s32);", vDst, ctx.temp());
-       
       ctx.println("\t{}.s32 = (int32_t({}.u64[0] << 24) >> 44);", ctx.temp(), ctx.v_temp());
       ctx.println("\t{}.f32[1] = float({}.s32);", vDst, ctx.temp());
-       
       ctx.println("\t{}.s32 = (int32_t({}.u64[0] << 4) >> 44);", ctx.temp(), ctx.v_temp());
       ctx.println("\t{}.f32[2] = float({}.s32);", vDst, ctx.temp());
-       
       ctx.println("\t{}.f32[3] = float({}.u64[0] >> 60);", vDst, ctx.v_temp());
       break;
     }
@@ -1563,4 +1353,4 @@ bool build_vupklsh(BuilderContext& ctx) {
   return true;
 }
 
-}   
+}

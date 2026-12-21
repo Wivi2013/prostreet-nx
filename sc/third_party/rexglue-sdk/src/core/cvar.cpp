@@ -33,18 +33,13 @@ bool g_finalized = false;
 bool g_lifecycle_override = false;
 std::mutex g_mutex;
 
- 
-
 std::atomic<bool> g_init_done = false;
-
- 
 
 std::recursive_mutex& GetRegistryMutex() {
   static std::recursive_mutex m;
   return m;
 }
 
- 
 std::vector<FlagEntry>& GetRegistryStorage() {
   static std::vector<FlagEntry> registry;
   return registry;
@@ -54,8 +49,6 @@ std::unordered_map<std::string, size_t>& GetRegistryIndex() {
   static std::unordered_map<std::string, size_t> index;
   return index;
 }
-
- 
 
 struct PendingValues {
   std::optional<std::string> cmdline;
@@ -67,7 +60,6 @@ std::unordered_map<std::string, PendingValues>& GetPendingValuesStorage() {
   return pending;
 }
 
- 
 std::string FlagNameToEnvVar(std::string_view name) {
   std::string result = "REX_";
   for (char c : name) {
@@ -84,7 +76,6 @@ bool Outranks(Source source, const FlagEntry& entry) {
   return source >= entry.source;
 }
 
- 
 bool ApplyFromSource(FlagEntry& entry, std::string_view value, Source source) {
   if (!Outranks(source, entry) || !entry.setter(value)) {
     return false;
@@ -93,7 +84,6 @@ bool ApplyFromSource(FlagEntry& entry, std::string_view value, Source source) {
   return true;
 }
 
- 
 void ApplyTomlTable(const toml::table& table, const std::string& prefix) {
   for (const auto& [key, value] : table) {
     std::string full_key = prefix.empty() ? std::string(key) : prefix + "_" + std::string(key);
@@ -137,13 +127,11 @@ void ApplyTomlTable(const toml::table& table, const std::string& prefix) {
   }
 }
 
- 
 std::vector<std::string>& GetPendingRestartStorage() {
   static std::vector<std::string> pending;
   return pending;
 }
 
- 
 std::unordered_map<std::string, std::vector<ChangeCallback>>& GetCallbackStorage() {
   static std::unordered_map<std::string, std::vector<ChangeCallback>> callbacks;
   return callbacks;
@@ -160,16 +148,13 @@ void MarkPendingRestart(std::string_view name) {
 bool ValidateConstraints(const FlagEntry& entry, std::string_view value) {
   const auto& c = entry.constraints;
 
-   
   if (c.HasRangeConstraint()) {
     double numeric_val = 0;
     if (entry.type == FlagType::String || entry.type == FlagType::Boolean) {
-       
     } else if (entry.type == FlagType::Double) {
       if (!ParseDouble(value, numeric_val))
         return false;
     } else {
-       
       int64_t int_val = 0;
       auto [ptr, ec] = std::from_chars(value.data(), value.data() + value.size(), int_val);
       if (ec != std::errc())
@@ -187,7 +172,6 @@ bool ValidateConstraints(const FlagEntry& entry, std::string_view value) {
     }
   }
 
-   
   if (c.HasAllowedValues()) {
     bool found = false;
     for (const auto& allowed : c.allowed_values) {
@@ -202,7 +186,6 @@ bool ValidateConstraints(const FlagEntry& entry, std::string_view value) {
     }
   }
 
-   
   if (c.custom_validator && !c.custom_validator(value)) {
     REXLOG_WARN("Flag '{}': custom validation failed for '{}'", entry.name, value);
     return false;
@@ -211,11 +194,7 @@ bool ValidateConstraints(const FlagEntry& entry, std::string_view value) {
   return true;
 }
 
-}   
-
- 
-
-
+}
 
 std::vector<FlagEntry>& GetRegistry() {
   return GetRegistryStorage();
@@ -236,7 +215,6 @@ std::optional<size_t> RegisterFlag(FlagEntry entry) {
   index[entry.name] = pos;
   storage.push_back(std::move(entry));
 
-   
   if (g_init_done) {
     FlagEntry& stored = storage[pos];
     auto& pending = GetPendingValuesStorage();
@@ -337,7 +315,7 @@ ApplyResult SetFlagFromSource(std::string_view name, std::string_view value, Sou
   return ApplyResult::kApplied;
 }
 
-}   
+}
 
 bool SetFlagByName(std::string_view name, std::string_view value) {
   return SetFlagFromSource(name, value, Source::kRuntime) == ApplyResult::kApplied;
@@ -359,7 +337,6 @@ bool InvokeCommand(std::string_view name, std::string_view args) {
     if (entry.type != FlagType::Command) {
       return false;
     }
-     
 
     cb = entry.command_callback;
   }
@@ -425,7 +402,6 @@ std::vector<std::string> ListFlagsByLifecycle(Lifecycle lc) {
 }
 
 const FlagEntry* GetFlagInfo(std::string_view name) {
-   
   std::lock_guard lock(GetRegistryMutex());
   auto it = GetRegistryIndex().find(std::string(name));
   if (it == GetRegistryIndex().end()) {
@@ -575,10 +551,6 @@ void UnregisterChangeCallbacks(std::string_view name) {
   GetCallbackStorage().erase(std::string(name));
 }
 
- 
-
-
-
 std::vector<std::string> Init(int argc, char** argv) {
   CLI::App app{"", ""};
   app.allow_extras();
@@ -602,13 +574,9 @@ std::vector<std::string> Init(int argc, char** argv) {
   try {
     app.parse(argc, argv);
   } catch (const CLI::ParseError& e) {
-     
 
     fprintf(stderr, "cvar: CLI11  parse error: %s\n", e.what());
   }
-
-   
-
 
   std::vector<std::string> positional;
   for (const auto& arg : app.remaining()) {
@@ -732,6 +700,6 @@ void ResetAllForTesting() {
   g_finalized = false;
 }
 
-}   
+}
 
-}   
+}

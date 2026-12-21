@@ -32,61 +32,15 @@ namespace rex::graphics {
 
 class RenderTargetCache {
  public:
-   
   enum class Path {
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     kHostRenderTargets,
-
-     
-
 
     kPixelShaderInterlock,
   };
 
-   
-
-   
   enum : uint32_t {
     kPSIColorFormatFlag_64bpp_Shift = xenos::kColorRenderTargetFormatBits,
-     
     kPSIColorFormatFlag_FixedPointColor_Shift,
     kPSIColorFormatFlag_FixedPointAlpha_Shift,
 
@@ -125,47 +79,11 @@ class RenderTargetCache {
 
   virtual Path GetPath() const = 0;
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   uint32_t draw_resolution_scale_x() const { return draw_resolution_scale_x_; }
   uint32_t draw_resolution_scale_y() const { return draw_resolution_scale_y_; }
   bool IsDrawResolutionScaled() const {
     return draw_resolution_scale_x() > 1 || draw_resolution_scale_y() > 1;
   }
-
-   
-
 
   virtual void ClearCache();
 
@@ -173,10 +91,6 @@ class RenderTargetCache {
 
   virtual bool Update(bool is_rasterization_done, reg::RB_DEPTHCONTROL normalized_depth_control,
                       uint32_t normalized_color_mask, const Shader& vertex_shader);
-
-   
-
-
 
   uint32_t GetLastUpdateBoundRenderTargets(uint32_t* depth_and_color_formats_out = nullptr) const;
 
@@ -195,44 +109,22 @@ class RenderTargetCache {
 
   virtual bool IsGammaFormatHostStorageSeparate() const = 0;
 
-   
-
   void InitializeCommon();
-   
-
 
   void DestroyAllRenderTargets(bool shutting_down);
-   
 
   void ShutdownCommon();
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   union RenderTargetKey {
     uint32_t key;
     struct {
-      uint32_t base_tiles : xenos::kEdramBaseTilesBits;   
+      uint32_t base_tiles : xenos::kEdramBaseTilesBits;
 
+      uint32_t pitch_tiles_at_32bpp : 8;
+      xenos::MsaaSamples msaa_samples : xenos::kMsaaSamplesBits;
+      uint32_t is_depth : 1;
 
-      uint32_t pitch_tiles_at_32bpp : 8;                           
-      xenos::MsaaSamples msaa_samples : xenos::kMsaaSamplesBits;   
-      uint32_t is_depth : 1;                                       
-
-      uint32_t resource_format : xenos::kRenderTargetFormatBits;   
+      uint32_t resource_format : xenos::kRenderTargetFormatBits;
     };
 
     RenderTargetKey() : key(0) { static_assert_size(*this, sizeof(key)); }
@@ -246,7 +138,6 @@ class RenderTargetCache {
     bool operator!=(const RenderTargetKey& other_key) const { return !(*this == other_key); }
 
     bool IsEmpty() const {
-       
 
       return key == 0;
     }
@@ -287,7 +178,6 @@ class RenderTargetCache {
   class RenderTarget {
    public:
     virtual ~RenderTarget() = default;
-     
     RenderTarget(const RenderTarget& render_target) = delete;
     RenderTarget& operator=(const RenderTarget& render_target) = delete;
     RenderTarget(RenderTarget&& render_target) = delete;
@@ -324,7 +214,6 @@ class RenderTargetCache {
     static constexpr uint32_t kMaxCutoutBorderRectangles = 4;
     static constexpr uint32_t kMaxRectanglesWithCutout =
         kMaxRectanglesWithoutCutout * kMaxCutoutBorderRectangles;
-     
 
     static uint32_t GetRangeRectangles(uint32_t start_tiles, uint32_t end_tiles,
                                        uint32_t base_tiles, uint32_t pitch_tiles,
@@ -350,7 +239,6 @@ class RenderTargetCache {
   union HostDepthStoreRectangleConstant {
     uint32_t constant;
     struct {
-       
       uint32_t x_pixels_div_8 : xenos::kResolveSizeBits - 1 - xenos::kResolveAlignmentPixelsLog2;
       uint32_t y_pixels_div_8 : xenos::kResolveSizeBits - 1 - xenos::kResolveAlignmentPixelsLog2;
       uint32_t width_pixels_div_8_minus_1 : xenos::kResolveSizeBits - 1 -
@@ -365,7 +253,6 @@ class RenderTargetCache {
       uint32_t pitch_tiles : xenos::kEdramPitchTilesBits;
       uint32_t resolution_scale_x : 3;
       uint32_t resolution_scale_y : 3;
-       
       uint32_t msaa_2x_supported : 1;
     };
     HostDepthStoreRenderTargetConstant() : constant(0) {
@@ -380,15 +267,6 @@ class RenderTargetCache {
 
   struct ResolveCopyDumpRectangle {
     RenderTarget* render_target;
-     
-
-
-
-
-
-
-
-
 
     uint32_t row_first;
     uint32_t rows;
@@ -402,7 +280,6 @@ class RenderTargetCache {
           row_first_start(row_first_start),
           row_last_end(row_last_end) {}
     struct Dispatch {
-       
 
       uint32_t offset;
       uint32_t width_tiles;
@@ -414,7 +291,6 @@ class RenderTargetCache {
       if (!rows) {
         return 0;
       }
-       
 
       uint32_t dispatch_count = 0;
       if (rows == 1 || row_first_start) {
@@ -451,7 +327,6 @@ class RenderTargetCache {
     }
   };
 
-   
   struct ResolveCopyDispatch {
     uint32_t rectangle_index;
     ResolveCopyDumpRectangle::Dispatch dispatch;
@@ -463,27 +338,10 @@ class RenderTargetCache {
   virtual uint32_t GetMaxRenderTargetWidth() const = 0;
   virtual uint32_t GetMaxRenderTargetHeight() const = 0;
 
-   
-
-
-
-
-
-
-
   uint32_t GetRenderTargetHeight(uint32_t pitch_tiles_at_32bpp,
                                  xenos::MsaaSamples msaa_samples) const;
 
   virtual RenderTarget* CreateRenderTarget(RenderTargetKey key) = 0;
-
-   
-
-
-
-
-
-
-
 
   virtual bool IsHostDepthEncodingDifferent(xenos::DepthRenderTargetFormat format) const = 0;
 
@@ -501,7 +359,6 @@ class RenderTargetCache {
       uint32_t pitch_tiles, bool msaa_2x_supported) const {
     HostDepthStoreRenderTargetConstant constant;
     constant.pitch_tiles = pitch_tiles;
-     
     assert_true(draw_resolution_scale_x() <= 7);
     assert_true(draw_resolution_scale_y() <= 7);
     constant.resolution_scale_x = draw_resolution_scale_x();
@@ -515,10 +372,6 @@ class RenderTargetCache {
                                       uint32_t& group_count_x_out,
                                       uint32_t& group_count_y_out) const;
 
-   
-
-
-
   void GetResolveCopyRectanglesToDump(uint32_t base, uint32_t row_length, uint32_t rows,
                                       uint32_t pitch,
                                       std::vector<ResolveCopyDumpRectangle>& rectangles_out) const;
@@ -527,12 +380,6 @@ class RenderTargetCache {
                                       std::vector<ResolveCopyDumpRectangle>& rectangles_out,
                                       std::vector<ResolveCopyDispatch>& dispatches_out) const;
 
-   
-
-
-
-
-
   bool PrepareHostRenderTargetsResolveClear(const draw_util::ResolveInfo& resolve_info,
                                             Transfer::Rectangle& clear_rectangle_out,
                                             RenderTarget*& depth_render_target_out,
@@ -540,11 +387,7 @@ class RenderTargetCache {
                                             RenderTarget*& color_render_target_out,
                                             std::vector<Transfer>& color_transfers_out);
 
-   
-
   virtual void RequestPixelShaderInterlockBarrier() {}
-
-   
 
   void PixelShaderInterlockFullEdramBarrierPlaced();
 
@@ -555,30 +398,10 @@ class RenderTargetCache {
 
   DrawExtentEstimator draw_extent_estimator_;
 
-   
-
   struct OwnershipRange {
     uint32_t end_tiles;
-     
-
-
-
 
     RenderTargetKey render_target;
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     RenderTargetKey host_depth_render_target_unorm24;
     RenderTargetKey host_depth_render_target_float24;
@@ -604,14 +427,11 @@ class RenderTargetCache {
     }
     bool IsOwnedBy(RenderTargetKey key, bool host_depth_encoding_different) const {
       if (render_target != key) {
-         
-
 
         return false;
       }
       if (host_depth_encoding_different && !key.is_depth &&
           GetHostDepthRenderTarget(key.GetDepthFormat()) != key) {
-         
         return false;
       }
       return true;
@@ -634,56 +454,25 @@ class RenderTargetCache {
 
   RenderTarget* GetOrCreateRenderTarget(RenderTargetKey key);
 
-   
-
-
-
-
-
   bool WouldOwnershipChangeRequireTransfers(RenderTargetKey dest,
                                             uint32_t start_tiles_base_relative,
                                             uint32_t length_tiles) const;
-   
 
   void ChangeOwnership(RenderTargetKey dest, uint32_t start_tiles_base_relative,
                        uint32_t length_tiles, std::vector<Transfer>* transfers_append_out,
                        const Transfer::Rectangle* resolve_clear_cutout = nullptr);
 
-   
-
   std::unordered_map<RenderTargetKey, RenderTarget*, RenderTargetKey::Hasher> render_targets_;
-
-   
-
-
-
-
 
   std::map<uint32_t, OwnershipRange> ownership_ranges_;
 
-   
-
-
   RenderTarget* last_update_used_render_targets_[1 + xenos::kMaxColorRenderTargets];
-   
-
-
-
-
-
-
-
 
   RenderTarget* last_update_accumulated_render_targets_[1 + xenos::kMaxColorRenderTargets];
-   
-
 
   bool are_accumulated_render_targets_valid_ = false;
-   
-
-
 
   std::vector<Transfer> last_update_transfers_[1 + xenos::kMaxColorRenderTargets];
 };
 
-}   
+}

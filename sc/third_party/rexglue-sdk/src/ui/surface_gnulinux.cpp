@@ -40,5 +40,5 @@ bool WaylandSurface::GetSizeImpl(uint32_t& width_out, uint32_t& height_out) cons
   return true;
 }
 
-}   
-}   
+}
+}

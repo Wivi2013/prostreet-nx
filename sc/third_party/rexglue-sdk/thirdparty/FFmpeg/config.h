@@ -30,8 +30,6 @@
 #error "no config"
 #endif
 
- 
 #include "config_nfsmw_wmv3.h"
 
- 
 #include "config_nfsps_vp6.h"

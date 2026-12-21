@@ -1,18 +1,18 @@
 /******************************************************************************
  * The MIT License (MIT)
- * 
+ *
  * Copyright (c) 2015-2016 Baldur Karlsson
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -39,152 +39,45 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-	
- 
-
-
 
 typedef enum
 {
-	 
-
-
-
-
 
 	eRENDERDOC_Option_AllowVSync = 0,
-	
-	 
-
-
-
-
 
 	eRENDERDOC_Option_AllowFullscreen = 1,
 
-	 
-
-
-
-
-
-
 	eRENDERDOC_Option_DebugDeviceMode = 2,
-	
-	 
-
-
-
-
 
 	eRENDERDOC_Option_CaptureCallstacks = 3,
-	
-	 
-
-
-
-
-
-
 
 	eRENDERDOC_Option_CaptureCallstacksOnlyDraws = 4,
 
-	 
-
-
-
-
-
-
 	eRENDERDOC_Option_DelayForDebugger = 5,
-	
-	 
-
-
-
-
-
-
 
 	eRENDERDOC_Option_VerifyMapWrites = 6,
-	
-	 
-
-
-
-
-
 
 	eRENDERDOC_Option_HookIntoChildren = 7,
 
-	 
-
-
-
-
-
-
-
 	eRENDERDOC_Option_RefAllResources = 8,
-
-	 
-
-
-
-
-
-
-
-
 
 	eRENDERDOC_Option_SaveAllInitials = 9,
 
-	 
-
-
-
-
-
-
-
-
-
-
-
-
-
 	eRENDERDOC_Option_CaptureAllCmdLists = 10,
-
-	 
-
-
-
-
 
 	eRENDERDOC_Option_DebugOutputMute = 11,
 
 } RENDERDOC_CaptureOption;
 
- 
-
-
-
 typedef int (RENDERDOC_CC *pRENDERDOC_SetCaptureOptionU32)(RENDERDOC_CaptureOption opt, uint32_t val);
 typedef int (RENDERDOC_CC *pRENDERDOC_SetCaptureOptionF32)(RENDERDOC_CaptureOption opt, float val);
 
- 
-
-
 typedef uint32_t (RENDERDOC_CC *pRENDERDOC_GetCaptureOptionU32)(RENDERDOC_CaptureOption opt);
-
- 
-
 
 typedef float (RENDERDOC_CC *pRENDERDOC_GetCaptureOptionF32)(RENDERDOC_CaptureOption opt);
 
 typedef enum
 {
-	 
 	eRENDERDOC_Key_0 = 0x30,
 	eRENDERDOC_Key_1 = 0x31,
 	eRENDERDOC_Key_2 = 0x32,
@@ -196,7 +89,6 @@ typedef enum
 	eRENDERDOC_Key_8 = 0x38,
 	eRENDERDOC_Key_9 = 0x39,
 
-	 
 	eRENDERDOC_Key_A = 0x41,
 	eRENDERDOC_Key_B = 0x42,
 	eRENDERDOC_Key_C = 0x43,
@@ -223,8 +115,6 @@ typedef enum
 	eRENDERDOC_Key_X = 0x58,
 	eRENDERDOC_Key_Y = 0x59,
 	eRENDERDOC_Key_Z = 0x5A,
-
-	 
 
 	eRENDERDOC_Key_NonPrintable = 0x100,
 
@@ -261,201 +151,72 @@ typedef enum
 	eRENDERDOC_Key_Max,
 } RENDERDOC_InputButton;
 
- 
-
-
 typedef void (RENDERDOC_CC *pRENDERDOC_SetFocusToggleKeys)(RENDERDOC_InputButton *keys, int num);
-
- 
-
 
 typedef void (RENDERDOC_CC *pRENDERDOC_SetCaptureKeys)(RENDERDOC_InputButton *keys, int num);
 
 typedef enum
 {
-	 
 	eRENDERDOC_Overlay_Enabled = 0x1,
 
-	 
 	eRENDERDOC_Overlay_FrameRate = 0x2,
 
-	 
 	eRENDERDOC_Overlay_FrameNumber = 0x4,
 
-	 
 	eRENDERDOC_Overlay_CaptureList = 0x8,
 
-	 
 	eRENDERDOC_Overlay_Default =
 	       (eRENDERDOC_Overlay_Enabled|
 	        eRENDERDOC_Overlay_FrameRate|
 	        eRENDERDOC_Overlay_FrameNumber|
 	        eRENDERDOC_Overlay_CaptureList),
 
-	 
 	eRENDERDOC_Overlay_All = ~0U,
 
-	 
 	eRENDERDOC_Overlay_None = 0,
 } RENDERDOC_OverlayBits;
 
- 
 typedef uint32_t (RENDERDOC_CC *pRENDERDOC_GetOverlayBits)();
- 
 typedef void (RENDERDOC_CC *pRENDERDOC_MaskOverlayBits)(uint32_t And, uint32_t Or);
-
- 
-
-
-
-
 
 typedef void (RENDERDOC_CC *pRENDERDOC_Shutdown)();
 
- 
-
-
-
-
 typedef void (RENDERDOC_CC *pRENDERDOC_UnloadCrashHandler)();
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 typedef void (RENDERDOC_CC *pRENDERDOC_SetLogFilePathTemplate)(const char *pathtemplate);
 
- 
 typedef const char* (RENDERDOC_CC *pRENDERDOC_GetLogFilePathTemplate)();
 
- 
 typedef uint32_t (RENDERDOC_CC *pRENDERDOC_GetNumCaptures)();
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
 
 typedef uint32_t (RENDERDOC_CC *pRENDERDOC_GetCapture)(uint32_t idx, char *logfile, uint32_t *pathlength, uint64_t *timestamp);
 
- 
 typedef void (RENDERDOC_CC *pRENDERDOC_TriggerCapture)();
 
- 
 typedef uint32_t (RENDERDOC_CC *pRENDERDOC_IsRemoteAccessConnected)();
-
- 
-
-
-
-
-
-
-
 
 typedef uint32_t (RENDERDOC_CC *pRENDERDOC_LaunchReplayUI)(uint32_t connectRemoteAccess, const char *cmdline);
 
- 
-
-
 typedef void (RENDERDOC_CC *pRENDERDOC_GetAPIVersion)(int *major, int *minor, int *patch);
-
- 
-
-
-
- 
-
 
 typedef void* RENDERDOC_DevicePointer;
 
- 
-
-
 typedef void* RENDERDOC_WindowHandle;
-
- 
 
 typedef void (RENDERDOC_CC *pRENDERDOC_SetActiveWindow)(RENDERDOC_DevicePointer device, RENDERDOC_WindowHandle wndHandle);
 
- 
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
 typedef void (RENDERDOC_CC *pRENDERDOC_StartFrameCapture)(RENDERDOC_DevicePointer device, RENDERDOC_WindowHandle wndHandle);
-
- 
-
 
 typedef uint32_t (RENDERDOC_CC *pRENDERDOC_IsFrameCapturing)();
 
- 
-
-
 typedef uint32_t (RENDERDOC_CC *pRENDERDOC_EndFrameCapture)(RENDERDOC_DevicePointer device, RENDERDOC_WindowHandle wndHandle);
-
- 
-
-
-
- 
-
-
-
-
-
-
-
 
 typedef enum
 {
-	eRENDERDOC_API_Version_1_0_0 = 10000,  
-	eRENDERDOC_API_Version_1_0_1 = 10001,  
+	eRENDERDOC_API_Version_1_0_0 = 10000,
+	eRENDERDOC_API_Version_1_0_1 = 10001,
 } RENDERDOC_Version;
 
- 
-
-
-
-
-
- 
 typedef struct
 {
 	pRENDERDOC_GetAPIVersion              GetAPIVersion;
@@ -495,30 +256,8 @@ typedef struct
 
 typedef RENDERDOC_API_1_0_1 RENDERDOC_API_1_0_0;
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 typedef int (RENDERDOC_CC *pRENDERDOC_GetAPI)(RENDERDOC_Version version, void **outAPIPointers);
 
 #ifdef __cplusplus
-}   
+}
 #endif

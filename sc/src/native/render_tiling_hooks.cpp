@@ -1,29 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <rex/cvar.h>
 #include <rex/logging.h>
 #include <rex/ppc.h>
@@ -45,7 +19,6 @@ REXCVAR_DEFINE_INT32(nfsps_shadow_update_every, 2, "GPU",
                      "Run the game's shadow-map pass (82263AA0) on 1 of every N calls; the other frames keep "
                      "the previous map (1 = game behaviour, 1-4; split screen always runs it)");
 
- 
 extern std::atomic<uint32_t> rex_guest_vdswap_count;
 
 REX_EXTERN(__imp__sub_82272138);
@@ -58,9 +31,9 @@ REX_EXTERN(__imp__sub_82285798);
 REX_EXTERN(__imp__sub_822642C8);
 
 namespace {
-constexpr uint32_t kRenderer = 0x82C320F8;       
-constexpr uint32_t kDevice = 0x82C32214;         
-constexpr uint32_t kDeviceFlagByte = 0x82C31E9E;   
+constexpr uint32_t kRenderer = 0x82C320F8;
+constexpr uint32_t kDevice = 0x82C32214;
+constexpr uint32_t kDeviceFlagByte = 0x82C31E9E;
 constexpr uint32_t kDeviceField = 11844;
 constexpr uint32_t kDeviceFieldMask = 0x3F800000;
 constexpr uint32_t kDeviceFieldMode2 = 0x05000000;
@@ -68,7 +41,7 @@ constexpr uint32_t kModes = 6, kSingle = 2;
 constexpr uint32_t kTiles = 4, kWidth = 28, kHeight = 52, kMsaa = 76, kRectsA = 100, kRectsB = 484;
 
 std::atomic<bool> g_table_equalized{false};
-std::atomic<uint32_t> g_requested{0};   
+std::atomic<uint32_t> g_requested{0};
 std::atomic<uint32_t> g_force_logs{0};
 
 uint32_t Read32(const uint8_t* base, uint32_t a) {
@@ -81,8 +54,6 @@ void Write32(uint8_t* base, uint32_t a, uint32_t v) {
 }
 bool Enabled() { return REXCVAR_GET(nfsps_render_single_tile); }
 bool Forcing() { return Enabled() && g_table_equalized.load(std::memory_order_acquire); }
-
- 
 
 uint32_t ForceSingle(uint8_t* base, const char* where) {
   if (!Forcing()) return 0;
@@ -98,16 +69,8 @@ uint32_t ForceSingle(uint8_t* base, const char* where) {
   return mode;
 }
 
- 
-
-
-
-
-
-
 constexpr uint32_t kViews = 0x8307A060, kViewBytes = 112, kViewId = 8, kViewActive = 12;
 constexpr uint32_t kFirstFace = 41, kFaces = 6;
- 
 bool g_cube_layout_checked = false, g_cube_layout_ok = false, g_cube_modified = false;
 uint32_t g_cube_game_mask = 0, g_cube_written_mask = 0, g_cube_frame = ~0u;
 std::atomic<uint32_t> g_cube_logs{0};
@@ -123,7 +86,6 @@ void WriteFaceMask(uint8_t* base, uint32_t mask) {
   for (uint32_t f = 0; f < kFaces; ++f) base[FaceActive(f)] = (mask >> f) & 1;
 }
 
- 
 void LimitCubeFaces(uint8_t* base) {
   if (!g_cube_layout_checked) {
     g_cube_layout_checked = true;
@@ -140,7 +102,6 @@ void LimitCubeFaces(uint8_t* base) {
   if (!g_cube_layout_ok) return;
   const int32_t k = REXCVAR_GET(nfsps_cubemap_faces_per_frame);
   const uint32_t current = ReadFaceMask(base);
-   
   if (!g_cube_modified || current != g_cube_written_mask) g_cube_game_mask = current;
   if (k < 0 || k >= int32_t(kFaces)) {
     if (g_cube_modified) {
@@ -150,7 +111,7 @@ void LimitCubeFaces(uint8_t* base) {
     return;
   }
   const uint32_t frame = rex_guest_vdswap_count.load(std::memory_order_relaxed);
-  if (g_cube_modified && frame == g_cube_frame && current == g_cube_written_mask) return;   
+  if (g_cube_modified && frame == g_cube_frame && current == g_cube_written_mask) return;
   uint32_t faces[kFaces], n = 0;
   for (uint32_t f = 0; f < kFaces; ++f)
     if (g_cube_game_mask & (1u << f)) faces[n++] = f;
@@ -167,9 +128,8 @@ void LimitCubeFaces(uint8_t* base) {
   if (g_cube_logs.fetch_add(1, std::memory_order_relaxed) < 12)
     REXLOG_INFO("[cubemap] frame {}: game faces {:02X}, drawing {:02X}", frame, g_cube_game_mask, mask);
 }
-}   
+}
 
- 
 REX_EXTERN(sub_82272138) {
   const uint32_t obj = ctx.r3.u32;
   if (Enabled() && obj) {
@@ -199,7 +159,6 @@ REX_EXTERN(sub_82272138) {
   __imp__sub_82272138(ctx, base);
 }
 
- 
 REX_EXTERN(sub_822773D8) {
   const uint32_t desc = ctx.r5.u32;
   static std::atomic<uint32_t> logs{0};
@@ -209,19 +168,15 @@ REX_EXTERN(sub_822773D8) {
   __imp__sub_822773D8(ctx, base);
 }
 
- 
 REX_EXTERN(sub_82284F08) {
   __imp__sub_82284F08(ctx, base);
   if (!ForceSingle(base, "video mode")) g_requested.store(0, std::memory_order_relaxed);
 }
 
- 
-
-
 REX_EXTERN(sub_8225D2C0) {
   __imp__sub_8225D2C0(ctx, base);
   if (!ForceSingle(base, "mode switch")) {
-    g_requested.store(0, std::memory_order_relaxed);   
+    g_requested.store(0, std::memory_order_relaxed);
     return;
   }
   const uint32_t device = Read32(base, kDevice);
@@ -234,18 +189,10 @@ REX_EXTERN(sub_8225D2C0) {
     REXLOG_INFO("[tiling] device+11844 {:08X} -> {:08X} (game's mode-2 value)", old, now);
 }
 
- 
 REX_EXTERN(sub_82260DB0) {
   ForceSingle(base, "scene bind");
   __imp__sub_82260DB0(ctx, base);
 }
-
- 
-
-
-
-
-
 
 std::atomic<uint64_t> g_shadow_calls{0}, g_shadow_skips{0};
 REX_EXTERN(sub_822642C8) {
@@ -260,14 +207,10 @@ REX_EXTERN(sub_822642C8) {
   __imp__sub_822642C8(ctx, base);
 }
 
- 
-
 REX_EXTERN(sub_82285798) {
   __imp__sub_82285798(ctx, base);
   LimitCubeFaces(base);
 }
-
- 
 
 REX_EXTERN(sub_8228C138) {
   const uint32_t requested = g_requested.load(std::memory_order_relaxed);

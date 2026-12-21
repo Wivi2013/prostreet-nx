@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <cstring>
@@ -49,11 +48,9 @@ i32 XamUserGetXUID_entry(u32 user_index, u32 type_mask, mapped_u64 xuid_ptr) {
       const auto& user_profile = REX_KERNEL_STATE()->user_profile();
       auto type = user_profile->type() & type_mask;
       if (type & (2 | 4)) {
-         
         xuid = user_profile->xuid();
         result = X_E_SUCCESS;
       } else if (type & 1) {
-         
         xuid = user_profile->xuid();
         result = X_E_SUCCESS;
       }
@@ -78,10 +75,10 @@ u32 XamUserGetSigninState_entry(u32 user_index) {
 
 typedef struct {
   rex::be<uint64_t> xuid;
-  rex::be<uint32_t> unk08;   
+  rex::be<uint32_t> unk08;
   rex::be<uint32_t> signin_state;
-  rex::be<uint32_t> unk10;   
-  rex::be<uint32_t> unk14;   
+  rex::be<uint32_t> unk10;
+  rex::be<uint32_t> unk14;
   char name[16];
 } X_USER_SIGNIN_INFO;
 static_assert_size(X_USER_SIGNIN_INFO, 40);
@@ -143,7 +140,6 @@ typedef struct {
 } X_USER_READ_PROFILE_SETTINGS;
 static_assert_size(X_USER_READ_PROFILE_SETTINGS, 8);
 
- 
 uint32_t XamUserReadProfileSettingsEx(uint32_t title_id, uint32_t user_index, uint32_t xuid_count,
                                       be<uint64_t>* xuids, uint32_t setting_count,
                                       be<uint32_t>* setting_ids, uint32_t unk,
@@ -154,26 +150,21 @@ uint32_t XamUserReadProfileSettingsEx(uint32_t title_id, uint32_t user_index, ui
   } else {
     assert_true(xuid_count == 1);
     assert_not_null(xuids);
-     
     const auto& user_profile = REX_KERNEL_STATE()->user_profile();
     assert_true(static_cast<uint64_t>(xuids[0]) == user_profile->xuid());
-     
 
     xuid_count = 1;
   }
-  assert_zero(unk);   
+  assert_zero(unk);
 
-   
   if (setting_count < 1 || setting_count > 32) {
     return X_ERROR_INVALID_PARAMETER;
   }
 
-   
   if (!buffer_size_ptr) {
     return X_ERROR_INVALID_PARAMETER;
   }
 
-   
   auto buffer_size = static_cast<uint32_t>(*buffer_size_ptr);
   if (buffer_size && !buffer) {
     return X_ERROR_INVALID_PARAMETER;
@@ -208,11 +199,7 @@ uint32_t XamUserReadProfileSettingsEx(uint32_t title_id, uint32_t user_index, ui
     return X_ERROR_INSUFFICIENT_BUFFER;
   }
 
-   
-
-
   if (!xuids && user_index) {
-     
     if (overlapped) {
       REX_KERNEL_STATE()->CompleteOverlappedImmediate(
           REX_KERNEL_MEMORY()->HostToGuestVirtual(overlapped), X_ERROR_NO_SUCH_USER);
@@ -222,11 +209,6 @@ uint32_t XamUserReadProfileSettingsEx(uint32_t title_id, uint32_t user_index, ui
   }
 
   const auto& user_profile = REX_KERNEL_STATE()->user_profile();
-
-   
-
-
-   
 
   bool any_missing = false;
   for (uint32_t i = 0; i < setting_count; ++i) {
@@ -241,7 +223,6 @@ uint32_t XamUserReadProfileSettingsEx(uint32_t title_id, uint32_t user_index, ui
     }
   }
   if (any_missing) {
-     
     if (overlapped) {
       REX_KERNEL_STATE()->CompleteOverlappedImmediate(
           REX_KERNEL_MEMORY()->HostToGuestVirtual(overlapped), X_ERROR_INVALID_PARAMETER);
@@ -309,7 +290,6 @@ u32 XamUserWriteProfileSettings_entry(u32 title_id, u32 user_index, u32 setting_
   }
 
   if (user_index) {
-     
     if (overlapped) {
       REX_KERNEL_STATE()->CompleteOverlappedImmediate(overlapped.guest_address(),
                                                       X_ERROR_NO_SUCH_USER);
@@ -318,7 +298,6 @@ u32 XamUserWriteProfileSettings_entry(u32 title_id, u32 user_index, u32 setting_
     return X_ERROR_NO_SUCH_USER;
   }
 
-   
   const auto& user_profile = REX_KERNEL_STATE()->user_profile();
 
   for (uint32_t n = 0; n < setting_count; ++n) {
@@ -341,11 +320,9 @@ u32 XamUserWriteProfileSettings_entry(u32 title_id, u32 user_index, u32 setting_
         size_t binary_size = setting.data.binary.size;
         std::vector<uint8_t> bytes;
         if (setting.data.binary.ptr) {
-           
           bytes.resize(binary_size);
           std::memcpy(bytes.data(), binary_ptr, binary_size);
         } else {
-           
           bytes.resize(binary_size, 0);
         }
         user_profile->AddSetting(
@@ -371,7 +348,6 @@ u32 XamUserWriteProfileSettings_entry(u32 title_id, u32 user_index, u32 setting_
 }
 
 u32 XamUserCheckPrivilege_entry(u32 user_index, u32 mask, mapped_u32 out_value) {
-   
   if (user_index != 0xFF) {
     if (user_index >= 4) {
       return X_ERROR_INVALID_PARAMETER;
@@ -382,7 +358,6 @@ u32 XamUserCheckPrivilege_entry(u32 user_index, u32 mask, mapped_u32 out_value) 
     }
   }
 
-   
   *out_value = 0;
   return X_ERROR_SUCCESS;
 }
@@ -392,7 +367,6 @@ u32 XamUserContentRestrictionGetFlags_entry(u32 user_index, mapped_u32 out_flags
     return X_ERROR_NO_SUCH_USER;
   }
 
-   
   *out_flags = 0;
   return X_ERROR_SUCCESS;
 }
@@ -402,8 +376,6 @@ u32 XamUserContentRestrictionGetRating_entry(u32 user_index, u32 unk1, mapped_u3
   if (user_index) {
     return X_ERROR_NO_SUCH_USER;
   }
-
-   
 
   *out_unk2 = 0x3F;
   *out_unk3 = 0;
@@ -415,7 +387,6 @@ u32 XamUserContentRestrictionCheckAccess_entry(u32 user_index, u32 unk1, u32 unk
   *out_unk5 = 1;
 
   if (overlapped_ptr) {
-     
     REX_KERNEL_STATE()->CompleteOverlappedImmediate(overlapped_ptr, X_ERROR_SUCCESS);
   }
 
@@ -449,13 +420,11 @@ u32 XamUserAreUsersFriends_entry(u32 user_index, u32 unk1, u32 unk2, mapped_u32 
       if (user_profile->signin_state() == 0) {
         result = X_ERROR_NOT_LOGGED_ON;
       } else {
-         
         are_friends = 0;
         result = X_ERROR_SUCCESS;
       }
     } else {
-       
-      result = X_ERROR_NO_SUCH_USER;   
+      result = X_ERROR_NO_SUCH_USER;
     }
   }
 
@@ -476,19 +445,13 @@ u32 XamUserAreUsersFriends_entry(u32 user_index, u32 unk1, u32 unk2, mapped_u32 
 }
 
 u32 XamShowSigninUI_entry(u32 unk, u32 unk_mask) {
-   
-
-   
-
 
   REX_KERNEL_STATE()->BroadcastNotification(0x0000000A, 1);
-   
 
   REX_KERNEL_STATE()->BroadcastNotification(0x00000009, 0);
   return X_ERROR_SUCCESS;
 }
 
- 
 struct X_ACHIEVEMENT_UNLOCK_TIME {
   rex::be<uint32_t> unk_0;
   rex::be<uint32_t> unk_4;
@@ -622,7 +585,6 @@ u32 XamUserCreateAchievementEnumerator_entry(u32 title_id, u32 user_index, u32 x
     return result;
   }
 
-   
   constexpr uint32_t kAchievedFlags = 0x00030000;
 
   auto fill_unlock = [](XStaticAchievementEnumerator::AchievementDetails& item, uint32_t id,
@@ -636,8 +598,6 @@ u32 XamUserCreateAchievementEnumerator_entry(u32 title_id, u32 user_index, u32 x
   };
 
   const auto* ks = REX_KERNEL_STATE();
-
-   
 
   const auto store = ks->loaded_achievements();
   if (!store.empty()) {
@@ -689,7 +649,6 @@ u32 XamParseGamerTileKey_entry(mapped_u32 key_ptr, mapped_u32 out1_ptr, mapped_u
 
 u32 XamReadTileToTexture_entry(u32 unknown, u32 title_id, u64 tile_id, u32 user_index,
                                mapped_void buffer_ptr, u32 stride, u32 height, u32 overlapped_ptr) {
-   
   if (!tile_id) {
     return X_ERROR_INVALID_PARAMETER;
   }
@@ -719,15 +678,14 @@ u32 XamSessionCreateHandle_entry(mapped_u32 handle_ptr) {
 
 u32 XamSessionRefObjByHandle_entry(u32 handle, mapped_u32 obj_ptr) {
   assert_true(handle == 0xCAFEDEAD);
-   
 
   *obj_ptr = 0xDEADF00D;
   return X_ERROR_SUCCESS;
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamUserGetXUID, rex::kernel::xam::XamUserGetXUID_entry)
 REX_EXPORT(__imp__XamUserGetSigninState, rex::kernel::xam::XamUserGetSigninState_entry)

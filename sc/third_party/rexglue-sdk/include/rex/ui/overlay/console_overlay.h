@@ -41,36 +41,30 @@ class ConsoleDialog : public ImGuiDialog {
 
   bool focus_input_next_frame_ = true;
   bool scroll_to_bottom_ = true;
-  float console_height_ = 0.0f;   
+  float console_height_ = 0.0f;
   uint64_t last_generation_ = 0;
-
-   
-
 
   struct LocalEntry {
     rex::LogEntry entry;
-    uint64_t seq;   
+    uint64_t seq;
   };
 
   std::shared_ptr<rex::LogCaptureSink> sink_;
-  std::vector<rex::LogEntry> entries_;   
+  std::vector<rex::LogEntry> entries_;
   std::vector<LocalEntry> local_entries_;
 
-   
-  int min_level_ = 0;   
+  int min_level_ = 0;
   std::set<std::string> known_categories_;
-  std::map<std::string, bool> category_filter_;   
+  std::map<std::string, bool> category_filter_;
 
-   
   char input_buf_[512] = {};
   std::deque<std::string> history_;
   int history_pos_ = -1;
   static constexpr size_t kMaxHistory = 32;
 
-   
   std::vector<std::string> completion_candidates_;
-  int completion_index_ = -1;   
+  int completion_index_ = -1;
   bool completion_open_ = false;
 };
 
-}   
+}

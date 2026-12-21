@@ -13,39 +13,7 @@
 
 #include <imgui.h>
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace rex::ui::nx {
-
- 
 
 inline constexpr uint64_t kBotonA = uint64_t(1) << 0;
 inline constexpr uint64_t kBotonB = uint64_t(1) << 1;
@@ -64,43 +32,33 @@ inline constexpr uint64_t kBotonArriba = uint64_t(1) << 13;
 inline constexpr uint64_t kBotonDerecha = uint64_t(1) << 14;
 inline constexpr uint64_t kBotonAbajo = uint64_t(1) << 15;
 
- 
 struct EntradaUi {
   bool mando_conectado = false;
   uint64_t botones = 0;
-   
   int32_t stick_izq_x = 0;
   int32_t stick_izq_y = 0;
   int32_t stick_der_x = 0;
   int32_t stick_der_y = 0;
   bool tocando = false;
-   
   float toque_x = 0.0f;
   float toque_y = 0.0f;
-   
   bool por_posicion = false;
 };
 
- 
 struct EstadoEntradaUi {
   bool tocaba = false;
-   
   uint64_t de_atajo = 0;
 };
-
- 
 
 void LeerEntradaUi(EntradaUi& salida, float toque_a_logico_x, float toque_a_logico_y);
 
 inline void ConfigurarNavegacion(ImGuiIO& io) {
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
-   
   io.ConfigNavSwapGamepadButtons = true;
 }
 
 namespace detalle {
 
- 
 inline float Sentido(int32_t valor, bool positivo) {
   constexpr float kMaximo = 32767.0f;
   constexpr float kZonaMuerta = 0.25f;
@@ -127,9 +85,7 @@ inline void Stick(ImGuiIO& io, ImGuiKey arriba, ImGuiKey abajo, ImGuiKey izquier
   io.AddKeyAnalogEvent(derecha, d > 0.0f, d);
 }
 
-}   
-
- 
+}
 
 inline void AplicarEntrada(ImGuiIO& io, const EntradaUi& e, EstadoEntradaUi& estado) {
   if (e.mando_conectado) {
@@ -137,15 +93,10 @@ inline void AplicarEntrada(ImGuiIO& io, const EntradaUi& e, EstadoEntradaUi& est
   } else {
     io.BackendFlags &= ~ImGuiBackendFlags_HasGamepad;
   }
-   
-
 
   io.ConfigNavSwapGamepadButtons = !e.por_posicion;
 
   const uint64_t leidos = e.mando_conectado ? e.botones : 0;
-   
-
-
 
   constexpr uint64_t kModificador = kBotonL | kBotonR;
   constexpr uint64_t kDeAtajo =
@@ -155,9 +106,6 @@ inline void AplicarEntrada(ImGuiIO& io, const EntradaUi& e, EstadoEntradaUi& est
   }
   estado.de_atajo &= leidos;
   const uint64_t b = leidos & ~estado.de_atajo;
-
-   
-
 
   struct Boton {
     uint64_t bit;
@@ -175,7 +123,6 @@ inline void AplicarEntrada(ImGuiIO& io, const EntradaUi& e, EstadoEntradaUi& est
   for (const Boton& boton : kBotones) {
     io.AddKeyEvent(boton.tecla, (b & boton.bit) != 0);
   }
-   
   const bool zl = (b & kBotonZL) != 0;
   const bool zr = (b & kBotonZR) != 0;
   io.AddKeyAnalogEvent(ImGuiKey_GamepadL2, zl, zl ? 1.0f : 0.0f);
@@ -186,9 +133,6 @@ inline void AplicarEntrada(ImGuiIO& io, const EntradaUi& e, EstadoEntradaUi& est
   detalle::Stick(io, ImGuiKey_GamepadRStickUp, ImGuiKey_GamepadRStickDown,
                  ImGuiKey_GamepadRStickLeft, ImGuiKey_GamepadRStickRight,
                  e.mando_conectado ? e.stick_der_x : 0, e.mando_conectado ? e.stick_der_y : 0);
-
-   
-
 
   if (e.tocando) {
     io.AddMouseSourceEvent(ImGuiMouseSource_TouchScreen);
@@ -204,11 +148,8 @@ inline void AplicarEntrada(ImGuiIO& io, const EntradaUi& e, EstadoEntradaUi& est
   estado.tocaba = e.tocando;
 }
 
- 
-
-
 inline bool JuegoRecibeMando(const ImGuiIO& io) {
   return !io.WantCaptureMouse && !io.NavActive;
 }
 
-}   
+}

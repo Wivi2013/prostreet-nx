@@ -22,8 +22,6 @@ namespace rex::ui {
 
 namespace {
 
- 
-
 constexpr u64 kWaitTimeoutNs = 100'000'000;
 
 void AppletHookCallback(AppletHookType hook, void* param) {
@@ -43,7 +41,7 @@ const char* FocusStateName(AppletFocusState state) {
   }
 }
 
-}   
+}
 
 struct SwitchWindowedAppContext::Impl {
   UEvent wakeup{};
@@ -51,21 +49,17 @@ struct SwitchWindowedAppContext::Impl {
   bool has_display_resolution_event = false;
   AppletHookCookie hook_cookie{};
   bool hooked = false;
-   
-
 
   bool sobremesa_efectivo = false;
   bool sobremesa_efectivo_visto = false;
 };
 
 SwitchWindowedAppContext::SwitchWindowedAppContext() : impl_(std::make_unique<Impl>()) {
-   
 
   ueventCreate(&impl_->wakeup, true);
 }
 
 SwitchWindowedAppContext::~SwitchWindowedAppContext() {
-   
 
   ExecutePendingFunctionsFromUIThread();
   if (impl_->hooked) {
@@ -78,12 +72,10 @@ SwitchWindowedAppContext::~SwitchWindowedAppContext() {
 
 bool SwitchWindowedAppContext::Initialize() {
   if (appletGetAppletType() != AppletType_Application) {
-     
     REXLOG_WARN("Switch: not running as an application (applet type {}); launch through title "
                 "takeover",
                 int(appletGetAppletType()));
   }
-   
 
   Result rc = appletSetFocusHandlingMode(AppletFocusHandlingMode_SuspendHomeSleepNotify);
   if (R_FAILED(rc)) {
@@ -104,7 +96,6 @@ void SwitchWindowedAppContext::NotifyUILoopOfPendingFunctions() {
 }
 
 void SwitchWindowedAppContext::PlatformQuitFromUIThread() {
-   
   NotifyUILoopOfPendingFunctions();
 }
 
@@ -146,8 +137,6 @@ void SwitchWindowedAppContext::OnAppletHook(int hook_type) {
 }
 
 void SwitchWindowedAppContext::ProcessQuitRequest() {
-   
-
 
   if (quit_requested_) {
     return;
@@ -177,12 +166,10 @@ int SwitchWindowedAppContext::RunMainMessageLoop() {
     }
     if (impl_->has_display_resolution_event &&
         R_SUCCEEDED(eventWait(&impl_->display_resolution_changed, 0))) {
-       
 
       eventClear(&impl_->display_resolution_changed);
       display_changed_ = true;
     }
-     
     {
       const bool sobremesa = rex::ui::switch_saltynx::ModoBase(
           appletGetOperationMode() == AppletOperationMode_Console);
@@ -197,7 +184,6 @@ int SwitchWindowedAppContext::RunMainMessageLoop() {
       }
     }
 
-     
     if (!appletMainLoop()) {
       ProcessQuitRequest();
     }
@@ -234,4 +220,4 @@ int SwitchWindowedAppContext::RunMainMessageLoop() {
   return EXIT_SUCCESS;
 }
 
-}   
+}

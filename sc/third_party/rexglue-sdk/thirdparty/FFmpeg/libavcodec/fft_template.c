@@ -21,11 +21,6 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
- 
-
-
-
-
 #include <stdlib.h>
 #include <string.h>
 #include "libavutil/mathematics.h"
@@ -35,9 +30,8 @@
 
 #if FFT_FIXED_32
 #include "fft_table.h"
-#else  
+#else
 
- 
 #if !CONFIG_HARDCODED_TABLES
 COSTABLE(16);
 COSTABLE(32);
@@ -136,16 +130,16 @@ COSTABLE_CONST FFTSample * const FFT_NAME(ff_cos_tabs)[] = {
     FFT_NAME(ff_cos_131072),
 };
 
-#endif  
+#endif
 
 static void fft_permute_c(FFTContext *s, FFTComplex *z);
 static void fft_calc_c(FFTContext *s, FFTComplex *z);
 
 static int split_radix_permutation(int i, int n, int inverse)
 {
-  int multiplier;  
-  int v4;  
-  int m;  
+  int multiplier;
+  int v4;
+  int m;
 
   multiplier = 1;
   v4 = 0;
@@ -246,7 +240,7 @@ av_cold int ff_fft_init(FFTContext *s, int nbits, int inverse)
 
 #if FFT_FIXED_32
     ff_fft_lut_init();
-#else  
+#else
 #if FFT_FLOAT
     if (ARCH_AARCH64) ff_fft_init_aarch64(s);
     if (ARCH_ARM)     ff_fft_init_arm(s);
@@ -259,8 +253,7 @@ av_cold int ff_fft_init(FFTContext *s, int nbits, int inverse)
     for(j=4; j<=nbits; j++) {
         ff_init_ff_cos_tabs(j);
     }
-#endif  
-
+#endif
 
     if (ARCH_X86 && FFT_FLOAT && s->fft_permutation == FF_FFT_PERM_AVX) {
         fft_perm_avx(s);
@@ -291,15 +284,6 @@ av_cold int ff_fft_init(FFTContext *s, int nbits, int inverse)
         PROCESS_FFT_PERM_DEFAULT(num) \
     }\
 } while(0);
-
-     
-
-
-
-
-
-
-
 
     if (s->revtab) {
         static AVMutex nfsmw_revtab_lock = AV_MUTEX_INITIALIZER;
@@ -355,7 +339,6 @@ static void fft_permute_c(FFTContext *s, FFTComplex *z)
     const uint16_t *revtab = s->revtab;
     const uint32_t *revtab32 = s->revtab32;
     np = 1 << s->nbits;
-     
     if (revtab) {
         for(j=0;j<np;j++) s->tmp_buf[revtab[j]] = z[j];
     } else
@@ -529,7 +512,7 @@ static void fft_calc_c(FFTContext *s, FFTComplex *z) {
     }
 }
 
-#else  
+#else
 
 #define BUTTERFLIES(a0,a1,a2,a3) {\
     BF(t3, t5, t5, t1);\
@@ -539,9 +522,6 @@ static void fft_calc_c(FFTContext *s, FFTComplex *z) {
     BF(a3.re, a1.re, a1.re, t4);\
     BF(a2.im, a0.im, a0.im, t6);\
 }
-
- 
-
 
 #define BUTTERFLIES_BIG(a0,a1,a2,a3) {\
     FFTSample r0=a0.re, i0=a0.im, r1=a1.re, i1=a1.im;\
@@ -567,7 +547,6 @@ static void fft_calc_c(FFTContext *s, FFTComplex *z) {
     BUTTERFLIES(a0,a1,a2,a3)\
 }
 
- 
 #define PASS(name)\
 static void name(FFTComplex *z, const FFTSample *wre, unsigned int n)\
 {\
@@ -679,4 +658,4 @@ static void fft_calc_c(FFTContext *s, FFTComplex *z)
 {
     fft_dispatch[s->nbits-2](z);
 }
-#endif  
+#endif

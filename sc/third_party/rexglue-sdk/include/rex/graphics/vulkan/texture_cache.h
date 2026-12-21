@@ -28,22 +28,20 @@ class VulkanCommandProcessor;
 
 class VulkanTextureCache final : public TextureCache {
  public:
-   
 
   union SamplerParameters {
     uint32_t value;
     struct {
-      xenos::ClampMode clamp_x : 3;          
-      xenos::ClampMode clamp_y : 3;          
-      xenos::ClampMode clamp_z : 3;          
-      xenos::BorderColor border_color : 2;   
-      uint32_t mag_linear : 1;               
-      uint32_t min_linear : 1;               
-      uint32_t mip_linear : 1;               
-      xenos::AnisoFilter aniso_filter : 3;   
-      uint32_t mip_min_level : 4;            
-      uint32_t mip_base_map : 1;             
-
+      xenos::ClampMode clamp_x : 3;
+      xenos::ClampMode clamp_y : 3;
+      xenos::ClampMode clamp_z : 3;
+      xenos::BorderColor border_color : 2;
+      uint32_t mag_linear : 1;
+      uint32_t min_linear : 1;
+      uint32_t mip_linear : 1;
+      xenos::AnisoFilter aniso_filter : 3;
+      uint32_t mip_min_level : 4;
+      uint32_t mip_base_map : 1;
 
     };
 
@@ -56,8 +54,6 @@ class VulkanTextureCache final : public TextureCache {
     bool operator==(const SamplerParameters& parameters) const { return value == parameters.value; }
     bool operator!=(const SamplerParameters& parameters) const { return value != parameters.value; }
   };
-
-   
 
   static std::unique_ptr<VulkanTextureCache> Create(
       const RegisterFile& register_file, VulkanSharedMemory& shared_memory,
@@ -79,11 +75,6 @@ class VulkanTextureCache final : public TextureCache {
   void BeginFrame() override;
   void EndFrame();
 
-   
-
-
-
-
   void RequestTextures(uint32_t used_texture_mask) override;
 
   VkImageView GetActiveBindingOrNullImageView(uint32_t fetch_constant_index,
@@ -91,28 +82,9 @@ class VulkanTextureCache final : public TextureCache {
 
   SamplerParameters GetSamplerParameters(const VulkanShader::SamplerBinding& binding) const;
 
-   
-
-
-
-
-
-
-
-
   VkSampler UseSampler(SamplerParameters parameters, bool& has_overflown_out);
-   
-
-
 
   uint64_t GetSubmissionToAwaitOnSamplerOverflow(uint32_t overflowed_sampler_count) const;
-
-   
-
-
-
-
-
 
   VkImageView RequestSwapTexture(uint32_t& width_scaled_out, uint32_t& height_scaled_out,
                                  xenos::TextureFormat& format_out,
@@ -160,28 +132,18 @@ class VulkanTextureCache final : public TextureCache {
 
   struct HostFormat {
     LoadShaderIndex load_shader;
-     
-
-
-
 
     VkFormat format;
-     
-
 
     bool block_compressed;
 
-     
     bool linear_filterable;
   };
 
   struct HostFormatPair {
     HostFormat format_unsigned;
     HostFormat format_signed;
-     
     uint32_t swizzle;
-     
-
 
     bool unsigned_signed_compatible;
   };
@@ -195,14 +157,12 @@ class VulkanTextureCache final : public TextureCache {
       kSwapSampled,
     };
 
-     
     explicit VulkanTexture(VulkanTextureCache& texture_cache, const TextureKey& key, VkImage image,
                            VmaAllocation allocation, bool track_usage = true);
     ~VulkanTexture();
 
     VkImage image() const { return image_; }
 
-     
     Usage SetUsage(Usage new_usage) {
       Usage old_usage = usage_;
       usage_ = new_usage;
@@ -237,7 +197,6 @@ class VulkanTextureCache final : public TextureCache {
       xenos::XE_GPU_TEXTURE_SWIZZLE texture_component_swizzle =
           xenos::XE_GPU_TEXTURE_SWIZZLE((texture_swizzle >> (3 * component_index)) & 0b111);
       if (texture_component_swizzle == xenos::XE_GPU_TEXTURE_SWIZZLE(component_index)) {
-         
 
         return VK_COMPONENT_SWIZZLE_IDENTITY;
       }
@@ -255,7 +214,6 @@ class VulkanTextureCache final : public TextureCache {
         case xenos::XE_GPU_TEXTURE_SWIZZLE_1:
           return VK_COMPONENT_SWIZZLE_ONE;
         default:
-           
           return VK_COMPONENT_SWIZZLE_IDENTITY;
       }
     }
@@ -330,10 +288,6 @@ class VulkanTextureCache final : public TextureCache {
   VulkanCommandProcessor& command_processor_;
   VkPipelineStageFlags guest_shader_pipeline_stages_;
 
-   
-
-
-
   VmaAllocator vma_allocator_ = VK_NULL_HANDLE;
 
   static const HostFormatPair kBestHostFormats[64];
@@ -350,8 +304,6 @@ class VulkanTextureCache final : public TextureCache {
   std::array<VkPipeline, kLoadShaderCount> load_pipelines_{};
   std::array<VkPipeline, kLoadShaderCount> load_pipelines_scaled_{};
 
-   
-
   std::array<VkDeviceMemory, 2> null_images_memory_{};
   VkImage null_image_2d_array_cube_ = VK_NULL_HANDLE;
   VkImage null_image_3d_ = VK_NULL_HANDLE;
@@ -361,8 +313,6 @@ class VulkanTextureCache final : public TextureCache {
   bool null_images_cleared_ = false;
 
   std::array<VulkanTextureBinding, xenos::kTextureFetchConstantCount> vulkan_texture_bindings_;
-
-   
 
   enum : uint8_t {
     kUnsupportedResourceBit = 1,
@@ -391,4 +341,4 @@ class VulkanTextureCache final : public TextureCache {
   std::pair<uint64_t, uint64_t> scaled_resolve_last_written_range_{0, 0};
 };
 
-}   
+}

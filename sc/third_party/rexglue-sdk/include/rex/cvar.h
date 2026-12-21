@@ -115,10 +115,6 @@
 
 namespace rex::cvar {
 
- 
-
-
-
 std::vector<std::string> Init(int argc, char** argv);
 void LoadConfig(const std::filesystem::path& config_path);
 void ApplyEnvironment();
@@ -126,30 +122,22 @@ void FinalizeInit();
 bool IsFinalized();
 bool SaveConfig(const std::filesystem::path& config_path);
 
- 
-
-
-
 enum class FlagType { Boolean, Int32, Int64, Uint32, Uint64, Double, String, Command };
 
- 
 enum class Lifecycle {
-  kInitOnly,         
-  kHotReload,        
-  kRequiresRestart   
+  kInitOnly,
+  kHotReload,
+  kRequiresRestart
 };
-
- 
 
 enum class Source {
-  kDefault,       
-  kConfig,        
-  kEnvironment,   
-  kCommandLine,   
-  kRuntime        
+  kDefault,
+  kConfig,
+  kEnvironment,
+  kCommandLine,
+  kRuntime
 };
 
- 
 struct Constraints {
   std::optional<double> min;
   std::optional<double> max;
@@ -177,38 +165,19 @@ struct FlagEntry {
 
 std::vector<FlagEntry>& GetRegistry();
 
- 
-
-
-
 std::optional<size_t> RegisterFlag(FlagEntry entry);
-
- 
-
-
 
 void UnregisterFlag(std::string_view name);
 
 bool SetFlagByName(std::string_view name, std::string_view value);
 
- 
-
-
 bool SetFlagFromCommandLine(std::string_view name, std::string_view value);
 
 std::string GetFlagByName(std::string_view name);
 
- 
 Source GetFlagSource(std::string_view name);
 
- 
-
 bool InvokeCommand(std::string_view name, std::string_view args);
-
- 
-
-
-
 
 template <typename T>
 T Query(std::string_view name);
@@ -241,24 +210,14 @@ std::vector<std::string> ListModifiedFlags();
 std::string SerializeToTOML();
 std::string SerializeToTOML(std::string_view category);
 
- 
-
-
 using ChangeCallback = std::function<void(std::string_view name, std::string_view new_value)>;
 
- 
 void RegisterChangeCallback(std::string_view name, ChangeCallback callback);
 
- 
 void UnregisterChangeCallbacks(std::string_view name);
 
- 
-
-
-
-
 struct FlagRegistrar {
-  std::string owned_name_;   
+  std::string owned_name_;
 
   explicit FlagRegistrar(FlagEntry e) {
     std::string name = e.name;
@@ -277,7 +236,6 @@ struct FlagRegistrar {
     }
   }
 
-   
   FlagRegistrar&& range(double min_val, double max_val) && {
     apply_([=](FlagEntry& entry) {
       entry.constraints.min = min_val;
@@ -309,7 +267,6 @@ struct FlagRegistrar {
     return std::move(*this);
   }
 
-   
   FlagRegistrar(const FlagRegistrar&) = delete;
   FlagRegistrar& operator=(const FlagRegistrar&) = delete;
   FlagRegistrar& operator=(FlagRegistrar&&) = delete;
@@ -327,31 +284,15 @@ inline bool ParseDouble(std::string_view s, double& out) {
   return end != str.c_str() && *end == '\0';
 }
 
-}   
-
- 
-
-
-
- 
-
-
+}
 
 #define REXCVAR_DECLARE(type, name) type& FLAGS_##name##_storage_()
 
- 
 #define REXCVAR_GET(name) (FLAGS_##name##_storage_())
 
- 
 #define REXCVAR_SET(name, value) (FLAGS_##name##_storage_() = (value))
 
- 
-
-
-
 #define REXCVAR_QUERY(type, name) (::rex::cvar::Query<type>(#name))
-
- 
 
 #define REXCVAR_DEFINE_BOOL(name, default_val, category, desc)                                   \
   bool& FLAGS_##name##_storage_() {                                                              \
@@ -542,9 +483,6 @@ inline bool ParseDouble(std::string_view s, double& out) {
                                   "<command>",                                           \
                                   false})
 
- 
-
-
 #define REXCVAR_DEFINE_COMMAND_ARGS(name, callback, category, desc)                         \
   std::function<void(std::string_view)>& FLAGS_##name##_storage_() {                        \
     static std::function<void(std::string_view)> storage = (callback);                      \
@@ -577,5 +515,5 @@ class ScopedLifecycleOverride {
 
 void ResetAllForTesting();
 
-}   
-}   
+}
+}

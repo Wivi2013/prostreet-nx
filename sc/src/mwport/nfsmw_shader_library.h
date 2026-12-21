@@ -7,8 +7,6 @@
 
 namespace nfsmw::native {
 
- 
-
 struct Shader {
   std::vector<uint8_t> original;
   std::vector<uint32_t> spirv;
@@ -18,7 +16,6 @@ struct Shader {
 
 class BibliotecaShaders {
  public:
-   
 
   void Cargar(std::span<const uint8_t> archivo);
   void Cargar(const std::filesystem::path& archivo);
@@ -29,8 +26,6 @@ class BibliotecaShaders {
   std::vector<Shader> shaders_;
 };
 
- 
-
 std::vector<uint8_t> EmpaquetarShaders(std::vector<Shader> shaders);
 
-}   
+}

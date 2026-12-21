@@ -21,26 +21,19 @@ namespace rex::platform {
 
 inline std::atomic<bool> g_seh_initialized{false};
 
- 
 struct SehThreadState {
   u32 code = 0;
   uintptr_t info[2] = {0, 0};
 };
 
- 
 SehThreadState& seh_thread_state();
-
- 
 
 int seh_filter(u32 code, void* exception_pointers);
 
- 
 [[noreturn]] void seh_rethrow();
 
- 
 void seh_initialize();
 
- 
 bool& seh_active();
 
-}   
+}

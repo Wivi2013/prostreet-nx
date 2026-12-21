@@ -1,21 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 vs_5_1
 dcl_globalFlags refactoringAllowed
@@ -23,8 +6,7 @@ dcl_input v0.xy
 dcl_output_siv o0.xyzw, position
 mov o0.xy, v0.xyxx
 mov o0.zw, l(0,0,0,1.000000)
-ret 
- 
+ret
 #endif
 
 const BYTE passthrough_position_xy_vs[] = {

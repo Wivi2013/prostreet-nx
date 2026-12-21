@@ -34,7 +34,7 @@ class XamModule : public system::KernelModule {
     bool launch_data_present = false;
     std::vector<uint8_t> launch_data;
     uint32_t launch_flags = 0;
-    std::string launch_path;   
+    std::string launch_path;
   };
 
   const LoaderData& loader_data() const { return loader_data_; }
@@ -44,6 +44,6 @@ class XamModule : public system::KernelModule {
   LoaderData loader_data_;
 };
 
-}   
-}   
-}   
+}
+}
+}

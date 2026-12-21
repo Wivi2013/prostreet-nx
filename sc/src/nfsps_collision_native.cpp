@@ -1,29 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <algorithm>
 #include <atomic>
 #include <bit>
@@ -33,8 +7,6 @@
 #include <cstring>
 
 #include <rex/ppc.h>
-
- 
 
 #ifndef NFSPS_COLLISION_TEST
 #include <rex/cvar.h>
@@ -83,16 +55,15 @@ inline bool Contiguous(uint32_t address, uint64_t bytes) {
   return end <= (1ull << 32) && (!kPhysicalOffset || address >= 0xE0000000u || end <= 0xE0000000u);
 }
 
-constexpr uint32_t kScale = 0x82B5DD84u;       
-constexpr uint32_t kEpsilon = 0x8206E8E4u;     
-constexpr uint32_t kHeightPad = 0x82069C24u;   
-constexpr uint32_t kTriangleBytes = 46;        
+constexpr uint32_t kScale = 0x82B5DD84u;
+constexpr uint32_t kEpsilon = 0x8206E8E4u;
+constexpr uint32_t kHeightPad = 0x82069C24u;
+constexpr uint32_t kTriangleBytes = 46;
 
 struct Triangle {
   float x0, y0, z0, x1, y1, z1, x2, y2, z2;
 };
 
- 
 inline float Coordinate(uint8_t* base, uint32_t at, float scale, float origin) {
   const int16_t v = int16_t(Load16(base, at));
   return float(std::fma(double(float(double(v))), double(scale), double(origin)));
@@ -103,10 +74,9 @@ inline void Vertex(uint8_t* base, uint32_t record, const float* origin, float sc
   z = Coordinate(base, record + 4, scale, origin[2]);
 }
 inline void StoreFlags(uint8_t* base, uint32_t tri, uint32_t record) {
-  std::memcpy(Guest(base, tri + 44), Guest(base, record + 6), 2);   
+  std::memcpy(Guest(base, tri + 44), Guest(base, record + 6), 2);
 }
 
- 
 void FirstTriangle(uint8_t* base, uint32_t strip, const float* origin, float scale, uint32_t tri, Triangle& t) {
   Vertex(base, strip + 0, origin, scale, t.x0, t.y0, t.z0);
   Vertex(base, strip + 8, origin, scale, t.x1, t.y1, t.z1);
@@ -125,7 +95,6 @@ void FirstTriangle(uint8_t* base, uint32_t strip, const float* origin, float sca
   StoreFlags(base, tri, strip + 16);
 }
 
- 
 void NextTriangle(uint8_t* base, uint32_t strip, int32_t j, const float* origin, float scale, uint32_t tri,
                   Triangle& t) {
   const uint32_t record = strip + ((uint32_t(j + 2) << 3) & 0xFFFFFFF8u);
@@ -144,10 +113,6 @@ void NextTriangle(uint8_t* base, uint32_t strip, int32_t j, const float* origin,
   StoreFlags(base, tri, record);
 }
 
- 
-
-
-
 inline float Edge(float a, float b, float c, float d) {
   const float product = c * d;
   return float(std::fma(double(a), double(b), -double(product)));
@@ -156,7 +121,6 @@ inline float Edge0(const Triangle& t, float px, float pz) { return Edge(t.x0 - t
 inline float Edge1(const Triangle& t, float px, float pz) { return Edge(pz - t.z2, t.x1 - t.x2, t.z1 - t.z2, px - t.x2); }
 inline float Edge2(const Triangle& t, float px, float pz) { return Edge(pz - t.z0, t.x2 - t.x0, t.z2 - t.z0, px - t.x0); }
 
- 
 bool InsideEither(const Triangle& t, float px, float pz, float eps) {
   const float e0 = Edge0(t, px, pz);
   const float e1 = Edge1(t, px, pz);
@@ -167,19 +131,16 @@ bool InsideEither(const Triangle& t, float px, float pz, float eps) {
   if (e1 > eps) return false;
   return !(Edge2(t, px, pz) > eps);
 }
- 
 bool InsideNegative(const Triangle& t, float px, float pz, float eps) {
   if (Edge0(t, px, pz) > eps) return false;
   if (Edge1(t, px, pz) > eps) return false;
   return !(Edge2(t, px, pz) > eps);
 }
- 
 bool InsidePositive(const Triangle& t, float px, float pz, float eps) {
   if (Edge0(t, px, pz) < eps) return false;
   if (Edge1(t, px, pz) < eps) return false;
   return !(Edge2(t, px, pz) < eps);
 }
- 
 inline float LowestY(const Triangle& t) {
   float low = t.y1;
   if (t.y0 < low) low = t.y0;
@@ -215,7 +176,6 @@ uint32_t QueryNative(PPCContext& ctx, uint8_t* base) {
       NextTriangle(base, strip, j, origin, scale, tri, t);
     }
   }
-   
   bool negative = (strip_flags & 1) != 0;
   for (int32_t j = 0;;) {
     const uint32_t flags = Load8(base, tri + 45);
@@ -229,12 +189,10 @@ uint32_t QueryNative(PPCContext& ctx, uint8_t* base) {
   }
 }
 
-}   
+}
 
 #ifndef NFSPS_COLLISION_TEST
 namespace {
-
- 
 
 constexpr uint64_t kGuardCalls = 4096;
 constexpr uint64_t kGuardEvery = 1024;
@@ -280,7 +238,7 @@ bool Supported(PPCContext& ctx, uint8_t* base) {
          !Overlap(tri, kTriangleBytes, kEpsilon, 4) && !Overlap(tri, kTriangleBytes, kHeightPad, 4);
 }
 
-}   
+}
 
 REX_EXTERN(sub_82703630) {
   const int32_t mode = REXCVAR_GET(nfsps_collision_native);
@@ -335,4 +293,4 @@ REX_EXTERN(sub_82703630) {
                 args[2], args[3], args[4], mode == 3 ? "; back to the recompiled code for the session" : "");
   }
 }
-#endif   
+#endif

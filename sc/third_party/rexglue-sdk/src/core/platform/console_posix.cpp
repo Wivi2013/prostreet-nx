@@ -31,4 +31,4 @@ bool enable_ansi_escapes(FILE* stream) {
 
 void set_utf8_output_codepage() {}
 
-}   
+}

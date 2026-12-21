@@ -192,11 +192,12 @@ Run the build from the source directory. Paths can point to any installation.
 python scripts/build_switch.py --xex /path/to/default.xex --tu /path/to/TU_12K2212_000001C000000.00000000000GB --devkitpro /path/to/devkitpro --nvk /path/to/opt/devkitpro/portlibs/switch --jobs 4
 ```
 
-The script builds the bundled host recompiler, extracts the title update files, generates C++ locally, and writes `out/switch/nfsps.nro` with the title update embedded. 
-Omit `--xex` if your executable is at `assets/default.xex`, and `--tu` once the files are in `out/romfs/update`.
+The script builds the bundled host recompiler, extracts the title update files to `out/switch/tu`, generates C++ locally, and writes `out/switch/nfsps.nro`.
+Copy the `tu` folder next to `nfsps.nro` on the SD card, as the installer does.
+Omit `--xex` if your executable is at `assets/default.xex`, and `--tu` once the files are in `out/switch/tu`.
 The supported executable has title ID `45410822` and SHA-256 `4f8b623a2a1ed06555b57da4e70411574ac962bce4b81bb100629ecc518275c2`.
 
-Use `--lto` for optional link-time optimization. The public workflow builds from fresh codegen and does not require a captured PGO profile or a preexisting ProStreet ELF. 
+Use `--lto` for optional link-time optimization. The public workflow builds from fresh codegen and does not require a preexisting ProStreet ELF.
 It does not apply the release build's profile and render-worker optimizations, so it can run slower than the release `nfsps.nro`.
 
 ## Credits:

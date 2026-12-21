@@ -33,21 +33,13 @@
 extern "C" {
 #include "libavutil/cpu.h"
 #include "libavutil/log.h"
-}   
+}
 
 REXCVAR_DEFINE_BOOL(ffmpeg_verbose, false, "Audio", "Verbose FFmpeg output (debug and above)");
 REXCVAR_DEFINE_BOOL(audio_ffmpeg_simd, true, "Audio",
                     "Diagnostico: false = el decodificador XMA de FFmpeg usa solo codigo C, sin "
                     "NEON ni SSE (para comparar el audio)");
-REXCVAR_DECLARE(bool, audio_diag_prioridad_critica);   
- 
-
-
-
-
-
-
-
+REXCVAR_DECLARE(bool, audio_diag_prioridad_critica);
 
 #if REX_PLATFORM_SWITCH
 #define REX_XMA_EN_TRABAJADOR_POR_DEFECTO 1
@@ -60,52 +52,13 @@ REXCVAR_DEFINE_INT32(audio_xma_en_trabajador, REX_XMA_EN_TRABAJADOR_POR_DEFECTO,
                      "el anillo de la GPU; 2 = el trabajador, y el hilo que pide el kick solo termina los "
                      "contextos que el trabajador no haya cogido (para el PC, donde no hay esas prioridades)");
 
- 
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(audio_xma_aviso_unico, true, "Audio",
                     "Un kick solo despierta al hilo XMA Decoder si no tiene ya un aviso pendiente (menos cambios "
                     "de hilo para el motor de sonido). false = un aviso por kick, como antes");
- 
-
-
-
-
 
 REXCVAR_DEFINE_INT32(audio_xma_prioridad, 0x2B, "Audio",
                      "Switch: prioridad del hilo XMA Decoder. 43 (0x2B) = como antes, por encima del motor de "
                      "sonido; 45 (0x2D) = igual que el motor de sonido, sin quitarle el nucleo en cada kick");
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 namespace rex::audio {
 
@@ -142,29 +95,21 @@ void av_log_callback(void* avcl, int level, const char* fmt, va_list va) {
 }
 
 X_STATUS XmaDecoder::Setup(system::KernelState* kernel_state) {
-   
   av_log_set_callback(av_log_callback);
-   
 
   if (!REXCVAR_GET(audio_ffmpeg_simd)) {
     av_force_cpu_flags(0);
     REXAPU_INFO("XMA: FFmpeg sin SIMD (audio_ffmpeg_simd = false)");
   }
 
-   
-
   memory()->AddVirtualMappedRange(
-      0x7FEA0000,   
-      0xFFFF0000,   
-      0x0000FFFF,   
-      this,         
+      0x7FEA0000,
+      0xFFFF0000,
+      0x0000FFFF,
+      this,
       reinterpret_cast<runtime::MMIOReadCallback>(MMIOReadRegisterThunk),
       reinterpret_cast<runtime::MMIOWriteCallback>(MMIOWriteRegisterThunk));
   REXAPU_DEBUG("XMA: Registered MMIO handlers at 0x7FEA0000-0x7FEAFFFF");
-
-   
-
-
 
   context_data_first_ptr_ = memory()->SystemHeapAlloc(sizeof(XMA_CONTEXT_DATA) * kContextCount, 256,
                                                       memory::kSystemHeapPhysical);
@@ -172,7 +117,6 @@ X_STATUS XmaDecoder::Setup(system::KernelState* kernel_state) {
   register_file_[XmaRegister::ContextArrayAddress] =
       memory()->GetPhysicalAddress(context_data_first_ptr_);
 
-   
   for (size_t i = 0; i < kContextCount; ++i) {
     uint32_t guest_ptr = context_data_first_ptr_ + i * sizeof(XMA_CONTEXT_DATA);
     XmaContext& context = contexts_[i];
@@ -195,7 +139,6 @@ X_STATUS XmaDecoder::Setup(system::KernelState* kernel_state) {
 
   worker_thread_->Create();
 #if REX_PLATFORM_WIN32
-   
 
   if (REXCVAR_GET(audio_diag_prioridad_critica) && worker_thread_->thread()) {
     worker_thread_->thread()->set_priority(15);
@@ -204,17 +147,6 @@ X_STATUS XmaDecoder::Setup(system::KernelState* kernel_state) {
 
   return X_STATUS_SUCCESS;
 }
-
- 
-
-
-
-
-
-
-
-
-
 
 namespace {
 
@@ -228,27 +160,20 @@ struct MedidaXma {
   std::atomic<uint64_t> lock_ns{0};
   std::atomic<uint64_t> lock_max_ns{0};
   std::atomic<int64_t> ultimo_ms{0};
-   
-  std::atomic<uint64_t> contextos_trabajador{0};   
-  std::atomic<uint64_t> contextos_respaldo{0};     
-  std::atomic<uint64_t> trabajo_ns{0};             
+  std::atomic<uint64_t> contextos_trabajador{0};
+  std::atomic<uint64_t> contextos_respaldo{0};
+  std::atomic<uint64_t> trabajo_ns{0};
   std::atomic<uint64_t> trabajo_max_ns{0};
-  std::atomic<uint64_t> latencia_ns{0};    
+  std::atomic<uint64_t> latencia_ns{0};
   std::atomic<uint64_t> latencia_max_ns{0};
   std::atomic<uint64_t> latencia_n{0};
 };
 
 MedidaXma g_medida_xma;
 
- 
-
-
-
-
-constexpr uint32_t kPalabrasPendientes = 10;   
+constexpr uint32_t kPalabrasPendientes = 10;
 std::atomic<uint32_t> g_pendientes[kPalabrasPendientes];
 std::atomic<int64_t> g_pendiente_desde_ns{0};
- 
 
 std::atomic<bool> g_aviso_pendiente{false};
 std::atomic<uint64_t> g_avisos{0};
@@ -263,7 +188,6 @@ void MarcarPendiente(uint32_t context_id) {
   g_pendientes[context_id / 32].fetch_or(1u << (context_id % 32), std::memory_order_release);
 }
 
- 
 bool TomarPendiente(uint32_t context_id) {
   const uint32_t bit = 1u << (context_id % 32);
   return (g_pendientes[context_id / 32].fetch_and(~bit, std::memory_order_acquire) & bit) != 0;
@@ -326,7 +250,7 @@ void InformarXma() {
               rex::cvar::GetFlagByName("audio_xma_kick_sin_cerrojo"), REXCVAR_GET(audio_xma_prioridad));
 }
 
-}   
+}
 
 void XmaDecoder::WorkerThreadMain() {
 #if REX_PLATFORM_SWITCH
@@ -340,11 +264,8 @@ void XmaDecoder::WorkerThreadMain() {
 #endif
   int64_t ultimo_barrido_ms = 0;
   while (worker_running_) {
-     
     bool did_work = false;
-     
     g_aviso_pendiente.store(false, std::memory_order_seq_cst);
-     
 
     bool habia_pendientes = false;
     for (uint32_t palabra = 0; palabra < kPalabrasPendientes && worker_running_; ++palabra) {
@@ -354,7 +275,7 @@ void XmaDecoder::WorkerThreadMain() {
         const uint32_t n = palabra * 32 + indice;
         bits &= ~(1u << indice);
         if (!TomarPendiente(n)) {
-          continue;   
+          continue;
         }
         habia_pendientes = true;
         const auto antes = std::chrono::steady_clock::now();
@@ -372,7 +293,6 @@ void XmaDecoder::WorkerThreadMain() {
       }
     }
     if (habia_pendientes) {
-       
       const int64_t desde = g_pendiente_desde_ns.load(std::memory_order_acquire);
       if (desde) {
         const uint64_t latencia = uint64_t(AhoraNs() - desde);
@@ -381,11 +301,6 @@ void XmaDecoder::WorkerThreadMain() {
         MaximoXma(g_medida_xma.latencia_max_ns, latencia);
       }
     }
-     
-
-
-
-
 
     const bool con_marcas = REXCVAR_GET(audio_xma_en_trabajador) != 0;
     const int64_t ahora_ms = AhoraMsXma();
@@ -410,7 +325,6 @@ void XmaDecoder::WorkerThreadMain() {
     if (did_work) {
       continue;
     }
-     
     rex::thread::Wait(work_event_.get(), false);
   }
 }
@@ -430,7 +344,6 @@ void XmaDecoder::Shutdown() {
     Resume();
   }
 
-   
   auto result = rex::thread::Wait(worker_thread_->thread(), false, std::chrono::milliseconds(2000));
   if (result == rex::thread::WaitResult::kTimeout) {
     REXAPU_WARN("XMA: Worker thread did not exit within 2s, abandoning");
@@ -457,7 +370,6 @@ int XmaDecoder::GetContextId(uint32_t guest_ptr) {
 uint32_t XmaDecoder::AllocateContext() {
   size_t index = context_bitmap_.Acquire();
   if (index == -1) {
-     
     return 0;
   }
 
@@ -494,13 +406,9 @@ uint32_t XmaDecoder::ReadRegister(uint32_t addr) {
     case XmaRegister::ContextArrayAddress:
       break;
     case XmaRegister::CurrentContextIndex: {
-       
-
-
 
       uint32_t& current_context_index = register_file_[XmaRegister::CurrentContextIndex];
       uint32_t& next_context_index = register_file_[XmaRegister::NextContextIndex];
-       
 
       current_context_index = next_context_index;
       next_context_index = (next_context_index + 1) % kContextCount;
@@ -529,12 +437,7 @@ void XmaDecoder::WriteRegister(uint32_t addr, uint32_t value) {
   register_file_[r] = value;
 
   if (r >= XmaRegister::Context0Kick && r <= XmaRegister::Context9Kick) {
-     
 
-
-
-
-     
     uint32_t base_context_id = (r - XmaRegister::Context0Kick) * 32;
     uint32_t kicked_value = value;
     for (int i = 0; value && i < 32; ++i, value >>= 1) {
@@ -544,17 +447,6 @@ void XmaDecoder::WriteRegister(uint32_t addr, uint32_t value) {
         context.Enable();
       }
     }
-     
-
-
-
-
-
-
-
-
-
-
 
     const int32_t modo_trabajador = REXCVAR_GET(audio_xma_en_trabajador);
     const auto kick_antes = std::chrono::steady_clock::now();
@@ -578,13 +470,12 @@ void XmaDecoder::WriteRegister(uint32_t addr, uint32_t value) {
       if (kicked_value & 1) {
         uint32_t context_id = base_context_id + i;
         auto& context = contexts_[context_id];
-         
 
         if (modo_trabajador == 1) {
           continue;
         }
         if (modo_trabajador == 2 && !TomarPendiente(context_id)) {
-          continue;   
+          continue;
         }
         ++kick_contextos;
         if (modo_trabajador != 0) {
@@ -595,22 +486,17 @@ void XmaDecoder::WriteRegister(uint32_t addr, uint32_t value) {
         }
       }
     }
-     
     const uint64_t kick_ns = DesdeNs(kick_antes);
     g_medida_xma.kicks.fetch_add(1, std::memory_order_relaxed);
     g_medida_xma.kick_contextos.fetch_add(kick_contextos, std::memory_order_relaxed);
     g_medida_xma.kick_ns.fetch_add(kick_ns, std::memory_order_relaxed);
     MaximoXma(g_medida_xma.kick_max_ns, kick_ns);
     if (modo_trabajador == 0) {
-       
-
 
       work_event_->Set();
     }
     InformarXma();
   } else if (r >= XmaRegister::Context0Lock && r <= XmaRegister::Context9Lock) {
-     
-
 
     uint32_t base_context_id = (r - XmaRegister::Context0Lock) * 32;
     const auto lock_antes = std::chrono::steady_clock::now();
@@ -621,14 +507,10 @@ void XmaDecoder::WriteRegister(uint32_t addr, uint32_t value) {
         auto& context = contexts_[context_id];
         ++lock_contextos;
         context.Disable();
-         
-
-
 
         context.Block(false);
       }
     }
-     
 
     const uint64_t lock_ns = DesdeNs(lock_antes);
     g_medida_xma.locks.fetch_add(1, std::memory_order_relaxed);
@@ -636,10 +518,8 @@ void XmaDecoder::WriteRegister(uint32_t addr, uint32_t value) {
     g_medida_xma.lock_ns.fetch_add(lock_ns, std::memory_order_relaxed);
     MaximoXma(g_medida_xma.lock_max_ns, lock_ns);
     InformarXma();
-     
 
   } else if (r >= XmaRegister::Context0Clear && r <= XmaRegister::Context9Clear) {
-     
 
     uint32_t base_context_id = (r - XmaRegister::Context0Clear) * 32;
     for (int i = 0; value && i < 32; ++i, value >>= 1) {
@@ -650,7 +530,6 @@ void XmaDecoder::WriteRegister(uint32_t addr, uint32_t value) {
       }
     }
   } else {
-     
 
     switch (r) {
       default: {
@@ -689,4 +568,4 @@ void XmaDecoder::Resume() {
   resume_fence_.Signal();
 }
 
-}   
+}

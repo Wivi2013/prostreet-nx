@@ -13,10 +13,6 @@
 #include "helpers.h"
 namespace rex::codegen {
 
- 
-
-
-
 bool build_add(BuilderContext& ctx) {
   ctx.println("\t{}.u64 = {}.u64 + {}.u64;", ctx.r(ctx.insn.operands[0]),
               ctx.r(ctx.insn.operands[1]), ctx.r(ctx.insn.operands[2]));
@@ -70,7 +66,6 @@ bool build_addze(BuilderContext& ctx) {
 }
 
 bool build_addme(BuilderContext& ctx) {
-   
   ctx.println("\t{}.u8 = ({}.u32 + 0xFFFFFFFFu < {}.u32) | ({}.u32 + 0xFFFFFFFFu + {}.ca < {}.ca);",
               ctx.temp(), ctx.r(ctx.insn.operands[1]), ctx.r(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[1]), ctx.xer(), ctx.xer());
@@ -82,7 +77,6 @@ bool build_addme(BuilderContext& ctx) {
 }
 
 bool build_addc(BuilderContext& ctx) {
-   
   ctx.println("\t{}.ca = {}.u32 + {}.u32 < {}.u32;", ctx.xer(), ctx.r(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]), ctx.r(ctx.insn.operands[1]));
   ctx.println("\t{}.u64 = {}.u64 + {}.u64;", ctx.r(ctx.insn.operands[0]),
@@ -91,14 +85,7 @@ bool build_addc(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
-
-
 bool build_divd(BuilderContext& ctx) {
-   
 
   auto rD = ctx.r(ctx.insn.operands[0]);
   auto rA = ctx.r(ctx.insn.operands[1]);
@@ -111,7 +98,6 @@ bool build_divd(BuilderContext& ctx) {
 }
 
 bool build_divdu(BuilderContext& ctx) {
-   
 
   auto rD = ctx.r(ctx.insn.operands[0]);
   auto rA = ctx.r(ctx.insn.operands[1]);
@@ -122,7 +108,6 @@ bool build_divdu(BuilderContext& ctx) {
 }
 
 bool build_divw(BuilderContext& ctx) {
-   
 
   auto rD = ctx.r(ctx.insn.operands[0]);
   auto rA = ctx.r(ctx.insn.operands[1]);
@@ -136,7 +121,6 @@ bool build_divw(BuilderContext& ctx) {
 }
 
 bool build_divwu(BuilderContext& ctx) {
-   
 
   auto rD = ctx.r(ctx.insn.operands[0]);
   auto rA = ctx.r(ctx.insn.operands[1]);
@@ -145,10 +129,6 @@ bool build_divwu(BuilderContext& ctx) {
   emitRecordFormCompare(ctx);
   return true;
 }
-
- 
-
-
 
 bool build_mulhw(BuilderContext& ctx) {
   ctx.println("\t{}.s64 = (int64_t({}.s32) * int64_t({}.s32)) >> 32;", ctx.r(ctx.insn.operands[0]),
@@ -166,7 +146,6 @@ bool build_mulhwu(BuilderContext& ctx) {
 }
 
 bool build_mulld(BuilderContext& ctx) {
-   
   ctx.println("\t{}.s64 = static_cast<int64_t>({}.u64 * {}.u64);", ctx.r(ctx.insn.operands[0]),
               ctx.r(ctx.insn.operands[1]), ctx.r(ctx.insn.operands[2]));
   emitRecordFormCompare(ctx);
@@ -174,7 +153,6 @@ bool build_mulld(BuilderContext& ctx) {
 }
 
 bool build_mulli(BuilderContext& ctx) {
-   
   ctx.println("\t{}.s64 = static_cast<int64_t>({}.u64 * static_cast<uint64_t>({}));",
               ctx.r(ctx.insn.operands[0]), ctx.r(ctx.insn.operands[1]),
               static_cast<int32_t>(ctx.insn.operands[2]));
@@ -189,7 +167,6 @@ bool build_mullw(BuilderContext& ctx) {
 }
 
 bool build_mulhd(BuilderContext& ctx) {
-   
   ctx.println(
       "\t{}.s64 = static_cast<int64_t>((static_cast<__int128>(static_cast<int64_t>({}.s64)) * "
       "static_cast<__int128>(static_cast<int64_t>({}.s64))) >> 64);",
@@ -199,7 +176,6 @@ bool build_mulhd(BuilderContext& ctx) {
 }
 
 bool build_mulhdu(BuilderContext& ctx) {
-   
   ctx.println(
       "\t{}.u64 = static_cast<uint64_t>((static_cast<__uint128_t>({}.u64) * "
       "static_cast<__uint128_t>({}.u64)) >> 64);",
@@ -208,21 +184,12 @@ bool build_mulhdu(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_neg(BuilderContext& ctx) {
-   
   ctx.println("\t{}.s64 = static_cast<int64_t>(-{}.u64);", ctx.r(ctx.insn.operands[0]),
               ctx.r(ctx.insn.operands[1]));
   emitRecordFormCompare(ctx);
   return true;
 }
-
- 
-
-
 
 bool build_subf(BuilderContext& ctx) {
   ctx.println("\t{}.u64 = {}.u64 - {}.u64;", ctx.r(ctx.insn.operands[0]),
@@ -261,7 +228,6 @@ bool build_subfic(BuilderContext& ctx) {
 }
 
 bool build_subfze(BuilderContext& ctx) {
-   
   ctx.println("\t{}.u8 = ~{}.u32 + {}.ca < ~{}.u32;", ctx.temp(), ctx.r(ctx.insn.operands[1]),
               ctx.xer(), ctx.r(ctx.insn.operands[1]));
   ctx.println("\t{}.u64 = ~{}.u64 + {}.ca;", ctx.r(ctx.insn.operands[0]),
@@ -272,7 +238,6 @@ bool build_subfze(BuilderContext& ctx) {
 }
 
 bool build_subfme(BuilderContext& ctx) {
-   
   ctx.println(
       "\t{}.u8 = (~{}.u32 + 0xFFFFFFFFu < ~{}.u32) | (~{}.u32 + 0xFFFFFFFFu + {}.ca < {}.ca);",
       ctx.temp(), ctx.r(ctx.insn.operands[1]), ctx.r(ctx.insn.operands[1]),
@@ -284,4 +249,4 @@ bool build_subfme(BuilderContext& ctx) {
   return true;
 }
 
-}   
+}

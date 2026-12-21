@@ -15,21 +15,12 @@
 namespace rex {
 namespace ui {
 
- 
-
-
-
 class WindowListener {
  public:
   virtual ~WindowListener() = default;
 
-   
   virtual void OnOpened(UISetupEvent&) {}
   virtual void OnClosing(UIEvent&) {}
-
-   
-
-
 
   virtual bool OnCloseRequested(UIEvent&) { return true; }
 
@@ -61,5 +52,5 @@ class WindowInputListener {
   virtual void OnTouchEvent(TouchEvent&) {}
 };
 
-}   
-}   
+}
+}

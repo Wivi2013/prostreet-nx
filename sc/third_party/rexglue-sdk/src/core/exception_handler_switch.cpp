@@ -1,71 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <rex/platform.h>
 
 #if REX_PLATFORM_SWITCH
@@ -86,27 +18,16 @@
 #include "resume_ctx.h"
 #include "rex_decode.h"
 
- 
 extern "C" bool RexSwitchSehHandleFault(ThreadExceptionDump* ctx);
 
- 
 extern "C" void RexSwitchPerfCount(unsigned id);
- 
 extern "C" const char* RexSwitchLogDir(void);
 extern "C" [[noreturn]] void RexSwitchFatalExit(const char* reason, const ThreadExceptionDump* ctx,
                                               u64 stack, u64 pc);
 
- 
-
-
-
-
-
-
-
 #define REX_EXC_RANURAS 8
-#define REX_EXC_PILA 0x10000    
-#define REX_EXC_VOLCADO 0x400   
+#define REX_EXC_PILA 0x10000
+#define REX_EXC_VOLCADO 0x400
 
 extern "C" {
 alignas(16) uint8_t g_rex_exc_pilas[REX_EXC_RANURAS][REX_EXC_PILA];
@@ -117,20 +38,6 @@ alignas(16) uint32_t g_rex_exc_ocupadas[REX_EXC_RANURAS];
 static_assert(sizeof(ThreadExceptionDump) <= REX_EXC_VOLCADO,
               "el volcado ya no cabe en la ranura");
 static_assert(REX_EXC_RANURAS == 8, "el ensamblador compara contra 8 a mano");
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
 
 __asm__(".text\n"
         ".balign 4\n"
@@ -143,7 +50,6 @@ __asm__(".text\n"
         "    add  x3, x3, :lo12:RexResumeTrap\n"
         "    cmp  x2, x3\n"
         "    b.eq .Lrex_exc_resume\n"
-         
         "    stp  x9,  x10, [sp, #-16]!\n"
         "    stp  x11, x12, [sp, #-16]!\n"
         "    stp  x13, x14, [sp, #-16]!\n"
@@ -173,9 +79,6 @@ __asm__(".text\n"
         "    ldr  w5, [x6, :lo12:__nx_exception_ignoredebug]\n"
         "    cbnz w5, .Lrex_exc_dump\n"
         "    cbnz x7, .Lrex_exc_abort\n"
-         
-
-
 
         ".Lrex_exc_dump:\n"
         "    adrp x6, g_rex_exc_ocupadas\n"
@@ -194,16 +97,10 @@ __asm__(".text\n"
         "    add  w7, w7, #1\n"
         "    cmp  w7, #8\n"
         "    b.lo .Lrex_exc_pide\n"
-         
-
-
 
         "    mov  w7, wzr\n"
         "    b    .Lrex_exc_pide\n"
         ".Lrex_exc_cogida:\n"
-         
-
-
 
         "    adrp x2, g_rex_exc_volcados\n"
         "    add  x2, x2, :lo12:g_rex_exc_volcados\n"
@@ -238,7 +135,6 @@ __asm__(".text\n"
         "    str  x29, [x2], #8\n"
         "    ldr  x3, [x1], #8\n"
         "    str  x3, [x2], #8\n"
-         
         "    adrp x4, g_rex_exc_pilas\n"
         "    add  x4, x4, :lo12:g_rex_exc_pilas\n"
         "    add  x7, x7, #1\n"
@@ -280,14 +176,8 @@ __asm__(".text\n"
         "    str  x3, [x2], #8\n"
         "    mov  w0, wzr\n"
         "    b    .Lrex_exc_end\n"
-         
         ".Lrex_exc_resume:\n"
         "    ldr  x2, [x1, #64]\n"
-         
-
-
-
-
 
         "    ldr  w3, [x2, #4]\n"
         "    and  w3, w3, #7\n"
@@ -331,18 +221,6 @@ __asm__(".text\n"
         "    b    .\n"
         ".size RexExceptionReturnEntry, .-RexExceptionReturnEntry\n");
 
- 
-
-
-
-
-
-
-
-
-
-
-
 extern "C" void _start(void);
 
 namespace {
@@ -365,7 +243,6 @@ __attribute__((format(printf, 2, 3))) void Append(CrashBuf& b, const char* fmt, 
   }
 }
 
- 
 bool QueryReadable(uint64_t addr, size_t bytes, MemoryInfo* out) {
   u32 page_info = 0;
   if (R_FAILED(svcQueryMemory(out, &page_info, addr))) {
@@ -374,12 +251,6 @@ bool QueryReadable(uint64_t addr, size_t bytes, MemoryInfo* out) {
   return out->type != MemType_Unmapped && (out->perm & Perm_R) &&
          addr + bytes <= out->addr + out->size;
 }
-
- 
-
-
-
-
 
 void ScanStack(CrashBuf& b, uint64_t stack, uint64_t base, uint64_t text_lo, uint64_t text_hi) {
   stack &= ~uint64_t(7);
@@ -410,7 +281,6 @@ void ScanStack(CrashBuf& b, uint64_t stack, uint64_t base, uint64_t text_lo, uin
 void WriteCrashFile(const char* data, size_t len) {
   FsFileSystem* fs = nullptr;
   char path[FS_MAX_PATH];
-   
 
   char ruta[FS_MAX_PATH];
   std::snprintf(ruta, sizeof(ruta), "%srex_crash.log", RexSwitchLogDir());
@@ -418,7 +288,7 @@ void WriteCrashFile(const char* data, size_t len) {
       (fsdevTranslatePath("sdmc:/switch/rex_crash.log", &fs, path) < 0 || !fs)) {
     return;
   }
-  fsFsCreateFile(fs, path, 0, 0);   
+  fsFsCreateFile(fs, path, 0, 0);
   FsFile f;
   if (R_FAILED(fsFsOpenFile(fs, path, FsOpenMode_Write | FsOpenMode_Append, &f))) {
     return;
@@ -429,11 +299,10 @@ void WriteCrashFile(const char* data, size_t len) {
   fsFileClose(&f);
 }
 
-}   
+}
 
 extern "C" void RexSwitchCrashLog(const char* reason, const ThreadExceptionDump* ctx,
                                   uint64_t stack, uint64_t pc) {
-   
 
   static std::atomic_flag busy = ATOMIC_FLAG_INIT;
   if (busy.test_and_set()) {
@@ -482,9 +351,6 @@ extern "C" void RexSwitchCrashLog(const char* reason, const ThreadExceptionDump*
     Append(b, "fp  0x%016" PRIx64 "  sp  0x%016" PRIx64 "\n", ctx->fp.x, ctx->sp.x);
   }
 
-   
-
-
   Append(b, "cadena de marcos:\n");
   uint64_t frame = ctx ? ctx->fp.x : stack;
   for (int i = 0; i < 40 && (frame & 7) == 0 && QueryReadable(frame, 16, &mi); ++i) {
@@ -514,14 +380,13 @@ static_assert(sizeof(FpuRegister) == 16, "FpuRegister ya no mide 16 bytes");
 
 namespace {
 
- 
 constexpr size_t kMaxHandlerCount = 8;
 std::pair<ExceptionHandler::Handler, void*> handlers_[kMaxHandlerCount];
 
 constexpr uint32_t kEsrEcShift = 26;
 constexpr uint32_t kEcDataAbortMask = 0b111110;
-constexpr uint32_t kEcDataAbort = 0b100100;   
-constexpr uint32_t kEcUnknown = 0x00;         
+constexpr uint32_t kEcDataAbort = 0b100100;
+constexpr uint32_t kEcUnknown = 0x00;
 
 bool InGuestWindow(uint64_t addr) {
   const uint8_t* base = RexGmBase();
@@ -531,12 +396,6 @@ bool InGuestWindow(uint64_t addr) {
   const uint64_t b = reinterpret_cast<uint64_t>(base);
   return addr >= b && addr < b + RexGmSize();
 }
-
- 
-
-
-
-
 
 bool EmulateViaShadow(ThreadExceptionDump* ctx) {
   const uint32_t insn = *reinterpret_cast<const uint32_t*>(ctx->pc.x);
@@ -565,8 +424,6 @@ void FillContext(HostThreadContext& tc, const ThreadExceptionDump* ctx) {
   tc.pc = ctx->pc.x;
   tc.pstate = ctx->pstate;
 
-   
-
   uint64_t fpsr = 0, fpcr = 0;
   __asm__ volatile("mrs %0, fpsr\n mrs %1, fpcr" : "=r"(fpsr), "=r"(fpcr));
   tc.fpsr = static_cast<uint32_t>(fpsr);
@@ -576,10 +433,6 @@ void FillContext(HostThreadContext& tc, const ThreadExceptionDump* ctx) {
     std::memcpy(&tc.v[i], &ctx->fpu_gprs[i], sizeof(vec128_t));
   }
 }
-
- 
-
-
 
 void WriteBack(const Exception& ex, const HostThreadContext& tc, ThreadExceptionDump* ctx) {
   uint32_t xm = ex.modified_x_registers();
@@ -614,60 +467,26 @@ void WriteBack(const Exception& ex, const HostThreadContext& tc, ThreadException
   const bool is_write = data_abort && ((esr >> 6) & 1);
   const bool in_window = data_abort && InGuestWindow(far);
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   if (data_abort && in_window) {
     size_t largo = 0x1000;
     RexGmAccess acceso = REX_GM_NONE;
     const bool hay_permiso =
         RexGmQueryProtect(reinterpret_cast<uint8_t*>(far), &largo, &acceso);
 
-     
-
-
-
-
     if (!is_write && hay_permiso && acceso == REX_GM_READ && EmulateViaShadow(ctx)) {
       RexSwitchPerfCount(1);
       RexResumeFromException(ctx);
     }
 
-     
     if (RexGmFaultIn(far)) {
       RexSwitchPerfCount(18);
       RexResumeFromException(ctx);
     }
 
-     
-
-
-
-
-
-
-
     if (!hay_permiso) {
       constexpr size_t kFisicaIni = 0x100000000ull;
       constexpr size_t kFisicaFin = 0x120000000ull;
-      constexpr size_t kTrozo = 0x400000;   
+      constexpr size_t kTrozo = 0x400000;
       size_t offset = 0;
       if (RexGmWindowToOffset(far, &offset) && offset >= kFisicaIni && offset < kFisicaFin) {
         if (RexGmCommit(offset & ~(kTrozo - 1), kTrozo, REX_GM_WRITE) && RexGmFaultIn(far)) {
@@ -677,29 +496,7 @@ void WriteBack(const Exception& ex, const HostThreadContext& tc, ThreadException
       }
     }
   }
-   
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   
   HostThreadContext tc;
   FillContext(tc, ctx);
   Exception ex;
@@ -721,13 +518,10 @@ void WriteBack(const Exception& ex, const HostThreadContext& tc, ThreadException
       }
       WriteBack(ex, tc, ctx);
 
-       
-
       if (in_window && ctx->pc.x == pc) {
         size_t len = 0x1000;
         RexGmAccess a = REX_GM_NONE;
         const bool ok = RexGmQueryProtect(reinterpret_cast<uint8_t*>(far), &len, &a);
-         
 
         const bool reintentable = ok && (is_write ? a == REX_GM_WRITE : a != REX_GM_NONE);
         if (!reintentable) {
@@ -735,7 +529,7 @@ void WriteBack(const Exception& ex, const HostThreadContext& tc, ThreadException
             RexSwitchPerfCount(3);
             RexResumeFromException(ctx);
           }
-          break;   
+          break;
         }
       }
       RexSwitchPerfCount(2);
@@ -743,13 +537,10 @@ void WriteBack(const Exception& ex, const HostThreadContext& tc, ThreadException
     }
   }
 
-   
   if (RexSwitchSehHandleFault(ctx)) {
     RexSwitchPerfCount(4);
     RexResumeFromException(ctx);
   }
-
-   
 
   (void)far;
   (void)esr;
@@ -757,10 +548,9 @@ void WriteBack(const Exception& ex, const HostThreadContext& tc, ThreadException
                     ctx->sp.x, pc);
 }
 
-}   
+}
 
 void ExceptionHandler::Install(Handler fn, void* data) {
-   
 
   for (size_t i = 0; i < kMaxHandlerCount; ++i) {
     if (!handlers_[i].first) {
@@ -785,18 +575,10 @@ void ExceptionHandler::Uninstall(Handler fn, void* data) {
   }
 }
 
-}   
-
- 
-
-
-
-
-
-
+}
 
 extern "C" void __libnx_exception_handler(ThreadExceptionDump* ctx) {
   rex::arch::HandleSwitchException(ctx);
 }
 
-#endif   
+#endif

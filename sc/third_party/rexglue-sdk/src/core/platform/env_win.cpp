@@ -22,7 +22,6 @@ namespace rex::platform::env {
 
 std::optional<std::string> get(std::string_view name) {
   std::u16string wname = rex::string::to_utf16(name);
-   
 
   DWORD required = GetEnvironmentVariableW(reinterpret_cast<LPCWSTR>(wname.c_str()), nullptr, 0);
   if (required == 0) {
@@ -50,4 +49,4 @@ bool unset(std::string_view name) {
   return SetEnvironmentVariableW(reinterpret_cast<LPCWSTR>(wname.c_str()), nullptr) != 0;
 }
 
-}   
+}

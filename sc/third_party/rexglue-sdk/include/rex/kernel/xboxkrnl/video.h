@@ -26,9 +26,7 @@ namespace rex::kernel::xboxkrnl {
 
 void VdQueryVideoMode(system::X_VIDEO_MODE* video_mode);
 
- 
-
 void RegisterVideoExports(rex::runtime::ExportResolver* export_resolver,
                           system::KernelState* kernel_state);
 
-}   
+}

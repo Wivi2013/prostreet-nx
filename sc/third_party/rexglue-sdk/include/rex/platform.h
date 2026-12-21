@@ -11,19 +11,6 @@
 
 #pragma once
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
 #endif
@@ -34,9 +21,6 @@
 #define REX_PLATFORM_WIN32 1
 #elif defined(__SWITCH__)
 #define REX_PLATFORM_SWITCH 1
- 
-
-
 
 #define REX_PLATFORM_LINUX 1
 #elif defined(__ANDROID__)
@@ -48,8 +32,6 @@
 #else
 #error Unsupported target OS.
 #endif
-
- 
 
 #ifndef REX_PLATFORM_SWITCH
 #define REX_PLATFORM_SWITCH 0
@@ -98,21 +80,16 @@
 #include <intrin.h>
 #elif REX_ARCH_AMD64
 #include <x86intrin.h>
-#endif   
+#endif
 
 #if REX_PLATFORM_MAC
 #include <libkern/OSByteOrder.h>
-#endif   
+#endif
 
 #include <bit>
 #include <cstdint>
 
- 
-
-
-
 #if defined(__clang__)
- 
 #elif defined(__GNUC__)
 #ifndef __builtin_rotateleft32
 #define __builtin_rotateleft32(x, n) std::rotl(static_cast<uint32_t>(x), static_cast<int>(n))
@@ -135,13 +112,12 @@
 #define _REXPACKEDSCOPE(body)    \
   _Pragma("pack(push, 1)") body; \
   _Pragma("pack(pop)");
-#endif   
+#endif
 
 #define REXPACKEDSTRUCT(name, value) _REXPACKEDSCOPE(struct name value)
 #define REXPACKEDSTRUCTANONYMOUS(value) _REXPACKEDSCOPE(struct value)
 #define REXPACKEDUNION(name, value) _REXPACKEDSCOPE(union name value)
 
- 
 #if REX_COMPILER_CLANG || REX_COMPILER_GNUC
 #define REX_HAS_BUILTIN_STRLEN 1
 #else
@@ -154,6 +130,6 @@ namespace rex::platform {
 inline constexpr char kPathSeparator = '\\';
 #else
 inline constexpr char kPathSeparator = '/';
-#endif   
+#endif
 
-}   
+}

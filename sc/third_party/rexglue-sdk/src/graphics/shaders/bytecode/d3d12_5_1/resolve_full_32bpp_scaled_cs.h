@@ -1,41 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -48,9 +11,9 @@ dcl_thread_group 8, 8, 1
 and r0.xyzw, CB0[0][0].xxzz, l(1023, 0x20000000, 7, 8)
 if_nz r0.y
   ubfe r1.xy, l(2, 2, 0, 0), l(17, 20, 0, 0), CB0[0][0].yyyy
-else 
+else
   mov r1.xy, l(0,0,0,0)
-endif 
+endif
 ubfe r2.xyz, l(3, 3, 11, 0), l(16, 19, 5, 0), CB0[0][0].yyyy
 imul null, r0.y, r2.x, r2.z
 and r1.z, CB0[0][0].z, l(0x01000000)
@@ -59,8 +22,8 @@ ishl r4.x, vThreadID.x, l(2)
 ishl r0.y, r0.y, l(3)
 uge r0.y, r4.x, r0.y
 if_nz r0.y
-  ret 
-endif 
+  ret
+endif
 ubfe r5.xyzw, l(2, 11, 4, 1), l(10, 13, 24, 28), CB0[0][0].xxxx
 mov r6.x, CB0[0][0].y
 mov r6.y, r3.x
@@ -76,14 +39,14 @@ imad r2.zw, r2.zzzw, r2.xxxy, r4.xxxy
 uge r1.y, l(3), r6.y
 if_nz r1.y
   mov r7.y, r6.y
-else 
+else
   ieq r1.y, r6.y, l(5)
   if_nz r1.y
     mov r7.y, l(2)
-  else 
+  else
     mov r7.y, l(0)
-  endif 
-endif 
+  endif
+endif
 uge r4.yw, r5.xxxx, l(0, 2, 0, 1)
 and r4.yw, r4.yyyw, l(0, 1, 0, 1)
 ishl r2.zw, r2.zzzw, r4.yyyw
@@ -113,7 +76,7 @@ if_nz r5.w
     ld_raw r8.xyzw, r2.w, T0[0].zwxy
     mov r9.xy, r7.zwzz
     mov r10.xy, r8.zwzz
-  else 
+  else
     ishl r2.w, r0.x, l(2)
     ld_raw r9.xy, r2.w, T0[0].xyxx
     iadd r2.w, r0.x, r2.z
@@ -124,7 +87,7 @@ if_nz r5.w
     ishl r4.yw, r4.yyyw, l(0, 2, 0, 2)
     ld_raw r10.xy, r4.y, T0[0].xyxx
     ld_raw r8.xy, r4.w, T0[0].xyxx
-  endif 
+  endif
   switch r5.z
     case l(5)
     ishl r9.zw, r9.xxxy, l(0, 0, 16, 16)
@@ -147,7 +110,7 @@ if_nz r5.w
     itof r11.xyzw, r11.xyzw
     mul r11.xyzw, r11.xyzw, l(0.000977, 0.000977, 0.000977, 0.000977)
     max r8.xyzw, r11.xyzw, l(-1.000000, -1.000000, -1.000000, -1.000000)
-    break 
+    break
     case l(7)
     ushr r4.yw, r9.xxxy, l(0, 16, 0, 16)
     f16tof32 r9.xz, r9.xxyx
@@ -161,20 +124,20 @@ if_nz r5.w
     ushr r4.yw, r8.xxxy, l(0, 16, 0, 16)
     f16tof32 r8.xz, r8.xxyx
     f16tof32 r8.yw, r4.yyyw
-    break 
-    default 
+    break
+    default
     mov r9.zw, l(0,0,0,0)
     mov r7.zw, l(0,0,0,0)
     mov r10.zw, l(0,0,0,0)
     mov r8.zw, l(0,0,0,0)
-    break 
-  endswitch 
-else 
+    break
+  endswitch
+else
   ieq r2.w, r2.z, l(1)
   if_nz r2.w
     ishl r2.w, r0.x, l(2)
     ld_raw r8.xyzw, r2.w, T0[0].wxyz
-  else 
+  else
     ishl r2.w, r0.x, l(2)
     ld_raw r8.y, r2.w, T0[0].xxxx
     iadd r2.w, r0.x, r2.z
@@ -185,7 +148,7 @@ else
     ishl r4.yw, r4.yyyw, l(0, 2, 0, 2)
     ld_raw r8.w, r4.y, T0[0].xxxx
     ld_raw r8.x, r4.w, T0[0].xxxx
-  endif 
+  endif
   switch r5.z
     case l(0)
     case l(1)
@@ -208,7 +171,7 @@ else
     and r11.xyzw, r8.xyzw, l(255, 255, 255, 255)
     utof r11.xyzw, r11.xyzw
     mul r8.xyzw, r11.xyzw, l(0.003922, 0.003922, 0.003922, 0.003922)
-    break 
+    break
     case l(2)
     case l(10)
     ushr r11.yzw, r8.yyyy, l(0, 10, 20, 30)
@@ -230,7 +193,7 @@ else
     and r11.xyzw, r8.xyzw, l(1023, 1023, 1023, 3)
     utof r11.xyzw, r11.xyzw
     mul r8.xyzw, r11.xyzw, l(0.000978, 0.000978, 0.000978, 0.333333)
-    break 
+    break
     case l(3)
     case l(12)
     ushr r11.xyzw, r8.yyyz, l(10, 20, 30, 30)
@@ -314,7 +277,7 @@ else
     mov r7.w, r4.w
     mov r10.w, r5.x
     mov r8.w, r5.y
-    break 
+    break
     case l(4)
     ishl r11.xyzw, r8.yzwx, l(16, 16, 16, 16)
     mov r12.xz, r11.xxyx
@@ -334,7 +297,7 @@ else
     mov r7.zw, l(0,0,0,0)
     mov r10.zw, l(0,0,0,0)
     mov r8.zw, l(0,0,0,0)
-    break 
+    break
     case l(6)
     ushr r11.xyzw, r8.yzwx, l(16, 16, 16, 16)
     f16tof32 r9.x, r8.y
@@ -349,8 +312,8 @@ else
     mov r7.zw, l(0,0,0,0)
     mov r10.zw, l(0,0,0,0)
     mov r8.zw, l(0,0,0,0)
-    break 
-    default 
+    break
+    default
     mov r9.x, r8.y
     mov r9.yzw, l(0,0,0,0)
     mov r7.x, r8.z
@@ -358,9 +321,9 @@ else
     mov r10.x, r8.w
     mov r10.yzw, l(0,0,0,0)
     mov r8.yzw, l(0,0,0,0)
-    break 
-  endswitch 
-endif 
+    break
+  endswitch
+endif
 uge r2.w, r6.y, l(4)
 if_nz r2.w
   mul r2.w, r0.y, l(0.500000)
@@ -374,7 +337,7 @@ if_nz r2.w
       ld_raw r12.xyzw, r4.y, T0[0].zwxy
       mov r13.xy, r11.zwzz
       mov r14.xy, r12.zwzz
-    else 
+    else
       ishl r4.y, r3.w, l(2)
       ld_raw r13.xy, r4.y, T0[0].xyxx
       iadd r4.y, r2.z, r3.w
@@ -385,7 +348,7 @@ if_nz r2.w
       ishl r4.yw, r4.yyyw, l(0, 2, 0, 2)
       ld_raw r14.xy, r4.y, T0[0].xyxx
       ld_raw r12.xy, r4.w, T0[0].xyxx
-    endif 
+    endif
     switch r5.z
       case l(5)
       ishl r13.zw, r13.xxxy, l(0, 0, 16, 16)
@@ -408,7 +371,7 @@ if_nz r2.w
       itof r15.xyzw, r15.xyzw
       mul r15.xyzw, r15.xyzw, l(0.000977, 0.000977, 0.000977, 0.000977)
       max r12.xyzw, r15.xyzw, l(-1.000000, -1.000000, -1.000000, -1.000000)
-      break 
+      break
       case l(7)
       ushr r4.yw, r13.xxxy, l(0, 16, 0, 16)
       f16tof32 r13.xz, r13.xxyx
@@ -422,20 +385,20 @@ if_nz r2.w
       ushr r4.yw, r12.xxxy, l(0, 16, 0, 16)
       f16tof32 r12.xz, r12.xxyx
       f16tof32 r12.yw, r4.yyyw
-      break 
-      default 
+      break
+      default
       mov r13.zw, l(0,0,0,0)
       mov r11.zw, l(0,0,0,0)
       mov r14.zw, l(0,0,0,0)
       mov r12.zw, l(0,0,0,0)
-      break 
-    endswitch 
-  else 
+      break
+    endswitch
+  else
     ieq r4.y, r2.z, l(1)
     if_nz r4.y
       ishl r4.y, r3.w, l(2)
       ld_raw r12.xyzw, r4.y, T0[0].wxyz
-    else 
+    else
       ishl r4.y, r3.w, l(2)
       ld_raw r12.y, r4.y, T0[0].xxxx
       iadd r4.y, r2.z, r3.w
@@ -446,7 +409,7 @@ if_nz r2.w
       ishl r4.yw, r4.yyyw, l(0, 2, 0, 2)
       ld_raw r12.w, r4.y, T0[0].xxxx
       ld_raw r12.x, r4.w, T0[0].xxxx
-    endif 
+    endif
     switch r5.z
       case l(0)
       case l(1)
@@ -469,7 +432,7 @@ if_nz r2.w
       and r15.xyzw, r12.xyzw, l(255, 255, 255, 255)
       utof r15.xyzw, r15.xyzw
       mul r12.xyzw, r15.xyzw, l(0.003922, 0.003922, 0.003922, 0.003922)
-      break 
+      break
       case l(2)
       case l(10)
       ushr r15.yzw, r12.yyyy, l(0, 10, 20, 30)
@@ -491,7 +454,7 @@ if_nz r2.w
       and r15.xyzw, r12.xyzw, l(1023, 1023, 1023, 3)
       utof r15.xyzw, r15.xyzw
       mul r12.xyzw, r15.xyzw, l(0.000978, 0.000978, 0.000978, 0.333333)
-      break 
+      break
       case l(3)
       case l(12)
       ushr r15.xyzw, r12.yyyz, l(10, 20, 30, 30)
@@ -575,7 +538,7 @@ if_nz r2.w
       mov r11.w, r4.w
       mov r14.w, r5.x
       mov r12.w, r5.y
-      break 
+      break
       case l(4)
       ishl r15.xyzw, r12.yzwx, l(16, 16, 16, 16)
       mov r16.xz, r15.xxyx
@@ -595,7 +558,7 @@ if_nz r2.w
       mov r11.zw, l(0,0,0,0)
       mov r14.zw, l(0,0,0,0)
       mov r12.zw, l(0,0,0,0)
-      break 
+      break
       case l(6)
       ushr r15.xyzw, r12.yzwx, l(16, 16, 16, 16)
       f16tof32 r13.x, r12.y
@@ -610,8 +573,8 @@ if_nz r2.w
       mov r11.zw, l(0,0,0,0)
       mov r14.zw, l(0,0,0,0)
       mov r12.zw, l(0,0,0,0)
-      break 
-      default 
+      break
+      default
       mov r13.x, r12.y
       mov r13.yzw, l(0,0,0,0)
       mov r11.x, r12.z
@@ -619,9 +582,9 @@ if_nz r2.w
       mov r14.x, r12.w
       mov r14.yzw, l(0,0,0,0)
       mov r12.yzw, l(0,0,0,0)
-      break 
-    endswitch 
-  endif 
+      break
+    endswitch
+  endif
   add r9.xyzw, r9.xyzw, r13.xyzw
   add r7.xyzw, r7.xyzw, r11.xyzw
   add r10.xyzw, r10.xyzw, r14.xyzw
@@ -640,7 +603,7 @@ if_nz r2.w
         ld_raw r12.xyzw, r4.w, T0[0].zwxy
         mov r13.xy, r11.zwzz
         mov r14.xy, r12.zwzz
-      else 
+      else
         ishl r4.w, r0.x, l(2)
         ld_raw r13.xy, r4.w, T0[0].xyxx
         iadd r4.w, r2.z, r0.x
@@ -651,7 +614,7 @@ if_nz r2.w
         ishl r5.xy, r5.xyxx, l(2, 2, 0, 0)
         ld_raw r14.xy, r5.x, T0[0].xyxx
         ld_raw r12.xy, r5.y, T0[0].xyxx
-      endif 
+      endif
       switch r5.z
         case l(5)
         ishl r13.zw, r13.xxxy, l(0, 0, 16, 16)
@@ -674,7 +637,7 @@ if_nz r2.w
         itof r15.xyzw, r15.xyzw
         mul r15.xyzw, r15.xyzw, l(0.000977, 0.000977, 0.000977, 0.000977)
         max r12.xyzw, r15.xyzw, l(-1.000000, -1.000000, -1.000000, -1.000000)
-        break 
+        break
         case l(7)
         ushr r5.xy, r13.xyxx, l(16, 16, 0, 0)
         f16tof32 r13.xz, r13.xxyx
@@ -688,20 +651,20 @@ if_nz r2.w
         ushr r5.xy, r12.xyxx, l(16, 16, 0, 0)
         f16tof32 r12.xz, r12.xxyx
         f16tof32 r12.yw, r5.xxxy
-        break 
-        default 
+        break
+        default
         mov r13.zw, l(0,0,0,0)
         mov r11.zw, l(0,0,0,0)
         mov r14.zw, l(0,0,0,0)
         mov r12.zw, l(0,0,0,0)
-        break 
-      endswitch 
-    else 
+        break
+      endswitch
+    else
       ieq r4.w, r2.z, l(1)
       if_nz r4.w
         ishl r4.w, r0.x, l(2)
         ld_raw r12.xyzw, r4.w, T0[0].wxyz
-      else 
+      else
         ishl r4.w, r0.x, l(2)
         ld_raw r12.y, r4.w, T0[0].xxxx
         iadd r4.w, r2.z, r0.x
@@ -712,7 +675,7 @@ if_nz r2.w
         ishl r5.xy, r5.xyxx, l(2, 2, 0, 0)
         ld_raw r12.w, r5.x, T0[0].xxxx
         ld_raw r12.x, r5.y, T0[0].xxxx
-      endif 
+      endif
       switch r5.z
         case l(0)
         case l(1)
@@ -735,7 +698,7 @@ if_nz r2.w
         and r15.xyzw, r12.xyzw, l(255, 255, 255, 255)
         utof r15.xyzw, r15.xyzw
         mul r12.xyzw, r15.xyzw, l(0.003922, 0.003922, 0.003922, 0.003922)
-        break 
+        break
         case l(2)
         case l(10)
         ushr r15.yzw, r12.yyyy, l(0, 10, 20, 30)
@@ -757,7 +720,7 @@ if_nz r2.w
         and r15.xyzw, r12.xyzw, l(1023, 1023, 1023, 3)
         utof r15.xyzw, r15.xyzw
         mul r12.xyzw, r15.xyzw, l(0.000978, 0.000978, 0.000978, 0.333333)
-        break 
+        break
         case l(3)
         case l(12)
         ushr r15.xyzw, r12.yyyz, l(10, 20, 30, 30)
@@ -841,7 +804,7 @@ if_nz r2.w
         mov r11.w, r5.y
         mov r14.w, r6.y
         mov r12.w, r6.z
-        break 
+        break
         case l(4)
         ishl r15.xyzw, r12.yzwx, l(16, 16, 16, 16)
         mov r16.xz, r15.xxyx
@@ -861,7 +824,7 @@ if_nz r2.w
         mov r11.zw, l(0,0,0,0)
         mov r14.zw, l(0,0,0,0)
         mov r12.zw, l(0,0,0,0)
-        break 
+        break
         case l(6)
         ushr r15.xyzw, r12.yzwx, l(16, 16, 16, 16)
         f16tof32 r13.x, r12.y
@@ -876,8 +839,8 @@ if_nz r2.w
         mov r11.zw, l(0,0,0,0)
         mov r14.zw, l(0,0,0,0)
         mov r12.zw, l(0,0,0,0)
-        break 
-        default 
+        break
+        default
         mov r13.x, r12.y
         mov r13.yzw, l(0,0,0,0)
         mov r11.x, r12.z
@@ -885,9 +848,9 @@ if_nz r2.w
         mov r14.x, r12.w
         mov r14.yzw, l(0,0,0,0)
         mov r12.yzw, l(0,0,0,0)
-        break 
-      endswitch 
-    endif 
+        break
+      endswitch
+    endif
     add r13.xyzw, r9.xyzw, r13.xyzw
     add r11.xyzw, r7.xyzw, r11.xyzw
     add r14.xyzw, r10.xyzw, r14.xyzw
@@ -902,7 +865,7 @@ if_nz r2.w
         ld_raw r16.xyzw, r3.w, T0[0].zwxy
         mov r17.xy, r15.zwzz
         mov r18.xy, r16.zwzz
-      else 
+      else
         ishl r3.w, r0.x, l(2)
         ld_raw r17.xy, r3.w, T0[0].xyxx
         iadd r3.w, r2.z, r0.x
@@ -913,7 +876,7 @@ if_nz r2.w
         ishl r4.yw, r4.yyyw, l(0, 2, 0, 2)
         ld_raw r18.xy, r4.y, T0[0].xyxx
         ld_raw r16.xy, r4.w, T0[0].xyxx
-      endif 
+      endif
       switch r5.z
         case l(5)
         ishl r17.zw, r17.xxxy, l(0, 0, 16, 16)
@@ -936,7 +899,7 @@ if_nz r2.w
         itof r19.xyzw, r19.xyzw
         mul r19.xyzw, r19.xyzw, l(0.000977, 0.000977, 0.000977, 0.000977)
         max r16.xyzw, r19.xyzw, l(-1.000000, -1.000000, -1.000000, -1.000000)
-        break 
+        break
         case l(7)
         ushr r4.yw, r17.xxxy, l(0, 16, 0, 16)
         f16tof32 r17.xz, r17.xxyx
@@ -950,20 +913,20 @@ if_nz r2.w
         ushr r4.yw, r16.xxxy, l(0, 16, 0, 16)
         f16tof32 r16.xz, r16.xxyx
         f16tof32 r16.yw, r4.yyyw
-        break 
-        default 
+        break
+        default
         mov r17.zw, l(0,0,0,0)
         mov r15.zw, l(0,0,0,0)
         mov r18.zw, l(0,0,0,0)
         mov r16.zw, l(0,0,0,0)
-        break 
-      endswitch 
-    else 
+        break
+      endswitch
+    else
       ieq r3.w, r2.z, l(1)
       if_nz r3.w
         ishl r3.w, r0.x, l(2)
         ld_raw r16.xyzw, r3.w, T0[0].wxyz
-      else 
+      else
         ishl r3.w, r0.x, l(2)
         ld_raw r16.y, r3.w, T0[0].xxxx
         iadd r2.z, r2.z, r0.x
@@ -974,7 +937,7 @@ if_nz r2.w
         ishl r4.yw, r4.yyyw, l(0, 2, 0, 2)
         ld_raw r16.w, r4.y, T0[0].xxxx
         ld_raw r16.x, r4.w, T0[0].xxxx
-      endif 
+      endif
       switch r5.z
         case l(0)
         case l(1)
@@ -997,7 +960,7 @@ if_nz r2.w
         and r5.xyzw, r16.xyzw, l(255, 255, 255, 255)
         utof r5.xyzw, r5.xyzw
         mul r16.xyzw, r5.xyzw, l(0.003922, 0.003922, 0.003922, 0.003922)
-        break 
+        break
         case l(2)
         case l(10)
         ushr r5.yzw, r16.yyyy, l(0, 10, 20, 30)
@@ -1019,7 +982,7 @@ if_nz r2.w
         and r5.xyzw, r16.xyzw, l(1023, 1023, 1023, 3)
         utof r5.xyzw, r5.xyzw
         mul r16.xyzw, r5.xyzw, l(0.000978, 0.000978, 0.000978, 0.333333)
-        break 
+        break
         case l(3)
         case l(12)
         ushr r5.xyzw, r16.yyyz, l(10, 20, 30, 30)
@@ -1103,7 +1066,7 @@ if_nz r2.w
         mov r15.w, r4.w
         mov r18.w, r5.x
         mov r16.w, r5.y
-        break 
+        break
         case l(4)
         ishl r5.xyzw, r16.yzwx, l(16, 16, 16, 16)
         mov r19.xz, r5.xxyx
@@ -1123,7 +1086,7 @@ if_nz r2.w
         mov r15.zw, l(0,0,0,0)
         mov r18.zw, l(0,0,0,0)
         mov r16.zw, l(0,0,0,0)
-        break 
+        break
         case l(6)
         ushr r5.xyzw, r16.yzwx, l(16, 16, 16, 16)
         f16tof32 r17.x, r16.y
@@ -1138,8 +1101,8 @@ if_nz r2.w
         mov r15.zw, l(0,0,0,0)
         mov r18.zw, l(0,0,0,0)
         mov r16.zw, l(0,0,0,0)
-        break 
-        default 
+        break
+        default
         mov r17.x, r16.y
         mov r17.yzw, l(0,0,0,0)
         mov r15.x, r16.z
@@ -1147,17 +1110,17 @@ if_nz r2.w
         mov r18.x, r16.w
         mov r18.yzw, l(0,0,0,0)
         mov r16.yzw, l(0,0,0,0)
-        break 
-      endswitch 
-    endif 
+        break
+      endswitch
+    endif
     add r9.xyzw, r13.xyzw, r17.xyzw
     add r7.xyzw, r11.xyzw, r15.xyzw
     add r10.xyzw, r14.xyzw, r18.xyzw
     add r8.xyzw, r12.xyzw, r16.xyzw
-  else 
+  else
     mov r0.y, r2.w
-  endif 
-endif 
+  endif
+endif
 mul r5.xyzw, r0.yyyy, r9.xyzw
 mul r7.xyzw, r0.yyyy, r7.xyzw
 mul r9.xyzw, r0.yyyy, r10.xyzw
@@ -1167,9 +1130,9 @@ if_nz r1.z
   mov r7.xz, r7.zzxz
   mov r9.xz, r9.zzxz
   mov r10.xz, r8.zzxz
-else 
+else
   mov r10.xz, r8.xxzx
-endif 
+endif
 switch r6.x
   case l(6)
   case l(14)
@@ -1200,7 +1163,7 @@ switch r6.x
   imad r0.x, r11.z, l(0x00010000), r0.x
   imad r10.x, r11.w, l(0x01000000), r0.x
   mov r10.yzw, r6.yyxz
-  break 
+  break
   case l(7)
   case l(54)
   mov_sat r5.xyzw, r5.xyzw
@@ -1229,7 +1192,7 @@ switch r6.x
   imad r0.x, r11.z, l(0x00100000), r0.x
   imad r10.x, r11.w, l(0x40000000), r0.x
   mov r10.yzw, r6.yyxz
-  break 
+  break
   case l(16)
   case l(55)
   mov_sat r5.xyz, r5.xyzx
@@ -1254,7 +1217,7 @@ switch r6.x
   imad r0.x, r11.y, l(2048), r11.x
   imad r10.x, r11.z, l(0x00400000), r0.x
   mov r10.yzw, r6.yyxz
-  break 
+  break
   case l(17)
   case l(56)
   mov_sat r5.xyz, r5.xyzx
@@ -1279,7 +1242,7 @@ switch r6.x
   imad r0.x, r11.y, l(1024), r11.x
   imad r10.x, r11.z, l(0x00200000), r0.x
   mov r10.yzw, r6.yyxz
-  break 
+  break
   case l(25)
   mov_sat r5.xy, r5.xyxx
   mad r0.xy, r5.xyxx, l(65535.000000, 65535.000000, 0.000000, 0.000000), l(0.500000, 0.500000, 0.000000, 0.000000)
@@ -1298,7 +1261,7 @@ switch r6.x
   mad r0.xy, r8.xyxx, l(65535.000000, 65535.000000, 0.000000, 0.000000), l(0.500000, 0.500000, 0.000000, 0.000000)
   ftou r0.xy, r0.xyxx
   imad r10.x, r0.y, l(0x00010000), r0.x
-  break 
+  break
   case l(31)
   f32tof16 r0.xy, r5.xyxx
   imad r10.z, r0.y, l(0x00010000), r0.x
@@ -1309,13 +1272,13 @@ switch r6.x
   f32tof16 r0.x, r10.x
   f32tof16 r0.y, r8.y
   imad r10.x, r0.y, l(0x00010000), r0.x
-  break 
-  default 
+  break
+  default
   mov r10.z, r5.x
   mov r10.y, r7.x
   mov r10.w, r9.x
-  break 
-endswitch 
+  break
+endswitch
 ieq r0.x, r4.x, l(0)
 ine r0.y, r1.x, l(0)
 and r0.x, r0.y, r0.x
@@ -1325,11 +1288,11 @@ if_nz r0.x
     uge r0.x, r1.x, l(3)
     if_nz r0.x
       mov r10.w, r10.x
-    endif 
+    endif
     mov r10.yw, r10.wwww
-  endif 
+  endif
   mov r10.yzw, r10.yyyw
-endif 
+endif
 mov r4.z, vThreadID.y
 imad r1.yz, r3.xxzx, r2.xxyx, r4.xxzx
 ushr r1.x, r1.y, l(2)
@@ -1367,7 +1330,7 @@ if_nz r0.w
   bfi r3.xy, l(5, 5, 0, 0), l(0, 3, 0, 0), r0.wwww, r3.xyxx
   bfi r0.w, l(9), l(3), r2.z, r3.y
   bfi r0.w, l(6), l(0), r3.x, r0.w
-else 
+else
   ibfe r2.zw, l(0, 0, 27, 29), l(0, 0, 3, 1), r0.xxxx
   ishr r3.xy, r0.yyyy, l(5, 2, 0, 0)
   ushr r1.w, r1.w, l(5)
@@ -1390,7 +1353,7 @@ else
   bfi r1.w, l(2), l(6), r1.w, l(0)
   iadd r1.y, r1.y, r1.w
   bfi r0.w, l(6), l(0), r2.z, r1.y
-endif 
+endif
 imad r0.xy, -r0.xyxx, r2.xyxx, r1.xzxx
 imul null, r1.x, r2.y, r2.x
 imad r0.x, r0.x, r2.y, r0.y
@@ -1405,14 +1368,13 @@ if_nz r0.y
   ushr r2.xyzw, r10.zywx, l(8, 8, 8, 8)
   and r2.xyzw, r2.xyzw, l(0x00ff00ff, 0x00ff00ff, 0x00ff00ff, 0x00ff00ff)
   iadd r10.xyzw, r1.wyxz, r2.wyxz
-endif 
+endif
 if_nz r0.z
   ushr r1.xyzw, r10.zywx, l(16, 16, 16, 16)
   bfi r10.xyzw, l(16, 16, 16, 16), l(16, 16, 16, 16), r10.xyzw, r1.wyxz
-endif 
+endif
 store_uav_typed U0[0].xyzw, r0.xxxx, r10.zywx
-ret 
- 
+ret
 #endif
 
 const BYTE resolve_full_32bpp_scaled_cs[] = {

@@ -33,11 +33,6 @@ XamModule::XamModule(Runtime* emulator, KernelState* kernel_state)
     : KernelModule(kernel_state, "xe:\\xam.xex"), loader_data_() {
   RegisterExportTable(export_resolver_);
 
-   
-
-
-
-
 }
 
 std::vector<rex::runtime::Export*> xam_exports(4096);
@@ -51,7 +46,6 @@ rex::runtime::Export* RegisterExport_xam(rex::runtime::Export* export_entry) {
 void XamModule::RegisterExportTable(rex::runtime::ExportResolver* export_resolver) {
   assert_not_null(export_resolver);
 
- 
 #include "../export_table_pre.inc"
   static rex::runtime::Export xam_export_table[] = {
 #include "export_table.inc"
@@ -69,6 +63,6 @@ void XamModule::RegisterExportTable(rex::runtime::ExportResolver* export_resolve
 
 XamModule::~XamModule() {}
 
-}   
-}   
-}   
+}
+}
+}

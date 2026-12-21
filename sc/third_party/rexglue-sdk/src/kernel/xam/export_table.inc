@@ -7,11 +7,6 @@
  ******************************************************************************
  */
 
- 
-
-
- 
-
 XE_EXPORT(xam,      0x00000001, NetDll_WSAStartup,                                          kFunction),
 XE_EXPORT(xam,      0x00000002, NetDll_WSACleanup,                                          kFunction),
 XE_EXPORT(xam,      0x00000003, NetDll_socket,                                              kFunction),

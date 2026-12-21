@@ -1,4 +1,3 @@
- 
 XE_UI_VULKAN_FUNCTION(vkCreateDevice)
 XE_UI_VULKAN_FUNCTION(vkDestroyDevice)
 XE_UI_VULKAN_FUNCTION(vkEnumerateDeviceExtensionProperties)

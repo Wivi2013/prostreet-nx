@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <rex/cvar.h>
@@ -29,16 +28,12 @@ X_STATUS xeExGetXConfigSetting(uint16_t category, uint16_t setting, void* buffer
   uint16_t setting_size = 0;
   alignas(uint32_t) uint8_t value[4];
 
-   
-
-
   switch (category) {
     case 0x0002:
-       
       switch (setting) {
-        case 0x0002:   
+        case 0x0002:
           setting_size = 4;
-          memory::store_and_swap<uint32_t>(value, 0x00001000);   
+          memory::store_and_swap<uint32_t>(value, 0x00001000);
           break;
         default:
           REXKRNL_WARN("Unimplemented XConfig SECURED setting 0x{:04X}", setting);
@@ -46,42 +41,39 @@ X_STATUS xeExGetXConfigSetting(uint16_t category, uint16_t setting, void* buffer
       }
       break;
     case 0x0003:
-       
       switch (setting) {
-        case 0x0001:   
-        case 0x0002:   
-        case 0x0003:   
-        case 0x0004:   
-        case 0x0005:   
-        case 0x0006:   
-        case 0x0007:   
+        case 0x0001:
+        case 0x0002:
+        case 0x0003:
+        case 0x0004:
+        case 0x0005:
+        case 0x0006:
+        case 0x0007:
           setting_size = 4;
-           
           memory::store_and_swap<uint32_t>(value, 0);
           break;
-        case 0x0009:   
+        case 0x0009:
           setting_size = 4;
           memory::store_and_swap<uint32_t>(value, REXCVAR_GET(user_language));
           break;
-        case 0x000A:   
+        case 0x000A:
           setting_size = 4;
           memory::store_and_swap<uint32_t>(value, 0x00040000);
           break;
-        case 0x000B:   
+        case 0x000B:
           setting_size = 4;
           memory::store_and_swap<uint32_t>(value, 0x00010001);
           break;
-        case 0x000C:   
+        case 0x000C:
           setting_size = 4;
           memory::store_and_swap<uint32_t>(value, 0x40);
           break;
-        case 0x000E:   
+        case 0x000E:
           setting_size = 1;
           value[0] = static_cast<uint8_t>(REXCVAR_GET(user_country));
           break;
-        case 0x0019:   
+        case 0x0019:
           setting_size = 1;
-           
           value[0] = 0x03;
           break;
         default:
@@ -125,7 +117,7 @@ u32 ExGetXConfigSetting_entry(u16 category, u16 setting, mapped_void buffer_ptr,
   return result;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__ExGetXConfigSetting, rex::kernel::xboxkrnl::ExGetXConfigSetting_entry)
 REX_EXPORT_STUB(__imp__ExSetXConfigSetting);

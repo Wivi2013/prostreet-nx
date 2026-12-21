@@ -1,4 +1,3 @@
- 
 #pragma once
 
 #include "rex/platform.h"
@@ -7,35 +6,13 @@
 extern "C" {
 #endif
 
- 
-
-
-
 void RexSwitchApmPedirGpuMhz(int mhz);
-
- 
-
-
 
 void RexSwitchApmPedirCpuMhz(int mhz);
 
- 
-
-
-
-
 void RexSwitchApmPermitirRam1600(int permitir);
 
- 
-
-
-
-
 void RexSwitchApmAplicar(void);
-
- 
-
-
 
 void RexSwitchApmVigilar(void);
 

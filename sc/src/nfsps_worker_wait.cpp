@@ -1,4 +1,3 @@
- 
 #include <rex/platform.h>
 #include <rex/ppc/context.h>
 #include <rex/ppc/func.h>
@@ -54,23 +53,13 @@ std::atomic<uint64_t> graphics_waits{0};
 std::atomic<uint64_t> frame_waits{0}, frame_sleeps{0};
 std::atomic<uint64_t> queue_waits{0}, queue_sleeps{0}, queue_timeouts{0};
 
- 
-
-
-
 constexpr uint32_t kFrameWaitGate = 0x82C32218, kFrameWaitFlag = 0x82C31FCC;
 uint32_t LoadGuest32(const uint8_t* base, uint32_t address) {
   return __builtin_bswap32(__atomic_load_n(reinterpret_cast<const uint32_t*>(base + address), __ATOMIC_ACQUIRE));
 }
 
- 
-
-
-
-
 constexpr uint32_t kColaTrabajo = 0x82B51F4C;
 constexpr uint32_t kRetornoBucleTrabajo = 0x8225D484;
- 
 constexpr int64_t kColaEsperaMaximaNs = 2'000'000;
 uint8_t LoadGuest8(const uint8_t* base, uint32_t address) {
   return __atomic_load_n(base + address, __ATOMIC_ACQUIRE);
@@ -84,10 +73,6 @@ bool ColaSigueVacia(const uint8_t* base) {
 
 REX_EXTERN(__imp__sub_8225D4F0);
 REX_EXTERN(__imp__sub_825E9D68);
-
- 
-
-
 
 REX_EXTERN(sub_8225D4F0) {
 #if REX_PLATFORM_SWITCH
@@ -105,10 +90,6 @@ REX_EXTERN(sub_8225D4F0) {
 #endif
   __imp__sub_8225D4F0(ctx, base);
 }
-
- 
-
-
 
 REX_EXTERN(sub_825E9D68) {
 #if REX_PLATFORM_SWITCH
@@ -133,8 +114,6 @@ REX_EXTERN(sub_825E9D68) {
   __imp__sub_825E9D68(ctx, base);
 }
 
- 
-
 void nfsps_worker_poll_zero(PPCRegister& flag) {
 #if REX_PLATFORM_SWITCH
   attempts.fetch_add(1, std::memory_order_relaxed);
@@ -150,8 +129,6 @@ void nfsps_worker_poll_zero(PPCRegister& flag) {
 #endif
 }
 
- 
-
 void nfsps_graphics_poll_backoff() {
 #if REX_PLATFORM_SWITCH
   if (REXCVAR_GET(nfsps_graphics_wait_backoff)) {
@@ -164,7 +141,6 @@ void nfsps_graphics_poll_backoff() {
 }
 
 #if REX_PLATFORM_SWITCH
- 
 
 extern "C" void RexSwitchPerfTitleReport(FILE* file, double seconds) {
   static uint64_t last_attempts = 0, last_zero = 0, last_waits = 0;
@@ -179,7 +155,7 @@ extern "C" void RexSwitchPerfTitleReport(FILE* file, double seconds) {
   last_zero = z;
   last_waits = w;
   last_graphics_waits = g;
-  if (seconds < 1.0) return;  
+  if (seconds < 1.0) return;
   std::fprintf(file, "     nfsps_worker_wait: enabled=%d request_us=100 attempts=%llu zero=%llu "
                      "sleeps=%llu ready=%llu | interval attempts/s=%.1f zero/s=%.1f sleeps/s=%.1f\n",
       int(REXCVAR_GET(nfsps_worker_wait)), (unsigned long long)a, (unsigned long long)z,

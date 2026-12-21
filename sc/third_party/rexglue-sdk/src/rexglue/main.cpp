@@ -54,13 +54,12 @@ void ConfigureLogging(const std::string& level, const std::string& log_file, boo
   rex::RegisterLogLevelCallback();
 }
 
-}   
+}
 
 int main(int argc, char** argv) {
   CLI::App app{TitleString(), "rexglue"};
   app.set_version_flag("--version", REXGLUE_VERSION_STRING);
   app.require_subcommand(1);
-   
   app.fallthrough();
 
   rexglue::cli::CliContext ctx;
@@ -87,7 +86,6 @@ int main(int argc, char** argv) {
 
   CLI11_PARSE(app, argc, argv);
 
-   
   if (rex::cvar::GetFlagSource("log_level") == rex::cvar::Source::kCommandLine) {
     log_level = rex::cvar::GetFlagByName("log_level");
   }

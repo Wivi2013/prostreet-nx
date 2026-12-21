@@ -99,7 +99,7 @@ ReadbackResolveMode ParseReadbackResolveMode(std::string_view value) {
   return ReadbackResolveMode::kDisabled;
 }
 
-}   
+}
 
 CommandProcessor::CommandProcessor(GraphicsSystem* graphics_system,
                                    system::KernelState* kernel_state)
@@ -116,8 +116,6 @@ CommandProcessor::CommandProcessor(GraphicsSystem* graphics_system,
 CommandProcessor::~CommandProcessor() = default;
 
 bool CommandProcessor::Initialize() {
-   
-
 
   for (uint32_t i = 0; i < 256; ++i) {
     uint32_t value = i * 0x3FF / 0xFF;
@@ -163,7 +161,6 @@ void CommandProcessor::CallInThread(std::function<void()> fn) {
   } else {
     pending_fns_.push(std::move(fn));
 #if REX_PLATFORM_SWITCH
-     
     write_ptr_index_event_->Set();
 #endif
   }
@@ -217,8 +214,6 @@ void CommandProcessor::WorkerThreadMain() {
     uint32_t write_ptr_index = write_ptr_index_.load();
     if (write_ptr_index == 0xBAADF00D || read_ptr_index_ == write_ptr_index) {
       SCOPE_profile_cpu_i("gpu", "rex::graphics::CommandProcessor::Stall");
-       
-
 
       PrepareForWait();
 #if !REX_PLATFORM_SWITCH
@@ -226,11 +221,9 @@ void CommandProcessor::WorkerThreadMain() {
 #endif
       do {
 #if REX_PLATFORM_SWITCH
-         
 
         rex::thread::Wait(write_ptr_index_event_.get(), true, std::chrono::milliseconds(5));
 #else
-         
         if (loop_count > 500) {
           const int wait_time_ms = 5;
           rex::thread::Wait(write_ptr_index_event_.get(), true,
@@ -250,18 +243,13 @@ void CommandProcessor::WorkerThreadMain() {
     }
     assert_true(read_ptr_index_ != write_ptr_index);
 
-     
     read_ptr_index_ = ExecutePrimaryBuffer(read_ptr_index_, write_ptr_index);
-
-     
 
     if (read_ptr_writeback_ptr_) {
       OnGuestMemoryWrite(read_ptr_writeback_ptr_, sizeof(uint32_t));
       memory::store_and_swap<uint32_t>(memory_->TranslatePhysical(read_ptr_writeback_ptr_),
                                        read_ptr_index_);
     }
-
-     
 
   }
 
@@ -331,11 +319,8 @@ void CommandProcessor::InitializeRingBuffer(uint32_t ptr, uint32_t size_log2) {
 }
 
 void CommandProcessor::EnableReadPointerWriteBack(uint32_t ptr, uint32_t block_size_log2) {
-   
 
   read_ptr_writeback_ptr_ = ptr;
-   
-
 
   read_ptr_update_freq_ = uint32_t(1) << block_size_log2 >> 2;
 }
@@ -366,17 +351,14 @@ void CommandProcessor::WriteRegister(uint32_t index, uint32_t value) {
     return;
   }
 
-   
   const_cast<volatile uint32_t&>(regs.values[index]) = value;
   if (!regs.GetRegisterInfo(index)) {
     REXGPU_DEBUG("GPU: Write to unknown register ({:04X} = {:08X})", index, value);
   }
 
-   
   if (index >= XE_GPU_REG_SCRATCH_REG0 && index <= XE_GPU_REG_SCRATCH_REG7) {
     uint32_t scratch_reg = index - XE_GPU_REG_SCRATCH_REG0;
     if ((1 << scratch_reg) & regs.values[XE_GPU_REG_SCRATCH_UMSK]) {
-       
       uint32_t scratch_addr = regs.values[XE_GPU_REG_SCRATCH_ADDR];
       uint32_t mem_addr = scratch_addr + (scratch_reg * 4);
       OnGuestMemoryWrite(mem_addr, sizeof(uint32_t));
@@ -384,31 +366,25 @@ void CommandProcessor::WriteRegister(uint32_t index, uint32_t value) {
     }
   } else {
     switch (index) {
-       
-
 
       case XE_GPU_REG_COHER_STATUS_HOST: {
         const_cast<volatile uint32_t&>(regs.values[index]) |= UINT32_C(0x80000000);
       } break;
 
       case XE_GPU_REG_DC_LUT_RW_INDEX: {
-         
 
         gamma_ramp_rw_component_ = 0;
       } break;
 
       case XE_GPU_REG_DC_LUT_SEQ_COLOR: {
-         
         assert_zero(regs[XE_GPU_REG_DC_LUT_RW_MODE] & 0b1);
         auto gamma_ramp_rw_index = regs.Get<reg::DC_LUT_RW_INDEX>();
-         
 
         bool write_gamma_ramp_component = (regs[XE_GPU_REG_DC_LUT_WRITE_EN_MASK] &
                                            (UINT32_C(1) << (2 - gamma_ramp_rw_component_))) != 0;
         if (write_gamma_ramp_component) {
           reg::DC_LUT_30_COLOR& gamma_ramp_entry =
               gamma_ramp_256_entry_table_[gamma_ramp_rw_index.rw_index];
-           
           uint32_t gamma_ramp_seq_color = regs.Get<reg::DC_LUT_SEQ_COLOR>().seq_color >> 6;
           switch (gamma_ramp_rw_component_) {
             case 0:
@@ -435,12 +411,9 @@ void CommandProcessor::WriteRegister(uint32_t index, uint32_t value) {
       } break;
 
       case XE_GPU_REG_DC_LUT_PWL_DATA: {
-         
         assert_not_zero(regs[XE_GPU_REG_DC_LUT_RW_MODE] & 0b1);
         auto gamma_ramp_rw_index = regs.Get<reg::DC_LUT_RW_INDEX>();
-         
         uint32_t gamma_ramp_rw_index_pwl = gamma_ramp_rw_index.rw_index & 0x7F;
-         
 
         bool write_gamma_ramp_component = (regs[XE_GPU_REG_DC_LUT_WRITE_EN_MASK] &
                                            (UINT32_C(1) << (2 - gamma_ramp_rw_component_))) != 0;
@@ -448,16 +421,12 @@ void CommandProcessor::WriteRegister(uint32_t index, uint32_t value) {
           reg::DC_LUT_PWL_DATA& gamma_ramp_entry =
               gamma_ramp_pwl_rgb_[gamma_ramp_rw_index_pwl][gamma_ramp_rw_component_];
           auto gamma_ramp_value = regs.Get<reg::DC_LUT_PWL_DATA>();
-           
           gamma_ramp_entry.base = gamma_ramp_value.base & ~UINT32_C(0x3F);
           gamma_ramp_entry.delta = gamma_ramp_value.delta & ~UINT32_C(0x3F);
         }
         if (++gamma_ramp_rw_component_ >= 3) {
           gamma_ramp_rw_component_ = 0;
           reg::DC_LUT_RW_INDEX new_gamma_ramp_rw_index = gamma_ramp_rw_index;
-           
-
-
 
           new_gamma_ramp_rw_index.rw_index = (gamma_ramp_rw_index.rw_index & ~UINT32_C(0x7F)) |
                                              ((gamma_ramp_rw_index_pwl + 1) & 0x7F);
@@ -470,7 +439,6 @@ void CommandProcessor::WriteRegister(uint32_t index, uint32_t value) {
       } break;
 
       case XE_GPU_REG_DC_LUT_30_COLOR: {
-         
         assert_zero(regs[XE_GPU_REG_DC_LUT_RW_MODE] & 0b1);
         auto gamma_ramp_rw_index = regs.Get<reg::DC_LUT_RW_INDEX>();
         uint32_t gamma_ramp_write_enable_mask = regs[XE_GPU_REG_DC_LUT_WRITE_EN_MASK] & 0b111;
@@ -488,9 +456,6 @@ void CommandProcessor::WriteRegister(uint32_t index, uint32_t value) {
             gamma_ramp_entry.color_10_red = gamma_ramp_value.color_10_red;
           }
         }
-         
-
-
 
         gamma_ramp_rw_component_ = 0;
         reg::DC_LUT_RW_INDEX new_gamma_ramp_rw_index = gamma_ramp_rw_index;
@@ -585,16 +550,6 @@ void CommandProcessor::WriteREGISTERSRangeFromMem(uint32_t start_index, uint32_t
 void CommandProcessor::MakeCoherent() {
   SCOPE_profile_cpu_f("gpu");
 
-   
-
-
-
-
-
-
-
-
-   
   volatile uint32_t* regs_volatile = register_file_->values;
   auto status_host = rex::memory::Reinterpret<reg::COHER_STATUS_HOST>(
       uint32_t(regs_volatile[XE_GPU_REG_COHER_STATUS_HOST]));
@@ -614,11 +569,9 @@ void CommandProcessor::MakeCoherent() {
     action = "VC";
   }
 
-   
   REXGPU_TRACE("Make {:08X} -> {:08X} ({}b) coherent, action = {}", base_host,
                base_host + size_host, size_host, action);
 
-   
   regs_volatile[XE_GPU_REG_COHER_STATUS_HOST] = 0;
 }
 
@@ -628,7 +581,6 @@ void CommandProcessor::ReturnFromWait() {}
 
 void CommandProcessor::WaitRegMemPollSleep(uint32_t wait) {
   if (!REXCVAR_GET(vsync)) {
-     
     rex::thread::MaybeYield();
   } else {
     rex::thread::Sleep(std::chrono::milliseconds(wait / 0x100));
@@ -638,42 +590,12 @@ void CommandProcessor::WaitRegMemPollSleep(uint32_t wait) {
 uint32_t CommandProcessor::ExecutePrimaryBuffer(uint32_t read_index, uint32_t write_index) {
   SCOPE_profile_cpu_f("gpu");
 
-   
   OnGuestMemoryRead(primary_buffer_ptr_, primary_buffer_size_);
   memory::RingBuffer reader(memory_->TranslatePhysical(primary_buffer_ptr_), primary_buffer_size_);
   reader.set_read_offset(read_index * sizeof(uint32_t));
   reader.set_write_offset(write_index * sizeof(uint32_t));
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   const uint32_t palabras_anillo = primary_buffer_size_ / uint32_t(sizeof(uint32_t));
-   
-
-
-
-
 
   const uint32_t paso = read_ptr_update_freq_ ? (read_ptr_update_freq_ < 0x20u ? 0x20u
                                                                               : read_ptr_update_freq_)
@@ -682,7 +604,6 @@ uint32_t CommandProcessor::ExecutePrimaryBuffer(uint32_t read_index, uint32_t wr
 
   do {
     if (!ExecutePacket(&reader)) {
-       
       REXGPU_ERROR("**** PRIMARY RINGBUFFER: Failed to execute packet.");
       assert_always();
       break;
@@ -690,7 +611,6 @@ uint32_t CommandProcessor::ExecutePrimaryBuffer(uint32_t read_index, uint32_t wr
 
     if (read_ptr_writeback_ptr_) {
       const uint32_t ahora = uint32_t(reader.read_offset() / sizeof(uint32_t));
-       
       const uint32_t avanzado = (ahora - publicado) & (palabras_anillo - 1);
       if (avanzado >= paso) {
         OnGuestMemoryWrite(read_ptr_writeback_ptr_, sizeof(uint32_t));
@@ -709,13 +629,11 @@ uint32_t CommandProcessor::ExecutePrimaryBuffer(uint32_t read_index, uint32_t wr
 void CommandProcessor::ExecuteIndirectBuffer(uint32_t ptr, uint32_t count) {
   SCOPE_profile_cpu_f("gpu");
 
-   
   OnGuestMemoryRead(ptr, count * sizeof(uint32_t));
   memory::RingBuffer reader(memory_->TranslatePhysical(ptr), count * sizeof(uint32_t));
   reader.set_write_offset(count * sizeof(uint32_t));
   do {
     if (!ExecutePacket(&reader)) {
-       
       REXGPU_ERROR("**** INDIRECT RINGBUFFER: Failed to execute packet.");
       assert_always();
       break;
@@ -724,7 +642,6 @@ void CommandProcessor::ExecuteIndirectBuffer(uint32_t ptr, uint32_t count) {
 }
 
 void CommandProcessor::ExecutePacket(uint32_t ptr, uint32_t count) {
-   
   OnGuestMemoryRead(ptr, count * sizeof(uint32_t));
   memory::RingBuffer reader(memory_->TranslatePhysical(ptr), count * sizeof(uint32_t));
   reader.set_write_offset(count * sizeof(uint32_t));
@@ -773,9 +690,6 @@ bool CommandProcessor::ExecutePacket(memory::RingBuffer* reader) {
 }
 
 bool CommandProcessor::ExecutePacketType0(memory::RingBuffer* reader, uint32_t packet) {
-   
-
-
 
   uint32_t count = ((packet >> 16) & 0x3FFF) + 1;
   if (reader->read_count() < count * sizeof(uint32_t)) {
@@ -796,7 +710,6 @@ bool CommandProcessor::ExecutePacketType0(memory::RingBuffer* reader, uint32_t p
 }
 
 bool CommandProcessor::ExecutePacketType1(memory::RingBuffer* reader, uint32_t packet) {
-   
 
   uint32_t reg_index_1 = packet & 0x7FF;
   uint32_t reg_index_2 = (packet >> 11) & 0x7FF;
@@ -808,13 +721,11 @@ bool CommandProcessor::ExecutePacketType1(memory::RingBuffer* reader, uint32_t p
 }
 
 bool CommandProcessor::ExecutePacketType2(memory::RingBuffer* reader, uint32_t packet) {
-   
 
   return true;
 }
 
 bool CommandProcessor::ExecutePacketType3(memory::RingBuffer* reader, uint32_t packet) {
-   
   uint32_t opcode = (packet >> 8) & 0x7F;
   uint32_t count = ((packet >> 16) & 0x3FFF) + 1;
   auto data_start_offset = reader->read_offset();
@@ -824,9 +735,6 @@ bool CommandProcessor::ExecutePacketType3(memory::RingBuffer* reader, uint32_t p
                  reader->read_count(), count * sizeof(uint32_t));
     return false;
   }
-
-   
-
 
   if (packet & 1) {
     bool any_pass = (bin_select_ & bin_mask_) != 0;
@@ -955,7 +863,6 @@ bool CommandProcessor::ExecutePacketType3(memory::RingBuffer* reader, uint32_t p
       break;
     }
     case PM4_WAIT_FOR_IDLE: {
-       
       assert_true(count == 1);
       uint32_t value = reader->ReadAndSwap<uint32_t>();
       REXGPU_INFO("GPU wait for idle = {:08X}", value);
@@ -977,7 +884,6 @@ bool CommandProcessor::ExecutePacketType3(memory::RingBuffer* reader, uint32_t p
 
 bool CommandProcessor::ExecutePacketType3_ME_INIT(memory::RingBuffer* reader, uint32_t packet,
                                                   uint32_t count) {
-   
   me_bin_.clear();
   for (uint32_t i = 0; i < count; i++) {
     me_bin_.push_back(reader->ReadAndSwap<uint32_t>());
@@ -988,7 +894,6 @@ bool CommandProcessor::ExecutePacketType3_ME_INIT(memory::RingBuffer* reader, ui
 
 bool CommandProcessor::ExecutePacketType3_NOP(memory::RingBuffer* reader, uint32_t packet,
                                               uint32_t count) {
-   
 
   reader->AdvanceRead(count * sizeof(uint32_t));
   return true;
@@ -998,7 +903,6 @@ bool CommandProcessor::ExecutePacketType3_INTERRUPT(memory::RingBuffer* reader, 
                                                     uint32_t count) {
   SCOPE_profile_cpu_f("gpu");
 
-   
   uint32_t cpu_mask = reader->ReadAndSwap<uint32_t>();
   for (int n = 0; n < 6; n++) {
     if (cpu_mask & (1 << n)) {
@@ -1029,14 +933,9 @@ bool CommandProcessor::ExecutePacketType3_XE_SWAP(memory::RingBuffer* reader, ui
 #endif
   rex::perf::Profiler::Flip();
 
-   
-
-
-
   uint32_t magic = reader->ReadAndSwap<memory::fourcc_t>();
   assert_true(magic == kSwapSignature);
 
-   
   uint32_t frontbuffer_ptr = reader->ReadAndSwap<uint32_t>();
   uint32_t frontbuffer_width = reader->ReadAndSwap<uint32_t>();
   uint32_t frontbuffer_height = reader->ReadAndSwap<uint32_t>();
@@ -1050,7 +949,6 @@ bool CommandProcessor::ExecutePacketType3_XE_SWAP(memory::RingBuffer* reader, ui
 
 bool CommandProcessor::ExecutePacketType3_INDIRECT_BUFFER(memory::RingBuffer* reader,
                                                           uint32_t packet, uint32_t count) {
-   
   uint32_t list_ptr = CpuToGpu(reader->ReadAndSwap<uint32_t>());
   uint32_t list_length = reader->ReadAndSwap<uint32_t>();
   assert_zero(list_length & ~0xFFFFF);
@@ -1062,8 +960,6 @@ bool CommandProcessor::ExecutePacketType3_INDIRECT_BUFFER(memory::RingBuffer* re
 bool CommandProcessor::ExecutePacketType3_WAIT_REG_MEM(memory::RingBuffer* reader, uint32_t packet,
                                                        uint32_t count) {
   SCOPE_profile_cpu_f("gpu");
-
-   
 
   uint32_t wait_info = reader->ReadAndSwap<uint32_t>();
   uint32_t poll_reg_addr = reader->ReadAndSwap<uint32_t>();
@@ -1089,33 +985,32 @@ bool CommandProcessor::ExecutePacketType3_WAIT_REG_MEM(memory::RingBuffer* reade
       }
     }
     switch (wait_info & 0x7) {
-      case 0x0:   
+      case 0x0:
         matched = false;
         break;
-      case 0x1:   
+      case 0x1:
         matched = (value & mask) < ref;
         break;
-      case 0x2:   
+      case 0x2:
         matched = (value & mask) <= ref;
         break;
-      case 0x3:   
+      case 0x3:
         matched = (value & mask) == ref;
         break;
-      case 0x4:   
+      case 0x4:
         matched = (value & mask) != ref;
         break;
-      case 0x5:   
+      case 0x5:
         matched = (value & mask) >= ref;
         break;
-      case 0x6:   
+      case 0x6:
         matched = (value & mask) > ref;
         break;
-      case 0x7:   
+      case 0x7:
         matched = true;
         break;
     }
     if (!matched) {
-       
       if (wait >= 0x100) {
         PrepareForWait();
         WaitRegMemPollSleep(wait);
@@ -1123,7 +1018,6 @@ bool CommandProcessor::ExecutePacketType3_WAIT_REG_MEM(memory::RingBuffer* reade
         ReturnFromWait();
 
         if (!worker_running_) {
-           
           return false;
         }
       } else {
@@ -1137,24 +1031,19 @@ bool CommandProcessor::ExecutePacketType3_WAIT_REG_MEM(memory::RingBuffer* reade
 
 bool CommandProcessor::ExecutePacketType3_REG_RMW(memory::RingBuffer* reader, uint32_t packet,
                                                   uint32_t count) {
-   
 
   uint32_t rmw_info = reader->ReadAndSwap<uint32_t>();
   uint32_t and_mask = reader->ReadAndSwap<uint32_t>();
   uint32_t or_mask = reader->ReadAndSwap<uint32_t>();
   uint32_t value = register_file_->values[rmw_info & 0x1FFF];
   if ((rmw_info >> 31) & 0x1) {
-     
     value &= register_file_->values[and_mask & 0x1FFF];
   } else {
-     
     value &= and_mask;
   }
   if ((rmw_info >> 30) & 0x1) {
-     
     value |= register_file_->values[or_mask & 0x1FFF];
   } else {
-     
     value |= or_mask;
   }
   WriteRegister(rmw_info & 0x1FFF, value);
@@ -1163,8 +1052,6 @@ bool CommandProcessor::ExecutePacketType3_REG_RMW(memory::RingBuffer* reader, ui
 
 bool CommandProcessor::ExecutePacketType3_REG_TO_MEM(memory::RingBuffer* reader, uint32_t packet,
                                                      uint32_t count) {
-   
-
 
   uint32_t reg_addr = reader->ReadAndSwap<uint32_t>();
   uint32_t mem_addr = reader->ReadAndSwap<uint32_t>();
@@ -1199,7 +1086,6 @@ bool CommandProcessor::ExecutePacketType3_MEM_WRITE(memory::RingBuffer* reader, 
 
 bool CommandProcessor::ExecutePacketType3_COND_WRITE(memory::RingBuffer* reader, uint32_t packet,
                                                      uint32_t count) {
-   
   uint32_t wait_info = reader->ReadAndSwap<uint32_t>();
   uint32_t poll_reg_addr = reader->ReadAndSwap<uint32_t>();
   uint32_t ref = reader->ReadAndSwap<uint32_t>();
@@ -1208,54 +1094,49 @@ bool CommandProcessor::ExecutePacketType3_COND_WRITE(memory::RingBuffer* reader,
   uint32_t write_data = reader->ReadAndSwap<uint32_t>();
   uint32_t value;
   if (wait_info & 0x10) {
-     
     auto endianness = static_cast<xenos::Endian>(poll_reg_addr & 0x3);
     poll_reg_addr &= ~0x3;
     OnGuestMemoryRead(poll_reg_addr, sizeof(uint32_t));
     value = memory::load<uint32_t>(memory_->TranslatePhysical(poll_reg_addr));
     value = GpuSwap(value, endianness);
   } else {
-     
     value = ReadRegisterValue(poll_reg_addr);
   }
   bool matched = false;
   switch (wait_info & 0x7) {
-    case 0x0:   
+    case 0x0:
       matched = false;
       break;
-    case 0x1:   
+    case 0x1:
       matched = (value & mask) < ref;
       break;
-    case 0x2:   
+    case 0x2:
       matched = (value & mask) <= ref;
       break;
-    case 0x3:   
+    case 0x3:
       matched = (value & mask) == ref;
       break;
-    case 0x4:   
+    case 0x4:
       matched = (value & mask) != ref;
       break;
-    case 0x5:   
+    case 0x5:
       matched = (value & mask) >= ref;
       break;
-    case 0x6:   
+    case 0x6:
       matched = (value & mask) > ref;
       break;
-    case 0x7:   
+    case 0x7:
       matched = true;
       break;
   }
   if (matched) {
-     
     if (wait_info & 0x100) {
-       
       auto endianness = static_cast<xenos::Endian>(write_reg_addr & 0x3);
       write_reg_addr &= ~0x3;
       write_data = GpuSwap(write_data, endianness);
       OnGuestMemoryWrite(write_reg_addr, sizeof(uint32_t));
       memory::store(memory_->TranslatePhysical(write_reg_addr), write_data);
     } else {
-       
       WriteRegister(write_reg_addr, write_data);
     }
   }
@@ -1264,14 +1145,10 @@ bool CommandProcessor::ExecutePacketType3_COND_WRITE(memory::RingBuffer* reader,
 
 bool CommandProcessor::ExecutePacketType3_EVENT_WRITE(memory::RingBuffer* reader, uint32_t packet,
                                                       uint32_t count) {
-   
   uint32_t initiator = reader->ReadAndSwap<uint32_t>();
-   
   WriteRegister(XE_GPU_REG_VGT_EVENT_INITIATOR, initiator & 0x3F);
   if (count == 1) {
-     
   } else {
-     
     assert_always();
     reader->AdvanceRead((count - 1) * sizeof(uint32_t));
   }
@@ -1280,19 +1157,15 @@ bool CommandProcessor::ExecutePacketType3_EVENT_WRITE(memory::RingBuffer* reader
 
 bool CommandProcessor::ExecutePacketType3_EVENT_WRITE_SHD(memory::RingBuffer* reader,
                                                           uint32_t packet, uint32_t count) {
-   
   uint32_t initiator = reader->ReadAndSwap<uint32_t>();
   uint32_t address = reader->ReadAndSwap<uint32_t>();
   uint32_t value = reader->ReadAndSwap<uint32_t>();
 
-   
   WriteRegister(XE_GPU_REG_VGT_EVENT_INITIATOR, initiator & 0x3F);
   uint32_t data_value;
   if ((initiator >> 31) & 0x1) {
-     
     data_value = counter_;
   } else {
-     
     data_value = value;
   }
   auto endianness = static_cast<xenos::Endian>(address & 0x3);
@@ -1305,25 +1178,19 @@ bool CommandProcessor::ExecutePacketType3_EVENT_WRITE_SHD(memory::RingBuffer* re
 
 bool CommandProcessor::ExecutePacketType3_EVENT_WRITE_EXT(memory::RingBuffer* reader,
                                                           uint32_t packet, uint32_t count) {
-   
   uint32_t initiator = reader->ReadAndSwap<uint32_t>();
   uint32_t address = reader->ReadAndSwap<uint32_t>();
-   
   WriteRegister(XE_GPU_REG_VGT_EVENT_INITIATOR, initiator & 0x3F);
   auto endianness = static_cast<xenos::Endian>(address & 0x3);
   address &= ~0x3;
 
-   
-
-
-
   uint16_t extents[] = {
-      0 >> 3,                                     
-      xenos::kTexture2DCubeMaxWidthHeight >> 3,   
-      0 >> 3,                                     
-      xenos::kTexture2DCubeMaxWidthHeight >> 3,   
-      0,                                          
-      1,                                          
+      0 >> 3,
+      xenos::kTexture2DCubeMaxWidthHeight >> 3,
+      0 >> 3,
+      xenos::kTexture2DCubeMaxWidthHeight >> 3,
+      0,
+      1,
   };
   assert_true(endianness == xenos::Endian::k8in16);
   OnGuestMemoryWrite(address, sizeof(extents));
@@ -1334,15 +1201,10 @@ bool CommandProcessor::ExecutePacketType3_EVENT_WRITE_EXT(memory::RingBuffer* re
 
 bool CommandProcessor::ExecutePacketType3_EVENT_WRITE_ZPD(memory::RingBuffer* reader,
                                                           uint32_t packet, uint32_t count) {
-   
   const uint32_t kQueryFinished = rex::byte_swap(0xFFFFFEED);
   assert_true(count == 1);
   uint32_t initiator = reader->ReadAndSwap<uint32_t>();
-   
   WriteRegister(XE_GPU_REG_VGT_EVENT_INITIATOR, initiator & 0x3F);
-
-   
-
 
   auto fake_sample_count = REXCVAR_GET(query_occlusion_fake_sample_count);
   if (fake_sample_count >= 0) {
@@ -1352,11 +1214,9 @@ bool CommandProcessor::ExecutePacketType3_EVENT_WRITE_ZPD(memory::RingBuffer* re
     if (!pSampleCounts) {
       return true;
     }
-     
 
     bool is_end_via_z_pass =
         pSampleCounts->ZPass_A == kQueryFinished || pSampleCounts->ZPass_B == kQueryFinished;
-     
     bool is_end_via_z_fail =
         pSampleCounts->ZFail_A == kQueryFinished || pSampleCounts->ZFail_B == kQueryFinished;
     OnGuestMemoryWrite(address, sizeof(xe_gpu_depth_sample_counts));
@@ -1373,11 +1233,6 @@ bool CommandProcessor::ExecutePacketType3_EVENT_WRITE_ZPD(memory::RingBuffer* re
 bool CommandProcessor::ExecutePacketType3Draw(memory::RingBuffer* reader, uint32_t packet,
                                               const char* opcode_name, uint32_t viz_query_condition,
                                               uint32_t count_remaining) {
-   
-
-
-
-
 
   assert_not_zero(count_remaining);
   if (!count_remaining) {
@@ -1390,17 +1245,12 @@ bool CommandProcessor::ExecutePacketType3Draw(memory::RingBuffer* reader, uint32
   WriteRegister(XE_GPU_REG_VGT_DRAW_INITIATOR, vgt_draw_initiator.value);
 
   bool draw_succeeded = true;
-   
 
   bool is_indexed = false;
   IndexBufferInfo index_buffer_info;
   switch (vgt_draw_initiator.source_select) {
     case xenos::SourceSelect::kDMA: {
-       
       is_indexed = true;
-
-       
-
 
       assert_not_zero(count_remaining);
       if (!count_remaining) {
@@ -1423,7 +1273,6 @@ bool CommandProcessor::ExecutePacketType3Draw(memory::RingBuffer* reader, uint32
       uint32_t index_size_bytes = vgt_draw_initiator.index_size == xenos::IndexFormat::kInt16
                                       ? sizeof(uint16_t)
                                       : sizeof(uint32_t);
-       
 
       index_buffer_info.guest_base = vgt_dma_base & ~(index_size_bytes - 1);
       index_buffer_info.endianness = vgt_dma_size.swap_mode;
@@ -1432,7 +1281,6 @@ bool CommandProcessor::ExecutePacketType3Draw(memory::RingBuffer* reader, uint32
       index_buffer_info.count = vgt_draw_initiator.num_indices;
     } break;
     case xenos::SourceSelect::kImmediate: {
-       
       REXGPU_ERROR(
           "{}: Using immediate vertex indices, which are not supported yet. "
           "Report the game to Xenia developers!",
@@ -1441,28 +1289,20 @@ bool CommandProcessor::ExecutePacketType3Draw(memory::RingBuffer* reader, uint32
       assert_always();
     } break;
     case xenos::SourceSelect::kAutoIndex: {
-       
       index_buffer_info.guest_base = 0;
       index_buffer_info.length = 0;
     } break;
     default: {
-       
       draw_succeeded = false;
       assert_unhandled_case(vgt_draw_initiator.source_select);
     } break;
   }
-
-   
 
   reader->AdvanceRead(count_remaining * sizeof(uint32_t));
 
   if (draw_succeeded) {
     auto viz_query = register_file_->Get<reg::PA_SC_VIZ_QUERY>();
     if (!(viz_query.viz_query_ena && viz_query.kill_pix_post_hi_z)) {
-       
-
-
-
 
       bool major_mode_explicit =
           xenos::IsMajorModeExplicit(vgt_draw_initiator.major_mode, vgt_draw_initiator.prim_type);
@@ -1484,17 +1324,11 @@ bool CommandProcessor::ExecutePacketType3Draw(memory::RingBuffer* reader, uint32
     }
   }
 
-   
-
-
-
   return true;
 }
 
 bool CommandProcessor::ExecutePacketType3_DRAW_INDX(memory::RingBuffer* reader, uint32_t packet,
                                                     uint32_t count) {
-   
-
 
   uint32_t count_remaining = count;
   assert_not_zero(count_remaining);
@@ -1510,35 +1344,31 @@ bool CommandProcessor::ExecutePacketType3_DRAW_INDX(memory::RingBuffer* reader, 
 
 bool CommandProcessor::ExecutePacketType3_DRAW_INDX_2(memory::RingBuffer* reader, uint32_t packet,
                                                       uint32_t count) {
-   
-
 
   return ExecutePacketType3Draw(reader, packet, "PM4_DRAW_INDX_2", 0, count);
 }
 
 bool CommandProcessor::ExecutePacketType3_SET_CONSTANT(memory::RingBuffer* reader, uint32_t packet,
                                                        uint32_t count) {
-   
-
 
   uint32_t offset_type = reader->ReadAndSwap<uint32_t>();
   uint32_t index = offset_type & 0x7FF;
   uint32_t type = (offset_type >> 16) & 0xFF;
   uint32_t count_registers = count - 1;
   switch (type) {
-    case 0:   
+    case 0:
       WriteALURangeFromRing(reader, index, count_registers);
       break;
-    case 1:   
+    case 1:
       WriteFetchRangeFromRing(reader, index, count_registers);
       break;
-    case 2:   
+    case 2:
       WriteBoolRangeFromRing(reader, index, count_registers);
       break;
-    case 3:   
+    case 3:
       WriteLoopRangeFromRing(reader, index, count_registers);
       break;
-    case 4:   
+    case 4:
       WriteREGISTERSRangeFromRing(reader, index, count_registers);
       break;
     default:
@@ -1559,7 +1389,6 @@ bool CommandProcessor::ExecutePacketType3_SET_CONSTANT2(memory::RingBuffer* read
 
 bool CommandProcessor::ExecutePacketType3_LOAD_ALU_CONSTANT(memory::RingBuffer* reader,
                                                             uint32_t packet, uint32_t count) {
-   
   uint32_t address = reader->ReadAndSwap<uint32_t>();
   address &= 0x3FFFFFFF;
   uint32_t offset_type = reader->ReadAndSwap<uint32_t>();
@@ -1570,19 +1399,19 @@ bool CommandProcessor::ExecutePacketType3_LOAD_ALU_CONSTANT(memory::RingBuffer* 
   OnGuestMemoryRead(address, size_dwords * sizeof(uint32_t));
   uint32_t* xlat_address = memory_->TranslatePhysical<uint32_t*>(address);
   switch (type) {
-    case 0:   
+    case 0:
       WriteALURangeFromMem(index, xlat_address, size_dwords);
       break;
-    case 1:   
+    case 1:
       WriteFetchRangeFromMem(index, xlat_address, size_dwords);
       break;
-    case 2:   
+    case 2:
       WriteBoolRangeFromMem(index, xlat_address, size_dwords);
       break;
-    case 3:   
+    case 3:
       WriteLoopRangeFromMem(index, xlat_address, size_dwords);
       break;
-    case 4:   
+    case 4:
       WriteREGISTERSRangeFromMem(index, xlat_address, size_dwords);
       break;
     default:
@@ -1604,13 +1433,12 @@ bool CommandProcessor::ExecutePacketType3_IM_LOAD(memory::RingBuffer* reader, ui
                                                   uint32_t count) {
   SCOPE_profile_cpu_f("gpu");
 
-   
   uint32_t addr_type = reader->ReadAndSwap<uint32_t>();
   auto shader_type = static_cast<xenos::ShaderType>(addr_type & 0x3);
   uint32_t addr = addr_type & ~0x3;
   uint32_t start_size = reader->ReadAndSwap<uint32_t>();
   uint32_t start = start_size >> 16;
-  uint32_t size_dwords = start_size & 0xFFFF;   
+  uint32_t size_dwords = start_size & 0xFFFF;
   assert_true(start == 0);
   OnGuestMemoryRead(addr, size_dwords * sizeof(uint32_t));
 
@@ -1634,13 +1462,12 @@ bool CommandProcessor::ExecutePacketType3_IM_LOAD_IMMEDIATE(memory::RingBuffer* 
                                                             uint32_t packet, uint32_t count) {
   SCOPE_profile_cpu_f("gpu");
 
-   
   uint32_t dword0 = reader->ReadAndSwap<uint32_t>();
   uint32_t dword1 = reader->ReadAndSwap<uint32_t>();
   auto shader_type = static_cast<xenos::ShaderType>(dword0);
   uint32_t start_size = dword1;
   uint32_t start = start_size >> 16;
-  uint32_t size_dwords = start_size & 0xFFFF;   
+  uint32_t size_dwords = start_size & 0xFFFF;
   assert_true(start == 0);
   assert_true(reader->read_count() >= size_dwords * 4);
   assert_true(count - 2 >= size_dwords);
@@ -1663,15 +1490,12 @@ bool CommandProcessor::ExecutePacketType3_IM_LOAD_IMMEDIATE(memory::RingBuffer* 
 
 bool CommandProcessor::ExecutePacketType3_INVALIDATE_STATE(memory::RingBuffer* reader,
                                                            uint32_t packet, uint32_t count) {
-   
    reader->ReadAndSwap<uint32_t>();
-   
   return true;
 }
 
 bool CommandProcessor::ExecutePacketType3_VIZ_QUERY(memory::RingBuffer* reader, uint32_t packet,
                                                     uint32_t count) {
-   
 
   assert_true(count == 1);
 
@@ -1680,16 +1504,12 @@ bool CommandProcessor::ExecutePacketType3_VIZ_QUERY(memory::RingBuffer* reader, 
   uint32_t id = dword0 & 0x3F;
   uint32_t end = dword0 & 0x100;
   if (!end) {
-     
-
 
     WriteRegister(XE_GPU_REG_VGT_EVENT_INITIATOR, VIZQUERY_START);
     REXGPU_INFO("Begin viz query ID {:02X}", id);
   } else {
-     
     WriteRegister(XE_GPU_REG_VGT_EVENT_INITIATOR, VIZQUERY_END);
     REXGPU_INFO("End viz query ID {:02X}", id);
-     
 
     if (id < 32) {
       register_file_->values[XE_GPU_REG_PA_SC_VIZ_QUERY_STATUS_0] |= uint32_t(1) << id;
@@ -1701,4 +1521,4 @@ bool CommandProcessor::ExecutePacketType3_VIZ_QUERY(memory::RingBuffer* reader, 
   return true;
 }
 
-}   
+}

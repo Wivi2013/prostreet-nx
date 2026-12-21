@@ -17,9 +17,6 @@
 
 namespace rex::ui::d3d12 {
 
- 
-
-
 class D3D12DescriptorHeapPool {
  public:
   static constexpr uint64_t kHeapIndexInvalid = UINT64_MAX;
@@ -32,37 +29,9 @@ class D3D12DescriptorHeapPool {
   void ChangeSubmissionTimeline();
   void ClearCache();
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   uint64_t Request(uint64_t submission_index, uint64_t previous_heap_index,
                    uint32_t count_for_partial_update, uint32_t count_for_full_update,
                    uint32_t& index_out);
-
-   
-
 
   ID3D12DescriptorHeap* GetLastRequestHeap() const { return writable_first_->heap.Get(); }
   D3D12_CPU_DESCRIPTOR_HANDLE GetLastRequestHeapCPUStart() const {
@@ -85,19 +54,14 @@ class D3D12DescriptorHeapPool {
     Page* next;
   };
 
-   
-
   Page* writable_first_ = nullptr;
   Page* writable_last_ = nullptr;
-   
 
   Page* submitted_first_ = nullptr;
   Page* submitted_last_ = nullptr;
-   
-
 
   uint64_t current_heap_index_ = 0;
   uint32_t current_page_used_ = 0;
 };
 
-}   
+}

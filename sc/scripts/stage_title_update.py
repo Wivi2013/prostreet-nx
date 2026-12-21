@@ -1,8 +1,3 @@
-"""Extract the Title Update 2 files from your own TU2 package.
-
-ProStreet NX is generated from the 0.0.2.11 executable (the base default.xex plus the TU2 default.xexp), and the
-NRO embeds the four title update files in its RomFS. The STFS reader is the one ProStreet NX uses for DLC packages.
-"""
 from __future__ import annotations
 
 import hashlib
@@ -58,7 +53,6 @@ class Stfs:
             self.licenses.append((lic_id, bits, flags))
         self.files = self._read_file_table()
 
-    # Data block index -> physical block index, skipping the interleaved hash tables.
     def backing_block(self, block: int) -> int:
         out = block
         for base in LEVEL_BASES:
@@ -70,7 +64,6 @@ class Stfs:
     def block_offset(self, block: int) -> int:
         return self.base + self.backing_block(block) * BLOCK
 
-    # Level-0 hash table holding the entry for a data block (physical block index).
     def hash_block(self, block: int) -> int:
         step0 = 0xAB if self.single_tables else 0xAC
         if block < HASHES_PER_TABLE:
@@ -151,7 +144,6 @@ def sha256(path: Path) -> str:
 
 
 def stage_update(package_path: Path, update_dir: Path) -> None:
-    """Extract the four TU2 files from your own package into update_dir (embedded in the NRO RomFS)."""
     if all((update_dir / name).is_file() and sha256(update_dir / name) == digest
            for name, digest in MEMBERS.items()):
         return

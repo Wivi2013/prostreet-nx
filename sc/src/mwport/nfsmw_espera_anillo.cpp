@@ -1,35 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include "nfsmw_esperas_tiron.h"
 #include "nfsmw_nativo_sistema.h"
 
@@ -65,19 +33,11 @@ std::condition_variable g_progreso_cv;
 std::atomic<uint32_t> g_progreso{0};
 std::atomic<int> g_esperando{0};
 
-}   
+}
 
 uint32_t ProgresoAnillo() {
   return g_progreso.load(std::memory_order_acquire);
 }
-
- 
-
-
-
-
-
-
 
 void AvisarProgresoAnillo() {
   g_progreso.fetch_add(1, std::memory_order_acq_rel);
@@ -104,14 +64,13 @@ bool EsperarProgresoAnillo(uint32_t visto, std::chrono::microseconds limite) {
   return avanzo;
 }
 
-}   
+}
 
 namespace {
 
-constexpr uint32_t kOffLecturaDevuelta = 10384;   
-constexpr uint32_t kOffEstado = 10433;            
+constexpr uint32_t kOffLecturaDevuelta = 10384;
+constexpr uint32_t kOffEstado = 10433;
 
- 
 inline uint32_t DesplazamientoFisico(uint32_t direccion) {
 #if REX_PLATFORM_WIN32 || (REX_PLATFORM_MAC && REX_ARCH_ARM64)
   return direccion >= 0xE0000000u ? 0x1000u : 0u;
@@ -135,17 +94,11 @@ std::atomic<uint64_t> g_vueltas{0};
 std::atomic<uint64_t> g_esperas{0};
 std::atomic<uint64_t> g_avances{0};
 std::atomic<uint64_t> g_ns_esperando{0};
- 
-
-
-
 
 std::atomic<uint64_t> g_ns_maxima{0};
 std::atomic<int64_t> g_siguiente_informe_ms{0};
 
-void InformeEsperasCompletas();   
-
- 
+void InformeEsperasCompletas();
 
 void Informe() {
   using namespace std::chrono;
@@ -173,28 +126,13 @@ void Informe() {
   InformeEsperasCompletas();
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 constexpr size_t kLlamantes = 12;
 struct Llamante {
   std::atomic<uint32_t> lr{0};
   std::atomic<uint64_t> n{0};
   std::atomic<uint64_t> ns{0};
   std::atomic<uint64_t> ns_max{0};
-  std::atomic<uint64_t> largas{0};   
+  std::atomic<uint64_t> largas{0};
 };
 Llamante g_llamantes[kLlamantes];
 std::atomic<uint64_t> g_completas_n{0};
@@ -212,7 +150,6 @@ void AnotarEsperaCompleta(uint32_t lr, uint64_t ns) {
     while (ns > previo && !g_completas_ns_max.compare_exchange_weak(previo, ns, std::memory_order_relaxed)) {
     }
   }
-   
 
   for (size_t i = 0; i < kLlamantes; ++i) {
     uint32_t esperado = 0;
@@ -258,9 +195,9 @@ void InformeEsperasCompletas() {
               n, double(ns) / 1e6, largas, double(ns_max) / 1e6, por_llamante);
 }
 
-}   
+}
 
-#if !defined(NFSPS_MWPORT)   
+#if !defined(NFSPS_MWPORT)
 REX_EXTERN(__imp__sub_825A5D18);
 REX_HOOK_RAW(sub_825A5D18) {
   static const bool activo = nfsmw::nativo::Activo() && REXCVAR_GET(nfsmw_espera_anillo_bloqueante);
@@ -300,8 +237,6 @@ REX_HOOK_RAW(sub_825A5D18) {
   __imp__sub_825A5D18(ctx, base);
 }
 
- 
-
 REX_EXTERN(__imp__sub_82597690);
 REX_HOOK_RAW(sub_82597690) {
   const uint32_t lr = uint32_t(ctx.lr);
@@ -311,4 +246,4 @@ REX_HOOK_RAW(sub_82597690) {
       std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - antes).count());
   AnotarEsperaCompleta(lr, ns);
 }
-#endif   
+#endif

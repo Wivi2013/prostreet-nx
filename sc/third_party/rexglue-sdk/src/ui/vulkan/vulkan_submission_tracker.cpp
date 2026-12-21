@@ -21,16 +21,13 @@ namespace vulkan {
 
 VulkanSubmissionTracker::FenceAcquisition::~FenceAcquisition() {
   if (!submission_tracker_) {
-     
     return;
   }
   assert_true(submission_tracker_->fence_acquired_ == fence_);
   if (fence_ != VK_NULL_HANDLE) {
     if (signal_failed_) {
-       
       submission_tracker_->fences_reclaimed_.push_back(fence_);
     } else {
-       
       submission_tracker_->fences_pending_.emplace_back(submission_tracker_->submission_current_,
                                                         fence_);
     }
@@ -65,7 +62,6 @@ void VulkanSubmissionTracker::FenceAcquisition::SubmissionFailedOrDropped() {
   }
   submission_tracker_->fence_acquired_ = VK_NULL_HANDLE;
   fence_ = VK_NULL_HANDLE;
-   
 
   submission_tracker_ = VK_NULL_HANDLE;
 }
@@ -89,26 +85,8 @@ uint64_t VulkanSubmissionTracker::UpdateAndGetCompletedSubmission() {
 }
 
 bool VulkanSubmissionTracker::AwaitSubmissionCompletion(uint64_t submission_index) {
-   
-
-
 
   assert_true(submission_index <= submission_current_);
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   size_t reclaim_end = fences_pending_.size();
   if (reclaim_end) {
@@ -118,13 +96,11 @@ bool VulkanSubmissionTracker::AwaitSubmissionCompletion(uint64_t submission_inde
       const std::pair<uint64_t, VkFence>& pending_pair = fences_pending_[reclaim_end - 1];
       assert_true(pending_pair.first > submission_completed_on_gpu_);
       if (pending_pair.first <= submission_index) {
-         
         if (dfn.vkWaitForFences(device, 1, &pending_pair.second, VK_TRUE, UINT64_MAX) ==
             VK_SUCCESS) {
           break;
         }
       }
-       
       if (dfn.vkGetFenceStatus(device, pending_pair.second) == VK_SUCCESS) {
         break;
       }
@@ -144,7 +120,6 @@ bool VulkanSubmissionTracker::AwaitSubmissionCompletion(uint64_t submission_inde
 VulkanSubmissionTracker::FenceAcquisition
 VulkanSubmissionTracker::AcquireFenceToAdvanceSubmission() {
   assert_true(fence_acquired_ == VK_NULL_HANDLE);
-   
 
   UpdateAndGetCompletedSubmission();
   const VulkanDevice::Functions& dfn = vulkan_device_->functions();
@@ -161,12 +136,11 @@ VulkanSubmissionTracker::AcquireFenceToAdvanceSubmission() {
     fence_create_info.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
     fence_create_info.pNext = nullptr;
     fence_create_info.flags = 0;
-     
     dfn.vkCreateFence(device, &fence_create_info, nullptr, &fence_acquired_);
   }
   return FenceAcquisition(*this, fence_acquired_);
 }
 
-}   
-}   
-}   
+}
+}
+}

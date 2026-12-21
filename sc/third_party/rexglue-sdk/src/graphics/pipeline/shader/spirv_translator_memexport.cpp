@@ -36,16 +36,11 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     return;
   }
 
-   
   std::optional<SpirvBuilder::IfBuilder> if_memexport_allowed;
   if (main_memexport_allowed_ != spv::NoResult) {
     if_memexport_allowed.emplace(main_memexport_allowed_, spv::SelectionControlDontFlattenMask,
                                  *builder_);
   }
-
-   
-
-
 
   std::optional<SpirvBuilder::IfBuilder> if_pixel_not_killed;
   if (var_main_kill_pixel_ != spv::NoResult) {
@@ -54,9 +49,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
                                 builder_->createLoad(var_main_kill_pixel_, spv::NoPrecision)),
         spv::SelectionControlDontFlattenMask, *builder_);
   }
-
-   
-
 
   spv::Id eA_vector =
       builder_->createUnaryOp(spv::OpBitcast, type_uint4_,
@@ -93,14 +85,12 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     }
   };
 
-   
   EMIdArray eM_original;
   for_each_eM([&](uint32_t eM_index) {
     eM_original[eM_index] =
         builder_->createLoad(var_main_memexport_data_[eM_index], spv::NoPrecision);
   });
 
-   
   spv::Id format_info = builder_->createCompositeExtract(eA_vector, type_uint_, 2);
   spv::Id swap_red_blue =
       builder_->createBinOp(spv::OpINotEqual, type_bool_,
@@ -121,7 +111,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
         eM_original[eM_index]);
   });
 
-   
   spv::Id is_signed =
       builder_->createBinOp(spv::OpINotEqual, type_bool_,
                             builder_->createBinOp(spv::OpBitwiseAnd, type_uint_, format_info,
@@ -132,8 +121,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
                             builder_->createBinOp(spv::OpBitwiseAnd, type_uint_, format_info,
                                                   builder_->makeUintConstant(uint32_t(1) << 17)),
                             const_uint_0_);
-
-   
 
   auto flush_nan = [&](const EMIdArray& eM) -> EMIdArray {
     EMIdArray eM_flushed;
@@ -166,10 +153,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
   std::array<spv::Id, 4> const_float_vectors_minus_0_5 = make_float_constant_vectors(-0.5f);
   std::array<spv::Id, 4> const_float_vectors_0_5 = make_float_constant_vectors(0.5f);
 
-   
-
-
-
   auto pack_8_16_32 = [&](std::array<uint32_t, 4> widths) -> EMIdArray {
     unsigned int component_count;
     std::array<uint32_t, 4> offsets{};
@@ -177,7 +160,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
       if (!widths[component_count]) {
         break;
       }
-       
       assert(widths[component_count] <= 23);
       if (component_count) {
         offsets[component_count] = offsets[component_count - 1] + widths[component_count - 1];
@@ -185,7 +167,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     }
     assert_not_zero(component_count);
 
-     
     EMIdArray eM_unflushed = eM_swapped;
     if (component_count < 4) {
       if (component_count == 1) {
@@ -207,18 +188,14 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
       }
     }
 
-     
     EMIdArray eM_flushed = flush_nan(eM_unflushed);
 
-     
     SpirvBuilder::IfBuilder if_signed(is_signed, spv::SelectionControlDontFlattenMask, *builder_);
     EMIdArray eM_signed;
     {
-       
       SpirvBuilder::IfBuilder if_norm(is_norm, spv::SelectionControlDontFlattenMask, *builder_);
       EMIdArray eM_norm;
       {
-         
         id_vector_temp_.clear();
         for (unsigned int component_index = 0; component_index < component_count;
              ++component_index) {
@@ -241,11 +218,9 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
         });
       }
       if_norm.makeEndIf();
-       
       for_each_eM([&](uint32_t eM_index) {
         eM_signed[eM_index] = if_norm.createMergePhi(eM_norm[eM_index], eM_flushed[eM_index]);
       });
-       
 
       for_each_eM([&](uint32_t eM_index) {
         eM_signed[eM_index] = builder_->createUnaryOp(
@@ -269,7 +244,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
       SpirvBuilder::IfBuilder if_norm(is_norm, spv::SelectionControlDontFlattenMask, *builder_);
       EMIdArray eM_norm;
       {
-         
         id_vector_temp_.clear();
         for (unsigned int component_index = 0; component_index < component_count;
              ++component_index) {
@@ -292,11 +266,9 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
         });
       }
       if_norm.makeEndIf();
-       
       for_each_eM([&](uint32_t eM_index) {
         eM_unsigned[eM_index] = if_norm.createMergePhi(eM_norm[eM_index], eM_flushed[eM_index]);
       });
-       
 
       for_each_eM([&](uint32_t eM_index) {
         eM_unsigned[eM_index] = builder_->createUnaryOp(
@@ -312,7 +284,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
       eM_unpacked[eM_index] = if_signed.createMergePhi(eM_signed[eM_index], eM_unsigned[eM_index]);
     });
 
-     
     EMIdArray eM_packed;
     for_each_eM([&](uint32_t eM_index) {
       spv::Id element_unpacked = eM_unpacked[eM_index];
@@ -346,7 +317,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     spv::Id phi_parent;
   };
   std::vector<FormatCase> format_cases;
-   
 
   auto add_format_case = [&](const EMIdArray& eM_packed, uint32_t element_bytes_log2) {
     FormatCase& format_case = format_cases.emplace_back();
@@ -355,82 +325,63 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     format_case.phi_parent = builder_->getBuildPoint()->getId();
   };
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_8));
-   
   format_switch.addCurrentCaseLiteral(static_cast<unsigned int>(xenos::ColorFormat::k_8_A));
   format_switch.addCurrentCaseLiteral(static_cast<unsigned int>(xenos::ColorFormat::k_8_B));
   add_format_case(pack_8_16_32({8}), 0);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_1_5_5_5));
   add_format_case(pack_8_16_32({5, 5, 5, 1}), 1);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_5_6_5));
   add_format_case(pack_8_16_32({5, 6, 5}), 1);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_6_5_5));
   add_format_case(pack_8_16_32({5, 5, 6}), 1);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_8_8_8_8));
-   
   format_switch.addCurrentCaseLiteral(static_cast<unsigned int>(xenos::ColorFormat::k_8_8_8_8_A));
   format_switch.addCurrentCaseLiteral(
       static_cast<unsigned int>(xenos::ColorFormat::k_8_8_8_8_AS_16_16_16_16));
   add_format_case(pack_8_16_32({8, 8, 8, 8}), 2);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_2_10_10_10));
   format_switch.addCurrentCaseLiteral(
       static_cast<unsigned int>(xenos::ColorFormat::k_2_10_10_10_AS_16_16_16_16));
   add_format_case(pack_8_16_32({10, 10, 10, 2}), 2);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_8_8));
   add_format_case(pack_8_16_32({8, 8}), 1);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_4_4_4_4));
   add_format_case(pack_8_16_32({4, 4, 4, 4}), 1);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_10_11_11));
   format_switch.addCurrentCaseLiteral(
       static_cast<unsigned int>(xenos::ColorFormat::k_10_11_11_AS_16_16_16_16));
   add_format_case(pack_8_16_32({11, 11, 10}), 2);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_11_11_10));
   format_switch.addCurrentCaseLiteral(
       static_cast<unsigned int>(xenos::ColorFormat::k_11_11_10_AS_16_16_16_16));
   add_format_case(pack_8_16_32({10, 11, 11}), 2);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_16));
   add_format_case(pack_8_16_32({16}), 1);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_16_16));
   add_format_case(pack_8_16_32({16, 16}), 2);
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_16_16_16_16));
   {
-     
     EMIdArray fixed16_flushed = flush_nan(eM_swapped);
 
-     
     SpirvBuilder::IfBuilder if_signed(is_signed, spv::SelectionControlDontFlattenMask, *builder_);
     EMIdArray fixed16_signed;
     {
-       
       SpirvBuilder::IfBuilder if_norm(is_norm, spv::SelectionControlDontFlattenMask, *builder_);
       EMIdArray fixed16_norm;
       {
-         
         id_vector_temp_.clear();
         id_vector_temp_.resize(4,
                                builder_->makeFloatConstant(float((uint32_t(1) << (16 - 1)) - 1)));
@@ -446,12 +397,10 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
         });
       }
       if_norm.makeEndIf();
-       
       for_each_eM([&](uint32_t eM_index) {
         fixed16_signed[eM_index] =
             if_norm.createMergePhi(fixed16_norm[eM_index], fixed16_flushed[eM_index]);
       });
-       
 
       for_each_eM([&](uint32_t eM_index) {
         fixed16_signed[eM_index] = builder_->createUnaryOp(
@@ -470,11 +419,9 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     if_signed.makeBeginElse();
     EMIdArray fixed16_unsigned;
     {
-       
       SpirvBuilder::IfBuilder if_norm(is_norm, spv::SelectionControlDontFlattenMask, *builder_);
       EMIdArray fixed16_norm;
       {
-         
         id_vector_temp_.clear();
         id_vector_temp_.resize(4, builder_->makeFloatConstant(float((uint32_t(1) << 16) - 1)));
         spv::Id const_unorm16_max_value =
@@ -489,12 +436,10 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
         });
       }
       if_norm.makeEndIf();
-       
       for_each_eM([&](uint32_t eM_index) {
         fixed16_unsigned[eM_index] =
             if_norm.createMergePhi(fixed16_norm[eM_index], fixed16_flushed[eM_index]);
       });
-       
 
       for_each_eM([&](uint32_t eM_index) {
         fixed16_unsigned[eM_index] = builder_->createUnaryOp(
@@ -510,7 +455,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
           if_signed.createMergePhi(fixed16_signed[eM_index], fixed16_unsigned[eM_index]);
     });
 
-     
     EMIdArray fixed16_packed;
     spv::Id const_uint_16 = builder_->makeUintConstant(16);
     for_each_eM([&](uint32_t eM_index) {
@@ -534,9 +478,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     add_format_case(fixed16_packed, 3);
   }
 
-   
-
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_16_FLOAT));
   {
     EMIdArray format_packed_16_float;
@@ -557,7 +498,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     add_format_case(format_packed_16_float, 1);
   }
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_16_16_FLOAT));
   {
     EMIdArray format_packed_16_16_float;
@@ -578,7 +518,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     add_format_case(format_packed_16_16_float, 2);
   }
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_16_16_16_16_FLOAT));
   {
     EMIdArray format_packed_16_16_16_16_float;
@@ -604,7 +543,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     add_format_case(format_packed_16_16_16_16_float, 3);
   }
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_32_FLOAT));
   {
     EMIdArray format_packed_32_float;
@@ -615,7 +553,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     add_format_case(format_packed_32_float, 2);
   }
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_32_32_FLOAT));
   {
     EMIdArray format_packed_32_32_float;
@@ -626,7 +563,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     add_format_case(format_packed_32_32_float, 3);
   }
 
-   
   format_switch.makeBeginCase(static_cast<unsigned int>(xenos::ColorFormat::k_32_32_32_32_FLOAT));
   {
     EMIdArray format_packed_32_32_32_32_float;
@@ -639,13 +575,10 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
 
   format_switch.makeEndSwitch();
 
-   
-
   EMIdArray eM_packed;
   for_each_eM([&](uint32_t eM_index) {
     auto eM_packed_phi =
         std::make_unique<spv::Instruction>(builder_->getUniqueId(), type_uint4_, spv::OpPhi);
-     
     eM_packed_phi->addIdOperand(const_uint4_0_);
     eM_packed_phi->addIdOperand(format_switch.getDefaultPhiParent());
     for (const FormatCase& format_case : format_cases) {
@@ -659,7 +592,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
   {
     auto element_bytes_log2_phi =
         std::make_unique<spv::Instruction>(builder_->getUniqueId(), type_uint_, spv::OpPhi);
-     
 
     element_bytes_log2_phi->addIdOperand(builder_->makeUintConstant(5));
     element_bytes_log2_phi->addIdOperand(format_switch.getDefaultPhiParent());
@@ -672,23 +604,16 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
     builder_->getBuildPoint()->addInstruction(std::move(element_bytes_log2_phi));
   }
 
-   
   spv::Id endian = builder_->createTriOp(spv::OpBitFieldUExtract, type_uint_, format_info,
                                          const_uint_0_, builder_->makeUintConstant(3));
   for_each_eM([&](uint32_t eM_index) {
     eM_packed[eM_index] = EndianSwap128Uint4(eM_packed[eM_index], endian);
   });
 
-   
   spv::Id eM0_index =
       builder_->createTriOp(spv::OpBitFieldUExtract, type_uint_,
                             builder_->createCompositeExtract(eA_vector, type_uint_, 1),
                             const_uint_0_, builder_->makeUintConstant(23));
-
-   
-
-
-
 
   spv::Id eM_indices_to_store = builder_->createTriOp(
       spv::OpBitFieldUExtract, type_uint_,
@@ -708,9 +633,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
                   builder_->createUnaryOp(spv::OpBitcast, type_int_, eM0_index)),
               const_int_0_, builder_->makeIntConstant(ucode::kMaxMemExportElementCount))));
 
-   
-
-
   spv::Id const_uint_2 = builder_->makeUintConstant(2);
   spv::Id eM0_address_bytes = builder_->createBinOp(
       spv::OpIAdd, type_uint_,
@@ -719,7 +641,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
                             const_uint_2),
       builder_->createBinOp(spv::OpShiftLeftLogical, type_uint_, eM0_index, element_bytes_log2));
 
-   
   auto store_needed_eM = [&](std::function<void(uint32_t eM_index)> fn) {
     for_each_eM([&](uint32_t eM_index) {
       SpirvBuilder::IfBuilder if_eM_needed(
@@ -742,7 +663,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
           eM_index != 0 ? builder_->createBinOp(spv::OpIAdd, type_uint_, eM0_address_bytes,
                                                 builder_->makeUintConstant(eM_index))
                         : eM0_address_bytes;
-       
       spv::Id replace_shift = builder_->createQuadOp(spv::OpBitFieldInsert, type_uint_,
                                                      const_uint_0_, element_address_bytes,
                                                      builder_->makeUintConstant(3), const_uint_2);
@@ -767,7 +687,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
           eM_index != 0 ? builder_->createBinOp(spv::OpIAdd, type_uint_, eM0_address_words,
                                                 builder_->makeUintConstant(eM_index))
                         : eM0_address_words;
-       
       spv::Id replace_shift = builder_->createQuadOp(spv::OpBitFieldInsert, type_uint_,
                                                      const_uint_0_, element_address_words,
                                                      builder_->makeUintConstant(4), const_uint_1);
@@ -839,8 +758,6 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
   }
   element_size_switch.makeEndSwitch();
 
-   
-
   if_address_valid.makeEndIf();
   if (if_pixel_not_killed.has_value()) {
     if_pixel_not_killed->makeEndIf();
@@ -850,4 +767,4 @@ void SpirvShaderTranslator::ExportToMemory(uint8_t export_eM) {
   }
 }
 
-}   
+}

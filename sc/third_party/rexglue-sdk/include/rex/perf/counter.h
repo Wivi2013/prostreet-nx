@@ -20,66 +20,49 @@
 namespace rex::perf {
 
 enum class CounterId : uint16_t {
-   
   kFrameTimeUs,
   kFps,
 
-   
   kDrawCalls,
   kCommandBufferStalls,
   kVerticesProcessed,
 
-   
   kXmaFramesDecoded,
   kAudioFrameLatencyUs,
   kBufferQueueDepth,
 
-   
   kFunctionsDispatched,
   kInterruptDispatches,
 
-   
   kActiveThreads,
   kApcQueueDepth,
   kCriticalRegionContentions,
 
-   
   kTextureCacheHits,
   kTextureCacheMisses,
   kPipelineCacheHits,
   kPipelineCacheMisses,
 
-  kCount   
+  kCount
 };
 
- 
 const char* CounterName(CounterId id);
 
- 
 void SetCounter(CounterId id, int64_t value);
 
- 
 void IncrementCounter(CounterId id, int64_t delta = 1);
 
- 
 int64_t GetCounter(CounterId id);
-
- 
 
 void ResetFrameCounters();
 
- 
 int64_t GetSnapshotCounter(CounterId id);
 
- 
 void Init();
 
- 
 void SetCsvLogPath(const std::string& path);
 void WriteCsvFrame();
 void FlushCsv();
-
- 
 
 class Profiler {
  public:
@@ -130,17 +113,14 @@ class Profiler {
   }
 };
 
-}   
+}
 
- 
 #ifdef REXGLUE_ENABLE_PERF_COUNTERS
 
- 
 #define PERF_counter_set(id, value) rex::perf::SetCounter(rex::perf::CounterId::id, value)
 #define PERF_counter_inc(id) rex::perf::IncrementCounter(rex::perf::CounterId::id)
 #define PERF_counter_add(id, delta) rex::perf::IncrementCounter(rex::perf::CounterId::id, delta)
 
- 
 #define PROFILE_FRAME_TIME_US(value) PERF_counter_set(kFrameTimeUs, value)
 #define PROFILE_FPS(value) PERF_counter_set(kFps, value)
 #define PROFILE_FUNCTION_DISPATCHED() PERF_counter_inc(kFunctionsDispatched)

@@ -1,4 +1,3 @@
-
 #include <stdint.h>
 #include <stdio.h>
 
@@ -8,8 +7,6 @@ static uint8_t Ib[256];
 static uint8_t Id[256];
 
 static const uint8_t CONX = 0X1B;
-
- 
 
 static uint32_t IK0[256];
 static uint32_t IK1[256];
@@ -28,7 +25,6 @@ int main () {
 
     return 0;
 }
-
 
 void generate_mix() {
     int i;
@@ -74,7 +70,6 @@ void print_tables() {
         }
     }
     printf("\n\n");
-   
     printf("IK3:\n");
     for ( i = 0; i < 256; ++i ) {
         printf("0x%8x, ", IK3[i]);
@@ -82,11 +77,9 @@ void print_tables() {
             printf("\n");
         }
     }
-      
 }
 
 void generate_tables() {
-      
     int i;
     for (i = 0; i < 256; ++i ) {
         IK0[i] = ((uint32_t)Ib[i]<<24) ^ ((uint32_t)Id[i]<<16)

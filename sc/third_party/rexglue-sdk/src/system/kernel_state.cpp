@@ -47,9 +47,6 @@ namespace rex::system {
 
 constexpr uint32_t kDeferredOverlappedDelayMillis = 100;
 
- 
-
-
 KernelState* shared_kernel_state_ = nullptr;
 
 KernelState* kernel_state() {
@@ -80,12 +77,10 @@ KernelState::KernelState(Runtime* emulator)
   }
   shared_kernel_state_ = this;
 
-   
   kernel_guest_globals_ = memory_->SystemHeapAlloc(sizeof(KernelGuestGlobals));
   auto globals = memory_->TranslateVirtual<KernelGuestGlobals*>(kernel_guest_globals_);
   std::memset(globals, 0, sizeof(KernelGuestGlobals));
 
-   
   globals->ExThreadObjectType.pool_tag = memory::make_fourcc('T', 'h', 'r', 'd');
   globals->ExEventObjectType.pool_tag = memory::make_fourcc('E', 'v', 'n', 't');
   globals->ExMutantObjectType.pool_tag = memory::make_fourcc('M', 'u', 't', 'a');
@@ -97,12 +92,10 @@ KernelState::KernelState(Runtime* emulator)
   globals->ObDirectoryObjectType.pool_tag = memory::make_fourcc('O', 'b', 'D', 'r');
   globals->ObSymbolicLinkObjectType.pool_tag = memory::make_fourcc('O', 'b', 'S', 'l');
 
-   
   auto* usbd_event = reinterpret_cast<X_DISPATCH_HEADER*>(&globals->UsbdBootEnumerationDoneEvent);
-  usbd_event->type = 1;   
+  usbd_event->type = 1;
   usbd_event->signal_state = 1;
 
-   
   uint32_t oddobject_offset = kernel_guest_globals_ + offsetof(KernelGuestGlobals, OddObj);
   globals->OddObj.field0 = 0x1000000;
   globals->OddObj.field4 = 1;
@@ -110,15 +103,11 @@ KernelState::KernelState(Runtime* emulator)
       oddobject_offset + offsetof(X_UNKNOWN_TYPE_REFED, points_to_self);
   globals->OddObj.points_to_prior = globals->OddObj.points_to_self;
 
-   
   InitializeProcess(&globals->idle_process, X_PROCTYPE_IDLE, 0, 0, 0);
   globals->idle_process.quantum = 0x7F;
 
   InitializeProcess(&globals->system_process, X_PROCTYPE_SYSTEM, 2, 5, 9);
   SetProcessTLSVars(&globals->system_process, 32, 0, 0);
-
-   
-
 
   InitializeProcess(&globals->title_process, X_PROCTYPE_USER, 0, 0, 0);
 }
@@ -145,8 +134,6 @@ void KernelState::SetProcessTLSVars(X_KPROCESS* process, uint32_t num_slots, uin
   process->tls_slot_size = static_cast<uint16_t>(4 * slots_padded);
   process->tls_static_data_address = tls_raw_data_address;
 
-   
-
   uint32_t bitmap_slots = slots_padded / 32;
   for (uint32_t i = 0; i < 8; i++) {
     if (i < bitmap_slots) {
@@ -163,14 +150,11 @@ void KernelState::SetProcessTLSVars(X_KPROCESS* process, uint32_t num_slots, uin
 KernelState::~KernelState() {
   app_manager_.reset();
 
-   
   if (dispatch_thread_running_) {
     dispatch_thread_running_ = false;
     dispatch_cond_.notify_all();
     dispatch_thread_->Wait(0, 0, 0, nullptr);
   }
-
-   
 
   while (!user_modules_.empty()) {
     object_ref<UserModule> module = user_modules_.back();
@@ -184,14 +168,10 @@ KernelState::~KernelState() {
     module_libraries_.clear();
   }
 
-   
   notify_listeners_.clear();
-
-   
 
   object_table_.Reset();
 
-   
   for (auto& [guest_addr, info] : fiber_map_) {
     if (info.host_fiber) {
       info.host_fiber->Destroy();
@@ -216,7 +196,6 @@ KernelState::~KernelState() {
     REXSYS_ERROR("~KernelState: shared_kernel_state_ does not match this instance");
   }
 
-   
   deferred_unload_libraries_.clear();
 }
 
@@ -305,7 +284,6 @@ void KernelState::LoadAchievementsData() {
     achievement_manager_.LoadMetadataFile(*metadata_path);
   }
 
-   
   const auto user_root = emulator_->user_data_root();
   if (!user_root.empty()) {
     achievement_manager_.SetUnlockSavePath(user_root / "achievements" /
@@ -460,7 +438,6 @@ bool KernelState::RegisterUserModule(object_ref<UserModule> module) {
 
   for (auto user_module : user_modules_) {
     if (user_module->path() == module->path()) {
-       
       return false;
     }
   }
@@ -482,10 +459,8 @@ void KernelState::UnregisterUserModule(UserModule* module) {
 
 bool KernelState::IsKernelModule(const std::string_view name) {
   if (name.empty()) {
-     
     return false;
   }
-   
   for (auto kernel_module : kernel_modules_) {
     if (kernel_module->Matches(name)) {
       return true;
@@ -508,15 +483,12 @@ object_ref<KernelModule> KernelState::GetKernelModule(const std::string_view nam
 
 object_ref<XModule> KernelState::GetModule(const std::string_view name, bool user_only) {
   if (name.empty()) {
-     
 
     return GetExecutableModule();
   } else if (rex::string::utf8_equal_case(name, "kernel32.dll")) {
-     
     return nullptr;
   }
 
-   
   if (!user_only) {
     auto global_lock = global_critical_region_.Acquire();
     for (auto kernel_module : kernel_modules_) {
@@ -526,14 +498,12 @@ object_ref<XModule> KernelState::GetModule(const std::string_view name, bool use
     }
   }
 
-   
   auto path(name);
   auto entry = file_system_->ResolvePath(name);
   if (entry) {
     path = entry->absolute_path();
   }
 
-   
   {
     auto global_lock = global_critical_region_.Acquire();
     for (auto user_module : user_modules_) {
@@ -553,12 +523,9 @@ object_ref<XThread> KernelState::PrepareModuleLaunch(object_ref<UserModule> modu
   SetExecutableModule(module);
   REXSYS_DEBUG("KernelState: Preparing module launch...");
 
-   
-
   auto thread = object_ref<XThread>(new XThread(
       this, module->stack_size(), 0, module->entry_point(), 0, X_CREATE_SUSPENDED, true, true));
 
-   
   thread->set_name("Main XThread");
 
   X_STATUS result = thread->Create();
@@ -594,17 +561,12 @@ void KernelState::SetExecutableModule(object_ref<UserModule> module) {
     return;
   }
 
-   
-
-
-
   auto globals = memory_->TranslateVirtual<KernelGuestGlobals*>(kernel_guest_globals_);
   auto* pib = &globals->title_process;
   pib->unk_18 = 10;
   pib->unk_19 = 13;
   pib->unk_1A = 17;
 
-   
   uint32_t default_stack_size = 0;
   executable_module_->GetOptHeader(XEX_HEADER_DEFAULT_STACK_SIZE, &default_stack_size);
   if (default_stack_size) {
@@ -615,7 +577,6 @@ void KernelState::SetExecutableModule(object_ref<UserModule> module) {
     pib->kernel_stack_size = default_stack_size;
   }
 
-   
   xex2_opt_tls_info* tls_header = nullptr;
   executable_module_->GetOptHeader(XEX_HEADER_TLS_INFO, &tls_header);
   if (tls_header) {
@@ -625,7 +586,6 @@ void KernelState::SetExecutableModule(object_ref<UserModule> module) {
                       tls_header->raw_data_address);
   }
 
-   
   auto export_entry = emulator_->function_dispatcher()->export_resolver()->GetExportByOrdinal(
       "xboxkrnl.exe", 0x0193  );
   if (export_entry) {
@@ -634,16 +594,12 @@ void KernelState::SetExecutableModule(object_ref<UserModule> module) {
     *variable_ptr = executable_module_->hmodule_ptr();
   }
 
-   
   export_entry = emulator_->function_dispatcher()->export_resolver()->GetExportByOrdinal(
       "xboxkrnl.exe", 0x01AF  );
   if (export_entry) {
     char* variable_ptr = memory_->TranslateVirtual<char*>(export_entry->variable_ptr);
     rex::string::copy_truncating(variable_ptr, executable_module_->path(), kExLoadedImageNameSize);
   }
-
-   
-
 
   if (!dispatch_thread_running_) {
     dispatch_thread_running_ = true;
@@ -663,8 +619,6 @@ void KernelState::SetExecutableModule(object_ref<UserModule> module) {
         REXSYS_NOISY_DEBUG("Dispatch thread processing queued item ({} remaining)",
                            dispatch_queue_.size());
         global_lock.unlock();
-
-         
 
         try {
           fn();
@@ -696,7 +650,6 @@ void KernelState::LoadKernelModule(object_ref<KernelModule> kernel_module) {
 
 object_ref<UserModule> KernelState::LoadUserModule(const std::string_view raw_name,
                                                    bool call_entry) {
-   
   auto name = rex::string::utf8_find_name_from_guest_path(raw_name);
   std::string path(raw_name);
   if (name == raw_name) {
@@ -704,8 +657,6 @@ object_ref<UserModule> KernelState::LoadUserModule(const std::string_view raw_na
     path = rex::string::utf8_join_guest_paths(
         rex::string::utf8_find_base_guest_path(executable_module_->path()), name);
   }
-
-   
 
   {
     auto global_lock = global_critical_region_.Acquire();
@@ -740,8 +691,6 @@ object_ref<UserModule> KernelState::LoadUserModule(const std::string_view raw_na
   }
 
   module->Dump();
-
-   
 
   auto recomp = FindRecompiledModule(path);
   bool wired_recomp = false;
@@ -825,7 +774,6 @@ object_ref<UserModule> KernelState::LoadUserModule(const std::string_view raw_na
       if (static_cast<uint32_t>(dllmain_ret) == 0) {
         REXSYS_ERROR("DllMain(DLL_PROCESS_ATTACH) returned FALSE for '{}'; rolling back load",
                      module->name());
-         
         UnloadUserModule(module,  false);
         return nullptr;
       }
@@ -836,7 +784,6 @@ object_ref<UserModule> KernelState::LoadUserModule(const std::string_view raw_na
 }
 
 void KernelState::UnloadUserModule(const object_ref<UserModule>& module, bool call_entry) {
-   
 
   if (module->is_dll_module() && module->entry_point() && call_entry) {
     if (!XThread::IsInThread()) {
@@ -933,7 +880,6 @@ void KernelState::SignalAllWaitableObjects() {
         break;
       }
       case XObject::Type::Mutant: {
-         
 
         if (XThread::IsInThread()) {
           static_cast<XMutant*>(obj.get())->ReleaseMutant(0, false, false);
@@ -981,11 +927,8 @@ void KernelState::TerminateTitle() {
 
   constexpr uint32_t kCooperativeExitTimeoutMs = 200;
 
-   
-
   terminating_title_.store(true, std::memory_order_release);
 
-   
   std::vector<object_ref<XThread>> target_threads;
   {
     auto global_lock = global_critical_region_.Acquire();
@@ -996,8 +939,6 @@ void KernelState::TerminateTitle() {
     }
   }
 
-   
-
   SignalAllWaitableObjects();
   for (auto& thread : target_threads) {
     thread->thread()->QueueUserCallback([] {});
@@ -1005,11 +946,6 @@ void KernelState::TerminateTitle() {
 
   WaitForThreadsToExit(target_threads, kCooperativeExitTimeoutMs);
 
-   
-
-
-
-   
   {
     auto global_lock = global_critical_region_.Acquire();
     for (auto it = threads_by_id_.begin(); it != threads_by_id_.end();) {
@@ -1021,12 +957,9 @@ void KernelState::TerminateTitle() {
     }
   }
 
-   
-
   target_threads.clear();
   terminating_title_.store(false, std::memory_order_release);
 
-   
   if (XThread::IsInThread()) {
     {
       auto global_lock = global_critical_region_.Acquire();
@@ -1039,8 +972,6 @@ void KernelState::TerminateTitle() {
 void KernelState::RegisterThread(XThread* thread) {
   auto global_lock = global_critical_region_.Acquire();
   threads_by_id_[thread->thread_id()] = thread;
-
-   
 
 }
 
@@ -1055,11 +986,7 @@ void KernelState::UnregisterThread(XThread* thread) {
 void KernelState::OnThreadExecute(XThread* thread) {
   auto global_lock = global_critical_region_.Acquire();
 
-   
   assert_true(XThread::GetCurrentThread() == thread);
-
-   
-
 
   (void)thread;
 }
@@ -1067,10 +994,8 @@ void KernelState::OnThreadExecute(XThread* thread) {
 void KernelState::OnThreadExit(XThread* thread) {
   auto global_lock = global_critical_region_.Acquire();
 
-   
   assert_true(XThread::GetCurrentThread() == thread);
 
-   
   (void)thread;
 }
 
@@ -1088,21 +1013,14 @@ void KernelState::RegisterNotifyListener(XNotifyListener* listener) {
   auto global_lock = global_critical_region_.Acquire();
   notify_listeners_.push_back(retain_object(listener));
 
-   
-
-
   if (!has_notified_startup_ && listener->mask() & 0x00000001) {
     has_notified_startup_ = true;
-     
     listener->EnqueueNotification(0x00000009, 1);
     listener->EnqueueNotification(0x00000009, 0);
-     
     listener->EnqueueNotification(0x0000000A, 1);
     listener->EnqueueNotification(0x0000000A, 1);
-     
     listener->EnqueueNotification(0x00000012, 0);
     listener->EnqueueNotification(0x00000012, 0);
-     
     listener->EnqueueNotification(0x00000013, 0);
     listener->EnqueueNotification(0x00000013, 0);
   }
@@ -1153,7 +1071,6 @@ void KernelState::CompleteOverlappedEx(uint32_t overlapped_ptr, X_RESULT result,
     X_HANDLE thread_handle = XOverlappedGetContext(ptr);
     auto thread = object_table()->LookupObject<XThread>(thread_handle);
     if (thread) {
-       
       uint32_t routine = XOverlappedGetCompletionRoutine(ptr);
       thread->EnqueueApc(routine, result, length, overlapped_ptr);
     }
@@ -1161,8 +1078,6 @@ void KernelState::CompleteOverlappedEx(uint32_t overlapped_ptr, X_RESULT result,
 }
 
 void KernelState::CompleteOverlappedImmediate(uint32_t overlapped_ptr, X_RESULT result) {
-   
-
 
   uint32_t length = !result ? 0 : 0xFFFFFFFF;
   CompleteOverlappedImmediateEx(overlapped_ptr, result, result, length);
@@ -1267,13 +1182,9 @@ bool KernelState::Save(stream::ByteStream* stream) {
   REXSYS_DEBUG("Serializing the kernel...");
   stream->Write(kKernelSaveSignature);
 
-   
   object_table_.Save(stream);
 
-   
   stream->Write(uint32_t(0));
-
-   
 
   auto threads = object_table_.GetObjectsByType<XThread>();
   uint32_t* num_threads_ptr = reinterpret_cast<uint32_t*>(stream->data() + stream->offset());
@@ -1283,7 +1194,6 @@ bool KernelState::Save(stream::ByteStream* stream) {
   REXSYS_DEBUG("Serializing {} threads...", threads.size());
   for (auto thread : threads) {
     if (!thread->is_guest_thread()) {
-       
       num_threads--;
       continue;
     }
@@ -1296,7 +1206,6 @@ bool KernelState::Save(stream::ByteStream* stream) {
 
   *num_threads_ptr = static_cast<uint32_t>(num_threads);
 
-   
   auto objects = object_table_.GetAllObjects();
   uint32_t* num_objects_ptr = reinterpret_cast<uint32_t*>(stream->data() + stream->offset());
   stream->Write(static_cast<uint32_t>(objects.size()));
@@ -1307,7 +1216,6 @@ bool KernelState::Save(stream::ByteStream* stream) {
     auto prev_offset = stream->offset();
 
     if (object->is_host_object() || object->type() == XObject::Type::Thread) {
-       
       num_objects--;
       continue;
     }
@@ -1317,7 +1225,6 @@ bool KernelState::Save(stream::ByteStream* stream) {
       REXSYS_DEBUG("Did not save object of type {}", object->type());
       assert_always();
 
-       
       stream->set_offset(prev_offset);
       num_objects--;
     }
@@ -1328,15 +1235,12 @@ bool KernelState::Save(stream::ByteStream* stream) {
 }
 
 bool KernelState::Restore(stream::ByteStream* stream) {
-   
   if (stream->Read<uint32_t>() != kKernelSaveSignature) {
     return false;
   }
 
-   
   object_table_.Restore(stream);
 
-   
   auto num_bitmap_entries = stream->Read<uint32_t>();
   for (uint32_t i = 0; i < num_bitmap_entries; i++) {
     stream->Read<uint64_t>();
@@ -1347,7 +1251,6 @@ bool KernelState::Restore(stream::ByteStream* stream) {
   for (uint32_t i = 0; i < num_threads; i++) {
     auto thread = XObject::Restore(this, XObject::Type::Thread, stream);
     if (!thread) {
-       
       assert_always();
       return false;
     }
@@ -1360,7 +1263,6 @@ bool KernelState::Restore(stream::ByteStream* stream) {
 
     auto obj = XObject::Restore(this, XObject::Type(type), stream);
     if (!obj) {
-       
       assert_always();
       return false;
     }
@@ -1399,4 +1301,4 @@ const char* KernelState::GetOrCreateFiberName(uint32_t guest_addr, const char* t
   return ptr;
 }
 
-}   
+}

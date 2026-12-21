@@ -23,35 +23,22 @@ REXCVAR_DEFINE_BOOL(clock_no_scaling, false, "Clock",
 
 REXCVAR_DEFINE_BOOL(clock_source_raw, false, "Clock", "Use raw clock source without scaling");
 
- 
-
-
-
 REXCVAR_DEFINE_BOOL(clock_sin_cerrojo, true, "Clock",
                     "Guest clock without the global mutex (immutable anchor, lock-free reads). false = the previous "
                     "locked accumulator");
 
 namespace rex::chrono {
 
- 
 double guest_time_scalar_ = 1.0;
- 
 uint64_t guest_tick_frequency_ = Clock::host_tick_frequency_platform();
- 
 uint64_t guest_system_time_base_ = Clock::QueryHostSystemTime();
- 
-
 
 std::pair<uint64_t, uint64_t> guest_tick_ratio_ = std::make_pair(1, 1);
 
- 
 uint64_t last_guest_tick_count_ = 0;
- 
 uint64_t last_host_tick_count_ = Clock::QueryHostTickCount();
- 
 std::mutex tick_mutex_;
 
- 
 struct GuestClockAnchor {
   uint64_t host0, guest0, num, den;
 };
@@ -59,14 +46,11 @@ std::atomic<const GuestClockAnchor*> guest_clock_anchor_{nullptr};
 
 uint64_t GuestTicksAt(const GuestClockAnchor* a, uint64_t host_tick_count) {
   const uint64_t delta = host_tick_count > a->host0 ? host_tick_count - a->host0 : 0;
-   
   return a->guest0 + (delta / a->den) * a->num + (delta % a->den) * a->num / a->den;
 }
 
 void RecomputeGuestTickScalar() {
-   
   auto frac = std::make_pair(guest_tick_frequency_, Clock::QueryHostTickFrequency());
-   
 
   if (guest_time_scalar_ > 1.0) {
     frac.first *= static_cast<uint64_t>(guest_time_scalar_ * 10.0);
@@ -75,11 +59,9 @@ void RecomputeGuestTickScalar() {
     frac.first *= 10;
     frac.second *= static_cast<uint64_t>(10.0 / guest_time_scalar_);
   }
-   
   reduce_fraction(frac);
 
   std::lock_guard<std::mutex> lock(tick_mutex_);
-   
   const uint64_t host_now = Clock::QueryHostTickCount();
   uint64_t guest_now = last_guest_tick_count_;
   if (const GuestClockAnchor* old = guest_clock_anchor_.load(std::memory_order_acquire)) {
@@ -95,13 +77,10 @@ void RecomputeGuestTickScalar() {
                             std::memory_order_release);
 }
 
- 
-
 uint64_t UpdateGuestClock() {
   uint64_t host_tick_count = Clock::QueryHostTickCount();
 
   if (REXCVAR_GET(clock_no_scaling)) {
-     
     return host_tick_count * guest_tick_ratio_.first / guest_tick_ratio_.second;
   }
 
@@ -113,7 +92,6 @@ uint64_t UpdateGuestClock() {
 
   std::unique_lock<std::mutex> lock(tick_mutex_, std::defer_lock);
   if (lock.try_lock()) {
-     
     uint64_t host_tick_delta =
         host_tick_count > last_host_tick_count_ ? host_tick_count - last_host_tick_count_ : 0;
     last_host_tick_count_ = host_tick_count;
@@ -122,13 +100,11 @@ uint64_t UpdateGuestClock() {
     last_guest_tick_count_ += guest_tick_delta;
     return last_guest_tick_count_;
   } else {
-     
     lock.lock();
     return last_guest_tick_count_;
   }
 }
 
- 
 inline uint64_t QueryGuestSystemTimeOffset() {
   if (REXCVAR_GET(clock_no_scaling)) {
     return Clock::QueryHostSystemTime() - guest_system_time_base_;
@@ -136,7 +112,7 @@ inline uint64_t QueryGuestSystemTimeOffset() {
 
   auto guest_tick_count = UpdateGuestClock();
 
-  uint64_t numerator = 10000000;   
+  uint64_t numerator = 10000000;
   uint64_t denominator = guest_tick_frequency_;
   reduce_fraction(numerator, denominator);
 
@@ -216,11 +192,9 @@ uint32_t Clock::QueryGuestUptimeMillis() {
 
 void Clock::SetGuestSystemTime(uint64_t system_time) {
   if (REXCVAR_GET(clock_no_scaling)) {
-     
     return;
   }
 
-   
   auto guest_system_time_offset = QueryGuestSystemTimeOffset();
   guest_system_time_base_ = system_time - guest_system_time_offset;
 }
@@ -250,16 +224,13 @@ int64_t Clock::ScaleGuestDurationFileTime(int64_t guest_file_time) {
   if (!guest_file_time) {
     return 0;
   } else if (guest_file_time > 0) {
-     
     uint64_t guest_time = Clock::QueryGuestSystemTime();
     int64_t relative_time = guest_file_time - static_cast<int64_t>(guest_time);
     int64_t scaled_time = static_cast<int64_t>(relative_time * guest_time_scalar_);
     return static_cast<int64_t>(guest_time) + scaled_time;
   } else {
-     
     uint64_t scaled_file_time =
         static_cast<uint64_t>((static_cast<uint64_t>(guest_file_time) * guest_time_scalar_));
-     
     return scaled_file_time;
   }
 }
@@ -281,4 +252,4 @@ void Clock::ScaleGuestDurationTimeval(int32_t* tv_sec, int32_t* tv_usec) {
   *tv_usec = int32_t(scaled_usec);
 }
 
-}   
+}

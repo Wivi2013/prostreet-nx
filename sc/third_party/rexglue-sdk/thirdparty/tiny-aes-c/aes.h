@@ -4,13 +4,6 @@
 #include <stdint.h>
 #include <stddef.h>
 
- 
-
-
-
-
-
- 
 #ifndef CBC
   #define CBC 1
 #endif
@@ -23,12 +16,9 @@
   #define CTR 1
 #endif
 
-
 #define AES128 1
- 
 
-
-#define AES_BLOCKLEN 16  
+#define AES_BLOCKLEN 16
 
 #if defined(AES256) && (AES256 == 1)
     #define AES_KEYLEN 32
@@ -37,7 +27,7 @@
     #define AES_KEYLEN 24
     #define AES_keyExpSize 208
 #else
-    #define AES_KEYLEN 16    
+    #define AES_KEYLEN 16
     #define AES_keyExpSize 176
 #endif
 
@@ -56,36 +46,23 @@ void AES_ctx_set_iv(struct AES_ctx* ctx, const uint8_t* iv);
 #endif
 
 #if defined(ECB) && (ECB == 1)
- 
-
 
 void AES_ECB_encrypt(const struct AES_ctx* ctx, uint8_t* buf);
 void AES_ECB_decrypt(const struct AES_ctx* ctx, uint8_t* buf);
 
-#endif  
-
+#endif
 
 #if defined(CBC) && (CBC == 1)
- 
-
-
 
 void AES_CBC_encrypt_buffer(struct AES_ctx* ctx, uint8_t* buf, size_t length);
 void AES_CBC_decrypt_buffer(struct AES_ctx* ctx, uint8_t* buf, size_t length);
 
-#endif  
-
+#endif
 
 #if defined(CTR) && (CTR == 1)
 
- 
-
-
-
-
 void AES_CTR_xcrypt_buffer(struct AES_ctx* ctx, uint8_t* buf, size_t length);
 
-#endif  
+#endif
 
-
-#endif  
+#endif

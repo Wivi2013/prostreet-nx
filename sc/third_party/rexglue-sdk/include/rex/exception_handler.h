@@ -34,14 +34,6 @@
 
 namespace rex::arch {
 
- 
-
-
-
- 
-
-
-
 enum class Arm64Register {
   kX0,
   kX1,
@@ -72,16 +64,13 @@ enum class Arm64Register {
   kX26,
   kX27,
   kX28,
-   
   kX29,
-   
   kX30,
   kSp,
   kPc,
   kPstate,
   kFpsr,
   kFpcr,
-   
   kV0,
   kV1,
   kV2,
@@ -116,8 +105,6 @@ enum class Arm64Register {
   kV31,
 };
 
- 
-
 struct Arm64ThreadContextMembers {
   uint64_t x[31];
   uint64_t sp;
@@ -128,22 +115,13 @@ struct Arm64ThreadContextMembers {
   vec128_t v[32];
 };
 
- 
-
-
-
 #if REX_ARCH_AMD64
-
- 
-
-
 
 enum class X64Register {
   kRip,
   kEflags,
 
   kIntRegisterFirst,
-   
 
   kRax = kIntRegisterFirst,
   kRcx,
@@ -180,8 +158,6 @@ enum class X64Register {
   kXmm14,
   kXmm15,
 };
-
- 
 
 struct X64ThreadContextMembers {
   uint64_t rip;
@@ -230,11 +206,7 @@ struct X64ThreadContextMembers {
   };
 };
 
-#endif   
-
- 
-
-
+#endif
 
 #if REX_ARCH_AMD64
 using HostRegister = X64Register;
@@ -242,11 +214,7 @@ using HostRegister = X64Register;
 using HostRegister = Arm64Register;
 #else
 enum class HostRegister {};
-#endif   
-
- 
-
-
+#endif
 
 class HostThreadContext {
  public:
@@ -303,15 +271,11 @@ class HostThreadContext {
   uint32_t fpsr;
   uint32_t fpcr;
   vec128_t v[32];
-#endif   
+#endif
 
   static const char* GetRegisterName(HostRegister reg);
   std::string GetStringFromValue(HostRegister reg, bool hex) const;
 };
-
- 
-
-
 
 // AArch64 load and store decoding based on VIXL.
 // https://github.com/Linaro/vixl/blob/ae5957cd66517b3f31dbf37e9bf39db6594abfe3/src/aarch64/constants-aarch64.h
@@ -341,8 +305,6 @@ class HostThreadContext {
 // CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
- 
 
 constexpr uint32_t kArm64LoadLiteralFMask = UINT32_C(0x3B000000);
 constexpr uint32_t kArm64LoadLiteralFixed = UINT32_C(0x18000000);
@@ -393,14 +355,7 @@ enum class Arm64LoadStoreOffsetFixed : uint32_t {
 constexpr uint32_t kArm64LoadStoreUnsignedOffsetFMask = UINT32_C(0x3B000000);
 constexpr uint32_t kArm64LoadStoreUnsignedOffsetFixed = UINT32_C(0x39000000);
 
- 
-
-
 bool IsArm64LoadPrefetchStore(uint32_t instruction, bool& is_store_out);
-
- 
-
-
 
 class Exception {
  public:
@@ -430,18 +385,8 @@ class Exception {
 
   Code code() const { return code_; }
 
-   
-
-
-
-
-
-
-
-
   HostThreadContext* thread_context() const { return thread_context_; }
 
-   
   uint64_t pc() const {
 #if REX_ARCH_AMD64
     return thread_context_->rip;
@@ -450,10 +395,9 @@ class Exception {
 #else
     assert_always();
     return 0;
-#endif   
+#endif
   }
 
-   
   void set_resume_pc(uint64_t pc) {
 #if REX_ARCH_AMD64
     thread_context_->rip = pc;
@@ -461,11 +405,10 @@ class Exception {
     thread_context_->pc = pc;
 #else
     assert_always();
-#endif   
+#endif
   }
 
 #if REX_ARCH_AMD64
-   
   uint64_t& ModifyIntRegister(uint32_t index) {
     assert_true(index <= 15);
     modified_int_registers_ |= UINT16_C(1) << index;
@@ -491,12 +434,10 @@ class Exception {
     return thread_context_->v[index];
   }
   uint32_t modified_v_registers() const { return modified_v_registers_; }
-#endif   
+#endif
 
-   
   uint64_t fault_address() const { return fault_address_; }
 
-   
   AccessViolationOperation access_violation_operation() const {
     return access_violation_operation_;
   }
@@ -510,25 +451,18 @@ class Exception {
 #elif REX_ARCH_ARM64
   uint32_t modified_x_registers_ = 0;
   uint32_t modified_v_registers_ = 0;
-#endif   
+#endif
   uint64_t fault_address_ = 0;
   AccessViolationOperation access_violation_operation_ = AccessViolationOperation::kUnknown;
 };
-
- 
-
-
 
 class ExceptionHandler {
  public:
   typedef bool (*Handler)(Exception* ex, void* data);
 
-   
-
   static void Install(Handler fn, void* data);
 
-   
   static void Uninstall(Handler fn, void* data);
 };
 
-}   
+}

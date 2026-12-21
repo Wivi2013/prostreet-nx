@@ -1,14 +1,7 @@
- 
- 
- 
- 
- 
-
 if(NOT REXGLUE_ENABLE_FIDELITYFX)
     return()
 endif()
 
- 
 if(NOT WIN32)
     find_package(Vulkan QUIET)
     if(NOT Vulkan_FOUND)
@@ -45,7 +38,6 @@ if(NOT WIN32)
     endif()
 endif()
 
- 
 include(FetchContent)
 FetchContent_Declare(
     fidelityfx
@@ -61,7 +53,6 @@ endif()
 set(REXGLUE_FIDELITYFX_SOURCE_DIR "${fidelityfx_SOURCE_DIR}" CACHE INTERNAL
     "Root of the fetched FidelityFX SDK source tree")
 
- 
 set(REXGLUE_FIDELITYFX_BACKEND "auto" CACHE STRING
     "FidelityFX backend to build (auto, vk, dx12)")
 set_property(CACHE REXGLUE_FIDELITYFX_BACKEND PROPERTY STRINGS auto vk dx12)
@@ -103,7 +94,6 @@ if(REXGLUE_USE_VULKAN AND REXGLUE_USE_D3D12)
         "FidelityFX backend selected for this build: ${_rexglue_fidelityfx_backend}")
 endif()
 
- 
 set(FFX_API_ENABLE_FRAMEGEN_PROVIDER OFF CACHE BOOL "" FORCE)
 if(WIN32)
     set(FFX_API_AUTO_COMPILE_SHADERS ON CACHE BOOL "" FORCE)
@@ -112,10 +102,6 @@ else()
 endif()
 add_subdirectory("${fidelityfx_SOURCE_DIR}/ffx-api" "${fidelityfx_BINARY_DIR}/ffx-api" EXCLUDE_FROM_ALL)
 
- 
- 
- 
- 
 if(TARGET amd_fidelityfx_vk)
     set_target_properties(amd_fidelityfx_vk PROPERTIES
         INTERFACE_INCLUDE_DIRECTORIES ""
@@ -127,7 +113,4 @@ if(TARGET amd_fidelityfx_dx12)
     )
 endif()
 
- 
- 
- 
 unset(CMAKE_GENERATOR_PLATFORM CACHE)

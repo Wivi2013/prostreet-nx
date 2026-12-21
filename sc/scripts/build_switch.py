@@ -40,14 +40,11 @@ def prepare_xex(source):
 
 
 def prepare_title_update(source):
-    # Code generation loads assets/default.xex with its sibling TU2 patch (0.0.2.11); the NRO embeds the
-    # four title update files from out/romfs/update.
-    update = ROOT / "out/romfs/update"
+    update = ROOT / "out/switch/tu"
     stage_update(source.resolve() if source else Path(), update)
     patch = ROOT / "assets/default.xexp"
     if not patch.is_file() or patch.read_bytes() != (update / "default.xexp").read_bytes():
         shutil.copyfile(update / "default.xexp", patch)
-    return update.parent
 
 
 def build_recompiler(cmake, ninja_flags, jobs, cc, cxx):
@@ -100,7 +97,7 @@ def main():
     if not (SDK / "thirdparty/xxHash/xxhash.h").is_file():
         parser.error("Run scripts/fetch_dependencies.py first.")
     prepare_xex(args.xex)
-    romfs = prepare_title_update(args.tu)
+    prepare_title_update(args.tu)
     recompiler = (args.rexglue.resolve() if args.rexglue else
                   build_recompiler(cmake, ninja_flags, args.jobs, args.cc, args.cxx))
     if not recompiler.is_file():
@@ -110,10 +107,11 @@ def main():
     run(cmake, "-S", ROOT, "-B", build, "-G", "Ninja", *ninja_flags, "-DCMAKE_BUILD_TYPE=Release",
         f"-DCMAKE_TOOLCHAIN_FILE={ROOT / 'cmake/switch-devkitA64.cmake'}", f"-DDEVKITPRO={kit}",
         f"-DREXGLUE_SWITCH_NVK_SDK={args.nvk.resolve()}", "-DREXGLUE_BUILD_TESTS=OFF",
-        f"-DNFSPS_TU2_ROMFS={romfs}", f"-DNFSPS_SWITCH_LTO={'ON' if args.lto else 'OFF'}")
+        f"-DNFSPS_SWITCH_LTO={'ON' if args.lto else 'OFF'}")
     if not args.configure_only:
         run(cmake, "--build", build, "--target", "nfsps", "--parallel", args.jobs)
         print(build / "nfsps.nro")
+        print(f"Copy {build / 'tu'} next to nfsps.nro on the SD card.")
 
 
 if __name__ == "__main__":

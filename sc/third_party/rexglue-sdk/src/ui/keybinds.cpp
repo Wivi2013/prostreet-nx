@@ -20,7 +20,6 @@ namespace rex::ui {
 using rex::ui::VirtualKey;
 
 static const std::unordered_map<std::string, VirtualKey> kKeyNames = {
-     
     {"F1", VirtualKey::kF1},
     {"F2", VirtualKey::kF2},
     {"F3", VirtualKey::kF3},
@@ -45,7 +44,6 @@ static const std::unordered_map<std::string, VirtualKey> kKeyNames = {
     {"F22", VirtualKey::kF22},
     {"F23", VirtualKey::kF23},
     {"F24", VirtualKey::kF24},
-     
     {"A", VirtualKey::kA},
     {"B", VirtualKey::kB},
     {"C", VirtualKey::kC},
@@ -72,7 +70,6 @@ static const std::unordered_map<std::string, VirtualKey> kKeyNames = {
     {"X", VirtualKey::kX},
     {"Y", VirtualKey::kY},
     {"Z", VirtualKey::kZ},
-     
     {"0", VirtualKey::k0},
     {"1", VirtualKey::k1},
     {"2", VirtualKey::k2},
@@ -83,7 +80,6 @@ static const std::unordered_map<std::string, VirtualKey> kKeyNames = {
     {"7", VirtualKey::k7},
     {"8", VirtualKey::k8},
     {"9", VirtualKey::k9},
-     
     {"Backtick", VirtualKey::kOem3},
     {"Minus", VirtualKey::kOemMinus},
     {"Plus", VirtualKey::kOemPlus},
@@ -95,7 +91,6 @@ static const std::unordered_map<std::string, VirtualKey> kKeyNames = {
     {"LBracket", VirtualKey::kOem4},
     {"RBracket", VirtualKey::kOem6},
     {"Quote", VirtualKey::kOem7},
-     
     {"Escape", VirtualKey::kEscape},
     {"Return", VirtualKey::kReturn},
     {"Space", VirtualKey::kSpace},
@@ -107,16 +102,13 @@ static const std::unordered_map<std::string, VirtualKey> kKeyNames = {
     {"End", VirtualKey::kEnd},
     {"PageUp", VirtualKey::kPrior},
     {"PageDown", VirtualKey::kNext},
-     
     {"Left", VirtualKey::kLeft},
     {"Right", VirtualKey::kRight},
     {"Up", VirtualKey::kUp},
     {"Down", VirtualKey::kDown},
-     
     {"Shift", VirtualKey::kShift},
     {"Control", VirtualKey::kControl},
     {"Alt", VirtualKey::kMenu},
-     
     {"Numpad0", VirtualKey::kNumpad0},
     {"Numpad1", VirtualKey::kNumpad1},
     {"Numpad2", VirtualKey::kNumpad2},
@@ -137,7 +129,6 @@ static const std::unordered_map<std::string, VirtualKey> kKeyNames = {
     {"CapsLock", VirtualKey::kCapital},
     {"NumLock", VirtualKey::kNumLock},
     {"ScrollLock", VirtualKey::kScroll},
-     
     {"LMB", VirtualKey::kLButton},
     {"RMB", VirtualKey::kRButton},
     {"MMB", VirtualKey::kMButton},
@@ -157,8 +148,6 @@ std::string VirtualKeyToString(VirtualKey vk) {
   return {};
 }
 
- 
-
 struct BindEntry {
   std::string name;
   std::string current_key;
@@ -172,14 +161,10 @@ void RegisterBind(std::string_view name, std::string_view default_key, std::stri
                   std::function<void()> callback) {
   std::lock_guard lock(g_binds_mutex);
 
-   
   auto& entry = g_binds.emplace_back();
   entry.name = std::string(name);
   entry.current_key = std::string(default_key);
   entry.callback = std::move(callback);
-
-   
-
 
   std::string* key_ptr = &entry.current_key;
 
@@ -234,4 +219,4 @@ bool ProcessKeyEvent(KeyEvent& e) {
   return false;
 }
 
-}   
+}

@@ -31,20 +31,9 @@ REXCVAR_DEFINE_BOOL(half_pixel_offset, true, "GPU", "Enable half pixel offset");
 REXCVAR_DEFINE_BOOL(resolve_resolution_scale_fill_half_pixel_offset, true, "GPU",
                     "Fill half pixel offset during resolution scale resolve");
 
- 
-
-
-
-
-
-
-
-
 namespace rex::graphics::draw_util {
 
 bool IsRasterizationPotentiallyDone(const RegisterFile& regs, bool primitive_polygonal) {
-   
-
 
   xenos::EdramMode edram_mode = regs.Get<reg::RB_MODECONTROL>().edram_mode;
   if (edram_mode != xenos::EdramMode::kColorDepth && edram_mode != xenos::EdramMode::kDepthOnly) {
@@ -58,7 +47,6 @@ bool IsRasterizationPotentiallyDone(const RegisterFile& regs, bool primitive_pol
   if (primitive_polygonal) {
     auto pa_su_sc_mode_cntl = regs.Get<reg::PA_SU_SC_MODE_CNTL>();
     if (pa_su_sc_mode_cntl.cull_front && pa_su_sc_mode_cntl.cull_back) {
-       
       return false;
     }
   }
@@ -68,24 +56,20 @@ bool IsRasterizationPotentiallyDone(const RegisterFile& regs, bool primitive_pol
 reg::RB_DEPTHCONTROL GetNormalizedDepthControl(const RegisterFile& regs) {
   xenos::EdramMode edram_mode = regs.Get<reg::RB_MODECONTROL>().edram_mode;
   if (edram_mode != xenos::EdramMode::kColorDepth && edram_mode != xenos::EdramMode::kDepthOnly) {
-     
     reg::RB_DEPTHCONTROL disabled;
     disabled.value = 0;
     return disabled;
   }
   reg::RB_DEPTHCONTROL depthcontrol = regs.Get<reg::RB_DEPTHCONTROL>();
-   
 
   if (depthcontrol.z_enable && !depthcontrol.z_write_enable &&
       depthcontrol.zfunc == xenos::CompareFunction::kAlways) {
     depthcontrol.z_enable = 0;
   }
-   
 
   return depthcontrol;
 }
 
- 
 const int8_t kD3D10StandardSamplePositions2x[2][2] = {{4, 4}, {-4, -4}};
 const int8_t kD3D10StandardSamplePositions4x[4][2] = {{-2, -6}, {6, -2}, {-6, 2}, {2, 6}};
 
@@ -94,7 +78,6 @@ void GetPreferredFacePolygonOffset(const RegisterFile& regs, bool primitive_poly
   float scale = 0.0f, offset = 0.0f;
   auto pa_su_sc_mode_cntl = regs.Get<reg::PA_SU_SC_MODE_CNTL>();
   if (primitive_polygonal) {
-     
 
     if (pa_su_sc_mode_cntl.poly_offset_front_enable && !pa_su_sc_mode_cntl.cull_front) {
       scale = regs.Get<float>(XE_GPU_REG_PA_SU_POLY_OFFSET_FRONT_SCALE);
@@ -106,7 +89,6 @@ void GetPreferredFacePolygonOffset(const RegisterFile& regs, bool primitive_poly
       offset = regs.Get<float>(XE_GPU_REG_PA_SU_POLY_OFFSET_BACK_OFFSET);
     }
   } else {
-     
 
     if (pa_su_sc_mode_cntl.poly_offset_para_enable) {
       scale = regs.Get<float>(XE_GPU_REG_PA_SU_POLY_OFFSET_FRONT_SCALE);
@@ -122,19 +104,9 @@ bool IsPixelShaderNeededWithRasterization(const Shader& shader, const RegisterFi
   assert_true(shader.type() == xenos::ShaderType::kPixel);
   assert_true(shader.is_ucode_analyzed());
 
-   
-
   if (regs.Get<reg::RB_MODECONTROL>().edram_mode != xenos::EdramMode::kColorDepth) {
     return false;
   }
-
-   
-
-
-
-
-
-
 
   if (shader.kills_pixels() || shader.writes_depth() ||
       (include_memory_export && shader.memexport_eM_written()) ||
@@ -143,7 +115,6 @@ bool IsPixelShaderNeededWithRasterization(const Shader& shader, const RegisterFi
     return true;
   }
 
-   
   uint32_t rb_color_mask = regs[XE_GPU_REG_RB_COLOR_MASK];
   uint32_t rts_remaining = shader.writes_color_targets();
   uint32_t rt_index;
@@ -157,7 +128,6 @@ bool IsPixelShaderNeededWithRasterization(const Shader& shader, const RegisterFi
     }
   }
 
-   
   return false;
 }
 
@@ -170,137 +140,11 @@ void GetHostViewportInfo(const RegisterFile& regs, uint32_t draw_resolution_scal
   assert_not_zero(draw_resolution_scale_x);
   assert_not_zero(draw_resolution_scale_y);
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   auto pa_cl_clip_cntl = regs.Get<reg::PA_CL_CLIP_CNTL>();
   auto pa_cl_vte_cntl = regs.Get<reg::PA_CL_VTE_CNTL>();
   auto pa_su_sc_mode_cntl = regs.Get<reg::PA_SU_SC_MODE_CNTL>();
   auto pa_su_vtx_cntl = regs.Get<reg::PA_SU_VTX_CNTL>();
 
-   
   float scale_xy[] = {
       pa_cl_vte_cntl.vport_x_scale_ena ? regs.Get<float>(XE_GPU_REG_PA_CL_VPORT_XSCALE) : 1.0f,
       pa_cl_vte_cntl.vport_y_scale_ena ? regs.Get<float>(XE_GPU_REG_PA_CL_VPORT_YSCALE) : 1.0f,
@@ -313,8 +157,6 @@ void GetHostViewportInfo(const RegisterFile& regs, uint32_t draw_resolution_scal
   };
   float offset_z =
       pa_cl_vte_cntl.vport_z_offset_ena ? regs.Get<float>(XE_GPU_REG_PA_CL_VPORT_ZOFFSET) : 0.0f;
-   
-
 
   float offset_add_xy[2] = {};
   if (pa_su_sc_mode_cntl.vtx_window_offset_enable) {
@@ -327,8 +169,6 @@ void GetHostViewportInfo(const RegisterFile& regs, uint32_t draw_resolution_scal
     offset_add_xy[1] += 0.5f;
   }
 
-   
-
   uint32_t xy_max_unscaled[] = {x_max / draw_resolution_scale_x, y_max / draw_resolution_scale_y};
   assert_not_zero(xy_max_unscaled[0]);
   assert_not_zero(xy_max_unscaled[1]);
@@ -339,10 +179,7 @@ void GetHostViewportInfo(const RegisterFile& regs, uint32_t draw_resolution_scal
   float ndc_offset[3];
 
   if (pa_cl_clip_cntl.clip_disable) {
-     
 
-
-     
     for (uint32_t i = 0; i < 2; ++i) {
       viewport_info_out.xy_offset[i] = 0;
       uint32_t extent_axis_unscaled =
@@ -356,22 +193,13 @@ void GetHostViewportInfo(const RegisterFile& regs, uint32_t draw_resolution_scal
                       pixels_to_ndc_axis;
     }
 
-     
     z_min = 0.0f;
     z_max = 1.0f;
     ndc_scale[2] = scale_z;
     ndc_offset[2] = offset_z;
   } else {
-     
 
-
-     
     for (uint32_t i = 0; i < 2; ++i) {
-       
-
-
-
-
 
       uint32_t axis_resolution_scale = i ? draw_resolution_scale_y : draw_resolution_scale_x;
       float offset_axis = offset_base_xy[i] + offset_add_xy[i];
@@ -388,20 +216,12 @@ void GetHostViewportInfo(const RegisterFile& regs, uint32_t draw_resolution_scal
       float ndc_scale_axis;
       float ndc_offset_axis;
       if (axis_extent_int) {
-         
-
-
-
-
-
 
         float axis_extent_rounded = float(axis_extent_int);
         ndc_scale_axis = scale_axis * 2.0f / axis_extent_rounded;
-         
         ndc_offset_axis = (float(offset_axis) - (float(axis_0_int) + axis_extent_rounded * 0.5f)) *
                           2.0f / axis_extent_rounded;
       } else {
-         
         ndc_scale_axis = 1.0f;
         ndc_offset_axis = 0.0f;
       }
@@ -409,7 +229,6 @@ void GetHostViewportInfo(const RegisterFile& regs, uint32_t draw_resolution_scal
       ndc_offset[i] = ndc_offset_axis;
     }
 
-     
     float host_clip_offset_z;
     float host_clip_scale_z;
     if (pa_cl_clip_cntl.dx_clip_space_def) {
@@ -418,75 +237,21 @@ void GetHostViewportInfo(const RegisterFile& regs, uint32_t draw_resolution_scal
       ndc_scale[2] = 1.0f;
       ndc_offset[2] = 0.0f;
     } else {
-       
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
       host_clip_offset_z = offset_z - scale_z;
       host_clip_scale_z = scale_z * 2.0f;
-       
 
       ndc_scale[2] = 0.5f;
       ndc_offset[2] = 0.5f;
     }
     if (pixel_shader_writes_depth) {
-       
-
-
 
       z_min = 0.0f;
       z_max = 1.0f;
     } else {
-       
-
-
-
 
       z_min = rex::saturate(host_clip_offset_z);
       z_max = rex::saturate(host_clip_offset_z + host_clip_scale_z);
-       
-
 
       if (!allow_reverse_z && z_min > z_max) {
         std::swap(z_min, z_max);
@@ -499,19 +264,11 @@ void GetHostViewportInfo(const RegisterFile& regs, uint32_t draw_resolution_scal
   if (normalized_depth_control.z_enable &&
       regs.Get<reg::RB_DEPTH_INFO>().depth_format == xenos::DepthRenderTargetFormat::kD24FS8) {
     if (convert_z_to_float24) {
-       
-
-
-
-
-
 
       z_min = xenos::Float20e4To32(xenos::Float32To20e4(z_min, true));
       z_max = xenos::Float20e4To32(xenos::Float32To20e4(z_max, true));
     }
     if (full_float24_in_0_to_1) {
-       
-
 
       z_min *= 0.5f;
       z_max *= 0.5f;
@@ -544,7 +301,6 @@ void GetScissor(const RegisterFile& regs, Scissor& scissor_out, bool clamp_to_su
     br_x += pa_sc_window_offset.window_x_offset;
     br_y += pa_sc_window_offset.window_y_offset;
   }
-   
 
   auto pa_sc_screen_scissor_tl = regs.Get<reg::PA_SC_SCREEN_SCISSOR_TL>();
   tl_x = std::max(tl_x, int32_t(pa_sc_screen_scissor_tl.tl_x));
@@ -553,21 +309,11 @@ void GetScissor(const RegisterFile& regs, Scissor& scissor_out, bool clamp_to_su
   br_x = std::min(br_x, int32_t(pa_sc_screen_scissor_br.br_x));
   br_y = std::min(br_y, int32_t(pa_sc_screen_scissor_br.br_y));
   if (clamp_to_surface_pitch) {
-     
-
-
-
-
-
 
     uint32_t surface_pitch = regs.Get<reg::RB_SURFACE_INFO>().surface_pitch;
     tl_x = std::min(tl_x, int32_t(surface_pitch));
     br_x = std::min(br_x, int32_t(surface_pitch));
   }
-   
-
-
-
 
   tl_x = std::max(tl_x, int32_t(0));
   tl_y = std::max(tl_y, int32_t(0));
@@ -587,19 +333,10 @@ uint32_t GetNormalizedColorMask(const RegisterFile& regs,
   uint32_t normalized_color_mask = 0;
   uint32_t rb_color_mask = regs[XE_GPU_REG_RB_COLOR_MASK];
   for (uint32_t i = 0; i < xenos::kMaxColorRenderTargets; ++i) {
-     
-
-
-
-
-
-
-
 
     if (!(pixel_shader_writes_color_targets & (uint32_t(1) << i))) {
       continue;
     }
-     
     uint32_t format_component_mask =
         (uint32_t(1) << xenos::GetColorRenderTargetFormatComponentCount(
              regs.Get<reg::RB_COLOR_INFO>(reg::RB_COLOR_INFO::rt_register_indices[i])
@@ -609,12 +346,8 @@ uint32_t GetNormalizedColorMask(const RegisterFile& regs,
     if (!rt_write_mask) {
       continue;
     }
-     
-
-
 
     rt_write_mask |= 0b1111 & ~format_component_mask;
-     
     normalized_color_mask |= rt_write_mask << (4 * i);
   }
   return normalized_color_mask;
@@ -623,7 +356,6 @@ uint32_t GetNormalizedColorMask(const RegisterFile& regs,
 void AddMemExportRanges(const RegisterFile& regs, const Shader& shader,
                         std::vector<MemExportRange>& ranges_out) {
   if (!shader.memexport_eM_written()) {
-     
     return;
   }
   uint32_t float_constants_base = shader.type() == xenos::ShaderType::kVertex
@@ -632,11 +364,6 @@ void AddMemExportRanges(const RegisterFile& regs, const Shader& shader,
   for (uint32_t constant_index : shader.memexport_stream_constants()) {
     xenos::xe_gpu_memexport_stream_t stream =
         regs.GetMemExportStream(float_constants_base + constant_index);
-     
-
-
-
-
 
     if (stream.const_0x1 != 0x1 || stream.const_0x4b0 != 0x4B0 || stream.const_0x96 != 0x96 ||
         !stream.index_count) {
@@ -645,12 +372,9 @@ void AddMemExportRanges(const RegisterFile& regs, const Shader& shader,
     const FormatInfo& format_info = *FormatInfo::Get(xenos::TextureFormat(stream.format));
     if (format_info.type != FormatType::kResolvable) {
       REXGPU_ERROR("Unsupported memexport format {}", format_info.name);
-       
 
       continue;
     }
-     
-
 
     switch (stream.format) {
       case xenos::ColorFormat::k_8_A:
@@ -665,8 +389,6 @@ void AddMemExportRanges(const RegisterFile& regs, const Shader& shader,
         break;
     }
     uint32_t stream_size_bytes = stream.index_count * (format_info.bits_per_pixel >> 3);
-     
-
 
     bool range_reused = false;
     for (MemExportRange& range : ranges_out) {
@@ -676,7 +398,6 @@ void AddMemExportRanges(const RegisterFile& regs, const Shader& shader,
         break;
       }
     }
-     
     if (!range_reused) {
       ranges_out.emplace_back(uint32_t(stream.base_address), stream_size_bytes);
     }
@@ -685,7 +406,6 @@ void AddMemExportRanges(const RegisterFile& regs, const Shader& shader,
 
 xenos::CopySampleSelect SanitizeCopySampleSelect(xenos::CopySampleSelect copy_sample_select,
                                                  xenos::MsaaSamples msaa_samples, bool is_depth) {
-   
   if (msaa_samples >= xenos::MsaaSamples::k4X) {
     if (copy_sample_select > xenos::CopySampleSelect::k0123) {
       copy_sample_select = xenos::CopySampleSelect::k0123;
@@ -728,8 +448,6 @@ xenos::CopySampleSelect SanitizeCopySampleSelect(xenos::CopySampleSelect copy_sa
 void GetResolveEdramTileSpan(ResolveEdramInfo edram_info, ResolveCoordinateInfo coordinate_info,
                              uint32_t height_div_8, uint32_t& base_out,
                              uint32_t& row_length_used_out, uint32_t& rows_out) {
-   
-
 
   uint32_t x_scale_log2 =
       3 + uint32_t(edram_info.msaa_samples >= xenos::MsaaSamples::k4X) + edram_info.format_is_64bpp;
@@ -766,7 +484,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
                     uint32_t draw_resolution_scale_x, uint32_t draw_resolution_scale_y,
                     bool fixed_rg16_truncated_to_minus_1_to_1,
                     bool fixed_rgba16_truncated_to_minus_1_to_1, ResolveInfo& info_out) {
-   
 
   info_out.coordinate_info.packed = 0;
   info_out.height_div_8 = 0;
@@ -784,9 +501,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
     return false;
   }
 
-   
-
-
   xenos::xe_gpu_vertex_fetch_t fetch = regs.GetVertexFetch(0);
   if (fetch.type != xenos::FetchConstantType::kVertex || fetch.size != 3 * 2) {
     REXGPU_ERROR("Unsupported resolve vertex buffer format");
@@ -795,7 +509,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
   }
   const float* vertices_guest =
       reinterpret_cast<const float*>(memory.TranslatePhysical(fetch.address * sizeof(uint32_t)));
-   
   float half_pixel_offset =
       regs.Get<reg::PA_SU_VTX_CNTL>().pix_center == xenos::PixelCenter::kD3DZero ? 0.5f : 0.0f;
   int32_t vertices_fixed[6];
@@ -803,22 +516,17 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
     vertices_fixed[i] = ui::FloatToD3D11Fixed16p8(xenos::GpuSwap(vertices_guest[i], fetch.endian) +
                                                   half_pixel_offset);
   }
-   
   int32_t x0 = std::min(std::min(vertices_fixed[0], vertices_fixed[2]), vertices_fixed[4]);
   int32_t y0 = std::min(std::min(vertices_fixed[1], vertices_fixed[3]), vertices_fixed[5]);
-   
   int32_t x1 = std::max(std::max(vertices_fixed[0], vertices_fixed[2]), vertices_fixed[4]);
   int32_t y1 = std::max(std::max(vertices_fixed[1], vertices_fixed[3]), vertices_fixed[5]);
-   
   x0 = (x0 + 127) >> 8;
   y0 = (y0 + 127) >> 8;
-   
   x1 = (x1 + 127) >> 8;
   y1 = (y1 + 127) >> 8;
 
   auto pa_sc_window_offset = regs.Get<reg::PA_SC_WINDOW_OFFSET>();
 
-   
   if (regs.Get<reg::PA_SU_SC_MODE_CNTL>().vtx_window_offset_enable) {
     x0 += pa_sc_window_offset.window_x_offset;
     y0 += pa_sc_window_offset.window_y_offset;
@@ -826,10 +534,7 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
     y1 += pa_sc_window_offset.window_y_offset;
   }
 
-   
   Scissor scissor;
-   
-
 
   GetScissor(regs, scissor, false);
   int32_t scissor_right = int32_t(scissor.offset[0] + scissor.extent[0]);
@@ -841,12 +546,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
 
   assert_true(x0 <= x1 && y0 <= y1);
 
-   
-
-
-
-
-
   x0 &= ~int32_t(xenos::kResolveAlignmentPixels - 1);
   y0 &= ~int32_t(xenos::kResolveAlignmentPixels - 1);
   x1 = rex::align(x1, int32_t(xenos::kResolveAlignmentPixels));
@@ -854,7 +553,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
 
   auto rb_surface_info = regs.Get<reg::RB_SURFACE_INFO>();
   if (rb_surface_info.msaa_samples > xenos::MsaaSamples::k4X) {
-     
     assert_always();
     REXGPU_ERROR(
         "{}x MSAA requested by the guest in a resolve, Xenos only supports up "
@@ -862,8 +560,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
         uint32_t(1) << uint32_t(rb_surface_info.msaa_samples));
     return false;
   }
-
-   
 
   int32_t surface_pitch_aligned =
       int32_t(rb_surface_info.surface_pitch & ~uint32_t(xenos::kResolveAlignmentPixels - 1));
@@ -874,8 +570,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
     x1 = std::min(x1, surface_pitch_aligned);
   }
   assert_true(x1 - x0 <= int32_t(xenos::kMaxResolveSize));
-
-   
 
   if (y1 - y0 > int32_t(xenos::kMaxResolveSize)) {
     REXGPU_ERROR("Resolve region {} <= y < {} is taller than {}", y0, y1, xenos::kMaxResolveSize);
@@ -890,15 +584,12 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
 
   info_out.coordinate_info.width_div_8 = uint32_t(x1 - x0) >> xenos::kResolveAlignmentPixelsLog2;
   info_out.height_div_8 = uint32_t(y1 - y0) >> xenos::kResolveAlignmentPixelsLog2;
-   
   assert_true(draw_resolution_scale_x <= 7);
   assert_true(draw_resolution_scale_y <= 7);
   info_out.coordinate_info.draw_resolution_scale_x = draw_resolution_scale_x;
   info_out.coordinate_info.draw_resolution_scale_y = draw_resolution_scale_y;
 
-   
   bool is_depth = rb_copy_control.copy_src_select >= xenos::kMaxColorRenderTargets;
-   
   xenos::CopySampleSelect sample_select = SanitizeCopySampleSelect(
       rb_copy_control.copy_sample_select, rb_surface_info.msaa_samples, is_depth);
   if (rb_copy_control.copy_sample_select != sample_select) {
@@ -910,9 +601,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
         static_cast<uint32_t>(sample_select));
   }
   info_out.copy_dest_coordinate_info.copy_sample_select = sample_select;
-   
-
-
 
   auto rb_copy_dest_info = regs.Get<reg::RB_COPY_DEST_INFO>();
   xenos::TextureFormat dest_format;
@@ -921,7 +609,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
     dest_format = DepthRenderTargetToTextureFormat(rb_depth_info.depth_format);
   } else {
     dest_format = xenos::TextureFormat(rb_copy_dest_info.copy_dest_format);
-     
     xenos::TextureFormat dest_closest_format;
     switch (dest_format) {
       case xenos::TextureFormat::k_8_A:
@@ -942,7 +629,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
     }
   }
 
-   
   uint32_t rb_copy_dest_base = regs[XE_GPU_REG_RB_COPY_DEST_BASE];
   uint32_t copy_dest_base_adjusted = rb_copy_dest_base;
   uint32_t copy_dest_extent_start, copy_dest_extent_end;
@@ -970,7 +656,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
     uint32_t dest_base_x = uint32_t(x0) & ~dest_base_relative_x_mask;
     uint32_t dest_base_y = uint32_t(y0) & ~dest_base_relative_y_mask;
     if (rb_copy_dest_info.copy_dest_array) {
-       
 
       copy_dest_base_adjusted += texture_util::GetTiledOffset3D(
           int32_t(dest_base_x), int32_t(dest_base_y), 0, rb_copy_dest_pitch.copy_dest_pitch,
@@ -1009,7 +694,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
   info_out.copy_dest_extent_start = copy_dest_extent_start;
   info_out.copy_dest_extent_length = copy_dest_extent_end - copy_dest_extent_start;
 
-   
   uint32_t sample_count_log2_x = uint32_t(rb_surface_info.msaa_samples >= xenos::MsaaSamples::k4X);
   uint32_t sample_count_log2_y = uint32_t(rb_surface_info.msaa_samples >= xenos::MsaaSamples::k2X);
   uint32_t x0_samples = uint32_t(x0) << sample_count_log2_x;
@@ -1025,7 +709,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
   uint32_t edram_base_offset_tiles =
       base_offset_y_tiles * surface_pitch_tiles + base_offset_x_tiles;
 
-   
   bool fill_half_pixel_offset =
       (draw_resolution_scale_x > 1 || draw_resolution_scale_y > 1) &&
       REXCVAR_GET(resolve_resolution_scale_fill_half_pixel_offset) &&
@@ -1038,7 +721,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
     depth_edram_info.pitch_tiles = surface_pitch_tiles;
     depth_edram_info.msaa_samples = rb_surface_info.msaa_samples;
     depth_edram_info.is_depth = 1;
-     
 
     depth_edram_info.base_tiles = rb_depth_info.depth_base + edram_base_offset_tiles;
     depth_edram_info.format = uint32_t(rb_depth_info.depth_format);
@@ -1052,14 +734,12 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
   ResolveEdramInfo color_edram_info;
   color_edram_info.packed = 0;
   if (!is_depth) {
-     
     auto color_info = regs.Get<reg::RB_COLOR_INFO>(
         reg::RB_COLOR_INFO::rt_register_indices[rb_copy_control.copy_src_select]);
     uint32_t is_64bpp = uint32_t(xenos::IsColorRenderTargetFormat64bpp(color_info.color_format));
     color_edram_info.pitch_tiles = surface_pitch_tiles << is_64bpp;
     color_edram_info.msaa_samples = rb_surface_info.msaa_samples;
     color_edram_info.is_depth = 0;
-     
 
     color_edram_info.base_tiles = color_info.color_base + (edram_base_offset_tiles << is_64bpp);
     color_edram_info.format = uint32_t(color_info.color_format);
@@ -1069,9 +749,6 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
          color_info.color_format == xenos::ColorRenderTargetFormat::k_16_16) ||
         (fixed_rgba16_truncated_to_minus_1_to_1 &&
          color_info.color_format == xenos::ColorRenderTargetFormat::k_16_16_16_16)) {
-       
-
-
 
       exp_bias = std::min(exp_bias + int32_t(5), int32_t(31));
     }
@@ -1081,15 +758,11 @@ bool GetResolveInfo(const RegisterFile& regs, const memory::Memory& memory,
   }
   info_out.color_edram_info = color_edram_info;
 
-   
   info_out.copy_dest_info = rb_copy_dest_info;
-   
 
   info_out.copy_dest_info.copy_dest_format = xenos::ColorFormat(dest_format);
-   
   info_out.copy_dest_info.copy_dest_exp_bias = exp_bias;
   if (is_depth) {
-     
     info_out.copy_dest_info.copy_dest_swap = false;
   }
 
@@ -1182,4 +855,4 @@ ResolveCopyShaderIndex ResolveInfo::GetCopyShader(uint32_t draw_resolution_scale
   return shader;
 }
 
-}   
+}

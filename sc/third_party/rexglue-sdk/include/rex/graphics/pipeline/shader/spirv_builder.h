@@ -21,14 +21,11 @@
 
 namespace rex::graphics {
 
- 
-
 class SpirvBuilder : public spv::Builder {
  public:
   SpirvBuilder(unsigned int spv_version, unsigned int user_number, spv::SpvBuildLogger* logger)
       : spv::Builder(spv_version, user_number, logger) {}
 
-   
   using spv::Builder::createSelectionMerge;
 
   spv::Id createQuadOp(spv::Op op_code, spv::Id type_id, spv::Id operand1, spv::Id operand2,
@@ -45,8 +42,6 @@ class SpirvBuilder : public spv::Builder {
   spv::Id createTriBuiltinCall(spv::Id result_type, spv::Id builtins, int entry_point,
                                spv::Id operand1, spv::Id operand2, spv::Id operand3);
 
-   
-
   class IfBuilder {
    public:
     IfBuilder(spv::Id condition, unsigned int control, SpirvBuilder& builder,
@@ -60,8 +55,6 @@ class SpirvBuilder : public spv::Builder {
 
     void makeBeginElse(bool branchToMerge = true);
     void makeEndIf(bool branchToMerge = true);
-
-     
 
     spv::Id getThenPhiParent() const { return thenPhiParent; }
     spv::Id getElsePhiParent() const { return elsePhiParent; }
@@ -99,8 +92,6 @@ class SpirvBuilder : public spv::Builder {
 #endif
   };
 
-   
-
   class SwitchBuilder {
    public:
     SwitchBuilder(spv::Id selector, unsigned int selection_control, SpirvBuilder& builder);
@@ -110,8 +101,6 @@ class SpirvBuilder : public spv::Builder {
     void makeBeginCase(unsigned int literal);
     void addCurrentCaseLiteral(unsigned int literal);
     void makeEndSwitch();
-
-     
 
     spv::Id getDefaultPhiParent() const { return default_phi_parent_; }
 
@@ -143,4 +132,4 @@ class SpirvBuilder : public spv::Builder {
   };
 };
 
-}   
+}

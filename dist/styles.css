@@ -35,7 +35,6 @@
   src: url("fonts/plex-mono-500.woff2") format("woff2");
 }
 
-/* A drag strip at night: the start tree's lights follow the install, the progress bar is the quarter mile. */
 :root {
   color-scheme: dark;
   --asphalt: #121315;

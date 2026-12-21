@@ -32,7 +32,7 @@ FunctionDispatcher* GetBoundFunctionDispatcher() {
   return runtime ? runtime->function_dispatcher() : nullptr;
 }
 
-}   
+}
 
 static void InvalidFunctionTrap(PPCContext& ctx, uint8_t*  ) {
   REX_FATAL("Call to invalid or unregistered function at guest address 0x{:08X}",
@@ -70,10 +70,8 @@ bool FunctionDispatcher::Execute(ThreadState* thread_state, uint32_t address) {
   auto* ctx = thread_state->context();
   auto* previous_thread_state = ThreadState::Get();
 
-   
   ThreadState::Bind(thread_state);
 
-   
   ctx->r1.u64 -= 64 + 112;
 
   uint64_t previous_lr = ctx->lr;
@@ -111,7 +109,6 @@ uint64_t FunctionDispatcher::Execute(ThreadState* thread_state, uint32_t address
   if (arg_count > 7)
     ctx->r10.u64 = args[7];
 
-   
   if (arg_count > 8) {
     auto stack_arg_base =
         memory_->TranslateVirtual(static_cast<uint32_t>(ctx->r1.u64) + 0x54 - (64 + 112));
@@ -144,7 +141,6 @@ uint64_t FunctionDispatcher::ExecuteInterrupt(ThreadState* thread_state, uint32_
   SCOPE_profile_cpu_f("cpu");
   PROFILE_INTERRUPT_DISPATCHED();
 
-   
   auto global_lock = global_critical_region_.Acquire();
 
   auto* ctx = thread_state->context();
@@ -161,8 +157,6 @@ uint64_t FunctionDispatcher::ExecuteInterrupt(ThreadState* thread_state, uint32_
   if (arg_count > 4)
     ctx->r7.u64 = args[4];
 
-   
-
   auto pcr_address = memory_->TranslateVirtual(static_cast<uint32_t>(ctx->r13.u64));
   uint32_t old_tls_ptr = memory::load_and_swap<uint32_t>(pcr_address);
   memory::store_and_swap<uint32_t>(pcr_address, 0);
@@ -171,13 +165,10 @@ uint64_t FunctionDispatcher::ExecuteInterrupt(ThreadState* thread_state, uint32_
     return 0xDEADBABE;
   }
 
-   
   memory::store_and_swap<uint32_t>(pcr_address, old_tls_ptr);
 
   return ctx->r3.u64;
 }
-
- 
 
 bool FunctionDispatcher::InitializeFunctionTable(uint32_t code_base, uint32_t code_size,
                                                  uint32_t image_base, uint32_t image_size,
@@ -397,4 +388,4 @@ std::optional<std::pair<uint32_t, uint32_t>> FunctionDispatcher::UnregisterModul
   return cleared_range;
 }
 
-}   
+}

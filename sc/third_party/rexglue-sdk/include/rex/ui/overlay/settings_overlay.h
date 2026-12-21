@@ -17,14 +17,10 @@
 
 namespace rex::ui {
 
- 
-
-
 void OcultarAjustesEnMenu(const std::vector<std::string>& nombres);
 
 class SettingsDialog : public ImGuiDialog {
  public:
-   
   SettingsDialog(ImGuiDrawer* imgui_drawer, std::filesystem::path config_path);
   ~SettingsDialog();
 
@@ -38,4 +34,4 @@ class SettingsDialog : public ImGuiDialog {
   std::string capturing_bind_name_;
 };
 
-}   
+}

@@ -14,9 +14,8 @@
 #include <rex/chrono/clock.h>
 #include <rex/stream.h>
 #include <rex/system/kernel_state.h>
-#include <rex/system/util/string_utils.h>   
+#include <rex/system/util/string_utils.h>
 #include <rex/system/xobject.h>
- 
 #include <rex/system/xenumerator.h>
 #include <rex/system/xevent.h>
 #include <rex/system/xfile.h>
@@ -41,22 +40,17 @@ XObject::XObject(KernelState* kernel_state, Type type)
       allocated_guest_object_(false) {
   handles_.reserve(10);
 
-   
   if (kernel_state) {
     kernel_state->object_table()->AddHandle(this, nullptr);
   }
 }
 
 XObject::~XObject() {
-   
-
-
 
   if (allocated_guest_object_) {
     uint32_t ptr = guest_object_ptr_ - sizeof(X_OBJECT_HEADER);
     auto header = memory()->TranslateVirtual<X_OBJECT_HEADER*>(ptr);
 
-     
     if (header->object_type_ptr) {
       memory()->SystemHeapFree(header->object_type_ptr);
     }
@@ -84,7 +78,6 @@ void XObject::RetainHandle() {
 }
 
 bool XObject::ReleaseHandle() {
-   
   return kernel_state_->object_table()->ReleaseHandle(handles_[0]) == X_STATUS_SUCCESS;
 }
 
@@ -100,7 +93,6 @@ void XObject::Release() {
 
 X_STATUS XObject::Delete() {
   if (kernel_state_ == nullptr) {
-     
     return X_STATUS_SUCCESS;
   } else {
     if (!name_.empty()) {
@@ -127,7 +119,6 @@ bool XObject::RestoreObject(stream::ByteStream* stream) {
   handles_.resize(stream->Read<uint32_t>());
   stream->Read(&handles_[0], handles_.size() * sizeof(X_HANDLE));
 
-   
   for (size_t i = 0; i < handles_.size(); i++) {
     kernel_state_->object_table()->RestoreHandle(handles_[i], this);
   }
@@ -188,13 +179,11 @@ void XObject::SetAttributes(uint32_t obj_attributes_ptr) {
 
 uint32_t XObject::TimeoutTicksToMs(int64_t timeout_ticks) {
   if (timeout_ticks > 0) {
-     
 
     assert_always();
     return 0;
   } else if (timeout_ticks < 0) {
-     
-    return (uint32_t)(-timeout_ticks / 10000);   
+    return (uint32_t)(-timeout_ticks / 10000);
   } else {
     return 0;
   }
@@ -204,7 +193,6 @@ X_STATUS XObject::Wait(uint32_t wait_reason, uint32_t processor_mode, uint32_t a
                        uint64_t* opt_timeout) {
   auto wait_handle = GetWaitHandle();
   if (!wait_handle) {
-     
     return X_STATUS_SUCCESS;
   }
 
@@ -220,7 +208,6 @@ X_STATUS XObject::Wait(uint32_t wait_reason, uint32_t processor_mode, uint32_t a
       WaitCallback();
       return X_STATUS_SUCCESS;
     case rex::thread::WaitResult::kUserCallback:
-       
       return X_STATUS_USER_APC;
     case rex::thread::WaitResult::kTimeout:
       rex::thread::MaybeYield();
@@ -247,7 +234,6 @@ X_STATUS XObject::SignalAndWait(XObject* signal_object, XObject* wait_object, ui
       wait_object->WaitCallback();
       return X_STATUS_SUCCESS;
     case rex::thread::WaitResult::kUserCallback:
-       
       return X_STATUS_USER_APC;
     case rex::thread::WaitResult::kTimeout:
       rex::thread::MaybeYield();
@@ -283,7 +269,6 @@ X_STATUS XObject::WaitMultiple(uint32_t count, XObject** objects, uint32_t wait_
 
         return X_STATUS(result.second);
       case rex::thread::WaitResult::kUserCallback:
-         
         return X_STATUS_USER_APC;
       case rex::thread::WaitResult::kTimeout:
         rex::thread::MaybeYield();
@@ -306,7 +291,6 @@ X_STATUS XObject::WaitMultiple(uint32_t count, XObject** objects, uint32_t wait_
 
         return X_STATUS_SUCCESS;
       case rex::thread::WaitResult::kUserCallback:
-         
         return X_STATUS_USER_APC;
       case rex::thread::WaitResult::kTimeout:
         rex::thread::MaybeYield();
@@ -326,7 +310,6 @@ uint8_t* XObject::CreateNative(uint32_t size) {
 
   auto mem = memory()->SystemHeapAlloc(total_size);
   if (!mem) {
-     
     return nullptr;
   }
 
@@ -338,8 +321,6 @@ uint8_t* XObject::CreateNative(uint32_t size) {
 
   auto object_type = memory()->SystemHeapAlloc(sizeof(X_OBJECT_TYPE));
   if (object_type) {
-     
-
 
     header->object_type_ptr = object_type;
   }
@@ -350,17 +331,13 @@ uint8_t* XObject::CreateNative(uint32_t size) {
 void XObject::SetNativePointer(uint32_t native_ptr, bool uninitialized) {
   auto global_lock = rex::thread::global_critical_region::AcquireDirect();
 
-   
   assert_zero(guest_object_ptr_);
 
   auto header = kernel_state_->memory()->TranslateVirtual<X_DISPATCH_HEADER*>(native_ptr);
 
-   
   if (!uninitialized) {
     assert_true(!(header->wait_list_blink & 0x1));
   }
-
-   
 
   StashHandle(header, handle());
 
@@ -371,15 +348,6 @@ object_ref<XObject> XObject::GetNativeObject(KernelState* kernel_state, void* na
                                              int32_t as_type) {
   assert_not_null(native_ptr);
 
-   
-
-
-
-
-
-
-
-
   auto global_lock = rex::thread::global_critical_region::AcquireDirect();
 
   auto header = reinterpret_cast<X_DISPATCH_HEADER*>(native_ptr);
@@ -389,58 +357,52 @@ object_ref<XObject> XObject::GetNativeObject(KernelState* kernel_state, void* na
   }
 
   if (header->wait_list_flink == kXObjSignature) {
-     
 
     uint32_t handle = header->wait_list_blink;
     auto object = kernel_state->object_table()->LookupObject<XObject>(handle);
 
-     
     return object;
   } else {
-     
 
     XObject* object = nullptr;
     switch (as_type) {
-      case 0:   
-      case 1:   
+      case 0:
+      case 1:
       {
         auto ev = new XEvent(kernel_state);
         ev->InitializeNative(native_ptr, header);
         object = ev;
       } break;
-      case 2:   
+      case 2:
       {
         auto mutant = new XMutant(kernel_state);
         mutant->InitializeNative(native_ptr, header);
         object = mutant;
       } break;
-      case 5:   
+      case 5:
       {
         auto sem = new XSemaphore(kernel_state);
         auto success = sem->InitializeNative(native_ptr, header);
-         
         assert_true(success);
         object = sem;
       } break;
-      case 3:    
-      case 4:    
-      case 6:    
-      case 7:    
-      case 8:    
-      case 9:    
-      case 18:   
-      case 19:   
-      case 20:   
-      case 21:   
-      case 22:   
-      case 23:   
-      case 24:   
+      case 3:
+      case 4:
+      case 6:
+      case 7:
+      case 8:
+      case 9:
+      case 18:
+      case 19:
+      case 20:
+      case 21:
+      case 22:
+      case 23:
+      case 24:
       default:
         assert_always();
         return NULL;
     }
-
-     
 
     StashHandle(header, object->handle());
 
@@ -448,4 +410,4 @@ object_ref<XObject> XObject::GetNativeObject(KernelState* kernel_state, void* na
   }
 }
 
-}   
+}

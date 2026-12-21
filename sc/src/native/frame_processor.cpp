@@ -1,6 +1,5 @@
 #include "frame_processor.h"
 #include "frame_gpu.h"
-#include "frame_capture.h"
 #include "original_shaders.h"
 #include "builtin_quad.h"
 #include "edram_color_resolve.h"
@@ -80,11 +79,8 @@ REXCVAR_DEFINE_BOOL(nfsps_gpu_only_depth_resolves, true, "GPU", "Keep depth reso
 REXCVAR_DEFINE_UINT32(nfsps_helper_threads, 2, "GPU", "Helper threads for large resolve write-backs and texture compare/hash/swap/detile passes (0-3, 0 = off)");
 REXCVAR_DEFINE_BOOL(nfsps_texture_update_in_place, true, "GPU", "Upload changed texture contents into the existing image instead of recreating it");
 enum class ResolveBoundary {kMaintenance,kRead,kWrite,kCoherence,kWait,kInterrupt,kRingEnd,kResolve,kPresent,kCount};
- 
 enum class FlushSite {kOther,kTextureEvict,kResolveEvict,kUploadSpace,kScratch,kCount};
- 
 enum class ResidentDecline {kGeometry,kFormat,kMsaaRows,kBudget,kNotConsumed,kCreate,kMirrorRead,kLayered,kCount};
- 
 enum class EpochReason {kEventWrite,kWaitRegMem,kWaitForIdle,kMemWriteCntr,kEventWriteShd,kEventWriteCfl,
   kInvalidateState,kInvalidateGpuMemory,kClearCaches,kPrepareForWait,kWriteRangeOverflow,kCoherence,
   kResidentMismatch,kSwap,kCount};
@@ -109,8 +105,6 @@ bool ReadPhysical(rex::memory::Memory* memory,uint32_t address,std::span<uint8_t
     dest+=size;
   },&cursor);
 }
- 
-
 
 struct CopySwapCursor {uint8_t* dest;xenos::Endian endian;};
 void CopySwapChunk(void* context,const uint8_t* bytes,size_t size) {
@@ -159,20 +153,17 @@ VkStencilOp Stencil(uint32_t op) {
 class FrameProcessor final:public CommandProcessor {
  public:
   FrameProcessor(GraphicsSystem* system,rex::system::KernelState* kernel,rex::ui::vulkan::VulkanDevice* device)
-    :CommandProcessor(system,kernel),gpu_(device),capture_(rex::filesystem::GetExecutableFolder()/"captures",false) {
+    :CommandProcessor(system,kernel),gpu_(device) {
     SetPacketObserver([](void* user,const uint8_t* ring,uint32_t capacity,uint32_t start,uint32_t count){
       auto& processor=*static_cast<FrameProcessor*>(user);
-      processor.capture_.Packet(ring,capacity,start,count);
       if(capacity<4||start>capacity-4||(ring[start]>>6)!=3)return;
       EpochReason reason=EpochReason::kCount;
       switch(ring[start+2]&0x7F) {
         case xenos::PM4_EVENT_WRITE:
-           
           if(count==2)return;
           reason=EpochReason::kEventWrite;
           break;
         case xenos::PM4_WAIT_REG_MEM:
-           
           if(count==6&&!((capacity|start)&3)&&
               !(BE(ring+((uint64_t(start)+4)%capacity))&0x10)&&
               BE(ring+((uint64_t(start)+8)%capacity))==XE_GPU_REG_COHER_STATUS_HOST)return;
@@ -190,8 +181,6 @@ class FrameProcessor final:public CommandProcessor {
         case xenos::PM4_EVENT_WRITE_SHD:reason=EpochReason::kEventWriteShd;break;
         case xenos::PM4_EVENT_WRITE_CFL:reason=EpochReason::kEventWriteCfl;break;
         case xenos::PM4_INVALIDATE_STATE:
-           
-
 
           if(!processor.epoch_on_invalidate_state_){++processor.invalidate_state_ignored_;return;}
           reason=EpochReason::kInvalidateState;
@@ -229,10 +218,9 @@ class FrameProcessor final:public CommandProcessor {
   bool VisitGuestPhysical(uint32_t address,size_t bytes,
                           void (*visit)(void*,const uint8_t*,size_t),void* context);
   Shader* LoadShaderVersion(xenos::ShaderType stage,std::optional<uint32_t> guest,
-      uint32_t capture_address,const uint32_t* code,uint32_t words);
+      const uint32_t* code,uint32_t words);
   const NativeShader* Resolve(LoadedShader& shader);
   const NativeShader* ResolveUncached(LoadedShader& shader);
-   
 
   std::map<std::tuple<uint32_t,uint32_t,uint64_t,uint64_t>,const NativeShader*> resolved_shaders_;
   uint64_t resolved_shaders_generation_=~uint64_t(0),shader_resolve_hits_=0,shader_resolve_misses_=0;
@@ -256,7 +244,6 @@ class FrameProcessor final:public CommandProcessor {
   FrameImage* CubeFromSurfaces(uint32_t address,const xenos::xe_gpu_texture_fetch_t& fetch);
   void WritebackGpuSurface(GpuSurface& surface,ResolveBoundary reason,const char* why);
   void DropGpuSurface(uint32_t key,const char* why);
-   
   std::array<uint32_t,8> gpu_log_counts_{};
   bool GpuLog(size_t kind){return gpu_log_counts_[kind]<16&&++gpu_log_counts_[kind];}
   void DropOverlappingGpuSurfaces(uint32_t address,uint32_t bytes,uint32_t keep_key);
@@ -277,7 +264,7 @@ class FrameProcessor final:public CommandProcessor {
                      FrameDraw& draw, uint32_t surface_width);
   void Report(const char* status,const std::string& detail);
   void CountDraw(const FrameDraw& draw);
-  FrameGpu gpu_;ShaderLibrary library_;FrameCapture capture_;
+  FrameGpu gpu_;ShaderLibrary library_;
   static constexpr size_t kShaderCacheLimit=4096;
   using ShaderKey=std::tuple<xenos::ShaderType,std::optional<uint32_t>,uint64_t,uint32_t>;
   struct ShaderVersion {
@@ -289,7 +276,6 @@ class FrameProcessor final:public CommandProcessor {
   struct RenderTarget {
     FrameImage image;
     FrameImage previous;
-     
     FrameImage spare;
     uint32_t overwritten_rows=0;
   };
@@ -309,7 +295,6 @@ class FrameProcessor final:public CommandProcessor {
     std::array<TextureByteRange,13> ranges{};
     uint64_t checked_writes=0;
     uint32_t range_count=0;
-     
     uint32_t check_interval=0;
     uint64_t next_check_swap=0,next_check_ms=0;
   };
@@ -334,12 +319,6 @@ class FrameProcessor final:public CommandProcessor {
     ResolveEntry* resident;
   };
   std::map<uint32_t,ResolveEntry> resolves_;
-   
-
-
-
-
-
 
   struct GpuSurfaceRecord {draw_util::ResolveInfo info;uint32_t x,y,width,height;bool uniform=false;uint32_t packed=0;};
   struct GpuSurface {
@@ -347,22 +326,19 @@ class FrameProcessor final:public CommandProcessor {
     ResolvedTextureLayout layout{};
     uint32_t extent_start=0,extent_end=0;
     uint64_t last_use=0,fingerprint=0;
-     
     uint64_t checked_swap=~0ull,checked_writes=0;
     bool consumed=false,has_image=false;
-     
 
     bool depth=false;
     uint32_t view_swizzle=~0u;
     uint32_t blocks_x=0,blocks_y=0,covered_count=0;
-    std::vector<uint8_t> covered;   
-    std::vector<GpuSurfaceRecord> dirty;   
+    std::vector<uint8_t> covered;
+    std::vector<GpuSurfaceRecord> dirty;
 
     uint64_t generation=0;
     bool full() const {return has_image&&covered_count==blocks_x*blocks_y;}
   };
   std::map<uint32_t,GpuSurface> gpu_surfaces_;
-   
   struct SurfaceCube {FrameImage image;std::array<uint64_t,6> generation{};};
   std::map<uint32_t,SurfaceCube> surface_cubes_;
   bool cube_from_surfaces_=true;
@@ -371,34 +347,27 @@ class FrameProcessor final:public CommandProcessor {
   uint32_t resolve_writeback_mode_=1;
   bool gpu_only_depth_=true;
   uint64_t gpu_surface_depth_resolves_=0,gpu_surface_depth_hits_=0,gpu_surface_depth_view_rejects_=0;
-   
 
   uint64_t gpu_surface_depth_packed_hits_=0,gpu_surface_depth_clean_clears_=0,gpu_surface_depth_uniform_writebacks_=0;
   bool in_surface_writeback_=false;
   uint64_t gpu_surface_hits_=0,gpu_surface_misses_=0,gpu_surface_partial_=0,gpu_surface_writebacks_=0,
       gpu_surface_writeback_records_=0,gpu_surface_cpu_changes_=0,gpu_surface_drops_=0,gpu_surface_creates_=0,
       gpu_surface_unconsumed_=0,gpu_surface_contained_=0,gpu_surface_kept_taller_=0;
-   
   std::array<uint64_t,6> gpu_surface_rejects_{};
   std::chrono::steady_clock::duration gpu_surface_writeback_time_{};
-   
   struct UniformDepthWrite {uint32_t length=0,packed=0;uint64_t fingerprint=0;};
   std::map<uint32_t,UniformDepthWrite> uniform_depth_writes_;
   uint64_t uniform_depth_skips_=0;
-   
 
   bool presenting_=false;
-   
 
   struct IbTrace {uint32_t ptr=0,dwords=0,draws=0,resolves=0,window=0,scissor_tl=0,scissor_br=0;uint64_t bin=0,mask=0;bool drew=false;};
   std::vector<IbTrace> ib_trace_;
   std::map<std::pair<uint32_t,uint64_t>,uint32_t> tile_draws_;
   uint32_t ib_trace_frames_=0,frame_draws_=0;
   bool in_native_read_=false;
-   
   bool TracingTiles() const {return ib_trace_frames_<3&&swaps_>=1500;}
   uint64_t gpu_surface_present_hits_=0;
-   
 
   struct RangeCheck {uint64_t swap=0,writes=0,hash=0;size_t size=0;};
   std::unordered_map<uint64_t,RangeCheck> texture_range_checks_;
@@ -435,15 +404,12 @@ class FrameProcessor final:public CommandProcessor {
   uint64_t deferred_depth_resolves_=0,deferred_depth_msaa_resolves_=0;
   bool pipelined_readbacks_=true,resolve_kick_wait_=true;
   std::unique_ptr<ParallelFor> parallel_;
-   
   template<class F> void Parallel(size_t count,size_t min_part,size_t align,F& f) {
     if(!parallel_){if(count)f(size_t(0),count);return;}
     parallel_->Run(count,min_part,align,[](void* context,size_t begin,size_t end) {
       (*static_cast<F*>(context))(begin,end);
     },&f);
   }
-   
-
 
   struct ChunkHasher {
     static constexpr size_t kChunk=256*1024;
@@ -455,7 +421,6 @@ class FrameProcessor final:public CommandProcessor {
     void EndLevel(){if(partial)hashes.push_back(XXH3_64bits_digest(&state));partial=0;}
     uint64_t Digest()const{return XXH3_64bits(hashes.data(),hashes.size()*sizeof(uint64_t));}
   };
-   
 
   template<class Use> void HashBytes(ChunkHasher& hasher,const uint8_t* bytes,size_t size,Use& use) {
     constexpr size_t kChunk=ChunkHasher::kChunk;
@@ -486,14 +451,13 @@ class FrameProcessor final:public CommandProcessor {
   ChunkHasher texture_hasher_;
   uint64_t parallel_texture_compares_=0;
   uint64_t resolve_kicks_=0,draw_limit_kicks_=0,upload_kicks_=0;
-  FrameImage msaa_resolve_scratch_{};   
+  FrameImage msaa_resolve_scratch_{};
   uint64_t msaa_deferred_resolves_=0,msaa_scratch_resizes_=0;
   uint32_t texture_check_max_swaps_=32,texture_check_max_ms_=1000;
-  uint64_t swap_time_ms_=0;   
+  uint64_t swap_time_ms_=0;
   std::chrono::steady_clock::time_point processor_start_=std::chrono::steady_clock::now();
   uint64_t texture_backoff_reuses_=0,texture_backoff_checks_=0,texture_backoff_late_changes_=0;
   uint64_t texture_in_place_updates_=0;
-   
   std::array<uint64_t,8> resolve_kinds_{};
   uint64_t coherence_deferrals_=0,vertex_input_reflections_=0;
   bool vertex_float_to_integer_=true;
@@ -501,15 +465,14 @@ class FrameProcessor final:public CommandProcessor {
   bool vertex_single_pass_=true;uint64_t vertex_single_pass_bindings_=0,vertex_upload_bytes_=0,vertex_bytes_below_min_=0;
   bool surface_check_per_swap_=true;uint64_t gpu_surface_checks_=0,gpu_surface_checks_skipped_=0;
   size_t texture_budget_=kTextureBudget;size_t texture_entry_limit_=192;
-  uint64_t texture_evictions_[3]={};   
+  uint64_t texture_evictions_[3]={};
   uint64_t vertex_float_integer_draws_=0,vertex_float_integer_inexact_=0;uint32_t vertex_float_integer_logs_=0;
-   
   std::map<const NativeShader*,std::vector<NativeVertexInput>> vertex_inputs_;
   uint64_t texture_hash_validations_=0,texture_hash_validation_bytes_=0,texture_reuploads_=0;
   uint64_t texture_upload_source_bytes_=0,texture_upload_bytes_=0,texture_tiled_uploads_=0;
   uint64_t texture_detile_copies_=0,texture_detile_blocks_=0;
   std::chrono::steady_clock::duration texture_upload_time_{};
-  std::map<uint32_t,std::pair<uint64_t,uint64_t>> texture_upload_formats_;   
+  std::map<uint32_t,std::pair<uint64_t,uint64_t>> texture_upload_formats_;
 
   struct UninitBytes {
     std::unique_ptr<uint8_t[]> bytes;size_t used=0,capacity=0;
@@ -536,7 +499,6 @@ class FrameProcessor final:public CommandProcessor {
   uint64_t inline_shader_loads_=0,inline_shader_hits_=0,shader_evictions_=0;
   std::chrono::steady_clock::duration resolve_source_time_{},resolve_writeback_time_{};
   std::chrono::steady_clock::duration texture_prepare_time_{},vertex_prepare_time_{},draw_record_time_{};
-   
   std::array<uint64_t,size_t(ResolveBoundary::kCount)> flush_counts_{};
   std::array<std::chrono::steady_clock::duration,size_t(ResolveBoundary::kCount)> flush_time_{};
   std::array<uint64_t,size_t(FlushSite::kCount)> maintenance_sites_{};
@@ -556,7 +518,6 @@ class FrameProcessor final:public CommandProcessor {
     --it;
     return address-it->first<it->second.length?&it->second:nullptr;
   }
-   
   std::array<uint64_t,2> texture_slow_calls_{},texture_slow_hash_bytes_{},texture_slow_compare_bytes_{},texture_slow_upload_bytes_{};
   std::array<std::chrono::steady_clock::duration,2> texture_slow_time_{};
   std::chrono::steady_clock::time_point last_running_report_{};
@@ -646,13 +607,13 @@ void FrameProcessor::Report(const char* status,const std::string& detail) {
       <<"\nHelper threads (parallel runs/parts on helpers/parallel snapshot compares): "<<(parallel_?parallel_->helpers():0)
       <<" ("<<(parallel_?parallel_->runs():0)<<'/'<<(parallel_?parallel_->helper_parts():0)<<'/'<<parallel_texture_compares_<<')'
       <<"\nShader identity lookups cached/resolved: "<<shader_resolve_hits_<<'/'<<shader_resolve_misses_
-      <<"\nPipelined readbacks enabled (wait for older batch at resolve kicks): "<<pipelined_readbacks_<<" ("<<resolve_kick_wait_<<')' 
+      <<"\nPipelined readbacks enabled (wait for older batch at resolve kicks): "<<pipelined_readbacks_<<" ("<<resolve_kick_wait_<<')'
       <<"\nReadback waits limited to submitted batches: "<<gpu_.partial_readback_waits()
       <<"\nKicks (after queued resolves/at draw limit/for upload space/blocked): "<<resolve_kicks_<<' '<<draw_limit_kicks_<<' '<<upload_kicks_<<' '<<gpu_.blocked_kicks()
       <<"\nDeferred depth resolves enabled: "<<defer_depth_resolves_
       <<"\nDepth resolves queued (of them 4x sample 0): "<<deferred_depth_resolves_<<" ("<<deferred_depth_msaa_resolves_<<')'
       <<"\nDeferred multisample color resolves enabled: "<<defer_msaa_color_resolves_
-      <<"\nMultisample color resolves deferred through the 1x scratch image (scratch resizes): "<<msaa_deferred_resolves_<<" ("<<msaa_scratch_resizes_<<')' 
+      <<"\nMultisample color resolves deferred through the 1x scratch image (scratch resizes): "<<msaa_deferred_resolves_<<" ("<<msaa_scratch_resizes_<<')'
       <<"\nResolve kinds (color resident deferred/color CPU deferred/color sync MSAA or split/color sync 1x/depth uniform/depth readback/color GPU-only/depth GPU-only): ";
   for(const auto count:resolve_kinds_)file<<count<<' ';
   file
@@ -740,23 +701,9 @@ void FrameProcessor::Report(const char* status,const std::string& detail) {
       <<" windowScissorBR="<<(*register_file_)[XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR]
       <<" screenScissorBR="<<(*register_file_)[XE_GPU_REG_PA_SC_SCREEN_SCISSOR_BR];
   Report("STOPPED",detail.str());REXLOG_ERROR("NFSPS native frame: {}",detail.str());
-   
-
-
-  try {
-    if(register_file_&&memory_) {
-      if(capture_.state()==FrameCapture::Idle||capture_.state()==FrameCapture::Armed) {
-        capture_.BeginProbe(*register_file_);
-        capture_.Draw(*register_file_,active_vertex_shader(),active_pixel_shader(),0,0,0,0,0,0,false,memory_->physical_membase());
-      }
-      if(capture_.state()==FrameCapture::Recording)capture_.StopUnsupported(0x4E460001);
-      if(capture_.state()==FrameCapture::Pending||capture_.state()==FrameCapture::Writing)capture_.WaitForWriter();
-    }
-  } catch(...) {}  
   RexSwitchFatalError("Native frame renderer stopped; see native_frame_result.txt and runtime log");
 }
 void FrameProcessor::Flush(ResolveBoundary reason,FlushSite site){
-   
 
   const auto flush_start=std::chrono::steady_clock::now();
   if(pending_resolve_count_)FlushPendingResolves(reason);
@@ -767,9 +714,6 @@ void FrameProcessor::Flush(ResolveBoundary reason,FlushSite site){
 void FrameProcessor::PrepareForWait() {
   BumpTextureEpoch(EpochReason::kPrepareForWait);
   if(!wait_submit_only_){Flush(ResolveBoundary::kWait);return;}
-   
-
-
 
   if(pending_resolve_count_)FlushPendingResolves(ResolveBoundary::kWait);
   bool kicked=false;
@@ -786,7 +730,6 @@ void FrameProcessor::FlushPendingResolves(ResolveBoundary reason) {
   if(!gpu_.CompleteReadbacks(error_))Fail(error_);
   for(const auto& pending:std::span(pending_resolves_).first(pending_resolve_count_)) {
     const auto pixels=gpu_.ReadbackBytes(pending.readback);
-     
     const size_t bytes_per_pixel=pending.info.IsCopyingDepth()?5:4;
     if(pixels.size()!=size_t(pending.width)*pending.height*bytes_per_pixel)Fail("invalid deferred resolve readback");
     WriteResolve(pending.info,pending.width,pending.height,pixels,false,0,pending.resident);
@@ -801,13 +744,11 @@ void FrameProcessor::FlushPendingResolves(ResolveBoundary reason) {
   ++resolve_boundaries_[size_t(reason)];
 }
 void FrameProcessor::OnGuestMemoryRead(uint32_t address,uint32_t bytes) {
-   
   if(!in_native_read_&&TracingTiles()&&ib_trace_.size()<256)ib_trace_.push_back({address,bytes/4});
   FlushOverlappingResolves(address,bytes,ResolveBoundary::kRead);
   if(!gpu_surfaces_.empty()&&!in_surface_writeback_)WritebackOverlappingGpuSurfaces(address,bytes,ResolveBoundary::kRead);
 }
 uint64_t FrameProcessor::RangeFingerprint(uint32_t address,uint32_t bytes) {
-   
   constexpr uint32_t kSamples=64,kSample=64;
   if(bytes<kSample)return 0;
   std::array<uint8_t,kSamples*kSample> buffer{};
@@ -824,8 +765,6 @@ void FrameProcessor::WritebackGpuSurface(GpuSurface& surface,ResolveBoundary rea
       surface.extent_start,surface.layout.width,surface.layout.height,surface.dirty.size(),why);
   in_surface_writeback_=true;
   const auto start=std::chrono::steady_clock::now();
-   
-
 
   const bool uniform_only=std::all_of(surface.dirty.begin(),surface.dirty.end(),[](const GpuSurfaceRecord& r){return r.uniform;});
   if(uniform_only)FlushOverlappingResolves(surface.extent_start,surface.extent_end-surface.extent_start,reason);
@@ -837,17 +776,14 @@ void FrameProcessor::WritebackGpuSurface(GpuSurface& surface,ResolveBoundary rea
       WriteResolve(record.info,record.width,record.height,{},true,record.packed,nullptr);
       ++gpu_surface_depth_uniform_writebacks_;
     } else {
-       
       if(!gpu_.Readback(surface.image,{{int32_t(record.x),int32_t(record.y)},{record.width,record.height}},pixels,error_))
         Fail(error_);
       WriteResolve(record.info,record.width,record.height,pixels,false,0,nullptr);
     }
     MarkGuestMemoryWrite(start,length);
-     
     if(record.uniform)uniform_depth_writes_[start]={length,record.packed,RangeFingerprint(start,length)};
     ++gpu_surface_writeback_records_;
   }
-   
 
   if(!uniform_only)
     std::erase_if(uniform_depth_writes_,[&](const auto& entry) {
@@ -913,7 +849,6 @@ bool FrameProcessor::GpuSurfaceResolve(const draw_util::ResolveInfo& info,FrameI
       !logical_height||logical_height>8192||!info.copy_dest_extent_length)return reject(2,"base, pitch or height out of range");
   const auto endian=xenos::Endian(uint32_t(info.copy_dest_info.copy_dest_endian));
   const bool swap_red_blue=info.copy_dest_info.copy_dest_swap!=0;
-   
 
   const auto texture_bytes=[](const GpuSurface& s) {
     return uint64_t((s.layout.height+31)/32)*(s.layout.width/32)*4096;
@@ -930,7 +865,6 @@ bool FrameProcessor::GpuSurfaceResolve(const draw_util::ResolveInfo& info,FrameI
         same->second.layout.swap_red_blue==swap_red_blue&&same->second.layout.height>logical_height) {
       logical_height=same->second.layout.height;++gpu_surface_kept_taller_;
     }
-   
   const uint32_t delta=info.copy_dest_base-key;
   bool found=false;
   uint32_t tile_x=0,tile_y=0;
@@ -942,12 +876,10 @@ bool FrameProcessor::GpuSurfaceResolve(const draw_util::ResolveInfo& info,FrameI
   const uint32_t dy=tile_y+(info.copy_dest_coordinate_info.offset_y_div_8<<3);
   if(dx>=pitch||dy>=logical_height)return reject(4,"origin outside the destination texture");
   const uint32_t copy_width=std::min(width,pitch-dx),copy_height=std::min(height,logical_height-dy);
-   
   if(uniform_depth&&(dx||dy||copy_width!=pitch||copy_height!=logical_height))
     return reject(4,"cleared depth resolve does not cover the whole texture");
   const ResolvedTextureLayout layout{pitch,logical_height,endian,swap_red_blue};
   const uint32_t extent_end=info.copy_dest_extent_start+info.copy_dest_extent_length;
-   
   DropOverlappingGpuSurfaces(info.copy_dest_extent_start,info.copy_dest_extent_length,key);
   auto it=gpu_surfaces_.find(key);
   if(it!=gpu_surfaces_.end()) {
@@ -983,7 +915,6 @@ bool FrameProcessor::GpuSurfaceResolve(const draw_util::ResolveInfo& info,FrameI
       if(oldest==~uint64_t(0))break;
       DropGpuSurface(victim,"memory budget");
     }
-     
 
     FlushOverlappingResolves(surface.extent_start,surface.extent_end-surface.extent_start,ResolveBoundary::kResolve);
     for(auto entry=resolves_.begin();entry!=resolves_.end();) {
@@ -1020,13 +951,10 @@ bool FrameProcessor::GpuSurfaceResolve(const draw_util::ResolveInfo& info,FrameI
       auto& block=surface.covered[size_t(by)*surface.blocks_x+bx];
       if(!block){block=1;++surface.covered_count;}
     }
-   
   std::erase_if(surface.dirty,[&](const GpuSurfaceRecord& r) {
     return r.x>=dx&&r.y>=dy&&r.x+r.width<=dx+copy_width&&r.y+r.height<=dy+copy_height;
   });
   if(uniform_depth) {
-     
-
 
     const auto last=uniform_depth_writes_.find(info.copy_dest_extent_start);
     if(last!=uniform_depth_writes_.end()&&last->second.fingerprint&&last->second.length==info.copy_dest_extent_length&&
@@ -1075,28 +1003,20 @@ void FrameProcessor::MarkGuestMemoryWrite(uint32_t address,uint32_t bytes) {
   if(!texture_writes_.Record(address,bytes))BumpTextureEpoch(EpochReason::kWriteRangeOverflow);
 }
 void FrameProcessor::OnGuestMemoryWrite(uint32_t address,uint32_t bytes) {
-   
 
   FlushPendingResolves(ResolveBoundary::kWrite);
   MarkGuestMemoryWrite(address,bytes);
 }
 void FrameProcessor::MakeCoherent() {
-   
 
   const auto status=register_file_->Get<reg::COHER_STATUS_HOST>();
   if(!status.status)return;
   const uint32_t base=(*register_file_)[XE_GPU_REG_COHER_BASE_HOST];
   const uint32_t size=(*register_file_)[XE_GPU_REG_COHER_SIZE_HOST];
-   
 
   constexpr uint32_t kKnownBits=0x83000100;
   if((status.vc_action_ena||status.tc_action_ena)&&!(status.value&~kKnownBits)&&!((base|size)&4095)&&
       size&&base<TextureWrites::kPhysicalSize&&size<=TextureWrites::kPhysicalSize-base) {
-     
-
-
-
-
 
     if(batch_resolves_&&defer_coherent_resolves_) {
       if(OverlapsPendingResolve(base,size))++coherence_deferrals_;
@@ -1183,37 +1103,32 @@ void FrameProcessor::ShutdownContext() {
   CommandProcessor::ShutdownContext();
 }
 Shader* FrameProcessor::LoadShader(xenos::ShaderType stage,uint32_t address,const uint32_t* code,uint32_t words) {
-  return LoadShaderVersion(stage,address,address,code,words);
+  return LoadShaderVersion(stage,address,code,words);
 }
 Shader* FrameProcessor::LoadInlineShader(xenos::ShaderType stage,uint32_t address,const uint32_t* code,uint32_t words) {
   ++inline_shader_loads_;
-  return LoadShaderVersion(stage,std::nullopt,address,code,words);
+  return LoadShaderVersion(stage,std::nullopt,code,words);
 }
 Shader* FrameProcessor::LoadShaderVersion(xenos::ShaderType stage,std::optional<uint32_t> guest,
-    uint32_t capture_address,const uint32_t* code,uint32_t words) {
+    const uint32_t* code,uint32_t words) {
   if(!words||words>16384)Fail("shader program length invalid");
   const uint64_t hash=XXH3_64bits(code,size_t(words)*4);
   const ShaderKey key{stage,guest,hash,words};
   if(auto i=shaders_.find(key);i!=shaders_.end()) {
     auto& entry=i->second;
     shader_lru_.splice(shader_lru_.end(),shader_lru_,entry.last_use);
-    if(!guest) {
-      ++inline_shader_hits_;
-      capture_.ShaderLoaded(entry.shader.get(),capture_address);
-    }
+    if(!guest)++inline_shader_hits_;
     return entry.shader.get();
   }
   auto shader=std::make_unique<LoadedShader>(stage,hash,code,words,guest);
   rex::string::StringBuffer text;shader->AnalyzeUcode(text);
   if(shader->memexport_eM_written())Fail("shader memexport requires a native implementation");
   if(shaders_.size()>=kShaderCacheLimit) {
-     
 
     for(auto oldest=shader_lru_.begin();oldest!=shader_lru_.end();++oldest) {
       auto entry=shaders_.find(*oldest);
       auto* expired=entry->second.shader.get();
       if(expired==active_vertex_shader()||expired==active_pixel_shader())continue;
-      capture_.ShaderUnloaded(expired);
       shaders_.erase(entry);
       shader_lru_.erase(oldest);
       ++shader_evictions_;
@@ -1229,7 +1144,6 @@ Shader* FrameProcessor::LoadShaderVersion(xenos::ShaderType stage,std::optional<
     shader_lru_.erase(last_use);
     throw;
   }
-  capture_.ShaderLoaded(result,capture_address);
   return result;
 }
 const NativeShader* FrameProcessor::Resolve(LoadedShader& shader) {
@@ -1246,7 +1160,6 @@ const NativeShader* FrameProcessor::Resolve(LoadedShader& shader) {
 const NativeShader* FrameProcessor::ResolveUncached(LoadedShader& shader) {
   PatchedShaderIdentity identity;const auto stage=uint32_t(shader.type());
   const auto bytes=uint32_t(shader.ucode_dword_count()*4);const auto hash=shader.ucode_data_hash();
-   
 
   if(stage==0&&hash==kBuiltinQuadProgram) {
     if(auto* quad=library_.FindUnambiguousProgram(0,kBuiltinQuadProgram))return quad;
@@ -1314,9 +1227,6 @@ FrameImage* FrameProcessor::Target(bool depth,uint32_t width,uint32_t height,uin
     const uint32_t owned_rows=target.previous.image?target.overwritten_rows:image.height;
     if(covers(image,owned_rows)) {
       if(target.previous.image&&target.previous.format==format&&target.previous.samples==samples) {
-         
-
-
 
         if(keep_target_spare_&&!target.spare.image) {
           target.spare=image;++target_spares_kept_;++target_drains_skipped_;
@@ -1341,7 +1251,6 @@ FrameImage* FrameProcessor::Target(bool depth,uint32_t width,uint32_t height,uin
               image.samples==VK_SAMPLE_COUNT_2_BIT && samples==VK_SAMPLE_COUNT_1_BIT &&
               clear_sample_rows && clear_sample_rows%xenos::kEdramTileHeightSamples==0 &&
               clear_pitch*(clear_sample_rows/xenos::kEdramTileHeightSamples)<=tiles_available) {
-       
 
       retain_depth_for_clear=true;
     }
@@ -1362,14 +1271,12 @@ FrameImage* FrameProcessor::Target(bool depth,uint32_t width,uint32_t height,uin
   FrameImage next;
   if(keep_target_spare_&&target.spare.image&&target.spare.format==format&&target.spare.samples==samples&&
       target.spare.width==width&&target.spare.height==height) {
-     
     next=target.spare;target.spare={};++target_spare_reuses_;
   } else if(!gpu_.CreateImage(width,height,1,format,depth?VK_IMAGE_ASPECT_DEPTH_BIT|VK_IMAGE_ASPECT_STENCIL_BIT:VK_IMAGE_ASPECT_COLOR_BIT,next,error_,true,samples))Fail(error_);
   const float zero[4]{};
   if(!gpu_.Clear(depth?nullptr:&next,depth?&next:nullptr,zero,0,0,{{0,0},{width,height}},error_,depth))Fail(error_);
   if(image.image) {
     if(!changing_layout && !gpu_.Copy(image,next,0,0,std::min(width,image.width),std::min(height,image.height),error_))Fail(error_);
-     
 
     const bool retain=!discard_for_clear&&(retain_depth_for_clear||(changing_layout && !depth && image.format==VK_FORMAT_R8G8B8A8_UNORM && format==image.format &&
         image.samples!=VK_SAMPLE_COUNT_1_BIT && samples==VK_SAMPLE_COUNT_1_BIT &&
@@ -1420,7 +1327,6 @@ const char* FrameProcessor::CheckColorOverwrite(const LoadedShader& vertex, cons
   const bool composite=matches(composite_quad);
   if(composite)quad=composite_quad;
   else if(!matches(quad))return "resolved vertex program is not a verified quad";
-   
 
   if(pixel.kills_pixels()||!draw.pixel->stores_full_color0_on_return)
     return "fragment shader does not prove a full color export";
@@ -1489,10 +1395,6 @@ VkFormat VertexFormat(const ParsedVertexFetchInstruction::Attributes& a,bool int
     default:return VK_FORMAT_UNDEFINED;
   }
 }
- 
-
-
-
 
 uint32_t FloatVertexComponents(const ParsedVertexFetchInstruction::Attributes& a) {
   switch(uint32_t(a.data_format)) {
@@ -1505,7 +1407,6 @@ VkFormat IntegerFromFloatVertexFormat(uint32_t components,bool signed_value) {
   static constexpr VkFormat kSigned[]={VK_FORMAT_R32_SINT,VK_FORMAT_R32G32_SINT,VK_FORMAT_R32G32B32_SINT,VK_FORMAT_R32G32B32A32_SINT};
   return components<1||components>4?VK_FORMAT_UNDEFINED:(signed_value?kSigned:kUnsigned)[components-1];
 }
- 
 
 uint64_t ConvertFloatVertexAttribute(std::span<uint8_t> data,uint32_t stride,uint32_t offset,uint32_t components,
                                      bool signed_value) {
@@ -1549,7 +1450,6 @@ bool FrameProcessor::VertexInputs(FrameDraw& draw,Shared& shared,LoadedShader& s
   }
   std::map<uint32_t,uint32_t> bindings;
   std::array<const ParsedVertexFetchInstruction*,16> selected_fetches{};
-   
   struct FloatToInteger {uint32_t binding,offset,components;bool signed_value;};
   std::array<FloatToInteger,16> conversions{};uint32_t conversion_count=0;
   struct ByteRange {uint32_t binding,begin,end;};
@@ -1585,7 +1485,6 @@ bool FrameProcessor::VertexInputs(FrameDraw& draw,Shared& shared,LoadedShader& s
       live_mask|=mask;
       if(mask==declaration_mask)exact={&binding,&fetch};
     }
-     
 
     if(matches>1&&(!split_compatible||!exact.fetch)) {
       error_="ambiguous rewritten vertex destination register r"+std::to_string(declaration.dest());
@@ -1610,7 +1509,6 @@ bool FrameProcessor::VertexInputs(FrameDraw& draw,Shared& shared,LoadedShader& s
       if(found->result.original_write_mask&(1u<<c))source=uint32_t(found->result.components[c]);
       swizzle|=source<<(3*c);
     }
-     
 
     shared.input_remap[input.location]=swizzle;
     const auto format=float_components?IntegerFromFloatVertexFormat(float_components,input.signed_value):
@@ -1636,7 +1534,6 @@ bool FrameProcessor::VertexInputs(FrameDraw& draw,Shared& shared,LoadedShader& s
     if(float_components&&conversion_count<conversions.size())
       conversions[conversion_count++]={binding,uint32_t(a.offset)*4,float_components,input.signed_value};
   }
-   
   for(uint32_t i=0;i<conversion_count;++i) {
     const auto& c=conversions[i];
     const uint32_t c_end=c.offset+c.components*4;
@@ -1653,7 +1550,6 @@ bool FrameProcessor::VertexInputs(FrameDraw& draw,Shared& shared,LoadedShader& s
           shader.ucode_data_hash(),conversion_count);
     }
   }
-   
 
   if(pending_resolve_count_)for(const auto& [fetch_index,binding]:bindings) {
     const auto fetch=register_file_->GetVertexFetch(fetch_index);
@@ -1667,8 +1563,6 @@ bool FrameProcessor::VertexInputs(FrameDraw& draw,Shared& shared,LoadedShader& s
     const auto fetch=register_file_->GetVertexFetch(fetch_index);
     uint32_t tail=0;
     for(const auto& a:draw.attributes)if(a.binding==binding) {
-       
-
 
       tail=std::max(tail,a.offset+16);
     }
@@ -1677,7 +1571,6 @@ bool FrameProcessor::VertexInputs(FrameDraw& draw,Shared& shared,LoadedShader& s
     binding_bytes[binding]=uint32_t(needed);
     upload_bytes+=align(needed);
   }
-   
   if(gpu_.overlap_enabled()&&upload_bytes>gpu_.UploadBytesRemaining())Flush(ResolveBoundary::kMaintenance,FlushSite::kUploadSpace);
   for(const auto& [fetch_index,binding]:bindings) {
     const auto fetch=register_file_->GetVertexFetch(fetch_index);
@@ -1687,7 +1580,6 @@ bool FrameProcessor::VertexInputs(FrameDraw& draw,Shared& shared,LoadedShader& s
     const bool converted=std::any_of(conversions.begin(),conversions.begin()+conversion_count,
         [binding](const FloatToInteger& c){return c.binding==binding;});
     if(vertex_single_pass_&&!converted) {
-       
       uint8_t* const dest=gpu_.UploadReserve(needed,draw.vertices[binding],error_);
       if(!dest)return false;
       if(!CopySwapPhysical(memory_,fetch.address<<2,dest,needed,fetch.endian)){error_="native vertex source has no CPU shadow";return false;}
@@ -1740,10 +1632,8 @@ VkFormat TextureFormat(xenos::TextureFormat format,bool signed_data,bool gamma) 
   }
 }
 VkComponentSwizzle Component(uint32_t value,uint32_t format) {
-   
 
   if(value<4&&(format==2||format==8||format==22||format==24||format==30||format==36||format==59))value=0;
-   
 
   if(value<4&&value>0&&(format==10||format==25||format==31||format==37||format==49))value=1;
   static constexpr VkComponentSwizzle map[]={VK_COMPONENT_SWIZZLE_R,VK_COMPONENT_SWIZZLE_G,VK_COMPONENT_SWIZZLE_B,VK_COMPONENT_SWIZZLE_A,
@@ -1781,14 +1671,11 @@ void FrameProcessor::TrimTextureSnapshots(size_t limit) {
   }
 }
 bool FrameProcessor::DepthSurfaceSampled(GpuSurface& surface,const xenos::xe_gpu_texture_fetch_t& fetch) {
-   
 
   if(fetch.format!=xenos::TextureFormat::k_24_8)return false;
   auto as_color=fetch;
   as_color.format=xenos::TextureFormat::k_8_8_8_8;
   as_color.swizzle=surface.layout.swap_red_blue?(2|(1<<3)|(3<<9)):((1<<3)|(2<<6)|(3<<9));
-   
-
 
   const bool packed_single_level=as_color.packed_mips&&!as_color.mip_min_level&&!as_color.mip_max_level;
   if(packed_single_level)as_color.packed_mips=0;
@@ -1796,7 +1683,6 @@ bool FrameProcessor::DepthSurfaceSampled(GpuSurface& surface,const xenos::xe_gpu
   if(packed_single_level)++gpu_surface_depth_packed_hits_;
   const uint32_t swizzle=uint32_t(fetch.swizzle);
   if(surface.view_swizzle==swizzle)return true;
-   
   if(surface.view_swizzle!=~0u){++gpu_surface_depth_view_rejects_;return false;}
   constexpr uint32_t kDepthFormat=uint32_t(xenos::TextureFormat::k_24_8);
   const VkComponentMapping components={Component(swizzle&7,kDepthFormat),Component((swizzle>>3)&7,kDepthFormat),
@@ -1807,16 +1693,10 @@ bool FrameProcessor::DepthSurfaceSampled(GpuSurface& surface,const xenos::xe_gpu
       surface.extent_start,surface.layout.width,surface.layout.height,swizzle);
   return true;
 }
- 
-
-
-
-
 
 FrameImage* FrameProcessor::CubeFromSurfaces(uint32_t address,const xenos::xe_gpu_texture_fetch_t& fetch) {
   auto face_fetch=fetch;face_fetch.dimension=xenos::DataDimension::k2DOrStacked;
   const uint32_t size=fetch.size_2d.width+1;
-   
   const uint32_t stride=((((size+31)&~31u)*((size+31)&~31u)*4)+4095)&~4095u;
   std::array<GpuSurface*,6> faces{};
   for(uint32_t i=0;i<6;++i) {
@@ -1825,7 +1705,6 @@ FrameImage* FrameProcessor::CubeFromSurfaces(uint32_t address,const xenos::xe_gp
     auto& face=it->second;
     if(face.depth||!face.full()||!face.layout.Matches(face_fetch))return nullptr;
     if(i) {
-       
       const TextureByteRange range{face.extent_start,face.extent_end};
       if(surface_check_per_swap_&&face.checked_swap==swaps_&&
           texture_writes_.Unchanged(face.checked_writes,std::span(&range,1)))++gpu_surface_checks_skipped_;
@@ -1840,7 +1719,6 @@ FrameImage* FrameProcessor::CubeFromSurfaces(uint32_t address,const xenos::xe_gp
   }
   auto& cube=surface_cubes_[address];
   if(cube.image.image&&(cube.image.width!=size||cube.image.format!=faces[0]->image.format)) {
-     
     Flush(ResolveBoundary::kMaintenance,FlushSite::kOther);
     gpu_.DestroyImage(cube.image);cube.generation={};
   }
@@ -1871,7 +1749,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
       surface->consumed=true;
       surface->last_use=++resolve_cache_clock_;
       if(surface->has_image) {
-         
 
         const TextureByteRange surface_range{surface->extent_start,surface->extent_end};
         const bool checked=surface_check_per_swap_&&surface->checked_swap==swaps_&&
@@ -1893,7 +1770,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
           ++cube_surface_declines_;
         }
         if(changed) {
-           
           ++gpu_surface_cpu_changes_;
           surface->dirty.clear();
           DropGpuSurface(key,"guest CPU changed its bytes");
@@ -1903,7 +1779,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
           if(rdest)++rdest->resident_hits;
           return &surface->image;
         } else if(address==key&&surface->full()&&!surface->depth&&(surface->layout.Matches(fetch)||(presenting_&&[&] {
-             
             const uint32_t expected=surface->layout.swap_red_blue?(2|(1<<3)|(3<<9)):((1<<3)|(2<<6)|(3<<9));
             const uint32_t w=(uint32_t(fetch.swizzle)>>9)&7;
             if((uint32_t(fetch.swizzle)&0x1FF)!=(expected&0x1FF)||(w!=4&&w!=5))return false;
@@ -1915,7 +1790,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
           if(rdest)++rdest->resident_hits;
           return &surface->image;
         } else {
-           
 
           if(surface->full())++gpu_surface_misses_;else ++gpu_surface_partial_;
           if(GpuLog(5))REXLOG_INFO("NFSPS GPU-only: slot {} fetch {:08X} (pitch {}, {}x{}, dim {}, format {}, endian {}, swizzle {:03X}, tiled {}, "
@@ -1952,15 +1826,12 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
       }
       entry.ready=false;
       ++resident_texture_mismatches_;
-       
 
       BumpTextureEpoch(EpochReason::kResidentMismatch);
     }
   }
   std::array<uint32_t,6> key;std::memcpy(key.data(),&fetch,sizeof(fetch));
   auto it=textures_.find(key);
-   
-
 
   const bool check_reuse=texture_epoch_cache_enabled_&&it!=textures_.end()&&
       it->second.checked_epoch==texture_epoch_&&it->second.stable_swaps>=2&&
@@ -1985,7 +1856,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
             it->second.stable_swaps>=2&&it->second.check_interval&&
             swaps_<it->second.next_check_swap&&swap_time_ms_<it->second.next_check_ms&&
             texture_writes_.Unchanged(it->second.checked_writes,std::span(it->second.ranges).first(it->second.range_count))) {
-     
 
     auto& entry=it->second;
     entry.checked_writes=texture_writes_.position();
@@ -2001,7 +1871,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
         entry.stable_swaps<2?TextureCheck::kUnstable:TextureCheck::kRangeWritten;
     ++texture_checks_[size_t(check)];
   }
-   
   struct SlowTimer {
     FrameProcessor* self;size_t at;std::chrono::steady_clock::time_point start;
     ~SlowTimer(){++self->texture_slow_calls_[at];self->texture_slow_time_[at]+=std::chrono::steady_clock::now()-start;}
@@ -2083,13 +1952,11 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
       memo_hit=true;raw_match=true;
       ++texture_range_memo_hits_;texture_range_memo_bytes_+=raw_size;
     }
-     
 
     if(memo_hit) {
     } else if(compare_snapshot) {
       raw_match=true;
       for(const auto& raw:raw_levels)if(raw.layout) {
-         
 
         struct Compare {FrameProcessor* self;const uint8_t* expected;size_t remaining;bool equal;};
         Compare compare{this,entry.snapshot.data()+raw.offset,raw.bytes,true};
@@ -2156,7 +2023,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
         texture_hash_bytes_saved_+=raw_size;
       } else if(entry.stable_swaps>=2&&swaps_>=entry.retry_snapshot_swap&&raw_size>=64*1024) {
         const size_t budget=std::min(kSnapshotBudget,texture_budget_-texture_bytes_);
-         
 
         if(raw_size<=budget/4) {
           entry.retry_snapshot_swap=swaps_+4;
@@ -2184,11 +2050,8 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
       REXLOG_WARN("NFSPS native: texture changed within a coherency interval in slot {}; reverting to full validation",slot);
     }
   }
-   
 
   const auto upload_start=std::chrono::steady_clock::now();
-   
-
 
   auto& swapped=texture_swapped_;
   swapped.resize(raw_size);
@@ -2209,7 +2072,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
     upload_hasher.EndLevel();
   }
   const uint64_t hash=upload_hasher.Digest();
-   
   auto& data=texture_upload_;data.clear();
   auto& copies=texture_copies_;copies.clear();
   const bool fast_copy=fast_texture_detile_&&base_format!=uint32_t(xenos::TextureFormat::k_24_8)&&!(fetch.tiled&&volume);
@@ -2241,7 +2103,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
         return texture_util::GetTiledOffset2D(x,y,p,l);
       };
       if(parallel_&&d==1&&layout.array_size==1&&bh>=64&&bytes>=512*1024) {
-         
         std::atomic<bool> outside{false};
         std::atomic<uint64_t> copies_done{0};
         auto band=[&](size_t begin,size_t end) {
@@ -2289,8 +2150,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
     if(it->second.check_interval)++texture_backoff_late_changes_;
   }
   if(it!=textures_.end()&&texture_update_in_place_&&it->second.bytes==data.size()&&it->second.image.image) {
-     
-
 
     auto& entry=it->second;
     texture_snapshot_bytes_-=entry.snapshot.size();std::vector<uint8_t>().swap(entry.snapshot);
@@ -2310,7 +2169,6 @@ FrameImage* FrameProcessor::Texture(uint32_t slot,const xenos::xe_gpu_texture_fe
     ++texture_uploads_;return &entry.image;
   }
   if(it!=textures_.end()) {
-     
 
     Flush(ResolveBoundary::kMaintenance,FlushSite::kTextureEvict);texture_bytes_-=it->second.bytes;texture_snapshot_bytes_-=it->second.snapshot.size();
     gpu_.DestroyImage(it->second.image);textures_.erase(it);++texture_evictions_[0];
@@ -2401,7 +2259,6 @@ bool FrameProcessor::Textures(FrameDraw& draw,Shared& shared,LoadedShader* verte
       error_="native volume/cube texture instruction offsets unsupported in slot "+std::to_string(slot);
       return false;
     }
-     
 
     const bool lod_invariant=!fetch.mip_min_level&&!fetch.mip_max_level&&
         fetch.mag_filter==fetch.min_filter&&fetch.aniso_filter<=xenos::AnisoFilter::kMax_1_1;
@@ -2478,8 +2335,6 @@ bool FrameProcessor::InternalClear(LoadedShader& vertex, LoadedShader* pixel,
   if (!regs.Get<reg::PA_CL_CLIP_CNTL>().clip_disable || regs.Get<reg::PA_CL_CLIP_CNTL>().ucp_ena) {
     error_="internal clear requires unclipped screen-space coordinates";return false;
   }
-   
-
 
   draw_util::ViewportInfo viewport{};
   constexpr uint32_t guest_extent = xenos::kTexture2DCubeMaxWidthHeight;
@@ -2560,7 +2415,6 @@ bool FrameProcessor::IssueDraw(xenos::PrimitiveType primitive,uint32_t count,Ind
   }
   if(!gpu_.overlap_enabled()&&pending_resolve_count_&&gpu_.UploadBytesRemaining()<16*1024*1024)FlushPendingResolves();
   if(pipelined_readbacks_&&gpu_.UploadBytesRemaining()<4*1024*1024) {
-     
 
     bool kicked=false;
     if(!gpu_.Kick(error_,0,true,kicked))Fail(error_);
@@ -2572,9 +2426,6 @@ bool FrameProcessor::IssueDraw(xenos::PrimitiveType primitive,uint32_t count,Ind
     REXLOG_INFO("NFSPS native: first guest draw packet, primitive={}, vertices={}",uint32_t(primitive),count);
     Report("RUNNING","Processing the first guest draw packet.");
   }
-  capture_.Draw(*register_file_,active_vertex_shader(),active_pixel_shader(),uint32_t(primitive),count,
-      index?index->guest_base:0,index?uint32_t(index->length):0,index?uint32_t(index->format):0,
-      index?uint32_t(index->endianness):0,major,memory_->physical_membase());
   const auto& regs=*register_file_;
   const auto mode=regs.Get<reg::RB_MODECONTROL>().edram_mode;
   if(mode==xenos::EdramMode::kCopy)return IssueCopy();
@@ -2585,7 +2436,6 @@ bool FrameProcessor::IssueDraw(xenos::PrimitiveType primitive,uint32_t count,Ind
   if(!vs||(mode==xenos::EdramMode::kColorDepth&&!ps))Fail("draw is missing an active shader");
   const auto dc=draw_util::GetNormalizedDepthControl(regs);
   const uint32_t color_mask=ps?draw_util::GetNormalizedColorMask(regs,ps->writes_color_targets()):0;
-   
 
   if(!color_mask&&!dc.z_write_enable&&!dc.stencil_enable)return true;
   const auto surface=regs.Get<reg::RB_SURFACE_INFO>();
@@ -2593,16 +2443,13 @@ bool FrameProcessor::IssueDraw(xenos::PrimitiveType primitive,uint32_t count,Ind
   if(!scissor.extent[0]||!scissor.extent[1])return true;
   if(!surface.surface_pitch||surface.surface_pitch>2048)Fail("native draw surface pitch unsupported");
   const uint32_t width=surface.surface_pitch;
-   
-
-
 
   if(width>=1600) {
     ++shadow_map_draws_;
     if(ps&&!color_mask) {
       ++shadow_map_colorless_ps_;
       const auto shadow_cc=regs.Get<reg::RB_COLORCONTROL>();
-      const bool alpha_test=shadow_cc.alpha_test_enable&&uint32_t(shadow_cc.alpha_func)!=7;   
+      const bool alpha_test=shadow_cc.alpha_test_enable&&uint32_t(shadow_cc.alpha_func)!=7;
       if(shadow_skip_alpha_tested_&&(alpha_test||ps->kills_pixels()||ps->writes_depth())) {
         ++shadow_alpha_tested_skipped_;
         return true;
@@ -2708,14 +2555,12 @@ bool FrameProcessor::IssueDraw(xenos::PrimitiveType primitive,uint32_t count,Ind
     }
     default:Fail("native primitive type unsupported: "+std::to_string(uint32_t(primitive)));
   }
-   
 
   draw.specialization|=(1u<<8)|(1u<<9);
   Shared shared;std::fill(std::begin(shared.input_remap),std::end(shared.input_remap),0xFFF);
   std::memcpy(shared.ndc_scale,viewport.ndc_scale,8);std::memcpy(shared.ndc_offset,viewport.ndc_offset,8);
   shared.booleans=(regs[XE_GPU_REG_SHADER_CONSTANT_BOOL_000_031]&0xFFFF)|((regs[XE_GPU_REG_SHADER_CONSTANT_BOOL_000_031+4]&0xFFFF)<<16);
   std::memcpy(&shared.alpha_threshold,&regs.values[XE_GPU_REG_RB_ALPHA_REF],4);shared.alpha_function=uint32_t(cc.alpha_func);
-   
 
   const auto texture_start=std::chrono::steady_clock::now();
   if(!Textures(draw,shared,vs,ps))Fail(error_);
@@ -2740,9 +2585,7 @@ bool FrameProcessor::IssueDraw(xenos::PrimitiveType primitive,uint32_t count,Ind
     reported_mrt_draw_=true;
   }
   CountDraw(draw);
-   
   if(gpu_.DrawLimitReached(draws_per_batch_)) {
-     
 
     bool kicked=false;
     if(pipelined_readbacks_&&!gpu_.Kick(error_,0,true,kicked))Fail(error_);
@@ -2851,7 +2694,6 @@ FrameProcessor::ResolveEntry* FrameProcessor::CacheColorResolve(const draw_util:
     it=resolves_.end();
   }
   if(it==resolves_.end()) {
-     
 
     const auto consumed=std::any_of(textures_.begin(),textures_.end(),[&](const auto& texture) {
       if((texture.first[1]>>12)!=(base>>12))return false;
@@ -2876,12 +2718,9 @@ FrameProcessor::ResolveEntry* FrameProcessor::CacheColorResolve(const draw_util:
   auto& entry=it->second;
   entry.ready=false;
   entry.last_use=++resolve_cache_clock_;
-   
 
   if(((height&31)||mirror_size!=size_t(width)*height*4)&&!ReadGuestPhysical(base,entry.mirror)){last_decline_=ResidentDecline::kMirrorRead;return nullptr;}
   entry.layout=layout;
-
-   
 
   if(info.IsClearingColor()&&!left&&!top&&width==source.width&&height==source.height&&
       height==logical_height&&source.samples==VK_SAMPLE_COUNT_1_BIT) {
@@ -2900,7 +2739,6 @@ FrameProcessor::ResolveEntry* FrameProcessor::CacheColorResolve(const draw_util:
 
 bool FrameProcessor::IssueCopy() {
   if(TracingTiles()&&!ib_trace_.empty())++ib_trace_.back().resolves;
-  capture_.Copy(*register_file_);
   const auto& regs=*register_file_;
   const auto fetch=regs.GetVertexFetch(0);
   std::array<uint8_t,24> vertices;
@@ -2923,7 +2761,6 @@ bool FrameProcessor::IssueCopy() {
   const uint64_t range_end=uint64_t(info.copy_dest_extent_start)+info.copy_dest_extent_length;
   if(!info.copy_dest_extent_length||range_end>0x20000000||
       !info.copy_dest_coordinate_info.pitch_aligned_div_32||!pitch.copy_dest_height)Fail("native resolve guest range invalid");
-   
 
   FlushOverlappingResolves(info.copy_dest_extent_start,info.copy_dest_extent_length,ResolveBoundary::kResolve);
   const auto dest=info.copy_dest_info;
@@ -2955,8 +2792,6 @@ bool FrameProcessor::IssueCopy() {
     const auto& clear=last_depth_clear_;
     uniform_depth=clear.image && clear.base==base && clear.pitch_tiles==edram.pitch_tiles &&
         ProjectUniformDepthRect(clear.rect,uint32_t(clear.image->samples),guest_rect,samples,depth_rect);
-     
-
 
     const bool tracked=uniform_depth||(target!=targets_.end()&&uint32_t(target->second.image.samples)==samples&&
         !(target->second.previous.image&&top+height>target->second.overwritten_rows));
@@ -2974,17 +2809,14 @@ bool FrameProcessor::IssueCopy() {
         if(uniform_depth)packed_depth=clear.packed;
       }
     }
-     
 
     if(!gpu_only&&!gpu_surfaces_.empty())
       DropOverlappingGpuSurfaces(info.copy_dest_extent_start,info.copy_dest_extent_length,0);
-     
 
     const bool defer_depth=!uniform_depth&&batch_resolves_&&defer_depth_resolves_&&
         (samples==1||(samples==4&&selected==xenos::CopySampleSelect::k0));
     if(!defer_depth&&!gpu_only)FlushPendingResolves(ResolveBoundary::kResolve);
     if(gpu_only) {
-       
     } else if(uniform_depth) {
       source=clear.image;
       packed_depth=clear.packed;
@@ -3001,7 +2833,6 @@ bool FrameProcessor::IssueCopy() {
         QueueResolveReadback(*source,rect,queued,5);
         ++deferred_depth_resolves_;
       } else if(defer_depth) {
-         
         if(!gpu_.DepthResolveFits(depth_rect.x+depth_rect.width,depth_rect.y+depth_rect.height))
           Flush(ResolveBoundary::kMaintenance,FlushSite::kScratch);
         FrameImage* resolved=nullptr;
@@ -3011,7 +2842,6 @@ bool FrameProcessor::IssueCopy() {
       } else if(samples==1) {
         if(!gpu_.Readback(*source,rect,pixels,error_))Fail(error_);
       } else if(samples==4&&selected==xenos::CopySampleSelect::k0) {
-         
 
         if(!gpu_.ReadbackDepthSampleZero(*source,as_vk_rect(depth_rect),pixels,error_))Fail(error_);
       } else {
@@ -3020,7 +2850,6 @@ bool FrameProcessor::IssueCopy() {
     }
   } else if(layered && edram.msaa_samples==xenos::MsaaSamples::k2X) {
     if(!gpu_surfaces_.empty())DropOverlappingGpuSurfaces(info.copy_dest_extent_start,info.copy_dest_extent_length,0);
-     
 
     if(layered->previous.samples!=VK_SAMPLE_COUNT_2_BIT||left||top||width!=surface.surface_pitch||uint32_t(edram.format)!=0||
         !info.IsClearingColor()||
@@ -3033,13 +2862,11 @@ bool FrameProcessor::IssueCopy() {
     if(layered && top+height>layered->overwritten_rows)
       Fail("1x EDRAM resolve crosses into the retained 2x rows");
     source=Target(false,surface.surface_pitch,(top+height+31)&~31u,0,TargetWrite::kPartial,source_slot);
-     
 
     if(GpuSurfaceResolve(info,*source,left,top,width,height)) {
       gpu_only=true;
       ++resolve_kinds_[6];
     } else {
-     
 
     if(!gpu_surfaces_.empty())DropOverlappingGpuSurfaces(info.copy_dest_extent_start,info.copy_dest_extent_length,0);
     last_decline_=ResidentDecline::kGeometry;
@@ -3049,17 +2876,11 @@ bool FrameProcessor::IssueCopy() {
       ++resolve_kinds_[0];
     } else if(batch_resolves_&&defer_cpu_color_resolves_&&source->samples==VK_SAMPLE_COUNT_1_BIT&&
               source->format==VK_FORMAT_R8G8B8A8_UNORM) {
-       
-
-
 
       QueueResolveReadback(*source,{{int32_t(left),int32_t(top)},{width,height}},queued);
       ++resolve_kinds_[1];
     } else if(batch_resolves_&&defer_msaa_color_resolves_&&source->samples!=VK_SAMPLE_COUNT_1_BIT&&
               source->format==VK_FORMAT_R8G8B8A8_UNORM) {
-       
-
-
 
       auto& scratch=msaa_resolve_scratch_;
       if(!scratch.image||scratch.width<width||scratch.height<height) {
@@ -3086,7 +2907,6 @@ bool FrameProcessor::IssueCopy() {
   }
   resolve_source_time_+=std::chrono::steady_clock::now()-source_start;
   {
-     
     const size_t kind=gpu_only?(copying_depth?7:6):copying_depth?(uniform_depth?4:5):resident?0:overlay_height?2:
         queued.size?1:(source&&source->samples==VK_SAMPLE_COUNT_1_BIT?3:2);
     auto found=resolve_dests_.find(info.copy_dest_extent_start);
@@ -3100,7 +2920,6 @@ bool FrameProcessor::IssueCopy() {
       }
     }
   }
-   
 
   bool skip_guest_write=gpu_only;
   if(uniform_depth&&!queued.size) {
@@ -3121,7 +2940,6 @@ bool FrameProcessor::IssueCopy() {
         RangeFingerprint(info.copy_dest_extent_start,info.copy_dest_extent_length)};
   }
   if(overlay_height) {
-     
     if(keep_target_spare_&&!layered->spare.image){layered->spare=layered->image;++target_spares_kept_;}
     else gpu_.DestroyImage(layered->image);
     layered->image=layered->previous;
@@ -3163,7 +2981,6 @@ bool FrameProcessor::IssueCopy() {
   if(copying_depth)++resolve_kinds_[gpu_only?7:uniform_depth?4:5];
   if(resident){if(!queued.size)resident->ready=true;++resident_resolves_;}
   if(queued.size&&pipelined_readbacks_) {
-     
 
     bool kicked=false;
     if(!gpu_.Kick(error_,0,resolve_kick_wait_,kicked))Fail(error_);
@@ -3184,17 +3001,14 @@ void FrameProcessor::WriteResolve(const draw_util::ResolveInfo& info,uint32_t wi
   const auto endian=xenos::Endian(uint32_t(dest.copy_dest_endian));
   const bool swap_red_blue=!copying_depth&&dest.copy_dest_swap;
   const uint32_t clear_word=xenos::GpuSwap(packed_depth,endian);
-   
   const uint64_t base=info.copy_dest_base;
   uint8_t* const output_base=memory_->TranslatePhysical(info.copy_dest_base);
   uint8_t* const mirror_base=resident?resident->mirror.data():nullptr;
-   
 
   const auto store=[&](uint32_t offset,const void* words) {
     std::memcpy(output_base+offset,words,16);
     if(mirror_base)std::memcpy(mirror_base+offset,words,16);
   };
-   
 
   std::atomic<bool> outside{false};
   const auto rows=[&](auto&& group) {
@@ -3205,7 +3019,6 @@ void FrameProcessor::WriteResolve(const draw_util::ResolveInfo& info,uint32_t wi
       for (uint32_t run=0;run<row_offsets.size();++run) {
         row_offsets[run]=uint32_t(texture_util::GetTiledOffset2D(
             int32_t(dx+run*4),int32_t(dy+y),dest_pitch,2));
-         
         if(width>run*4) {
           const uint64_t last_tile=(width-1-run*4)/32;
           lowest=std::min<uint64_t>(lowest,row_offsets[run]);
@@ -3235,7 +3048,6 @@ void FrameProcessor::WriteResolve(const draw_util::ResolveInfo& info,uint32_t wi
   } else if (!swap_red_blue&&endian==xenos::Endian::kNone) {
     rows([&](uint32_t offset,size_t pixel){store(offset,pixels.data()+pixel*4);});
   } else {
-     
 
     const auto color=[&](auto endian_tag,auto swap_tag) {
       constexpr auto kEndian=decltype(endian_tag)::value;
@@ -3289,7 +3101,6 @@ void FrameProcessor::IssueSwap(uint32_t ptr,uint32_t width,uint32_t height) {
     Report("RUNNING","Processing the first guest swap packet.");
   }
   RexSwitchPerfCount(0);
-  capture_.Swap(*register_file_,active_vertex_shader(),active_pixel_shader(),counter(),ptr,width,height);
   if(!width||!height||width>1920||height>1080)Fail("native presentation dimensions unsupported");
   auto* presenter=graphics_system_->presenter();if(!presenter)Fail("native presentation has no presenter");
   Flush(ResolveBoundary::kPresent);

@@ -1,39 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <algorithm>
 #include <atomic>
 #include <bit>
@@ -58,12 +22,6 @@
 #if REX_PLATFORM_SWITCH
 extern "C" uint32_t svcSetThreadPriority(uint32_t handle, uint32_t priority);
 #endif
-
- 
-
-
-
-
 
 REXCVAR_DEFINE_INT32(nfsps_audio_core_priority, 0x2D, "Audio",
                      "Horizon priority of the game's sound engine thread RWAudioCore (0x1C-0x3A); 0 = leave it at the "
@@ -125,11 +83,9 @@ REX_EXTERN(__imp__sub_82817B18);
 REX_EXTERN(__imp__sub_82839388);
 REX_EXTERN(__imp__sub_82A86998);
 REX_EXTERN(__imp__sub_82814198);
-REX_EXTERN(sub_82838C98);   
+REX_EXTERN(sub_82838C98);
 
 namespace {
-
- 
 
 #if REX_PLATFORM_WIN32 || (REX_PLATFORM_MAC && REX_ARCH_ARM64)
 constexpr bool kPhysicalOffset = true;
@@ -156,7 +112,6 @@ inline void Store32(uint8_t* base, uint32_t address, uint32_t v) {
 }
 inline float LoadF(uint8_t* base, uint32_t address) { return std::bit_cast<float>(Load32(base, address)); }
 inline void StoreF(uint8_t* base, uint32_t address, float v) { Store32(base, address, std::bit_cast<uint32_t>(v)); }
- 
 inline simde__m128 LoadVector(uint8_t* base, uint32_t address) {
   return simde_mm_castsi128_ps(
       simde_mm_shuffle_epi8(simde_mm_load_si128(reinterpret_cast<simde__m128i*>(Guest(base, address & ~0xFu))),
@@ -170,30 +125,25 @@ inline void StoreVector(uint8_t* base, uint32_t address, simde__m128 v) {
 inline bool Overlap(uint64_t a, uint64_t a_bytes, uint64_t b, uint64_t b_bytes) {
   return a < b + b_bytes && b < a + a_bytes;
 }
- 
 
 inline bool Contiguous(uint32_t address, uint64_t bytes) {
   const uint64_t end = uint64_t(address) + bytes;
   return end <= (1ull << 32) && (!kPhysicalOffset || address >= 0xE0000000u || end <= 0xE0000000u);
 }
 
- 
-
-
-
 #if defined(__aarch64__)
 using V4 = float32x4_t;
 inline V4 Ld(const uint8_t* p) { return vreinterpretq_f32_u8(vrev32q_u8(vld1q_u8(p))); }
 inline void St(uint8_t* p, V4 v) { vst1q_u8(p, vrev32q_u8(vreinterpretq_u8_f32(v))); }
 inline V4 Splat(float x) { return vdupq_n_f32(x); }
-inline V4 Make(float e0, float e1, float e2, float e3) {   
+inline V4 Make(float e0, float e1, float e2, float e3) {
   const float v[4] = {e0, e1, e2, e3};
   return vld1q_f32(v);
 }
 inline V4 Mul(V4 a, V4 b) { return vmulq_f32(a, b); }
 inline V4 Fma(V4 a, V4 b, V4 c) { return vfmaq_f32(c, a, b); }
 #else
-using V4 = simde__m128;   
+using V4 = simde__m128;
 inline V4 Ld(const uint8_t* p) {
   return simde_mm_castsi128_ps(simde_mm_shuffle_epi8(simde_mm_loadu_si128(reinterpret_cast<const simde__m128i*>(p)),
                                                      simde_mm_load_si128(reinterpret_cast<simde__m128i*>(VectorMaskL))));
@@ -208,8 +158,6 @@ inline V4 Make(float e0, float e1, float e2, float e3) { return simde_mm_set_ps(
 inline V4 Mul(V4 a, V4 b) { return simde_mm_mul_ps(a, b); }
 inline V4 Fma(V4 a, V4 b, V4 c) { return simde_mm_add_ps(simde_mm_mul_ps(a, b), c); }
 #endif
-
- 
 
 constexpr uint64_t kGuardCalls = 4096;
 constexpr uint64_t kGuardEvery = 1024;
@@ -232,8 +180,6 @@ Leaf g_ramp{"sub_82817B18 gain ramp", "nfsps_audio_ramp_native"};
 Leaf g_fetch{"sub_82839388 ADPCM fetch + resample", "nfsps_audio_fetch_native"};
 Leaf g_copy{"sub_82A86998 memcpy", "nfsps_memcpy_native"};
 Leaf g_lanestep{"sub_82814198 per-lane filter step", "nfsps_audio_lanestep_native"};
-
- 
 
 inline uint64_t Bump(std::atomic<uint64_t>& counter) {
   const uint64_t v = counter.load(std::memory_order_relaxed);
@@ -260,7 +206,6 @@ void Report(Leaf& leaf, int32_t mode) {
               leaf.disabled.load(std::memory_order_relaxed) ? "; native DISABLED after a difference" : "");
 }
 
- 
 void RaiseAudioCorePriority() {
 #if REX_PLATFORM_SWITCH
   thread_local bool done = false;
@@ -270,8 +215,6 @@ void RaiseAudioCorePriority() {
     done = true;
     return;
   }
-   
-
 
   rex::system::XThread* thread = rex::system::XThread::GetCurrentThread();
   rex::thread::Thread* host = thread ? thread->thread() : nullptr;
@@ -282,7 +225,7 @@ void RaiseAudioCorePriority() {
     REXLOG_WARN("[audio] nfsps_audio_core_priority = {:#x} outside 0x1C-0x3A: ignored", priority);
     return;
   }
-  const uint32_t result = svcSetThreadPriority(0xFFFF8000u, uint32_t(priority));   
+  const uint32_t result = svcSetThreadPriority(0xFFFF8000u, uint32_t(priority));
   REXLOG_INFO("[audio] sound engine thread '{}' to priority {:#x}: {}", host->name(), priority,
               result == 0 ? "yes" : "FAILED");
 #endif
@@ -290,11 +233,10 @@ void RaiseAudioCorePriority() {
 
 struct Range {
   uint32_t address, bytes;
-  bool floats = false;   
+  bool floats = false;
 };
 
 thread_local std::vector<uint8_t> t_before, t_native, t_after;
- 
 
 thread_local int t_validating = 0;
 
@@ -308,7 +250,6 @@ void Snapshot(uint8_t* base, const Range* ranges, size_t count, std::vector<uint
     at += ranges[i].bytes;
   }
 }
- 
 
 bool WithinTolerance(const Range* ranges, size_t count) {
   size_t at = 0;
@@ -341,9 +282,6 @@ bool WithinTolerance(const Range* ranges, size_t count) {
   return true;
 }
 
- 
-
-
 template <typename Native, typename Original>
 void Run(Leaf& leaf, int32_t mode, bool supported, PPCContext& ctx, uint8_t* base, const Range* writes,
          size_t write_count, Native native, Original original, bool tolerant = false) {
@@ -352,7 +290,6 @@ void Run(Leaf& leaf, int32_t mode, bool supported, PPCContext& ctx, uint8_t* bas
     return;
   }
   RaiseAudioCorePriority();
-   
   if ((Bump(leaf.calls) & 255) == 0) Report(leaf, mode);
   if (!supported) {
     Bump(leaf.fallbacks);
@@ -379,7 +316,6 @@ void Run(Leaf& leaf, int32_t mode, bool supported, PPCContext& ctx, uint8_t* bas
   PPCContext copy = ctx;
   native(copy, base);
   Snapshot(base, writes, write_count, t_native);
-   
   {
     size_t total = t_before.size(), at = total;
     for (size_t i = write_count; i-- > 0;) {
@@ -387,7 +323,6 @@ void Run(Leaf& leaf, int32_t mode, bool supported, PPCContext& ctx, uint8_t* bas
       std::memcpy(Guest(base, writes[i].address), t_before.data() + at, writes[i].bytes);
     }
   }
-   
   ctx.fpscr.setcsr(ctx.fpscr.csr);
   original(ctx, base);
   Snapshot(base, writes, write_count, t_after);
@@ -412,24 +347,9 @@ void Run(Leaf& leaf, int32_t mode, bool supported, PPCContext& ctx, uint8_t* bas
   }
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-constexpr uint32_t kResamplerConstant = 0x820F09AC;   
+constexpr uint32_t kResamplerConstant = 0x820F09AC;
 constexpr uint32_t kMaxSamples = 1u << 20;
 
- 
 inline float Interpolate(float s0, float s1, uint32_t frac, float k) {
   const double d = double(float(double(s1) - double(s0)));
   const double t = double(float(double(float(double(int64_t(frac)))) * double(k)));
@@ -443,7 +363,7 @@ void ResamplerNative(PPCContext& ctx, uint8_t* base) {
   uint32_t pos = Load32(base, ctx.r7.u32);
   uint32_t frac = Load16(base, ctx.r8.u32);
   const uint32_t step = ctx.r9.u32;
-  ctx.fpscr.disableFlushMode();   
+  ctx.fpscr.disableFlushMode();
   const float k = LoadF(base, kResamplerConstant);
   for (uint32_t i = 0; i < n; ++i) {
     const uint32_t address = (pos << 2) + source;
@@ -454,22 +374,12 @@ void ResamplerNative(PPCContext& ctx, uint8_t* base) {
   }
   Store32(base, ctx.r7.u32, pos);
   Store32(base, ctx.r8.u32, frac << 16);
-   
 
   ctx.r3.u64 = uint32_t(destination + n * 4);
   ctx.r10.u64 = pos;
   ctx.r11.u64 = uint64_t(frac) << 16;
   ctx.f0.f64 = double(k);
 }
-
- 
-
-
-
-
-
-
-
 
 constexpr uint32_t kFilterConstant = 0x820F0998;
 
@@ -568,7 +478,7 @@ void FilterNative(PPCContext& ctx, uint8_t* base) {
   StoreF(base, state + 12, float(f31));
   ctx.r4.u64 = out;
   ctx.r5.u64 = in;
-  ctx.r10.s64 = -2112946176;   
+  ctx.r10.s64 = -2112946176;
   ctx.r11.u64 = end;
   ctx.f0.f64 = f0;
   ctx.f1.f64 = f1;
@@ -585,22 +495,6 @@ void FilterNative(PPCContext& ctx, uint8_t* base) {
   ctx.f12.f64 = f12;
   ctx.f13.f64 = f13;
 }
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 bool GainShape(PPCContext& ctx) {
   const int32_t n = ctx.r6.s32;
@@ -654,7 +548,6 @@ void MixNative(PPCContext& ctx, uint8_t* base) {
     uint8_t* const d = Guest(base, dst);
     const uint8_t* const s = Guest(base, src);
     for (uint32_t offset = 0; offset < n * 4; offset += 128) {
-       
       V4 v[8], w[8];
       for (uint32_t j = 0; j < 8; ++j) v[j] = Ld(s + offset + j * 16);
       for (uint32_t j = 0; j < 8; ++j) w[j] = Ld(d + offset + j * 16);
@@ -674,18 +567,6 @@ void MixNative(PPCContext& ctx, uint8_t* base) {
   ctx.f0.f64 = f0;
   ctx.f13.f64 = f13;
 }
-
- 
-
-
-
-
-
-
-
-
-
-
 
 constexpr uint32_t kIirBankSamples = 256;
 constexpr uint32_t kIirBankMaxChannels = 16;
@@ -780,7 +661,6 @@ void IirBankNative(PPCContext& ctx, uint8_t* base) {
   }
   Store32(base, r28, r7);
   Store32(base, r29, r6);
-   
   ctx.r4.u64 = r4;
   ctx.r5.u64 = r5;
   ctx.r6.u64 = r6;
@@ -806,7 +686,6 @@ void IirBankNative(PPCContext& ctx, uint8_t* base) {
   ctx.f13.f64 = f13;
 }
 
- 
 bool IirBankShape(PPCContext& ctx, uint8_t* base, std::vector<Range>& writes) {
   writes.clear();
   const uint32_t obj = ctx.r3.u32;
@@ -830,7 +709,6 @@ bool IirBankShape(PPCContext& ctx, uint8_t* base, std::vector<Range>& writes) {
   for (uint32_t ch = 0; ch < count; ++ch) {
     const uint32_t start = ((stride_out * ch) << 2) + out_samples;
     if (uint64_t(start) + kIirBankSamples * 4 > (1ull << 32)) return false;
-     
     if (Overlap(start, kIirBankSamples * 4, obj, 48) || Overlap(start, kIirBankSamples * 4, r6, 16) ||
         Overlap(start, kIirBankSamples * 4, Load32(base, r29), 16) ||
         Overlap(start, kIirBankSamples * 4, r28, 4) || Overlap(start, kIirBankSamples * 4, r29, 4)) {
@@ -840,14 +718,6 @@ bool IirBankShape(PPCContext& ctx, uint8_t* base, std::vector<Range>& writes) {
   }
   return true;
 }
-
- 
-
-
-
-
-
-
 
 void SectionNative(PPCContext& ctx, uint8_t* base) {
   const uint32_t sp = ctx.r1.u32;
@@ -920,19 +790,9 @@ void SectionNative(PPCContext& ctx, uint8_t* base) {
   ctx.f13.f64 = f13;
 }
 
- 
-
-
-
-
-
-
-
-
-
-constexpr uint32_t kAdpcmTableA = 0x82B2D910;    
-constexpr uint32_t kAdpcmTableB = 0x82B2D920;    
-constexpr uint32_t kAdpcmSamples = 0x82B2D930;   
+constexpr uint32_t kAdpcmTableA = 0x82B2D910;
+constexpr uint32_t kAdpcmTableB = 0x82B2D920;
+constexpr uint32_t kAdpcmSamples = 0x82B2D930;
 
 void AdpcmNative(PPCContext& ctx, uint8_t* base) {
   const uint32_t state = ctx.r3.u32;
@@ -973,7 +833,7 @@ void AdpcmNative(PPCContext& ctx, uint8_t* base) {
     out += 8;
   }
   ctx.r3.u64 = b2;
-  ctx.r4.s64 = int64_t(int32_t(kAdpcmTableB));   
+  ctx.r4.s64 = int64_t(int32_t(kAdpcmTableB));
   ctx.r5.u64 = r5;
   ctx.r6.u64 = block + 4;
   ctx.r7.u64 = shift;
@@ -988,16 +848,12 @@ void AdpcmNative(PPCContext& ctx, uint8_t* base) {
   ctx.f13.f64 = f13;
 }
 
- 
-
-
-
 void FilterFloatNative(PPCContext& ctx, uint8_t* base) {
   ctx.fpscr.disableFlushMode();
   const auto r = nfsps_audio_float::Filter(base, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32);
   ctx.r4.u64 = r.out;
   ctx.r5.u64 = r.in;
-  ctx.r10.s64 = -2112946176;   
+  ctx.r10.s64 = -2112946176;
   ctx.r11.u64 = r.end;
   ctx.f0.f64 = r.f[0];
   ctx.f1.f64 = r.f[1];
@@ -1029,9 +885,6 @@ void ResamplerFloatNative(PPCContext& ctx, uint8_t* base) {
   ctx.f0.f64 = r.k;
 }
 
- 
-
-
 bool IirBankLanesOk(PPCContext& ctx, uint8_t* base, const std::vector<Range>& writes) {
   const uint32_t obj = ctx.r3.u32;
   const uint32_t count = Load32(base, obj + 40);
@@ -1045,7 +898,6 @@ bool IirBankLanesOk(PPCContext& ctx, uint8_t* base, const std::vector<Range>& wr
     const uint32_t in_i = ((stride_in * i) << 2) + in_samples;
     const uint32_t out_i = writes[4 + i].address;
     if (uint64_t(in_i) + kBytes > (1ull << 32)) return false;
-     
     if (in_i != out_i && Overlap(in_i, kBytes, out_i, kBytes)) return false;
     for (const Range* s : {&writes[2], &writes[3]}) {
       if (Overlap(in_i, kBytes, s->address, s->bytes) || Overlap(out_i, kBytes, s->address, s->bytes)) return false;
@@ -1063,7 +915,7 @@ bool IirBankLanesOk(PPCContext& ctx, uint8_t* base, const std::vector<Range>& wr
 
 void IirBankFloatNative(PPCContext& ctx, uint8_t* base, bool lanes) {
   if (Load32(base, ctx.r3.u32 + 40) == 0) {
-    IirBankNative(ctx, base);   
+    IirBankNative(ctx, base);
     return;
   }
   ctx.fpscr.disableFlushMode();
@@ -1098,7 +950,6 @@ void IirBankFloatNative(PPCContext& ctx, uint8_t* base, bool lanes) {
 inline bool IsFloat(double v) { return double(float(v)) == v; }
 
 void SectionFloatNative(PPCContext& ctx, uint8_t* base) {
-   
 
   if (ctx.r3.s32 <= 0 || !IsFloat(ctx.f1.f64) || !IsFloat(ctx.f2.f64) || !IsFloat(ctx.f3.f64) ||
       !IsFloat(ctx.f4.f64) || !IsFloat(ctx.f5.f64)) {
@@ -1125,7 +976,7 @@ void AdpcmFloatNative(PPCContext& ctx, uint8_t* base) {
   ctx.fpscr.disableFlushMode();
   const auto r = nfsps_audio_float::Adpcm(base, ctx.r3.u32, ctx.r4.u32, ctx.r5.u32);
   ctx.r3.u64 = r.r3;
-  ctx.r4.s64 = int64_t(int32_t(kAdpcmTableB));   
+  ctx.r4.s64 = int64_t(int32_t(kAdpcmTableB));
   ctx.r5.u64 = r.r5;
   ctx.r6.u64 = r.r6;
   ctx.r7.u64 = r.r7;
@@ -1140,29 +991,12 @@ void AdpcmFloatNative(PPCContext& ctx, uint8_t* base) {
   ctx.f13.f64 = r.f13;
 }
 
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-constexpr uint32_t kRampA = 0x82035B74;         
-constexpr uint32_t kRampB = 0x820713D4;         
-constexpr uint32_t kRampC = 0x8206E600;         
-constexpr uint32_t kRampD = 0x8206E0F0;         
-constexpr uint32_t kRampVectors = 0x820DABA0;   
-constexpr uint32_t kRampResult = 0x820DABB0;    
+constexpr uint32_t kRampA = 0x82035B74;
+constexpr uint32_t kRampB = 0x820713D4;
+constexpr uint32_t kRampC = 0x8206E600;
+constexpr uint32_t kRampD = 0x8206E0F0;
+constexpr uint32_t kRampVectors = 0x820DABA0;
+constexpr uint32_t kRampResult = 0x820DABB0;
 
 bool RampShape(PPCContext& ctx) {
   const uint32_t dst = ctx.r3.u32, src = ctx.r4.u32, stack = ctx.r1.u32 - 128;
@@ -1189,7 +1023,7 @@ void RampNative(PPCContext& ctx, uint8_t* base) {
   StoreF(base, sp - 100, float(f0c));
   V4 ramp = Make(float(f1), float(f10), float(f0b), float(f0c));
   const V4 slope = Splat(float(f0));
-  V4 c[8];   
+  V4 c[8];
   for (uint32_t j = 0; j < 8; ++j) c[j] = Ld(Guest(base, kRampVectors + j * 16));
   uint8_t* const d = Guest(base, ctx.r3.u32);
   const uint8_t* const s = Guest(base, ctx.r4.u32);
@@ -1220,34 +1054,15 @@ void RampNative(PPCContext& ctx, uint8_t* base) {
   ctx.f13.f64 = f13;
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-constexpr uint32_t kFetchScale = 0x820F0900;     
-constexpr uint32_t kFetchStepK = 0x8206FC6C;     
-constexpr uint32_t kFetchInitial = 0x8206E8E4;   
+constexpr uint32_t kFetchScale = 0x820F0900;
+constexpr uint32_t kFetchStepK = 0x8206FC6C;
+constexpr uint32_t kFetchInitial = 0x8206E8E4;
 
 bool FetchShape(PPCContext& ctx, uint8_t* base) {
   const uint32_t obj = ctx.r3.u32, pos = ctx.r4.u32;
   const int32_t n = ctx.r5.s32, m = ctx.r6.s32;
   if (obj > 0xFFFFFE00u || n < 1 || n >= 32768 || m < 1 || m > int32_t(kMaxSamples) || int32_t(pos) < 0) return false;
-  if (int32_t(pos + uint32_t(n) - 1) >= int32_t(Load32(base, obj + 184))) return false;   
+  if (int32_t(pos + uint32_t(n) - 1) >= int32_t(Load32(base, obj + 184))) return false;
   return Contiguous(ctx.r7.u32, uint64_t(m) * 4) && (n == m || Contiguous(ctx.r8.u32, uint64_t(n + 1) * 4));
 }
 
@@ -1278,7 +1093,6 @@ void FetchNative(PPCContext& ctx, uint8_t* base) {
   float last = LoadF(base, kFetchInitial);
   uint32_t k = pos & 31;
   for (int32_t i = 0; i < n; ++i) {
-     
     last = LoadF(base, obj + 212 + k * 4) * scale;
     StoreF(base, write + uint32_t(i) * 4, last);
     if (++k == 32) {
@@ -1293,7 +1107,7 @@ void FetchNative(PPCContext& ctx, uint8_t* base) {
     uint32_t acc = step;
     for (int32_t i = 0; i < m - 1; ++i) {
       const uint32_t at = scratch + ((acc >> 16) & 0xFFFF) * 4;
-      const float t = float(acc & 0xFFFF) * stepk;   
+      const float t = float(acc & 0xFFFF) * stepk;
       const float t1 = LoadF(base, at + 4);
       const float t0 = LoadF(base, at);
       StoreF(base, out + uint32_t(i) * 4, float(std::fma(double(t), double(t1 - t0), double(t0))));
@@ -1304,24 +1118,6 @@ void FetchNative(PPCContext& ctx, uint8_t* base) {
   StoreF(base, obj + 164, last);
   ctx.r3.s64 = 1;
 }
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 struct LaneStep {
   uint32_t in, a, b, c, n;
@@ -1370,7 +1166,6 @@ void LaneStepNative(PPCContext& ctx, uint8_t* base) {
     const uint8_t* const pi = Guest(base, l.in);
     const float32x4_t vk = vdupq_n_f32(float(k)), vf2 = vdupq_n_f32(float(f2));
     const float64x2_t d1 = vdupq_n_f64(f1), d2 = vdupq_n_f64(f2);
-     
     const auto fused = [](float32x4_t x, float64x2_t dy, float32x4_t z) {
       const float64x2_t lo = vfmaq_f64(vcvt_f64_f32(vget_low_f32(z)), vcvt_f64_f32(vget_low_f32(x)), dy);
       const float64x2_t hi = vfmaq_f64(vcvt_high_f64_f32(z), vcvt_high_f64_f32(x), dy);
@@ -1380,7 +1175,6 @@ void LaneStepNative(PPCContext& ctx, uint8_t* base) {
       const uint32_t o = i * 4;
       const float32x4_t a = vsubq_f32(vaddq_f32(Ld(pa + o), vk), vk);
       St(pa + o, a);
-       
       const float32x4_t t = vnegq_f32(fused(a, d1, vnegq_f32(Ld(pi + o))));
       St(pb + o, vsubq_f32(vaddq_f32(t, vk), vk));
       const float32x4_t u = fused(Ld(pb + o), d1, Ld(pa + o));
@@ -1388,7 +1182,6 @@ void LaneStepNative(PPCContext& ctx, uint8_t* base) {
     }
   }
 #endif
-   
   for (; i < l.n; ++i) {
     const uint32_t o = i * 4;
     double f13 = double(LoadF(base, l.a + o));
@@ -1409,7 +1202,6 @@ void LaneStepNative(PPCContext& ctx, uint8_t* base) {
     }
     StoreF(base, l.c + o, float(f13));
   }
-   
 
   ctx.r3.s64 = ctx.r4.s64 - int64_t(l.n);
   ctx.f0.f64 = k;
@@ -1417,7 +1209,7 @@ void LaneStepNative(PPCContext& ctx, uint8_t* base) {
   ctx.f2.f64 = f2;
 }
 
-}   
+}
 
 REX_EXTERN(sub_8280A1A0) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_resampler_native);
@@ -1430,7 +1222,6 @@ REX_EXTERN(sub_8280A1A0) {
   if (mode >= 1 && mode <= 3 && n <= kMaxSamples && step < (1u << 28)) {
     const uint32_t pos = Load32(base, pos_address);
     const uint32_t frac = Load16(base, frac_address);
-     
     const uint64_t last = uint64_t(pos) + ((uint64_t(frac) + uint64_t(n) * step) >> 16);
     const uint64_t read_start = uint64_t(uint32_t(pos << 2) + ctx.r5.u32);
     const uint64_t bytes = uint64_t(n) * 4;
@@ -1486,7 +1277,6 @@ REX_EXTERN(sub_828147E0) {
     return;
   }
   const bool lanes = IirBankLanesOk(ctx, base, writes);
-   
   for (size_t i = 2; i < writes.size(); ++i) writes[i].floats = true;
   if (lanes) {
     Run(g_iirbank, mode, supported, ctx, base, writes.data(), writes.size(),
@@ -1508,7 +1298,6 @@ REX_EXTERN(sub_82814FE8) {
     const uint32_t bytes = n > 0 ? uint32_t(n) * 4 : 0;
     const uint32_t a = Load32(base, ctx.r1.u32 + 84);
     const uint32_t b = Load32(base, ctx.r1.u32 + 92);
-     
     supported = uint64_t(a) + bytes <= (1ull << 32) && uint64_t(b) + bytes <= (1ull << 32) &&
                 !Overlap(a, bytes, ctx.r1.u32 + 84, 20) && !Overlap(b, bytes, ctx.r1.u32 + 84, 20);
     writes[0] = {a, bytes, true};
@@ -1555,7 +1344,6 @@ REX_EXTERN(sub_82839388) {
 
 REX_EXTERN(sub_82814198) {
   const int32_t mode = REXCVAR_GET(nfsps_audio_lanestep_native);
-   
   if (mode < 1 || mode > 3 || ctx.r7.u32 > 0xFFFFFFE8u || Load32(base, ctx.r7.u32 + 8) != 0) {
     __imp__sub_82814198(ctx, base);
     return;
@@ -1571,11 +1359,6 @@ REX_EXTERN(sub_82814198) {
   Run(g_lanestep, mode, supported, ctx, base, writes, 3, LaneStepNative,
       [](PPCContext& c, uint8_t* b) { __imp__sub_82814198(c, b); });
 }
-
- 
-
-
-
 
 constexpr uint32_t kCopyStep = 0x82B29610;
 

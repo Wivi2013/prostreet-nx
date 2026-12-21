@@ -104,6 +104,6 @@ spv_result_t SpirvToolsContext::Validate(const uint32_t* words, size_t num_words
   return result;
 }
 
-}   
-}   
-}   
+}
+}
+}

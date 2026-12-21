@@ -1,41 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
@@ -53,8 +16,7 @@ mul r0.xy, r0.xyxx, CB0[0][0].zwzz
 sample_l r0.xyz, r0.xyxx, T0[0].xyzw, S0[0], l(0.000000)
 mov o0.xyz, r0.xyzx
 mov o0.w, l(1.000000)
-ret 
- 
+ret
 #endif
 
 const BYTE guest_output_bilinear_ps[] = {

@@ -17,55 +17,22 @@
 
 namespace disruptorplus
 {
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     class spin_wait
     {
     public:
-    
         spin_wait()
         {
             reset();
         }
-        
-         
 
         void reset()
         {
             m_value = std::thread::hardware_concurrency() > 1 ? 0 : 10;
         }
-        
-         
-
-
 
         void spin_once()
         {
-             
-
-
 
             if (next_spin_will_yield())
             {
@@ -89,33 +56,15 @@ namespace disruptorplus
             }
             m_value = (m_value == 0xFFFFFFFF) ? 10 : m_value + 1;
         }
-        
-         
-
-
-
-
-
-
-
-
 
         bool next_spin_will_yield() const
         {
             return m_value >= 10;
         }
-    
     private:
-
-         
-
-
-
-
 
         static void yield_processor()
         {
-             
 #if defined(DISRUPTORPLUS_ARCH_X86)
             _mm_pause();
 #elif defined(DISRUPTORPLUS_ARCH_ARM)
@@ -126,9 +75,7 @@ namespace disruptorplus
 # endif
 #endif
         }
-    
         uint32_t m_value;
-    
     };
 }
 

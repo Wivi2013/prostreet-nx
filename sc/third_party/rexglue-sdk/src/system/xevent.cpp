@@ -36,10 +36,10 @@ void XEvent::InitializeNative(void* native_ptr, X_DISPATCH_HEADER* header) {
   assert_false(event_);
 
   switch (header->type) {
-    case 0x00:   
+    case 0x00:
       manual_reset_ = true;
       break;
-    case 0x01:   
+    case 0x01:
       manual_reset_ = false;
       break;
     default:
@@ -61,11 +61,9 @@ void XEvent::Query(uint32_t* out_type, uint32_t* out_state) {
     *out_type = manual_reset_ ? 0x00 : 0x01;
   }
   if (out_state) {
-     
     auto result = rex::thread::Wait(event_.get(), false, std::chrono::milliseconds(0));
     if (result == rex::thread::WaitResult::kSuccess) {
       *out_state = 1;
-       
       event_->Set();
     } else {
       *out_state = 0;
@@ -107,7 +105,6 @@ bool XEvent::Save(stream::ByteStream* stream) {
   }
 
   if (signaled) {
-     
     event_->Set();
   }
 
@@ -139,4 +136,4 @@ object_ref<XEvent> XEvent::Restore(KernelState* kernel_state, stream::ByteStream
   return object_ref<XEvent>(evt);
 }
 
-}   
+}

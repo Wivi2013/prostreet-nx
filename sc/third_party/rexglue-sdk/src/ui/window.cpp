@@ -31,9 +31,6 @@ REXCVAR_DEFINE_INT32(window_height, 0, "UI/Window",
     .range(0, 8192)
     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
 
- 
-
-
 REXCVAR_DEFINE_BOOL(fullscreen, true, "UI/Window", "Start the window in fullscreen mode");
 
 REXCVAR_DEFINE_INT32(monitor, 0, "UI/Window",
@@ -76,22 +73,17 @@ Window::Window(WindowedAppContext& app_context, const std::string_view title,
       desired_logical_height_(desired_logical_height) {}
 
 Window::~Window() {
-   
 
   assert_true(phase_ == Phase::kDeleting);
   EnterDestructor();
 
   if (presenter_) {
     Presenter* old_presenter = presenter_;
-     
 
     presenter_ = nullptr;
     old_presenter->SetWindowSurfaceFromUIThread(nullptr, nullptr);
     presenter_surface_.reset();
   }
-
-   
-
 
   while (innermost_destruction_receiver_) {
     innermost_destruction_receiver_->window_ = nullptr;
@@ -101,7 +93,6 @@ Window::~Window() {
 
 void Window::AddListener(WindowListener* listener) {
   assert_not_null(listener);
-   
   if (std::find(listeners_.cbegin(), listeners_.cend(), listener) != listeners_.cend()) {
     return;
   }
@@ -114,7 +105,6 @@ void Window::RemoveListener(WindowListener* listener) {
   if (it == listeners_.cend()) {
     return;
   }
-   
   ListenerIterationContext* iteration_context = innermost_listener_iteration_context_;
   if (iteration_context) {
     size_t existing_index = size_t(std::distance(listeners_.cbegin(), it));
@@ -130,7 +120,6 @@ void Window::RemoveListener(WindowListener* listener) {
 
 void Window::AddInputListener(WindowInputListener* listener, size_t z_order) {
   assert_not_null(listener);
-   
   for (auto it_existing = input_listeners_.rbegin(); it_existing != input_listeners_.rend();
        ++it_existing) {
     if (it_existing->second != listener) {
@@ -139,7 +128,6 @@ void Window::AddInputListener(WindowInputListener* listener, size_t z_order) {
     if (it_existing->first == z_order) {
       return;
     }
-     
 
     InputListenerIterationContext* iteration_context = innermost_input_listener_iteration_context_;
     while (iteration_context) {
@@ -149,22 +137,9 @@ void Window::AddInputListener(WindowInputListener* listener, size_t z_order) {
       iteration_context = iteration_context->outer_context;
     }
     input_listeners_.erase(std::prev(it_existing.base()));
-     
-
-
-
-
-
-
-
 
   }
   auto it_new = std::prev(std::make_reverse_iterator(input_listeners_.emplace(z_order, listener)));
-   
-
-
-
-
 
   {
     InputListenerIterationContext* iteration_context = innermost_input_listener_iteration_context_;
@@ -186,7 +161,6 @@ void Window::RemoveInputListener(WindowInputListener* listener) {
     if (it_existing->second != listener) {
       continue;
     }
-     
 
     InputListenerIterationContext* iteration_context = innermost_input_listener_iteration_context_;
     while (iteration_context) {
@@ -205,15 +179,6 @@ bool Window::Open() {
     return true;
   }
 
-   
-
-
-
-
-
-
-
-
   actual_physical_width_ = 0;
   actual_physical_height_ = 0;
   has_focus_ = false;
@@ -224,16 +189,9 @@ bool Window::Open() {
     return false;
   }
   if (phase_ != Phase::kOpening) {
-     
     return true;
   }
   phase_ = Phase::kOpen;
-
-   
-
-
-
-
 
   {
     MonitorUpdateEvent e(this, true, true);
@@ -261,11 +219,6 @@ bool Window::Open() {
       }
     }
   }
-
-   
-
-
-
 
   OnSurfaceChanged(true);
 
@@ -312,12 +265,10 @@ void Window::SetIcon(const void* buffer, size_t size) {
 }
 
 void Window::SetMainMenu(std::unique_ptr<MenuItem> new_main_menu) {
-   
 
   if (main_menu_ == new_main_menu) {
     return;
   }
-   
 
   std::unique_ptr<MenuItem> old_main_menu = std::move(main_menu_);
   main_menu_ = std::move(new_main_menu);
@@ -346,17 +297,12 @@ void Window::SetMainMenuEnabled(bool enabled) {
   if (!main_menu_) {
     return;
   }
-   
-
-
-
 
   WindowDestructionReceiver destruction_receiver(this);
   main_menu_->SetEnabled(enabled);
   if (destruction_receiver.IsWindowDestroyed()) {
     return;
   }
-   
 
   CompleteMainMenuItemsUpdate();
   if (destruction_receiver.IsWindowDestroyed()) {
@@ -370,7 +316,6 @@ void Window::CaptureMouse() {
     return;
   }
   WindowDestructionReceiver destruction_receiver(this);
-   
 
   ApplyNewMouseCapture();
   if (destruction_receiver.IsWindowDestroyedOrStateInapplicable()) {
@@ -458,7 +403,6 @@ void Window::OnSurfaceChanged(bool new_surface_potentially_exists) {
     return;
   }
 
-   
   if (presenter_surface_) {
     presenter_->SetWindowSurfaceFromUIThread(this, nullptr);
     presenter_surface_.reset();
@@ -473,7 +417,6 @@ void Window::OnSurfaceChanged(bool new_surface_potentially_exists) {
   if (presenter_surface_) {
     presenter_->SetWindowSurfaceFromUIThread(this, presenter_surface_.get());
   } else if (phase_ == Phase::kOpen) {
-     
     REXLOG_ERROR(
         "No presentable surface for this window. The graphics provider supports surface types "
         "{:#x}. Set the video_driver cvar to force a different session type.",
@@ -482,10 +425,6 @@ void Window::OnSurfaceChanged(bool new_surface_potentially_exists) {
 }
 
 void Window::OnBeforeClose(WindowDestructionReceiver& destruction_receiver) {
-   
-
-
-
 
   bool was_open = phase_ == Phase::kOpen;
   bool was_open_or_opening = was_open || phase_ == Phase::kOpening;
@@ -496,10 +435,6 @@ void Window::OnBeforeClose(WindowDestructionReceiver& destruction_receiver) {
 
   if (was_open) {
     phase_ = Phase::kOpenBeforeClosing;
-
-     
-
-
 
     OnFocusUpdate(false, destruction_receiver);
     if (destruction_receiver.IsWindowDestroyed()) {
@@ -513,8 +448,6 @@ void Window::OnBeforeClose(WindowDestructionReceiver& destruction_receiver) {
         return;
       }
     }
-
-     
 
     OnSurfaceChanged(false);
   }
@@ -553,7 +486,6 @@ bool Window::OnActualSizeUpdate(uint32_t new_physical_width, uint32_t new_physic
   }
   actual_physical_width_ = new_physical_width;
   actual_physical_height_ = new_physical_height;
-   
   if (presenter_surface_) {
     presenter_->OnSurfaceResizeFromUIThread();
   }
@@ -586,7 +518,6 @@ bool Window::SendCloseRequestToListeners(WindowDestructionReceiver& destruction_
     return true;
   }
   UIEvent e(this);
-   
 
   std::vector<WindowListener*> listeners(listeners_);
   for (WindowListener* listener : listeners) {
@@ -739,19 +670,13 @@ void Window::SendEventToListeners(std::function<void(WindowListener*)> fn,
   ListenerIterationContext iteration_context(innermost_listener_iteration_context_);
   innermost_listener_iteration_context_ = &iteration_context;
   while (iteration_context.next_index < listeners_.size()) {
-     
-
-
 
     fn(listeners_[iteration_context.next_index++]);
     if (destruction_receiver.IsWindowDestroyed()) {
-       
-
 
       return;
     }
     if (!CanSendEventsToListeners()) {
-       
 
       break;
     }
@@ -773,16 +698,10 @@ void Window::PropagateEventThroughInputListeners(std::function<bool(WindowInputL
                                                   input_listeners_.crbegin());
   innermost_input_listener_iteration_context_ = &iteration_context;
   while (iteration_context.next_iterator != input_listeners_.crend()) {
-     
-
-
-
 
     iteration_context.current_z_order = iteration_context.next_iterator->first;
     bool event_handled = fn((iteration_context.next_iterator++)->second);
     if (destruction_receiver.IsWindowDestroyed()) {
-       
-
 
       return;
     }
@@ -790,7 +709,6 @@ void Window::PropagateEventThroughInputListeners(std::function<bool(WindowInputL
       break;
     }
     if (!CanSendEventsToListeners()) {
-       
 
       break;
     }
@@ -804,5 +722,5 @@ void Window::PropagateEventThroughInputListeners(std::function<bool(WindowInputL
   }
 }
 
-}   
-}   
+}
+}

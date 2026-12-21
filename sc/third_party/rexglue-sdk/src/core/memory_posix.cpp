@@ -23,7 +23,7 @@
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
 #include <mach/vm_region.h>
-#endif   
+#endif
 
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -34,8 +34,6 @@
 #include <rex/memory/utils.h>
 #include <rex/platform.h>
 #include <rex/string.h>
-
- 
 
 #if defined(__APPLE__)
 #define rex_mmap64 mmap
@@ -53,15 +51,10 @@
 
 #include <linux/ashmem.h>
 
- 
-
 #endif
 
 namespace rex {
 namespace memory {
-
- 
-
 
 static std::string MakeShmName(const std::filesystem::path& path) {
   std::string name = path.string();
@@ -85,9 +78,7 @@ static std::string MakeShmName(const std::filesystem::path& path) {
 }
 
 #if REX_PLATFORM_ANDROID
- 
 static void* libandroid_;
- 
 static int (*android_ASharedMemory_create_)(const char* name, size_t size);
 
 void AndroidInitialize() {
@@ -138,7 +129,6 @@ uint32_t ToPosixProtectFlags(PageAccess access) {
 
 bool IsWritableExecutableMemorySupported() {
 #if REX_PLATFORM_MAC
-   
 
   return false;
 #else
@@ -146,7 +136,6 @@ bool IsWritableExecutableMemorySupported() {
 #endif
 }
 
- 
 #if REX_PLATFORM_LINUX
 namespace {
 
@@ -156,7 +145,6 @@ struct LinuxMapEntry {
   char perms[5] = {};
 };
 
- 
 static bool ParseProcMapsLine(const std::string& line, LinuxMapEntry& out) {
   out = LinuxMapEntry{};
   unsigned long long start = 0, end = 0;
@@ -170,7 +158,6 @@ static bool ParseProcMapsLine(const std::string& line, LinuxMapEntry& out) {
   return out.start < out.end;
 }
 
- 
 static bool FindEntryForAddress(void* address, LinuxMapEntry& out_entry) {
   const uintptr_t addr = reinterpret_cast<uintptr_t>(address);
   std::ifstream maps("/proc/self/maps");
@@ -189,14 +176,13 @@ static bool FindEntryForAddress(void* address, LinuxMapEntry& out_entry) {
   return false;
 }
 
- 
 static bool IsRangeFullyMapped(void* base_address, size_t length) {
   if (!base_address || length == 0)
     return false;
 
   const uintptr_t begin = reinterpret_cast<uintptr_t>(base_address);
   const uintptr_t end = begin + length;
-  if (end < begin) {   
+  if (end < begin) {
     return false;
   }
 
@@ -213,7 +199,7 @@ static bool IsRangeFullyMapped(void* base_address, size_t length) {
     if (e.end <= cursor)
       continue;
     if (e.start > cursor)
-      return false;   
+      return false;
     cursor = e.end;
     if (cursor >= end)
       return true;
@@ -221,7 +207,6 @@ static bool IsRangeFullyMapped(void* base_address, size_t length) {
   return cursor >= end;
 }
 
- 
 static PageAccess PermsToPageAccess(const char perms[5]) {
   const bool r = perms[0] == 'r';
   const bool w = perms[1] == 'w';
@@ -234,18 +219,14 @@ static PageAccess PermsToPageAccess(const char perms[5]) {
   return w ? PageAccess::kReadWrite : PageAccess::kReadOnly;
 }
 
-}   
-#endif   
+}
+#endif
 
 void* AllocFixed(void* base_address, size_t length, AllocationType allocation_type,
                  PageAccess access) {
-   
-
-
 
   const uint32_t prot_requested = ToPosixProtectFlags(access);
 
-   
   int prot_initial = 0;
   switch (allocation_type) {
     case AllocationType::kReserve:
@@ -257,10 +238,6 @@ void* AllocFixed(void* base_address, size_t length, AllocationType allocation_ty
       prot_initial = static_cast<int>(prot_requested);
       break;
   }
-
-     
-
-
 
 #if REX_PLATFORM_MAC
   if (base_address != nullptr && allocation_type == AllocationType::kCommit) {
@@ -299,12 +276,10 @@ void* AllocFixed(void* base_address, size_t length, AllocationType allocation_ty
     return result;
   }
 #if defined(MAP_FIXED_NOREPLACE) && REX_PLATFORM_LINUX
-   
 
   if (errno == EEXIST && base_address &&
       (allocation_type == AllocationType::kCommit ||
        allocation_type == AllocationType::kReserveCommit)) {
-     
     if (IsRangeFullyMapped(base_address, length)) {
       if (mprotect(base_address, length, static_cast<int>(prot_requested)) == 0) {
         return base_address;
@@ -319,7 +294,6 @@ void* AllocFixed(void* base_address, size_t length, AllocationType allocation_ty
 bool DeallocFixed(void* base_address, size_t length, DeallocationType deallocation_type) {
   switch (deallocation_type) {
     case DeallocationType::kDecommit: {
-       
       if (mprotect(base_address, length, PROT_NONE) != 0) {
         return false;
       }
@@ -332,7 +306,6 @@ bool DeallocFixed(void* base_address, size_t length, DeallocationType deallocati
       return munmap(base_address, length) == 0;
     }
     default:
-       
       assert_always();
       return false;
   }
@@ -344,17 +317,12 @@ bool Protect(void* base_address, size_t length, PageAccess access, PageAccess* o
   }
 
 #if REX_PLATFORM_MAC
-   
 
   if (out_old_access) {
     size_t old_region_length = 0;
     QueryProtect(base_address, old_region_length, *out_old_access);
   }
 #elif REX_PLATFORM_LINUX
-   
-
-
-
 
   if (out_old_access) {
     LinuxMapEntry e;
@@ -432,15 +400,11 @@ bool QueryProtect(void* base_address, size_t& length, PageAccess& access_out) {
 FileMappingHandle CreateFileMappingHandle(const std::filesystem::path& path, size_t length,
                                           PageAccess access, bool commit) {
 #if REX_PLATFORM_ANDROID
-   
   if (android_ASharedMemory_create_) {
     int sharedmem_fd = android_ASharedMemory_create_(path.c_str(), length);
     return sharedmem_fd >= 0 ? static_cast<FileMappingHandle>(sharedmem_fd)
                              : kFileMappingHandleInvalid;
   }
-
-   
-
 
   int ashmem_fd = open("/" ASHMEM_NAME_DEF, O_RDWR);
   if (ashmem_fd < 0) {
@@ -497,16 +461,12 @@ void CloseFileMappingHandle(FileMappingHandle handle, const std::filesystem::pat
 
 void* MapFileView(FileMappingHandle handle, void* base_address, size_t length, PageAccess access,
                   size_t file_offset) {
-   
   const size_t page = page_size();
   if (file_offset % page != 0) {
     return nullptr;
   }
 
   int flags = MAP_SHARED;
-
-   
-
 
   if (base_address) {
     flags |= MAP_FIXED;
@@ -519,7 +479,6 @@ void* MapFileView(FileMappingHandle handle, void* base_address, size_t length, P
     return nullptr;
   }
 
-   
   if (base_address && result != base_address) {
     munmap(result, length);
     return nullptr;
@@ -532,5 +491,5 @@ bool UnmapFileView(FileMappingHandle handle, void* base_address, size_t length) 
   return munmap(base_address, length) == 0;
 }
 
-}   
-}   
+}
+}

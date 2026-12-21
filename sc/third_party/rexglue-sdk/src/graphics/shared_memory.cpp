@@ -50,7 +50,6 @@ void SharedMemory::InitializeSparseHostGpuMemory(uint32_t granularity_log2) {
 void SharedMemory::ShutdownCommon() {
   FireWatches(0, (kBufferSize - 1) >> page_size_log2_, false);
   assert_true(global_watches_.empty());
-   
 
   watch_node_first_free_ = nullptr;
   watch_node_current_pool_allocated_ = 0;
@@ -100,15 +99,11 @@ void SharedMemory::InvalidateAllPages() {
 void SharedMemory::SetSystemPageBlocksValidWithGpuDataWritten() {
   auto global_lock = global_critical_region_.Acquire();
 
-   
-
   system_page_flags_valid_ = system_page_flags_valid_and_gpu_written_;
 }
 
 void SharedMemory::ClearCache() {
-   
   FireWatches(0, (kBufferSize - 1) >> page_size_log2_, true);
-   
 
   watch_node_first_free_ = nullptr;
   watch_node_current_pool_allocated_ = 0;
@@ -168,7 +163,6 @@ SharedMemory::WatchHandle SharedMemory::WatchMemoryRange(uint32_t start, uint32_
 
   auto global_lock = global_critical_region_.Acquire();
 
-   
   WatchRange* range = watch_range_first_free_;
   if (range != nullptr) {
     watch_range_first_free_ = range->next_free;
@@ -186,7 +180,6 @@ SharedMemory::WatchHandle SharedMemory::WatchMemoryRange(uint32_t start, uint32_
   range->page_first = watch_page_first;
   range->page_last = watch_page_last;
 
-   
   WatchNode* node_previous = nullptr;
   for (uint32_t i = bucket_first; i <= bucket_last; ++i) {
     WatchNode* node = watch_node_first_free_;
@@ -231,18 +224,15 @@ void SharedMemory::FireWatches(uint32_t page_first, uint32_t page_last, bool inv
 
   auto global_lock = global_critical_region_.Acquire();
 
-   
   for (const auto global_watch : global_watches_) {
     global_watch->callback(global_lock, global_watch->callback_context, address_first, address_last,
                            invalidated_by_gpu);
   }
 
-   
   for (uint32_t i = bucket_first; i <= bucket_last; ++i) {
     WatchNode* node = watch_buckets_[i];
     while (node != nullptr) {
       WatchRange* range = node->range;
-       
 
       node = node->bucket_node_next;
       if (page_first <= range->page_last && page_last >= range->page_first) {
@@ -263,11 +253,7 @@ void SharedMemory::RangeWrittenByGpu(uint32_t start, uint32_t length) {
   uint32_t page_first = start >> page_size_log2_;
   uint32_t page_last = end >> page_size_log2_;
 
-   
-
   FireWatches(page_first, page_last, true);
-
-   
 
   MakeRangeValid(start, length, true);
 }
@@ -342,7 +328,6 @@ bool SharedMemory::RequestRanges(const std::pair<uint32_t, uint32_t>* ranges, si
     return true;
   }
 
-   
   std::vector<std::pair<uint32_t, uint32_t>> merged_ranges;
   merged_ranges.reserve(count);
   for (size_t i = 0; i < count; ++i) {
@@ -413,7 +398,6 @@ bool SharedMemory::RequestRanges(const std::pair<uint32_t, uint32_t>* ranges, si
       uint32_t range_start = UINT32_MAX;
       for (uint32_t i = block_first; i <= block_last; ++i) {
         uint64_t block_valid = system_page_flags_valid_[i];
-         
         if (i == block_first) {
           uint64_t block_before = (uint64_t(1) << (page_first & 63)) - 1;
           block_valid |= block_before;
@@ -426,13 +410,11 @@ bool SharedMemory::RequestRanges(const std::pair<uint32_t, uint32_t>* ranges, si
         while (true) {
           uint32_t block_page;
           if (range_start == UINT32_MAX) {
-             
             if (!rex::bit_scan_forward(~block_valid, &block_page)) {
               break;
             }
             range_start = (i << 6) + block_page;
           } else {
-             
 
             uint64_t block_valid_from_start = block_valid;
             if (i == (range_start >> 6)) {
@@ -442,7 +424,6 @@ bool SharedMemory::RequestRanges(const std::pair<uint32_t, uint32_t>* ranges, si
               break;
             }
             append_upload_range(range_start, (i << 6) + block_page - range_start);
-             
 
             block_valid |= (uint64_t(1) << block_page) - 1;
             range_start = UINT32_MAX;
@@ -495,13 +476,6 @@ std::pair<uint32_t, uint32_t> SharedMemory::MemoryInvalidationCallback(
   auto global_lock = global_critical_region_.Acquire();
 
   if (!exact_range) {
-     
-
-
-
-
-
-
 
     if (page_first & 63) {
       uint64_t gpu_written_start = system_page_flags_valid_and_gpu_written_[block_first];
@@ -575,4 +549,4 @@ bool SharedMemory::EnsureHostGpuMemoryAllocated(uint32_t start, uint32_t length)
   return true;
 }
 
-}   
+}

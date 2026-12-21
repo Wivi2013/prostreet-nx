@@ -1,4 +1,2 @@
- 
-
 XE_UI_VULKAN_FUNCTION_PROMOTED(vkCmdBeginRenderingKHR, vkCmdBeginRendering)
 XE_UI_VULKAN_FUNCTION_PROMOTED(vkCmdEndRenderingKHR, vkCmdEndRendering)

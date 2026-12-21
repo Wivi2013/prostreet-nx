@@ -14,17 +14,10 @@
 
 namespace rex::platform::console {
 
- 
-
 bool is_tty(FILE* stream);
-
- 
-
 
 bool enable_ansi_escapes(FILE* stream);
 
- 
-
 void set_utf8_output_codepage();
 
-}   
+}

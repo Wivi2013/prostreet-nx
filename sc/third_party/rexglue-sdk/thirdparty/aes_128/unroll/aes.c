@@ -1,21 +1,9 @@
- 
-
-
-
-
-
 #include <stdint.h>
 #include <stdio.h>
 
 #include "aes.h"
 
- 
-
-
 static uint8_t RC[] = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36};
-
- 
-
 
 static uint8_t SBOX[256] = {
     0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
@@ -35,9 +23,6 @@ static uint8_t SBOX[256] = {
     0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
     0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16};
 
- 
-
-
 static uint8_t INV_SBOX[256] = {
     0x52, 0x09, 0x6a, 0xd5, 0x30, 0x36, 0xa5, 0x38, 0xbf, 0x40, 0xa3, 0x9e, 0x81, 0xf3, 0xd7, 0xfb,
     0x7c, 0xe3, 0x39, 0x82, 0x9b, 0x2f, 0xff, 0x87, 0x34, 0x8e, 0x43, 0x44, 0xc4, 0xde, 0xe9, 0xcb,
@@ -56,13 +41,6 @@ static uint8_t INV_SBOX[256] = {
     0xa0, 0xe0, 0x3b, 0x4d, 0xae, 0x2a, 0xf5, 0xb0, 0xc8, 0xeb, 0xbb, 0x3c, 0x83, 0x53, 0x99, 0x61,
     0x17, 0x2b, 0x04, 0x7e, 0xba, 0x77, 0xd6, 0x26, 0xe1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0c, 0x7d};
 
- 
-
-
-
-
-
-
 static inline uint8_t mul2(uint8_t a) {
     return (a&0x80) ? ((a<<1)^0x1b) : (a<<1);
 }
@@ -70,7 +48,7 @@ static inline uint8_t mul2(uint8_t a) {
 void aes_key_schedule_128(const uint8_t *key, uint8_t *roundkeys) {
 
     uint8_t temp[4];
-    uint8_t *last4bytes;  
+    uint8_t *last4bytes;
     uint8_t *lastround;
     uint8_t i;
 
@@ -80,7 +58,6 @@ void aes_key_schedule_128(const uint8_t *key, uint8_t *roundkeys) {
 
     last4bytes = roundkeys-4;
     for (i = 0; i < AES_ROUNDS; ++i) {
-         
         temp[3] = SBOX[*last4bytes++];
         temp[0] = SBOX[*last4bytes++];
         temp[1] = SBOX[*last4bytes++];
@@ -91,25 +68,20 @@ void aes_key_schedule_128(const uint8_t *key, uint8_t *roundkeys) {
         *roundkeys++ = temp[1] ^ *lastround++;
         *roundkeys++ = temp[2] ^ *lastround++;
         *roundkeys++ = temp[3] ^ *lastround++;
-         
         *roundkeys++ = *last4bytes++ ^ *lastround++;
         *roundkeys++ = *last4bytes++ ^ *lastround++;
         *roundkeys++ = *last4bytes++ ^ *lastround++;
         *roundkeys++ = *last4bytes++ ^ *lastround++;
-         
         *roundkeys++ = *last4bytes++ ^ *lastround++;
         *roundkeys++ = *last4bytes++ ^ *lastround++;
         *roundkeys++ = *last4bytes++ ^ *lastround++;
         *roundkeys++ = *last4bytes++ ^ *lastround++;
-         
         *roundkeys++ = *last4bytes++ ^ *lastround++;
         *roundkeys++ = *last4bytes++ ^ *lastround++;
         *roundkeys++ = *last4bytes++ ^ *lastround++;
         *roundkeys++ = *last4bytes++ ^ *lastround++;
     }
 }
-
- 
 
 #define sub_bytes(ct, tmp)  \
 	*tmp      = SBOX[*ct],      *(tmp+1)  = SBOX[*(ct+1)],  *(tmp+2)  = SBOX[*(ct+2)],  *(tmp+3)  = SBOX[*(ct+3)];  \
@@ -177,13 +149,9 @@ void aes_encrypt_128(const uint8_t *roundkeys, const uint8_t *plaintext, uint8_t
 	enc_one_round(ciphertext, roundkeys, tmp, t);
 	enc_one_round(ciphertext, roundkeys, tmp, t);
 	enc_one_round(ciphertext, roundkeys, tmp, t);
-    
 	enc_last_round(ciphertext, roundkeys, t);
 
 }
-
-
- 
 
 #define inv_add_round_key(in, out, rks) \
 	*out      = *in      ^ *rks,      *(out+1)  = *(in+1)  ^ *(rks+1),  *(out+2)  = *(in+2)  ^ *(rks+2),  *(out+3)  = *(in+3)  ^ *(rks+3);  \
@@ -237,7 +205,6 @@ void aes_encrypt_128(const uint8_t *roundkeys, const uint8_t *plaintext, uint8_t
     inv_mix_columns(pt, tmp, t, u, v);       \
     inv_shift_rows(pt, t);                   \
     inv_sub_bytes(pt);
-    
 void aes_decrypt_128(const uint8_t *roundkeys, const uint8_t *ciphertext, uint8_t *plaintext) {
 
     uint8_t tmp[16];
@@ -257,5 +224,4 @@ void aes_decrypt_128(const uint8_t *roundkeys, const uint8_t *ciphertext, uint8_
     dec_one_round(plaintext, roundkeys, tmp, t, u, v);
 
     inv_add_round_key(plaintext, plaintext, roundkeys);
-    
 }

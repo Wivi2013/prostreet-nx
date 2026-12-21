@@ -59,12 +59,9 @@ const rex::cvar::FlagRegistrar g_vibration_flag({
     .default_value = "false",
 });
 
- 
-
-
 constexpr uint32_t kSyntheticOrdinal = UINT32_MAX;
 
-}   
+}
 
 bool IsVibrationEnabled() {
   return g_vibration_enabled.load(std::memory_order_relaxed);
@@ -79,7 +76,6 @@ X_STATUS InputSystem::Setup() {
 }
 
 void InputSystem::Shutdown() {
-   
   devices_.clear();
   device_owners_.clear();
   drivers_.clear();
@@ -110,14 +106,6 @@ void InputSystem::SetDeviceAssignment(std::unique_ptr<DeviceAssignment> assignme
 }
 
 void InputSystem::RefreshDevices() {
-   
-
-
-
-
-
-
-
 
   {
     const int64_t ahora = std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -141,8 +129,6 @@ void InputSystem::RefreshDevices() {
     }
   }
 
-   
-
   bool changed = seen.size() != devices_.size();
   std::vector<bool> fresh(seen.size(), false);
   for (size_t i = 0; i < seen.size(); i++) {
@@ -156,15 +142,10 @@ void InputSystem::RefreshDevices() {
     changed = true;
   }
 
-   
-
-
-
   for (size_t i = 0; i < seen.size(); i++) {
     if (!fresh[i]) {
       continue;
     }
-     
 
     if (seen[i].synthetic) {
       seen[i].ordinal = kSyntheticOrdinal;
@@ -199,7 +180,6 @@ void InputSystem::RefreshDevices() {
   for (size_t i = 0; i < order.size(); i++) {
     order[i] = i;
   }
-   
 
   std::stable_sort(order.begin(), order.end(),
                    [&](size_t a, size_t b) { return seen[a].ordinal < seen[b].ordinal; });
@@ -247,8 +227,6 @@ X_RESULT InputSystem::GetCapabilities(uint32_t user_index, uint32_t flags,
   if (ids.empty()) {
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
-
-   
 
   DeviceId chosen = active_devices_.Active(user_index);
   if (std::find(ids.begin(), ids.end(), chosen) == ids.end()) {
@@ -311,15 +289,11 @@ X_RESULT InputSystem::SetState(uint32_t user_index, X_INPUT_VIBRATION* vibration
   std::vector<DeviceId> ids;
   assignment_->DevicesForUser(user_index, ids);
 
-   
-
-
   bool any_pad = false;
   bool any_synthetic = false;
   bool pad_rumbled = false;
   X_RESULT pad_error = X_ERROR_DEVICE_NOT_CONNECTED;
 #if !REX_PLATFORM_SWITCH
-   
 
   X_INPUT_VIBRATION sin_vibracion{};
   if (!IsVibrationEnabled()) {
@@ -428,18 +402,16 @@ std::unique_ptr<InputSystem> CreateDefaultInputSystem(bool tool_mode) {
     }
 #endif
 
-     
     auto mnk_driver = std::make_unique<mnk::MnkInputDriver>(nullptr, 0);
     if (mnk_driver->Setup() == X_STATUS_SUCCESS) {
       input->AddDriver(std::move(mnk_driver));
     }
   }
 
-   
   uint8_t nop_index = tool_mode ? 0 : 1;
   input->AddDriver(std::make_unique<nop::NopInputDriver>(nullptr, nop_index));
   input->SetDeviceAssignment(std::make_unique<SlotAssignment>());
   return input;
 }
 
-}   
+}

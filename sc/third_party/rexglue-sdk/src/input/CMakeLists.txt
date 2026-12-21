@@ -1,6 +1,3 @@
- 
- 
-
 add_library(rexinput OBJECT
     input_system.cpp
     device_assignment.cpp

@@ -30,6 +30,6 @@ struct MacOSVulkanRuntimePaths {
 MacOSVulkanRuntimePaths DetectMacOSVulkanRuntimePaths();
 void ConfigureMacOSVulkanEnvironment(const MacOSVulkanRuntimePaths& paths);
 
-#endif   
+#endif
 
-}   
+}

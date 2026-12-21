@@ -1,45 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -55,8 +14,8 @@ mov r1.y, vThreadID.y
 uge r0.yz, r1.xxyx, CB0[0][1].xxyx
 or r0.y, r0.z, r0.y
 if_nz r0.y
-  ret 
-endif 
+  ret
+endif
 ubfe r0.yzw, l(0, 2, 3, 3), l(0, 2, 4, 7), CB0[0][0].xxxx
 ishl r1.y, r1.x, l(3)
 imad r1.z, vThreadID.z, CB0[0][1].y, vThreadID.y
@@ -95,7 +54,7 @@ if_nz r0.x
   bfi r2.zw, l(0, 0, 5, 5), l(0, 0, 0, 3), r3.xxxx, r2.zzzw
   bfi r0.x, l(9), l(3), r0.x, r2.w
   bfi r0.x, l(6), l(0), r2.z, r0.x
-else 
+else
   ibfe r2.zw, l(0, 0, 27, 29), l(0, 0, 3, 1), r1.xxxx
   ishr r3.xy, r1.zzzz, l(5, 2, 0, 0)
   ushr r3.z, CB0[0][0].z, l(5)
@@ -118,7 +77,7 @@ else
   bfi r2.z, l(2), l(6), r2.z, l(0)
   iadd r1.w, r1.w, r2.z
   bfi r0.x, l(6), l(0), r3.w, r1.w
-endif 
+endif
 imad r1.xz, -r1.xxzx, r0.zzwz, r2.xxyx
 imul null, r1.w, r0.w, r0.z
 imad r1.x, r1.x, r0.w, r1.z
@@ -135,11 +94,11 @@ if_nz r1.x
   ushr r5.xyzw, r3.xyzw, l(8, 8, 8, 8)
   and r5.xyzw, r5.xyzw, l(0x00ff00ff, 0x00ff00ff, 0x00ff00ff, 0x00ff00ff)
   iadd r3.xyzw, r4.xyzw, r5.xyzw
-endif 
+endif
 if_nz r1.z
   ushr r4.xyzw, r3.xyzw, l(16, 16, 16, 16)
   bfi r3.xyzw, l(16, 16, 16, 16), l(16, 16, 16, 16), r3.xyzw, r4.xyzw
-endif 
+endif
 and r2.yz, r3.xxyx, l(0, 2047, 2047, 0)
 ubfe r4.xyzw, l(1, 1, 11, 11), l(10, 10, 11, 11), r3.xyxy
 ieq r5.xy, r2.yzyy, l(1024, 1024, 0, 0)
@@ -229,12 +188,12 @@ if_nz r0.y
     ishl r0.z, r0.z, l(5)
     ishl r0.y, r0.y, l(4)
     iadd r0.y, -r0.y, r0.z
-  else 
+  else
     mov r0.y, l(16)
-  endif 
-else 
+  endif
+else
   mov r0.y, l(32)
-endif 
+endif
 imul null, r0.y, r0.w, r0.y
 ushr r0.y, r0.y, l(4)
 iadd r0.x, r0.y, r0.x
@@ -245,11 +204,11 @@ if_nz r1.x
   ushr r4.xyzw, r0.xyzw, l(8, 8, 8, 8)
   and r4.xyzw, r4.xyzw, l(0x00ff00ff, 0x00ff00ff, 0x00ff00ff, 0x00ff00ff)
   iadd r0.xyzw, r3.xyzw, r4.xyzw
-endif 
+endif
 if_nz r1.z
   ushr r3.xyzw, r0.xyzw, l(16, 16, 16, 16)
   bfi r0.xyzw, l(16, 16, 16, 16), l(16, 16, 16, 16), r0.xyzw, r3.xyzw
-endif 
+endif
 and r1.xz, r0.xxyx, l(2047, 0, 2047, 0)
 ubfe r3.xyzw, l(1, 1, 11, 11), l(10, 10, 11, 11), r0.xyxy
 ieq r2.xy, r1.xzxx, l(1024, 1024, 0, 0)
@@ -328,8 +287,7 @@ iadd r0.xy, r0.zwzz, r0.xyxx
 or r4.yw, r0.xxxy, l(0, 0x7fff0000, 0, 0x7fff0000)
 store_uav_typed U0[0].xyzw, r2.zzzz, r3.xyzw
 store_uav_typed U0[0].xyzw, r2.wwww, r4.xyzw
-ret 
- 
+ret
 #endif
 
 const BYTE texture_load_r11g11b10_rgba16_snorm_scaled_cs[] = {

@@ -1,9 +1,5 @@
-
 #include <stdint.h>
 #include <stdio.h>
-
- 
-
 
 static uint8_t INV_SBOX[256] = {
     0x52, 0x09, 0x6a, 0xd5, 0x30, 0x36, 0xa5, 0x38, 0xbf, 0x40, 0xa3, 0x9e, 0x81, 0xf3, 0xd7, 0xfb,
@@ -30,8 +26,6 @@ static uint8_t Id[256];
 
 static const uint8_t CONX = 0X1B;
 
- 
-
 static uint32_t D0[256];
 static uint32_t D1[256];
 static uint32_t D2[256];
@@ -49,7 +43,6 @@ int main () {
 
     return 0;
 }
-
 
 void generate_mix() {
     int i;
@@ -95,7 +88,6 @@ void print_tables() {
         }
     }
     printf("\n\n");
-   
     printf("D3:\n");
     for ( i = 0; i < 256; ++i ) {
         printf("0x%8x, ", D3[i]);
@@ -103,11 +95,9 @@ void print_tables() {
             printf("\n");
         }
     }
-      
 }
 
 void generate_tables() {
-      
     int i;
     for (i = 0; i < 256; ++i ) {
         D0[i] = ((uint32_t)Ib[i]<<24) ^ ((uint32_t)Id[i]<<16)

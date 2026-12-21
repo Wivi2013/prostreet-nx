@@ -1,41 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -48,9 +11,9 @@ dcl_thread_group 8, 8, 1
 and r0.xyzw, CB0[0][0].zxxz, l(7, 1023, 0x20000000, 8)
 if_nz r0.z
   ubfe r1.xy, l(2, 2, 0, 0), l(17, 20, 0, 0), CB0[0][0].yyyy
-else 
+else
   mov r1.xy, l(0,0,0,0)
-endif 
+endif
 ubfe r2.xyz, l(3, 3, 11, 0), l(16, 19, 5, 0), CB0[0][0].yyyy
 imul null, r0.z, r2.x, r2.z
 and r1.z, CB0[0][0].z, l(0x01000000)
@@ -59,8 +22,8 @@ ishl r4.x, vThreadID.x, l(2)
 ishl r0.z, r0.z, l(3)
 uge r0.z, r4.x, r0.z
 if_nz r0.z
-  ret 
-endif 
+  ret
+endif
 mov r5.x, CB0[0][0].y
 mov r5.y, r3.x
 bfi r2.zw, l(0, 0, 4, 1), l(0, 0, 3, 3), r5.xxxy, l(0, 0, 0, 0)
@@ -72,14 +35,14 @@ imad r1.yw, r2.zzzw, r2.xxxy, r4.xxxy
 uge r2.z, l(3), r5.y
 if_nz r2.z
   mov r6.y, r5.y
-else 
+else
   ieq r2.z, r5.y, l(5)
   if_nz r2.z
     mov r6.y, l(2)
-  else 
+  else
     mov r6.y, l(0)
-  endif 
-endif 
+  endif
+endif
 ishl r1.yw, r1.yyyw, l(0, 1, 0, 1)
 ushr r6.x, r6.y, l(1)
 bfi r1.yw, l(0, 3, 0, 1), l(0, 0, 0, 0), r6.xxxy, r1.yyyw
@@ -110,11 +73,11 @@ if_nz r0.y
     uge r0.y, r1.x, l(3)
     if_nz r0.y
       mov r7.xy, r7.zwzz
-    endif 
+    endif
     mov r5.xy, r7.xyxx
-  endif 
+  endif
   mov r5.xyzw, r5.xyxy
-endif 
+endif
 if_nz r1.z
   ubfe r0.y, l(4), l(24), CB0[0][0].x
   ieq r1.xy, r0.yyyy, l(5, 7, 0, 0)
@@ -123,8 +86,8 @@ if_nz r1.z
     bfi r5.xyzw, l(16, 16, 16, 16), l(0, 0, 0, 0), r5.yxwz, r5.xyzw
     mov r7.zw, r7.wwwz
     bfi r7.xyzw, l(16, 16, 16, 16), l(0, 0, 0, 0), r7.yxzw, r7.xywz
-  endif 
-endif 
+  endif
+endif
 mov r4.z, vThreadID.y
 imad r1.yz, r3.xxzx, r2.xxyx, r4.xxzx
 ushr r1.x, r1.y, l(1)
@@ -162,7 +125,7 @@ if_nz r0.w
   bfi r3.xy, l(5, 5, 0, 0), l(0, 3, 0, 0), r0.wwww, r3.xyxx
   bfi r0.w, l(9), l(3), r2.z, r3.y
   bfi r0.w, l(6), l(0), r3.x, r0.w
-else 
+else
   ibfe r2.zw, l(0, 0, 27, 29), l(0, 0, 4, 2), r1.yyyy
   ishr r3.xy, r1.wwww, l(5, 2, 0, 0)
   ushr r0.z, r0.z, l(5)
@@ -185,7 +148,7 @@ else
   bfi r0.z, l(2), l(6), r0.z, l(0)
   iadd r0.y, r0.y, r0.z
   bfi r0.w, l(6), l(0), r2.z, r0.y
-endif 
+endif
 imad r0.yz, -r1.yywy, r2.xxyx, r1.xxzx
 imul null, r1.x, r2.y, r2.x
 imad r0.y, r0.y, r2.y, r0.z
@@ -196,9 +159,9 @@ ieq r0.z, r0.x, l(4)
 if_nz r0.z
   mov r5.xyzw, r5.yxwz
   mov r0.w, l(2)
-else 
+else
   mov r0.w, r0.x
-endif 
+endif
 ieq r1.xyz, r0.wwww, l(1, 2, 3, 0)
 or r1.xy, r1.yzyy, r1.xyxx
 if_nz r1.x
@@ -207,11 +170,11 @@ if_nz r1.x
   ushr r6.xyzw, r5.zwxy, l(8, 8, 8, 8)
   and r6.xyzw, r6.xyzw, l(0x00ff00ff, 0x00ff00ff, 0x00ff00ff, 0x00ff00ff)
   iadd r5.xyzw, r3.zwxy, r6.zwxy
-endif 
+endif
 if_nz r1.y
   ushr r1.xyzw, r5.zwxy, l(16, 16, 16, 16)
   bfi r5.xyzw, l(16, 16, 16, 16), l(16, 16, 16, 16), r5.xyzw, r1.zwxy
-endif 
+endif
 store_uav_typed U0[0].xyzw, r0.yyyy, r5.zwxy
 ult r0.w, l(1), r2.x
 if_nz r0.w
@@ -224,19 +187,19 @@ if_nz r0.w
     ishl r1.x, r2.x, l(5)
     ishl r0.w, r0.w, l(4)
     iadd r0.w, -r0.w, r1.x
-  else 
+  else
     mov r0.w, l(16)
-  endif 
-else 
+  endif
+else
   mov r0.w, l(32)
-endif 
+endif
 imul null, r0.w, r2.y, r0.w
 ushr r0.w, r0.w, l(4)
 iadd r0.y, r0.w, r0.y
 if_nz r0.z
   mov r7.xyzw, r7.yxwz
   mov r0.x, l(2)
-endif 
+endif
 ieq r0.xzw, r0.xxxx, l(1, 0, 2, 3)
 or r0.xz, r0.zzwz, r0.xxzx
 if_nz r0.x
@@ -245,14 +208,13 @@ if_nz r0.x
   ushr r2.xyzw, r7.xyzw, l(8, 8, 8, 8)
   and r2.xyzw, r2.xyzw, l(0x00ff00ff, 0x00ff00ff, 0x00ff00ff, 0x00ff00ff)
   iadd r7.xyzw, r1.xyzw, r2.xyzw
-endif 
+endif
 if_nz r0.z
   ushr r1.xyzw, r7.xyzw, l(16, 16, 16, 16)
   bfi r7.xyzw, l(16, 16, 16, 16), l(16, 16, 16, 16), r7.xyzw, r1.xyzw
-endif 
+endif
 store_uav_typed U0[0].xyzw, r0.yyyy, r7.xyzw
-ret 
- 
+ret
 #endif
 
 const BYTE resolve_fast_64bpp_4xmsaa_scaled_cs[] = {

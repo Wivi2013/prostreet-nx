@@ -17,9 +17,6 @@
 
 namespace rex::codegen {
 
- 
-
-
 inline std::unordered_set<uint32_t> buildKnownFunctions(const FunctionGraph& graph,
                                                         bool excludeGapFill = false) {
   std::unordered_set<uint32_t> result;
@@ -34,8 +31,7 @@ inline std::unordered_set<uint32_t> buildKnownFunctions(const FunctionGraph& gra
   return result;
 }
 
- 
 size_t discoverPendingFunctions(CodegenContext& ctx,
                                 const std::unordered_set<uint32_t>& knownFunctions);
 
-}   
+}

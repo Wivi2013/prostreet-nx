@@ -29,7 +29,6 @@ class VulkanProvider : public GraphicsProvider {
 
   VulkanDevice* vulkan_device() const { return vulkan_device_.get(); }
 
-   
   const UISamplers* ui_samplers() const { return ui_samplers_.get(); }
 
   std::unique_ptr<Presenter> CreatePresenter(Presenter::HostGpuLossCallback host_gpu_loss_callback =
@@ -42,13 +41,11 @@ class VulkanProvider : public GraphicsProvider {
 
   std::unique_ptr<VulkanInstance> vulkan_instance_;
 
-   
   std::unique_ptr<VulkanDevice> vulkan_device_;
 
-   
   std::unique_ptr<UISamplers> ui_samplers_;
 };
 
-}   
-}   
-}   
+}
+}
+}

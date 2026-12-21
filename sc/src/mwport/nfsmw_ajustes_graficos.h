@@ -1,28 +1,8 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #pragma once
 
 #include <cstdint>
 
 namespace nfsmw::ajustes {
-
- 
-
-
 
 struct Posproceso {
   bool activo = false;
@@ -40,37 +20,22 @@ struct Posproceso {
   float lineas = 0.0f;
 };
 
- 
-
 Posproceso LeerPosproceso();
 
- 
 uint64_t VersionPosproceso();
 
- 
 bool AntialiasingFxaa();
 
- 
 int ResplandorCielo();
 
- 
 int TratamientoVisual();
-
- 
 
 void VigilarAjustesEnVivo();
 
- 
-
-
 void AplicarAjustesGraficos();
-
- 
 
 void AplicarRelojesConsola();
 
- 
-
 void OcultarAjustesSinEfecto();
 
-}   
+}

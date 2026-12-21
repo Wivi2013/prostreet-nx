@@ -11,52 +11,13 @@
 
 namespace disruptorplus
 {
-     
-
-
-
-
-
-
-
-
-
-
-
 
     class blocking_wait_strategy
     {
     public:
-    
-         
-
-
-
 
         blocking_wait_strategy()
         {}
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         sequence_t wait_until_published(
             sequence_t sequence,
@@ -74,36 +35,6 @@ namespace disruptorplus
             }
             return result;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<typename Rep, typename Period>
         sequence_t wait_until_published(
@@ -127,37 +58,6 @@ namespace disruptorplus
             return result;
         }
 
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         template<typename Clock, typename Duration>
         sequence_t wait_until_published(
             sequence_t sequence,
@@ -180,25 +80,15 @@ namespace disruptorplus
             return result;
         }
 
-         
-
-
-
-
         void signal_all_when_blocking()
         {
-             
-
 
             std::unique_lock<std::mutex> lock(m_mutex);
             m_cv.notify_all();
         }
-        
     private:
-    
         std::mutex m_mutex;
         std::condition_variable m_cv;
-    
     };
 }
 

@@ -33,17 +33,14 @@ void XMutant::Initialize(bool initial_owner) {
 void XMutant::InitializeNative(void* native_ptr, X_DISPATCH_HEADER* header) {
   assert_false(mutant_);
 
-   
   assert_always();
 }
 
 X_STATUS XMutant::ReleaseMutant(uint32_t priority_increment, bool abandon, bool wait) {
-   
   if (owning_thread_ == XThread::GetCurrentThread()) {
     owning_thread_ = nullptr;
   }
 
-   
   assert_false(abandon);
   if (mutant_->Release()) {
     return X_STATUS_SUCCESS;
@@ -89,4 +86,4 @@ void XMutant::WaitCallback() {
   owning_thread_ = XThread::GetCurrentThread();
 }
 
-}   
+}

@@ -7,11 +7,6 @@
  ******************************************************************************
  */
 
- 
-
-
- 
-
 XE_EXPORT(xboxkrnl, 0x00000001, DbgBreakPoint,                                              kFunction),
 XE_EXPORT(xboxkrnl, 0x00000002, DbgBreakPointWithStatus,                                    kFunction),
 XE_EXPORT(xboxkrnl, 0x00000003, DbgPrint,                                                   kFunction),

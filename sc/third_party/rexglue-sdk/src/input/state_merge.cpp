@@ -26,7 +26,7 @@ bool PastDeadzone(int16_t axis) {
   return std::abs(static_cast<int>(axis)) >= kThumbDeadzone;
 }
 
-}   
+}
 
 void MergeInto(X_INPUT_STATE& dst, const X_INPUT_STATE& src) {
   dst.gamepad.buttons =
@@ -77,4 +77,4 @@ void ActiveDeviceTracker::Forget(DeviceId id) {
   }
 }
 
-}   
+}

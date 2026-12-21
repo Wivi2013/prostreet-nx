@@ -15,19 +15,6 @@
 
 namespace rex::ui::d3d12 {
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
 class D3D12SubmissionTracker {
  public:
   D3D12SubmissionTracker() = default;
@@ -35,43 +22,24 @@ class D3D12SubmissionTracker {
   D3D12SubmissionTracker& operator=(const D3D12SubmissionTracker& submission_tracker) = delete;
   ~D3D12SubmissionTracker() { Shutdown(); }
 
-   
-
   bool Initialize(ID3D12Device* device, ID3D12CommandQueue* queue);
   void Shutdown();
-
-   
 
   void SetQueue(ID3D12CommandQueue* new_queue);
 
   UINT64 GetCurrentSubmission() const { return submission_current_; }
-   
 
   UINT64 GetCompletedSubmission() const {
-     
-
 
     return fence_ ? fence_->GetCompletedValue() : (GetCurrentSubmission() - 1);
   }
-
-   
-
-
-
 
   bool AwaitSubmissionCompletion(UINT64 submission_index);
   bool AwaitAllSubmissionsCompletion() {
     return AwaitSubmissionCompletion(GetCurrentSubmission() - 1);
   }
 
-   
-
-
-
-
-
   bool NextSubmission();
-   
 
   bool TrySignalEnqueueing();
 
@@ -83,4 +51,4 @@ class D3D12SubmissionTracker {
   Microsoft::WRL::ComPtr<ID3D12CommandQueue> queue_;
 };
 
-}   
+}

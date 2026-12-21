@@ -1,5 +1,3 @@
- 
-
 #include "nfsmw_ajustes_graficos.h"
 
 #include "nfsmw_nativo_sistema.h"
@@ -30,35 +28,11 @@ REXCVAR_DEFINE_STRING(nfsmw_resolucion_interna, "automatico", "Graficos",
                       "que rascar y el escalado si se ve")
     .allowed({"automatico", "1280x720", "1920x1080", "1024x576", "640x360", "640x480"});
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_INT32(nfsmw_switch_gpu_mhz, 460, "Graficos",
                      "Switch: MHz de GPU que se piden al sistema en portatil (0 = no tocar nada, 384, "
                      "460). 460,8 MHz es un perfil oficial de Horizon, no un overclock; gasta mas "
                      "bateria y calienta mas")
     .allowed({"0", "384", "460"});
-
- 
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_INT32(nfsmw_switch_cpu_mhz, 1224, "Graficos",
                      "Switch: objetivo inicial de CPU en portatil (0 = desactivado, 1020 o 1224 MHz). "
@@ -81,25 +55,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_switch_relojes_reverse, false, "Graficos",
                     "eso es overclock y no sirve para medir. Si finge PORTATIL con la consola en la base, se baja a la "
                     "columna de portatil y, si la tienes vacia, a los relojes de serie (GPU 307,2 MHz y memoria "
                     "1331,2). Se suelta al coincidir otra vez y al salir");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_STRING(nfsmw_limite_fps, "60", "Graficos",
                       "FPS maximos del juego. 60: sin limite propio (el juego va al ritmo de un vblank de 60 Hz). 30: "
@@ -107,53 +62,15 @@ REXCVAR_DEFINE_STRING(nfsmw_limite_fps, "60", "Graficos",
     .allowed({"60", "30"})
     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_UINT32(nfsmw_intervalo_swap, 0, "Graficos",
                       "Switch: vblanks entre imagenes. 0 = no tocarlo, manda el modo de la swapchain (lo normal "
                       "desde la compilacion 113: IMMEDIATE, o sea intervalo 0, que es lo que quita el hueco). "
                       "2 = 30 FPS clavados por el panel, solo util si el trabajo cabe en 33,3 ms. 1 = hasta 60");
 
- 
-
 REXCVAR_DEFINE_STRING(nfsmw_antialiasing, "apagado", "Graficos",
                       "Antialiasing de la imagen. apagado: como hasta ahora. fxaa: suaviza los bordes dentados (la Xbox "
                       "360 usa MSAA 4x, que aqui no hay); cuesta algo de GPU")
     .allowed({"apagado", "fxaa"});
-
- 
-
-
-
 
 REXCVAR_DEFINE_STRING(nfsmw_resplandor_cielo, "natural", "Graficos",
                       "Resplandor del cielo. natural (por defecto): el resplandor del juego sin el azul saturado que deja "
@@ -162,15 +79,11 @@ REXCVAR_DEFINE_STRING(nfsmw_resplandor_cielo, "natural", "Graficos",
                       "menos. Sin coste")
     .allowed({"original", "natural", "suave"});
 
- 
-
 REXCVAR_DEFINE_STRING(nfsmw_tratamiento_visual, "original", "Graficos",
                       "Filtro de color del juego (el tono amarillo, la desaturacion y la vineta). original (por "
                       "defecto): como la Xbox 360. suave: a mitad de fuerza. apagado: sin filtro; el resplandor y los "
                       "fundidos siguen igual. Sin coste")
     .allowed({"original", "suave", "apagado"});
-
- 
 
 REXCVAR_DEFINE_STRING(nfsmw_posproceso, "apagado", "Graficos/Posproceso",
                       "Posproceso de la imagen. apagado: como la Xbox 360. Preajustes: cine, sepia, noir, frio, calido, "
@@ -207,8 +120,8 @@ namespace {
 
 std::atomic<uint64_t> g_version_posproceso{1};
 std::atomic<bool> g_fxaa{false};
-std::atomic<int> g_resplandor_cielo{0};   
-std::atomic<int> g_tratamiento_visual{0};   
+std::atomic<int> g_resplandor_cielo{0};
+std::atomic<int> g_tratamiento_visual{0};
 
 constexpr const char* kCvarsPosproceso[] = {
     "nfsmw_posproceso",           "nfsmw_posproceso_brillo",      "nfsmw_posproceso_contraste",
@@ -216,12 +129,10 @@ constexpr const char* kCvarsPosproceso[] = {
     "nfsmw_posproceso_gamma",     "nfsmw_posproceso_vineta",      "nfsmw_posproceso_lineas",
 };
 
- 
 int ModoResplandor(std::string_view valor) {
   return valor == "natural" ? 1 : valor == "suave" ? 2 : 0;
 }
 
- 
 int ModoTratamiento(std::string_view valor) {
   return valor == "suave" ? 1 : valor == "apagado" ? 2 : 0;
 }
@@ -232,9 +143,6 @@ float Numero(const char* nombre, float por_defecto) {
   const double valor = std::strtod(texto.c_str(), &fin);
   return fin && fin != texto.c_str() ? float(valor) : por_defecto;
 }
-
- 
-
 
 void Poner(const char* nombre, const std::string& valor) {
   if (rex::cvar::GetFlagInfo(nombre) == nullptr) {
@@ -251,10 +159,9 @@ void Poner(const char* nombre, const std::string& valor) {
   }
 }
 
-}   
+}
 
 #if REX_PLATFORM_SWITCH
- 
 extern "C" void RexSwitchPerfResolution(unsigned ancho, unsigned alto);
 extern "C" void RexSwitchPerfIntervaloSwap(unsigned vblanks);
 extern "C" void RexSwitchSaltyNxHabilitar(int habilitado);
@@ -267,12 +174,6 @@ extern "C" void RexSwitchApmAplicar(void);
 
 void AplicarAjustesGraficos() {
   const std::string resolucion = REXCVAR_GET(nfsmw_resolucion_interna);
-   
-
-
-
-
-
 
   const bool interno_1080p = resolucion == "1920x1080" || resolucion == "automatico";
   const std::string modo_video = interno_1080p ? std::string("1280x720") : resolucion;
@@ -282,17 +183,15 @@ void AplicarAjustesGraficos() {
     Poner("video_mode_height", modo_video.substr(x + 1));
   }
 #if REX_PLATFORM_SWITCH
-   
   RexSwitchSaltyNxHabilitar(REXCVAR_GET(nfsmw_switch_saltynx) ? 1 : 0);
   RexSwitchRelojesReverseHabilitar(REXCVAR_GET(nfsmw_switch_relojes_reverse) ? 1 : 0);
-   
   RexSwitchApmPedirGpuMhz(REXCVAR_GET(nfsmw_switch_gpu_mhz));
   RexSwitchApmPedirCpuMhz(REXCVAR_GET(nfsmw_switch_cpu_mhz));
   RexSwitchApmPermitirRam1600(REXCVAR_GET(nfsmw_switch_ram_1600) ? 1 : 0);
   RexSwitchApmAplicar();
   RexSwitchPerfIntervaloSwap(unsigned(REXCVAR_GET(nfsmw_intervalo_swap)));
 #endif
-  Poner("resolution", "");   
+  Poner("resolution", "");
   const std::string limite = REXCVAR_GET(nfsmw_limite_fps);
   Poner("video_mode_refresh_rate", limite == "30" ? "30" : "60");
   REXLOG_INFO("[ajustes] resolucion interna {} y limite de FPS {}: modo de video {}x{} a {} Hz", resolucion, limite,
@@ -300,18 +199,16 @@ void AplicarAjustesGraficos() {
               rex::cvar::GetFlagByName("video_mode_refresh_rate"));
 #if REX_PLATFORM_SWITCH
   {
-     
 
     unsigned ancho = unsigned(std::strtoul(rex::cvar::GetFlagByName("video_mode_width").c_str(), nullptr, 10));
     unsigned alto = unsigned(std::strtoul(rex::cvar::GetFlagByName("video_mode_height").c_str(), nullptr, 10));
-     
 
     if (resolucion == "1920x1080") {
       ancho = 1920;
       alto = 1080;
     }
     if (ancho && alto) {
-      RexSwitchPerfResolution(ancho, alto);   
+      RexSwitchPerfResolution(ancho, alto);
     }
   }
 #endif
@@ -319,17 +216,13 @@ void AplicarAjustesGraficos() {
 
 void OcultarAjustesSinEfecto() {
   if (!nfsmw::nativo::Activo()) {
-    return;   
+    return;
   }
   const std::vector<std::string> ocultos = {
-       
       "resolution_scale", "draw_resolution_scale_x", "draw_resolution_scale_y", "vsync", "anisotropic_override",
       "swap_post_effect",
-       
       "video_mode_width", "video_mode_height", "resolution", "video_mode_refresh_rate",
   };
-   
-
 
   std::string registrados;
   std::string sin_registrar;
@@ -348,7 +241,6 @@ Posproceso LeerPosproceso() {
     const char* nombre;
     Posproceso valores;
   };
-   
 
   static const Preajuste kPreajustes[] = {
       {"cine", {true, -0.04f, 1.15f, 1.05f, 0.15f, -0.10f, 1.0f, 1.0f, 0.95f, 0.85f, 0.12f, 0.40f, 0.0f}},
@@ -368,7 +260,7 @@ Posproceso LeerPosproceso() {
   }
   Posproceso resultado;
   if (modo != "personalizado") {
-    return resultado;   
+    return resultado;
   }
   resultado.activo = true;
   resultado.brillo = Numero("nfsmw_posproceso_brillo", 0.0f);
@@ -399,7 +291,6 @@ int TratamientoVisual() {
 }
 
 void VigilarAjustesEnVivo() {
-   
   for (const char* nombre : kCvarsPosproceso) {
     rex::cvar::RegisterChangeCallback(nombre, [](std::string_view, std::string_view) {
       g_version_posproceso.fetch_add(1, std::memory_order_relaxed);
@@ -421,8 +312,6 @@ void VigilarAjustesEnVivo() {
   });
 }
 
- 
-
 void AplicarRelojesConsola() {
 #if REX_PLATFORM_SWITCH
   const int gpu = REXCVAR_GET(nfsmw_switch_gpu_mhz);
@@ -433,8 +322,6 @@ void AplicarRelojesConsola() {
   REXLOG_INFO("[relojes] en portatil: GPU {} MHz (apm), solicitud inicial de CPU {} MHz; detalles en "
               "rex_stderr.log, relojes reales en rex_perfil.log",
               gpu, cpu);
-   
-
 
   static Thread hilo{};
   static bool creado = false;
@@ -450,4 +337,4 @@ void AplicarRelojesConsola() {
 #endif
 }
 
-}   
+}

@@ -39,14 +39,12 @@ rex::input::InputSystem* input_system() {
 }
 
 void XamResetInactivity_entry() {
-   
 }
 
 u32 XamEnableInactivityProcessing_entry(u32 unk, u32 enable) {
   return X_ERROR_SUCCESS;
 }
 
- 
 u32 XamInputGetCapabilities_entry(u32 user_index, u32 flags, ppc_ptr_t<X_INPUT_CAPABILITIES> caps) {
   REXKRNL_TRACE("[XAM] XamInputGetCapabilities called: user={}, flags=0x{:X}", (uint32_t)user_index,
                 (uint32_t)flags);
@@ -55,13 +53,11 @@ u32 XamInputGetCapabilities_entry(u32 user_index, u32 flags, ppc_ptr_t<X_INPUT_C
   }
 
   if ((flags & 0xFF) && (flags & XINPUT_FLAG_GAMEPAD) == 0) {
-     
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
   uint32_t actual_user_index = user_index;
   if ((actual_user_index & 0xFF) == 0xFF || (flags & XINPUT_FLAG_ANY_USER)) {
-     
     actual_user_index = 0;
   }
 
@@ -76,24 +72,20 @@ u32 XamInputGetCapabilitiesEx_entry(u32 unk, u32 user_index, u32 flags,
   }
 
   if ((flags & 0xFF) && (flags & XINPUT_FLAG_GAMEPAD) == 0) {
-     
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
   uint32_t actual_user_index = user_index;
   if ((actual_user_index & 0xFF) == 0xFF || (flags & XINPUT_FLAG_ANY_USER)) {
-     
     actual_user_index = 0;
   }
 
-  (void)unk;   
+  (void)unk;
   auto* is = input_system();
   return is->GetCapabilities(actual_user_index, flags, caps);
 }
 
- 
 u32 XamInputGetState_entry(u32 user_index, u32 flags, ppc_ptr_t<X_INPUT_STATE> input_state) {
-   
   static int call_count = 0;
   if (++call_count <= 5) {
     REXKRNL_TRACE("[XAM] XamInputGetState called: user={}, flags=0x{:X}", (uint32_t)user_index,
@@ -101,13 +93,11 @@ u32 XamInputGetState_entry(u32 user_index, u32 flags, ppc_ptr_t<X_INPUT_STATE> i
   }
 
   if ((flags & 0xFF) && (flags & XINPUT_FLAG_GAMEPAD) == 0) {
-     
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
   uint32_t actual_user_index = user_index;
   if ((actual_user_index & 0xFF) == 0xFF || (flags & XINPUT_FLAG_ANY_USER)) {
-     
     actual_user_index = 0;
   }
 
@@ -115,7 +105,6 @@ u32 XamInputGetState_entry(u32 user_index, u32 flags, ppc_ptr_t<X_INPUT_STATE> i
   return is->GetState(actual_user_index, input_state);
 }
 
- 
 u32 XamInputSetState_entry(u32 user_index, u32 unk, ppc_ptr_t<X_INPUT_VIBRATION> vibration) {
   if (!vibration) {
     return X_ERROR_BAD_ARGUMENTS;
@@ -123,33 +112,26 @@ u32 XamInputSetState_entry(u32 user_index, u32 unk, ppc_ptr_t<X_INPUT_VIBRATION>
 
   uint32_t actual_user_index = user_index;
   if ((user_index & 0xFF) == 0xFF) {
-     
     actual_user_index = 0;
   }
 
-  (void)unk;   
+  (void)unk;
   auto* is = input_system();
   return is->SetState(actual_user_index, vibration);
 }
 
- 
 u32 XamInputGetKeystroke_entry(u32 user_index, u32 flags, ppc_ptr_t<X_INPUT_KEYSTROKE> keystroke) {
-   
-
-
 
   if (!keystroke) {
     return X_ERROR_BAD_ARGUMENTS;
   }
 
   if ((flags & 0xFF) && (flags & XINPUT_FLAG_GAMEPAD) == 0) {
-     
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
   uint32_t actual_user_index = user_index;
   if ((actual_user_index & 0xFF) == 0xFF || (flags & XINPUT_FLAG_ANY_USER)) {
-     
     actual_user_index = 0;
   }
 
@@ -157,7 +139,6 @@ u32 XamInputGetKeystroke_entry(u32 user_index, u32 flags, ppc_ptr_t<X_INPUT_KEYS
   return is->GetKeystroke(actual_user_index, flags, keystroke);
 }
 
- 
 u32 XamInputGetKeystrokeEx_entry(mapped_u32 user_index_ptr, u32 flags,
                                  ppc_ptr_t<X_INPUT_KEYSTROKE> keystroke) {
   if (!keystroke) {
@@ -165,13 +146,11 @@ u32 XamInputGetKeystrokeEx_entry(mapped_u32 user_index_ptr, u32 flags,
   }
 
   if ((flags & 0xFF) && (flags & XINPUT_FLAG_GAMEPAD) == 0) {
-     
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
   uint32_t user_index = *user_index_ptr;
   if ((user_index & 0xFF) == 0xFF || (flags & XINPUT_FLAG_ANY_USER)) {
-     
     user_index = 0;
   }
 
@@ -184,8 +163,6 @@ u32 XamInputGetKeystrokeEx_entry(mapped_u32 user_index_ptr, u32 flags,
 }
 
 i32 XamUserGetDeviceContext_entry(u32 user_index, u32 unk, mapped_u32 out_ptr) {
-   
-
 
   *out_ptr = 0;
   if (!user_index || (user_index & 0xFF) == 0xFF) {
@@ -195,9 +172,9 @@ i32 XamUserGetDeviceContext_entry(u32 user_index, u32 unk, mapped_u32 out_ptr) {
   }
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamResetInactivity, rex::kernel::xam::XamResetInactivity_entry)
 REX_EXPORT(__imp__XamEnableInactivityProcessing,

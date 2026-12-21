@@ -54,5 +54,5 @@ class WaylandSurface final : public Surface {
   SDL_Window* sdl_window_;
 };
 
-}   
-}   
+}
+}

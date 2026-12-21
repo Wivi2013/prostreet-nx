@@ -25,10 +25,6 @@ namespace rex::codegen {
 
 namespace {
 
- 
-
-
-
 std::vector<CodeRegion> segmentSection(const SectionView& section,
                                        const std::unordered_set<uint32_t>& exceptionHandlerFuncs,
                                        uint32_t exportTable) {
@@ -92,7 +88,6 @@ void scanBinary(CodegenContext& ctx) {
 
   uint32_t exportTable = binary.exportTableAddr();
 
-   
   std::unordered_set<uint32_t> exceptionHandlerFuncs;
   for (uint32_t addr : state.exceptionHandlerFuncs) {
     exceptionHandlerFuncs.insert(addr);
@@ -107,7 +102,6 @@ void scanBinary(CodegenContext& ctx) {
     }
   }
 
-   
   for (const auto& section : binary.sections()) {
     if (!section.executable)
       continue;
@@ -118,7 +112,6 @@ void scanBinary(CodegenContext& ctx) {
 
   REXCODEGEN_TRACE("Analyze: segmented into {} code regions", scan.codeRegions.size());
 
-   
   for (const auto& section : binary.sections()) {
     if (!section.executable)
       continue;
@@ -163,7 +156,7 @@ void scanBinary(CodegenContext& ctx) {
                    scan.dataRegions.size());
 }
 
-}   
+}
 
 namespace phases {
 
@@ -173,6 +166,6 @@ VoidResult Scan(CodegenContext& ctx, ProgressReporter* reporter) {
   return Ok();
 }
 
-}   
+}
 
-}   
+}

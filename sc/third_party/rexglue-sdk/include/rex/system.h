@@ -24,7 +24,6 @@ bool InitializeAndroidSystemForApplicationContext();
 void ShutdownAndroidSystem();
 #endif
 
- 
 void LaunchWebBrowser(const std::string_view url);
 void LaunchFileExplorer(const std::filesystem::path& path);
 
@@ -34,7 +33,6 @@ enum class SimpleMessageBoxType {
   Error,
 };
 
- 
 void ShowSimpleMessageBox(SimpleMessageBoxType type, std::string_view message);
 
-}   
+}

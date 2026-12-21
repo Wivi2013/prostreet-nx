@@ -37,9 +37,6 @@ REXCVAR_DEFINE_BOOL(non_seamless_cube_map, false, "GPU", "Use non-seamless cube 
 
 #include <rex/platform.h>
 #if REX_PLATFORM_SWITCH
- 
-
-
 
 extern "C" void RexSwitchPerfCount(unsigned id);
 extern "C" void RexSwitchPerfAdd(unsigned id, uint64_t value);
@@ -48,7 +45,6 @@ extern "C" bool RexSwitchPerfSkip(unsigned bit);
 
 namespace rex::graphics::vulkan {
 
- 
 namespace shaders {
 #include "../shaders/vulkan_spirv/texture_load_128bpb_cs.h"
 #include "../shaders/vulkan_spirv/texture_load_128bpb_scaled_cs.h"
@@ -106,298 +102,216 @@ namespace shaders {
 #include "../shaders/vulkan_spirv/texture_load_rgba16_snorm_float_scaled_cs.h"
 #include "../shaders/vulkan_spirv/texture_load_rgba16_unorm_float_cs.h"
 #include "../shaders/vulkan_spirv/texture_load_rgba16_unorm_float_scaled_cs.h"
-}   
+}
 
 namespace {
-
- 
 
 constexpr VkFormat kInvalidTextureFetchFallbackFormat = VK_FORMAT_R8G8B8A8_UNORM;
 const VkClearColorValue kInvalidTextureFetchFallbackColor = {{0.0f, 0.0f, 0.0f, 0.0f}};
 
-}   
+}
 
 static_assert(VK_FORMAT_UNDEFINED == VkFormat(0),
               "Assuming that skipping a VkFormat in an initializer results in "
               "VK_FORMAT_UNDEFINED");
 const VulkanTextureCache::HostFormatPair VulkanTextureCache::kBestHostFormats[64] = {
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndex8bpb, VK_FORMAT_R8_UNORM},
      {kLoadShaderIndex8bpb, VK_FORMAT_R8_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR,
      true},
-     
 
     {{kLoadShaderIndexR5G5B5A1ToB5G5R5A1, VK_FORMAT_A1R5G5B5_UNORM_PACK16},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndexR5G6B5ToB5G6R5, VK_FORMAT_R5G6B5_UNORM_PACK16},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
 
     {{kLoadShaderIndexR5G5B6ToB5G6R5WithRBGASwizzle, VK_FORMAT_R5G6B5_UNORM_PACK16},
      {kLoadShaderIndexUnknown},
      XE_GPU_MAKE_TEXTURE_SWIZZLE(R, B, G, G)},
-     
     {{kLoadShaderIndex32bpb, VK_FORMAT_R8G8B8A8_UNORM},
      {kLoadShaderIndex32bpb, VK_FORMAT_R8G8B8A8_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA,
      true},
-     
 
     {{kLoadShaderIndex32bpb, VK_FORMAT_A2B10G10R10_UNORM_PACK32},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {{kLoadShaderIndex8bpb, VK_FORMAT_R8_UNORM},
      {kLoadShaderIndex8bpb, VK_FORMAT_R8_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR,
      true},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndex16bpb, VK_FORMAT_R8G8_UNORM},
      {kLoadShaderIndex16bpb, VK_FORMAT_R8G8_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG,
      true},
-     
-
-
-
 
     {{kLoadShaderIndex32bpb, VK_FORMAT_G8B8G8R8_422_UNORM, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
-
-
-
 
     {{kLoadShaderIndex32bpb, VK_FORMAT_B8G8R8G8_422_UNORM, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
 
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndexRGBA4ToARGB4, VK_FORMAT_B4G4R4A4_UNORM_PACK16},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
-
 
     {{kLoadShaderIndexR11G11B10ToRGBA16, VK_FORMAT_R16G16B16A16_UNORM},
      {kLoadShaderIndexR11G11B10ToRGBA16SNorm, VK_FORMAT_R16G16B16A16_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
-
 
     {{kLoadShaderIndexR10G11B11ToRGBA16, VK_FORMAT_R16G16B16A16_UNORM},
      {kLoadShaderIndexR10G11B11ToRGBA16SNorm, VK_FORMAT_R16G16B16A16_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
 
     {{kLoadShaderIndex64bpb, VK_FORMAT_BC1_RGBA_UNORM_BLOCK, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndex128bpb, VK_FORMAT_BC2_UNORM_BLOCK, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndex128bpb, VK_FORMAT_BC3_UNORM_BLOCK, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
-
 
     {{kLoadShaderIndexDepthUnorm, VK_FORMAT_R32_SFLOAT},
      {kLoadShaderIndexDepthUnorm, VK_FORMAT_R32_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR,
      true},
-     
-
 
     {{kLoadShaderIndexDepthFloat, VK_FORMAT_R32_SFLOAT},
      {kLoadShaderIndexDepthFloat, VK_FORMAT_R32_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR,
      true},
-     
 
     {{kLoadShaderIndex16bpb, VK_FORMAT_R16_UNORM},
      {kLoadShaderIndex16bpb, VK_FORMAT_R16_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR,
      true},
-     
 
     {{kLoadShaderIndex32bpb, VK_FORMAT_R16G16_UNORM},
      {kLoadShaderIndex32bpb, VK_FORMAT_R16G16_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG,
      true},
-     
-
 
     {{kLoadShaderIndex64bpb, VK_FORMAT_R16G16B16A16_UNORM},
      {kLoadShaderIndex64bpb, VK_FORMAT_R16G16B16A16_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA,
      true},
-     
     {{kLoadShaderIndex16bpb, VK_FORMAT_R16_SFLOAT},
      {kLoadShaderIndex16bpb, VK_FORMAT_R16_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR,
      true},
-     
     {{kLoadShaderIndex32bpb, VK_FORMAT_R16G16_SFLOAT},
      {kLoadShaderIndex32bpb, VK_FORMAT_R16G16_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG,
      true},
-     
     {{kLoadShaderIndex64bpb, VK_FORMAT_R16G16B16A16_SFLOAT},
      {kLoadShaderIndex64bpb, VK_FORMAT_R16G16B16A16_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA,
      true},
-     
     {{kLoadShaderIndex16bpb, VK_FORMAT_R16_SFLOAT},
      {kLoadShaderIndex16bpb, VK_FORMAT_R16_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR,
      true},
-     
     {{kLoadShaderIndex32bpb, VK_FORMAT_R16G16_SFLOAT},
      {kLoadShaderIndex32bpb, VK_FORMAT_R16G16_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG,
      true},
-     
     {{kLoadShaderIndex64bpb, VK_FORMAT_R16G16B16A16_SFLOAT},
      {kLoadShaderIndex64bpb, VK_FORMAT_R16G16B16A16_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA,
      true},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {{kLoadShaderIndex32bpb, VK_FORMAT_R32_SFLOAT},
      {kLoadShaderIndex32bpb, VK_FORMAT_R32_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR,
      true},
-     
     {{kLoadShaderIndex64bpb, VK_FORMAT_R32G32_SFLOAT},
      {kLoadShaderIndex64bpb, VK_FORMAT_R32G32_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG,
      true},
-     
     {{kLoadShaderIndex128bpb, VK_FORMAT_R32G32B32A32_SFLOAT},
      {kLoadShaderIndex128bpb, VK_FORMAT_R32G32B32A32_SFLOAT},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA,
      true},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
 
     {{kLoadShaderIndex128bpb, VK_FORMAT_BC5_UNORM_BLOCK, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {{kLoadShaderIndex32bpb, VK_FORMAT_R8G8B8A8_UNORM},
      {kLoadShaderIndex32bpb, VK_FORMAT_R8G8B8A8_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA,
      true},
-     
 
     {{kLoadShaderIndex64bpb, VK_FORMAT_BC1_RGBA_UNORM_BLOCK, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndex128bpb, VK_FORMAT_BC2_UNORM_BLOCK, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndex128bpb, VK_FORMAT_BC3_UNORM_BLOCK, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndex32bpb, VK_FORMAT_A2B10G10R10_UNORM_PACK32},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
-
 
     {{kLoadShaderIndexR11G11B10ToRGBA16, VK_FORMAT_R16G16B16A16_UNORM},
      {kLoadShaderIndexR11G11B10ToRGBA16SNorm, VK_FORMAT_R16G16B16A16_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
-
 
     {{kLoadShaderIndexR10G11B11ToRGBA16, VK_FORMAT_R16G16B16A16_UNORM},
      {kLoadShaderIndexR10G11B11ToRGBA16SNorm, VK_FORMAT_R16G16B16A16_SNORM},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
     {{kLoadShaderIndexDXT3A, VK_FORMAT_R8_UNORM},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
 
     {{kLoadShaderIndex64bpb, VK_FORMAT_BC4_UNORM_BLOCK, true},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {{kLoadShaderIndexCTX1, VK_FORMAT_R8G8_UNORM},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {{kLoadShaderIndexDXT3AAs1111ToARGB4, VK_FORMAT_B4G4R4A4_UNORM_PACK16},
      {kLoadShaderIndexUnknown},
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {{kLoadShaderIndexUnknown}, {kLoadShaderIndexUnknown}, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
 };
-
- 
-
 
 const VulkanTextureCache::HostFormatPair VulkanTextureCache::kHostFormatGBGRUnaligned = {
     {kLoadShaderIndexGBGR8ToRGB8, VK_FORMAT_R8G8B8A8_UNORM, false, true},
@@ -410,8 +324,6 @@ const VulkanTextureCache::HostFormatPair VulkanTextureCache::kHostFormatBGRGUnal
     {kLoadShaderIndexUnknown},
     xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB,
     false};
-
- 
 
 const VulkanTextureCache::HostFormatPair VulkanTextureCache::kHostFormatDXT1Unaligned = {
     {kLoadShaderIndexDXT1ToRGBA8, VK_FORMAT_R8G8B8A8_UNORM, false, true},
@@ -493,8 +405,6 @@ VulkanTextureCache::~VulkanTextureCache() {
     dfn.vkDestroyPipelineLayout(device, load_pipeline_layout_, nullptr);
   }
 
-   
-
   DestroyAllTextures(true);
 
   if (vma_allocator_ != VK_NULL_HANDLE) {
@@ -564,11 +474,10 @@ void VulkanTextureCache::EndFrame() {
 void VulkanTextureCache::RequestTextures(uint32_t used_texture_mask) {
 #if XE_GPU_FINE_GRAINED_DRAW_SCOPES
   SCOPE_profile_cpu_f("gpu");
-#endif   
+#endif
 
   TextureCache::RequestTextures(used_texture_mask);
 
-   
   if (REXCVAR_GET(gpu_3d_to_2d_texture)) {
     uint32_t textures_3d = used_texture_mask;
     uint32_t index_3d;
@@ -589,7 +498,6 @@ void VulkanTextureCache::RequestTextures(uint32_t used_texture_mask) {
     }
   }
 
-   
   VkPipelineStageFlags dst_stage_mask;
   VkAccessFlags dst_access_mask;
   VkImageLayout new_layout;
@@ -605,7 +513,6 @@ void VulkanTextureCache::RequestTextures(uint32_t used_texture_mask) {
     }
     VulkanTexture* binding_texture = static_cast<VulkanTexture*>(binding->texture);
     if (binding_texture != nullptr) {
-       
       binding_texture->MarkAsUsed();
       VulkanTexture::Usage old_usage =
           binding_texture->SetUsage(VulkanTexture::Usage::kGuestShaderSampled);
@@ -720,7 +627,6 @@ VulkanTextureCache::SamplerParameters VulkanTextureCache::GetSamplerParameters(
   aniso_filter = std::min(aniso_filter, max_anisotropy_);
   if (parameters.mag_linear || parameters.min_linear || parameters.mip_linear ||
       aniso_filter != xenos::AnisoFilter::kDisabled) {
-     
     bool linear_filterable = true;
     TextureKey texture_key;
     uint8_t texture_swizzled_signs;
@@ -759,7 +665,6 @@ VulkanTextureCache::SamplerParameters VulkanTextureCache::GetSamplerParameters(
   }
   aniso_filter = std::min(aniso_filter, max_anisotropy_);
   if (aniso_filter != xenos::AnisoFilter::kDisabled) {
-     
     parameters.mag_linear = 1;
     parameters.min_linear = 1;
     parameters.mip_linear = 1;
@@ -773,14 +678,11 @@ VkSampler VulkanTextureCache::UseSampler(SamplerParameters parameters, bool& has
   assert_true(command_processor_.submission_open());
   uint64_t submission_current = command_processor_.GetCurrentSubmission();
 
-   
   auto it_existing = samplers_.find(parameters);
   if (it_existing != samplers_.end()) {
     std::pair<const SamplerParameters, Sampler>& sampler = *it_existing;
     assert_true(sampler.second.last_usage_submission <= submission_current);
-     
     if (sampler.second.last_usage_submission < submission_current) {
-       
       sampler.second.last_usage_submission = submission_current;
       if (sampler.second.used_next) {
         if (sampler.second.used_previous) {
@@ -802,8 +704,6 @@ VkSampler VulkanTextureCache::UseSampler(SamplerParameters parameters, bool& has
   const ui::vulkan::VulkanDevice* const vulkan_device = command_processor_.GetVulkanDevice();
   const ui::vulkan::VulkanDevice::Functions& dfn = vulkan_device->functions();
   const VkDevice device = vulkan_device->device();
-
-   
 
   if (samplers_.size() >= sampler_max_count_) {
     assert_not_null(sampler_used_first_);
@@ -833,7 +733,6 @@ VkSampler VulkanTextureCache::UseSampler(SamplerParameters parameters, bool& has
     sampler_used_first_ = sampler_used_first_->second.used_next;
     assert_true(it_reuse != samplers_.end());
     if (it_reuse != samplers_.end()) {
-       
       samplers_.erase(it_reuse);
       COUNT_profile_set("gpu/texture_cache/vulkan/samplers", samplers_.size());
     } else {
@@ -841,9 +740,6 @@ VkSampler VulkanTextureCache::UseSampler(SamplerParameters parameters, bool& has
       return VK_NULL_HANDLE;
     }
   }
-
-   
-
 
   VkSamplerCreateInfo sampler_create_info = {};
   sampler_create_info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
@@ -855,27 +751,18 @@ VkSampler VulkanTextureCache::UseSampler(SamplerParameters parameters, bool& has
   sampler_create_info.mipmapMode =
       parameters.mip_linear ? VK_SAMPLER_MIPMAP_MODE_LINEAR : VK_SAMPLER_MIPMAP_MODE_NEAREST;
   static const VkSamplerAddressMode kAddressModeMap[] = {
-       
       VK_SAMPLER_ADDRESS_MODE_REPEAT,
-       
       VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT,
-       
       VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
-       
       VK_SAMPLER_ADDRESS_MODE_MIRROR_CLAMP_TO_EDGE,
-       
       VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
-       
       VK_SAMPLER_ADDRESS_MODE_MIRROR_CLAMP_TO_EDGE,
-       
       VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER,
-       
       VK_SAMPLER_ADDRESS_MODE_MIRROR_CLAMP_TO_EDGE,
   };
   sampler_create_info.addressModeU = kAddressModeMap[uint32_t(parameters.clamp_x)];
   sampler_create_info.addressModeV = kAddressModeMap[uint32_t(parameters.clamp_y)];
   sampler_create_info.addressModeW = kAddressModeMap[uint32_t(parameters.clamp_z)];
-   
   if (parameters.aniso_filter != xenos::AnisoFilter::kDisabled) {
     sampler_create_info.anisotropyEnable = VK_TRUE;
     sampler_create_info.maxAnisotropy =
@@ -969,7 +856,7 @@ VkSampler VulkanTextureCache::UseSampler(SamplerParameters parameters, bool& has
   }
   sampler_used_last_ = &new_sampler;
 #if REX_PLATFORM_SWITCH
-  RexSwitchPerfCount(20);   
+  RexSwitchPerfCount(20);
 #endif
   return vulkan_sampler;
 }
@@ -1042,7 +929,6 @@ VkImageView VulkanTextureCache::RequestSwapTexture(uint32_t& width_scaled_out,
         texture->image(), ui::vulkan::util::InitializeSubresourceRange(), src_stage_mask,
         dst_stage_mask, src_access_mask, dst_access_mask, old_layout, new_layout);
   }
-   
 
   key = texture->key();
   if (width_unscaled_out) {
@@ -1061,7 +947,6 @@ bool VulkanTextureCache::IsSignedVersionSeparateForFormat(TextureKey key) const 
   const HostFormatPair& host_format_pair = GetHostFormatPair(key);
   if (host_format_pair.format_unsigned.format == VK_FORMAT_UNDEFINED ||
       host_format_pair.format_signed.format == VK_FORMAT_UNDEFINED) {
-     
     return false;
   }
   return !host_format_pair.unsigned_signed_compatible;
@@ -1095,7 +980,6 @@ uint32_t VulkanTextureCache::GetMaxHostTextureWidthHeight(xenos::DataDimension d
   switch (dimension) {
     case xenos::DataDimension::k1D:
     case xenos::DataDimension::k2DOrStacked:
-       
       return device_properties.maxImageDimension2D;
     case xenos::DataDimension::k3D:
       return device_properties.maxImageDimension3D;
@@ -1114,12 +998,10 @@ uint32_t VulkanTextureCache::GetMaxHostTextureDepthOrArraySize(
   switch (dimension) {
     case xenos::DataDimension::k1D:
     case xenos::DataDimension::k2DOrStacked:
-       
       return device_properties.maxImageArrayLayers;
     case xenos::DataDimension::k3D:
       return device_properties.maxImageDimension3D;
     case xenos::DataDimension::kCube:
-       
 
       return 6;
     default:
@@ -1132,18 +1014,14 @@ std::unique_ptr<TextureCache::Texture> VulkanTextureCache::CreateTexture(Texture
   VkFormat formats[] = {VK_FORMAT_UNDEFINED, VK_FORMAT_UNDEFINED};
   const HostFormatPair& host_format = GetHostFormatPair(key);
   if (host_format.format_signed.format == VK_FORMAT_UNDEFINED) {
-     
     formats[0] = host_format.format_unsigned.format;
   } else if (host_format.format_unsigned.format == VK_FORMAT_UNDEFINED) {
-     
     formats[0] = host_format.format_signed.format;
   } else {
-     
     if (IsSignedVersionSeparateForFormat(key)) {
       formats[0] = key.signed_separate ? host_format.format_signed.format
                                        : host_format.format_unsigned.format;
     } else {
-       
       formats[0] = host_format.format_unsigned.format;
       if (host_format.format_signed.format != host_format.format_unsigned.format) {
         assert_not_zero(host_format.unsigned_signed_compatible);
@@ -1235,7 +1113,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
   RexSwitchPerfCount(14);
 #endif
 
-   
   const HostFormatPair& host_format_pair = GetHostFormatPair(texture_key);
   bool host_format_is_signed;
   if (IsSignedVersionSeparateForFormat(texture_key)) {
@@ -1282,7 +1159,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
     load_shader_info_float_convert = &GetLoadShaderInfo(load_shader_float_convert);
   }
 
-   
   const texture_util::TextureGuestLayout& guest_layout = vulkan_texture.guest_layout();
   xenos::DataDimension dimension = texture_key.dimension;
   bool is_3d = dimension == xenos::DataDimension::k3D;
@@ -1306,32 +1182,22 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
   uint32_t texture_resolution_scale_x = texture_key.scaled_resolve ? draw_resolution_scale_x() : 1;
   uint32_t texture_resolution_scale_y = texture_key.scaled_resolve ? draw_resolution_scale_y() : 1;
 
-   
-
-
-
   uint32_t loop_level_first, loop_level_last;
   if (level_packed == 0) {
-     
-
-
 
     loop_level_first = uint32_t(level_first != 0);
     loop_level_last = uint32_t(level_last != 0);
   } else {
-     
 
     loop_level_first = level_stored_first;
     loop_level_last = level_stored_last;
   }
 
-   
   uint32_t host_block_width = host_format.block_compressed ? block_width : 1;
   uint32_t host_block_height = host_format.block_compressed ? block_height : 1;
   uint32_t host_x_blocks_per_thread = UINT32_C(1)
                                       << load_shader_info.guest_x_blocks_per_thread_log2;
   if (!host_format.block_compressed) {
-     
     host_x_blocks_per_thread *= block_width;
   }
   VkDeviceSize host_buffer_size = 0;
@@ -1342,8 +1208,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
     uint32_t y_pitch_blocks;
   };
   HostLayout host_layout_base;
-   
-
 
   HostLayout host_layout_mips[xenos::kTextureMaxMips];
   for (uint32_t loop_level = loop_level_first; loop_level <= loop_level_last; ++loop_level) {
@@ -1355,7 +1219,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
     uint32_t level_guest_y_extent_texels_unscaled;
     uint32_t level_guest_z_extent_texels;
     if (level == level_packed) {
-       
 
       const texture_util::TextureGuestLayout::Level& guest_layout_packed =
           is_base ? guest_layout.base : guest_layout.mips[level];
@@ -1389,9 +1252,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
     return false;
   }
 
-   
-
-
   const ui::vulkan::VulkanDevice* const vulkan_device = command_processor_.GetVulkanDevice();
   const ui::vulkan::VulkanDevice::Functions& dfn = vulkan_device->functions();
   const VkDevice device = vulkan_device->device();
@@ -1421,10 +1281,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
     write_descriptor_set_dest.pBufferInfo = &write_descriptor_set_dest_buffer_info;
     write_descriptor_set_dest.pTexelBufferView = nullptr;
   }
-   
-
-
-
 
   uint32_t source_length_alignment = UINT32_C(1) << load_shader_info.source_bpe_log2;
   VkDescriptorSet descriptor_set_source_base = VK_NULL_HANDLE;
@@ -1521,8 +1377,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
     vulkan_shared_memory.Use(VulkanSharedMemory::Usage::kRead);
   }
 
-   
-
   DeferredCommandBuffer& command_buffer = command_processor_.deferred_command_buffer();
 
   command_processor_.BindExternalComputePipeline(pipeline);
@@ -1534,7 +1388,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
   VkDescriptorSet descriptor_set_source_current = VK_NULL_HANDLE;
 
   LoadConstants load_constants;
-   
   assert_true(texture_resolution_scale_x <= 7);
   assert_true(texture_resolution_scale_y <= 7);
   load_constants.is_tiled_3d_endian_scale =
@@ -1556,7 +1409,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
                                              &descriptor_set_source, 0, nullptr);
     }
 
-     
     load_constants.guest_offset = 0;
     if (!is_base) {
       load_constants.guest_offset += guest_layout.mip_offsets_bytes[level] *
@@ -1566,7 +1418,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
         is_base ? guest_layout.base : guest_layout.mips[level];
     uint32_t level_guest_pitch = level_guest_layout.row_pitch_bytes;
     if (texture_key.tiled) {
-       
       level_guest_pitch /= bytes_per_block;
       assert_zero(level_guest_pitch & (xenos::kTextureTileWidthHeight - 1));
     }
@@ -1577,8 +1428,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
 
     uint32_t level_width, level_height, level_depth;
     if (level == level_packed) {
-       
-
 
       level_width = level_guest_layout.x_extent_blocks * block_width;
       level_height = level_guest_layout.y_extent_blocks * block_height;
@@ -1602,7 +1451,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
         (load_constants.size_blocks[1] + ((UINT32_C(1) << kLoadGuestYBlocksPerGroupLog2) - 1)) >>
         kLoadGuestYBlocksPerGroupLog2;
 
-     
     const HostLayout& level_host_layout = is_base ? host_layout_base : host_layout_mips[level];
     load_constants.host_offset = uint32_t(level_host_layout.offset_bytes);
     load_constants.host_pitch =
@@ -1646,7 +1494,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
                   FormatInfo::Get(texture_key.format)->name,
                   host_format_is_signed ? "signed" : "unsigned");
     }
-     
 
     command_processor_.PushBufferMemoryBarrier(
         scratch_buffer, 0, VK_WHOLE_SIZE,
@@ -1665,7 +1512,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
                                            0, nullptr);
 
     LoadConstants load_constants_float_convert;
-     
     load_constants_float_convert.is_tiled_3d_endian_scale =
         (uint32_t(is_3d) << 1) | (UINT32_C(1) << 4) | (UINT32_C(1) << 7);
     uint32_t guest_x_blocks_per_group_log2_float_convert =
@@ -1740,7 +1586,6 @@ bool VulkanTextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture,
     }
   }
 
-   
   command_processor_.PushBufferMemoryBarrier(
       scratch_buffer, 0, VK_WHOLE_SIZE,
       scratch_buffer_acquisition.SetStageMask(VK_PIPELINE_STAGE_TRANSFER_BIT),
@@ -1901,10 +1746,6 @@ VkImageView VulkanTextureCache::VulkanTexture::GetView(bool is_signed, uint32_t 
   if (format == VK_FORMAT_UNDEFINED) {
     return VK_NULL_HANDLE;
   }
-   
-
-
-
 
   view_key.is_signed_separate_view = is_signed && (host_format_pair.format_signed.format !=
                                                    host_format_pair.format_unsigned.format);
@@ -1919,13 +1760,11 @@ VkImageView VulkanTextureCache::VulkanTexture::GetView(bool is_signed, uint32_t 
 
   view_key.is_array = uint32_t(is_array);
 
-   
   auto it = views_.find(view_key);
   if (it != views_.end()) {
     return it->second;
   }
 
-   
   const ui::vulkan::VulkanDevice::Functions& dfn = vulkan_device->functions();
   const VkDevice device = vulkan_device->device();
   VkImageViewCreateInfo view_create_info;
@@ -2349,8 +2188,6 @@ bool VulkanTextureCache::Initialize() {
   const VkDevice device = vulkan_device->device();
   const ui::vulkan::VulkanDevice::Properties& device_properties = vulkan_device->properties();
 
-   
-
   vma_allocator_ = ui::vulkan::CreateVmaAllocator(vulkan_device, true);
   if (vma_allocator_ == VK_NULL_HANDLE) {
     return false;
@@ -2360,14 +2197,10 @@ bool VulkanTextureCache::Initialize() {
     return false;
   }
 
-   
-
-   
   for (size_t i = 0; i < rex::countof(host_formats_); ++i) {
     host_formats_[i] = kBestHostFormats[i];
   }
 
-   
   constexpr VkFormatFeatureFlags kLinearFilterFeatures =
       VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT;
   VkFormatProperties r16_unorm_properties;
@@ -2392,7 +2225,6 @@ bool VulkanTextureCache::Initialize() {
   ifn.vkGetPhysicalDeviceFormatProperties(physical_device, VK_FORMAT_R16G16B16A16_SFLOAT,
                                           &r16g16b16a16_sfloat_properties);
   VkFormatProperties format_properties;
-   
   HostFormatPair& host_format_gbgr =
       host_formats_[uint32_t(xenos::TextureFormat::k_Cr_Y1_Cb_Y0_REP)];
   assert_true(host_format_gbgr.format_unsigned.format == VK_FORMAT_G8B8G8R8_422_UNORM_KHR);
@@ -2417,7 +2249,6 @@ bool VulkanTextureCache::Initialize() {
     host_format_bgrg.format_unsigned.block_compressed = false;
     host_format_bgrg.unsigned_signed_compatible = false;
   }
-   
   HostFormatPair& host_format_r5g6b5 = host_formats_[uint32_t(xenos::TextureFormat::k_5_6_5)];
   assert_true(host_format_r5g6b5.format_unsigned.format == VK_FORMAT_R5G6B5_UNORM_PACK16);
   ifn.vkGetPhysicalDeviceFormatProperties(physical_device, VK_FORMAT_R5G6B5_UNORM_PACK16,
@@ -2428,8 +2259,6 @@ bool VulkanTextureCache::Initialize() {
     host_format_r5g6b5.format_unsigned.block_compressed = false;
     host_format_r5g6b5.unsigned_signed_compatible = false;
   }
-   
-
 
   HostFormatPair& host_format_rgba4 = host_formats_[uint32_t(xenos::TextureFormat::k_4_4_4_4)];
   assert_true(host_format_rgba4.format_unsigned.format == VK_FORMAT_B4G4R4A4_UNORM_PACK16);
@@ -2441,9 +2270,6 @@ bool VulkanTextureCache::Initialize() {
     host_format_rgba4.format_unsigned.block_compressed = false;
     host_format_rgba4.unsigned_signed_compatible = false;
   }
-   
-
-
 
   bool rgba16_norm_filterable =
       (r16g16b16a16_unorm_properties.optimalTilingFeatures & kLinearFilterFeatures) ==
@@ -2472,18 +2298,9 @@ bool VulkanTextureCache::Initialize() {
       assert_true(host_format.format_signed.format == VK_FORMAT_R16G16B16A16_SNORM);
       host_format.format_unsigned.format = VK_FORMAT_R16G16B16A16_SFLOAT;
       host_format.format_signed.format = VK_FORMAT_R16G16B16A16_SFLOAT;
-       
       host_format.unsigned_signed_compatible = false;
     }
   }
-   
-
-
-
-
-
-
-
 
   HostFormatPair& host_format_dxt1 = host_formats_[uint32_t(xenos::TextureFormat::k_DXT1)];
   assert_true(host_format_dxt1.format_unsigned.format == VK_FORMAT_BC1_RGBA_UNORM_BLOCK);
@@ -2533,7 +2350,6 @@ bool VulkanTextureCache::Initialize() {
     host_format_dxt5a.format_unsigned.format = VK_FORMAT_R8_UNORM;
     host_format_dxt5a.format_unsigned.block_compressed = false;
   }
-   
 
   constexpr std::array<xenos::TextureFormat, 19> kD3D12SignedUnsupportedFormats = {
       xenos::TextureFormat::k_1_5_5_5,
@@ -2563,10 +2379,6 @@ bool VulkanTextureCache::Initialize() {
     host_format.format_signed.linear_filterable = false;
     host_format.unsigned_signed_compatible = false;
   }
-   
-
-
-
 
   VkFormatFeatureFlags norm16_required_features = kLinearFilterFeatures;
   HostFormatPair& host_format_16 = host_formats_[uint32_t(xenos::TextureFormat::k_16)];
@@ -2625,11 +2437,8 @@ bool VulkanTextureCache::Initialize() {
       (host_format_16_16_16_16.format_unsigned.format == VK_FORMAT_R16G16B16A16_SFLOAT &&
        host_format_16_16_16_16.format_signed.format == VK_FORMAT_R16G16B16A16_SFLOAT);
 
-   
   for (size_t i = 0; i < rex::countof(host_formats_); ++i) {
     HostFormatPair& host_format = host_formats_[i];
-     
-
 
     if (host_format.format_unsigned.format == VK_FORMAT_UNDEFINED) {
       host_format.format_unsigned.load_shader = kLoadShaderIndexUnknown;
@@ -2638,7 +2447,6 @@ bool VulkanTextureCache::Initialize() {
                  host_format.format_unsigned.format != VK_FORMAT_UNDEFINED);
     if (host_format.format_unsigned.load_shader == kLoadShaderIndexUnknown) {
       host_format.format_unsigned.format = VK_FORMAT_UNDEFINED;
-       
       host_format.format_unsigned.linear_filterable = false;
     }
     if (host_format.format_signed.format == VK_FORMAT_UNDEFINED) {
@@ -2648,11 +2456,9 @@ bool VulkanTextureCache::Initialize() {
                  host_format.format_signed.format != VK_FORMAT_UNDEFINED);
     if (host_format.format_signed.load_shader == kLoadShaderIndexUnknown) {
       host_format.format_signed.format = VK_FORMAT_UNDEFINED;
-       
       host_format.format_signed.linear_filterable = false;
     }
 
-     
     if (host_format.format_unsigned.format != VK_FORMAT_UNDEFINED) {
       ifn.vkGetPhysicalDeviceFormatProperties(physical_device, host_format.format_unsigned.format,
                                               &format_properties);
@@ -2680,7 +2486,6 @@ bool VulkanTextureCache::Initialize() {
       }
     }
 
-     
     const HostFormatPair& best_host_format = kBestHostFormats[i];
     const char* guest_format_name = FormatInfo::Get(xenos::TextureFormat(i))->name;
     if (best_host_format.format_unsigned.format != VK_FORMAT_UNDEFINED) {
@@ -2720,22 +2525,15 @@ bool VulkanTextureCache::Initialize() {
       }
     }
 
-     
-
-
-
     if (host_format.format_unsigned.format != VK_FORMAT_UNDEFINED &&
         host_format.format_signed.format != VK_FORMAT_UNDEFINED) {
       if (host_format.format_unsigned.load_shader == host_format.format_signed.load_shader) {
         if (host_format.format_unsigned.format == host_format.format_signed.format) {
-           
           host_format.unsigned_signed_compatible = true;
         }
       } else {
         host_format.unsigned_signed_compatible = false;
       }
-       
-
 
       assert_false(host_format.unsigned_signed_compatible &&
                    host_format.format_unsigned.block_compressed !=
@@ -2749,8 +2547,6 @@ bool VulkanTextureCache::Initialize() {
       host_format.unsigned_signed_compatible = false;
     }
   }
-
-   
 
   VkDescriptorSetLayout load_descriptor_set_layouts[kLoadDescriptorSetCount] = {};
   VkDescriptorSetLayout load_descriptor_set_layout_storage_buffer =
@@ -2778,8 +2574,6 @@ bool VulkanTextureCache::Initialize() {
     REXGPU_ERROR("VulkanTexture: Failed to create the texture load pipeline layout");
     return false;
   }
-
-   
 
   bool load_shaders_needed[kLoadShaderCount] = {};
   auto mark_host_format_pair_load_shaders_needed = [&](const HostFormatPair& host_format_pair) {
@@ -2978,19 +2772,15 @@ bool VulkanTextureCache::Initialize() {
     }
   }
 
-   
-
   if (device_properties.nullDescriptor) {
     null_images_cleared_ = true;
   } else {
-     
 
     VkImageCreateInfo null_image_create_info;
     null_image_create_info.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     null_image_create_info.pNext = nullptr;
     null_image_create_info.flags = VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
     null_image_create_info.imageType = VK_IMAGE_TYPE_2D;
-     
     null_image_create_info.format = kInvalidTextureFetchFallbackFormat;
     null_image_create_info.extent.width = 1;
     null_image_create_info.extent.height = 1;
@@ -3032,7 +2822,6 @@ bool VulkanTextureCache::Initialize() {
             null_image_memory_requirements_3d_.memoryTypeBits,
         ui::vulkan::util::MemoryPurpose::kDeviceLocal);
     if (null_image_memory_type_common != UINT32_MAX) {
-       
 
       VkDeviceSize null_image_memory_offset_3d_ =
           rex::align(null_image_memory_requirements_2d_array_cube_.size,
@@ -3063,7 +2852,6 @@ bool VulkanTextureCache::Initialize() {
         return false;
       }
     } else {
-       
       const uint32_t null_image_memory_type_2d_array_cube = ui::vulkan::util::ChooseMemoryType(
           vulkan_device->memory_types(),
           null_image_memory_requirements_2d_array_cube_.memoryTypeBits,
@@ -3135,7 +2923,6 @@ bool VulkanTextureCache::Initialize() {
     null_image_view_create_info.image = null_image_2d_array_cube_;
     null_image_view_create_info.viewType = VK_IMAGE_VIEW_TYPE_2D_ARRAY;
     null_image_view_create_info.format = null_image_create_info.format;
-     
 
     VkComponentSwizzle null_image_view_swizzle = device_properties.imageViewFormatSwizzle
                                                      ? VK_COMPONENT_SWIZZLE_ZERO
@@ -3170,14 +2957,6 @@ bool VulkanTextureCache::Initialize() {
     null_images_cleared_ = false;
   }
 
-   
-
-   
-
-
-
-
-
   sampler_max_count_ =
       device_properties.maxSamplerAllocationCount - ui::vulkan::UISamplers::kSamplerCount - 16;
 
@@ -3200,9 +2979,6 @@ const VulkanTextureCache::HostFormatPair& VulkanTextureCache::GetHostFormatPair(
       !host_format_pair.format_signed.block_compressed) {
     return host_format_pair;
   }
-
-   
-
 
   const FormatInfo* format_info = FormatInfo::Get(key.format);
   if (!(key.GetWidth() & (format_info->block_width - 1)) &&
@@ -3253,8 +3029,6 @@ void VulkanTextureCache::GetTextureUsageMasks(VulkanTexture::Usage usage,
       layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
       break;
     case VulkanTexture::Usage::kSwapSampled:
-       
-
 
       stage_mask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
       access_mask = VK_ACCESS_SHADER_READ_BIT;
@@ -3265,15 +3039,12 @@ void VulkanTextureCache::GetTextureUsageMasks(VulkanTexture::Usage usage,
 
 xenos::ClampMode VulkanTextureCache::NormalizeClampMode(xenos::ClampMode clamp_mode) const {
   if (clamp_mode == xenos::ClampMode::kClampToHalfway) {
-     
-
 
     return xenos::ClampMode::kClampToEdge;
   }
   if (clamp_mode == xenos::ClampMode::kMirrorClampToEdge ||
       clamp_mode == xenos::ClampMode::kMirrorClampToHalfway ||
       clamp_mode == xenos::ClampMode::kMirrorClampToBorder) {
-     
     return command_processor_.GetVulkanDevice()->properties().samplerMirrorClampToEdge
                ? xenos::ClampMode::kMirrorClampToEdge
                : xenos::ClampMode::kMirroredRepeat;
@@ -3281,4 +3052,4 @@ xenos::ClampMode VulkanTextureCache::NormalizeClampMode(xenos::ClampMode clamp_m
   return clamp_mode;
 }
 
-}   
+}

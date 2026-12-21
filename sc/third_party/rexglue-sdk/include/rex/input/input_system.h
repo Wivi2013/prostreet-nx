@@ -40,7 +40,6 @@ class InputSystem : public system::IInputSystem {
   void AttachWindow(rex::ui::Window* window);
   void SetActiveCallback(std::function<bool()> callback);
 
-   
   void SetDeviceAssignment(std::unique_ptr<DeviceAssignment> assignment);
 
   X_RESULT GetCapabilities(uint32_t user_index, uint32_t flags, X_INPUT_CAPABILITIES* out_caps);
@@ -53,7 +52,6 @@ class InputSystem : public system::IInputSystem {
 #endif
 
  private:
-   
 
   void RefreshDevices();
   InputDriver* DriverForDevice(DeviceId id);
@@ -66,19 +64,12 @@ class InputSystem : public system::IInputSystem {
   std::unique_ptr<DeviceAssignment> assignment_;
   ActiveDeviceTracker active_devices_;
 
-   
-
   std::vector<DeviceInfo> devices_;
   std::vector<InputDriver*> device_owners_;
-
-   
-
 
   std::atomic<int64_t> ultimo_refresco_ns_{0};
 };
 
- 
-
 std::unique_ptr<InputSystem> CreateDefaultInputSystem(bool tool_mode);
 
-}   
+}

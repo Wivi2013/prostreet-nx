@@ -15,44 +15,31 @@
 namespace rex {
 namespace ui {
 
- 
-
-
-
-
-
-
-
-
-
-
-
 enum class VirtualKey : uint16_t {
-   
   kNone,
 
   kLButton = 0x01,
   kRButton = 0x02,
-  kCancel = 0x03,    
-  kMButton = 0x04,   
+  kCancel = 0x03,
+  kMButton = 0x04,
 
-  kXButton1 = 0x05,   
-  kXButton2 = 0x06,   
+  kXButton1 = 0x05,
+  kXButton2 = 0x06,
 
-  kBack = 0x08,   
+  kBack = 0x08,
   kTab = 0x09,
 
   kClear = 0x0C,
-  kReturn = 0x0D,   
+  kReturn = 0x0D,
 
   kShift = 0x10,
-  kControl = 0x11,   
-  kMenu = 0x12,      
+  kControl = 0x11,
+  kMenu = 0x12,
   kPause = 0x13,
-  kCapital = 0x14,   
+  kCapital = 0x14,
 
   kKana = 0x15,
-  kHangeul = 0x15,   
+  kHangeul = 0x15,
   kHangul = 0x15,
   kImeOn = 0x16,
   kJunja = 0x17,
@@ -69,8 +56,8 @@ enum class VirtualKey : uint16_t {
   kModeChange = 0x1F,
 
   kSpace = 0x20,
-  kPrior = 0x21,   
-  kNext = 0x22,    
+  kPrior = 0x21,
+  kNext = 0x22,
   kEnd = 0x23,
   kHome = 0x24,
   kLeft = 0x25,
@@ -85,7 +72,6 @@ enum class VirtualKey : uint16_t {
   kDelete = 0x2E,
   kHelp = 0x2F,
 
-   
   k0 = 0x30,
   k1 = 0x31,
   k2 = 0x32,
@@ -97,7 +83,6 @@ enum class VirtualKey : uint16_t {
   k8 = 0x38,
   k9 = 0x39,
 
-   
   kA = 0x41,
   kB = 0x42,
   kC = 0x43,
@@ -172,8 +157,6 @@ enum class VirtualKey : uint16_t {
   kF23 = 0x86,
   kF24 = 0x87,
 
-   
-
   kNavigationView = 0x88,
   kNavigationMenu = 0x89,
   kNavigationUp = 0x8A,
@@ -186,19 +169,13 @@ enum class VirtualKey : uint16_t {
   kNumLock = 0x90,
   kScroll = 0x91,
 
-   
-  kOemNecEqual = 0x92,   
+  kOemNecEqual = 0x92,
 
-   
-  kOemFjJisho = 0x92,     
-  kOemFjMasshou = 0x93,   
-  kOemFjTouroku = 0x94,   
-  kOemFjLOya = 0x95,      
-  kOemFjROya = 0x96,      
-
-   
-
-
+  kOemFjJisho = 0x92,
+  kOemFjMasshou = 0x93,
+  kOemFjTouroku = 0x94,
+  kOemFjLOya = 0x95,
+  kOemFjROya = 0x96,
 
   kLShift = 0xA0,
   kRShift = 0xA1,
@@ -227,21 +204,13 @@ enum class VirtualKey : uint16_t {
   kLaunchApp1 = 0xB6,
   kLaunchApp2 = 0xB7,
 
-  kOem1 = 0xBA,        
-  kOemPlus = 0xBB,     
-  kOemComma = 0xBC,    
-  kOemMinus = 0xBD,    
-  kOemPeriod = 0xBE,   
-  kOem2 = 0xBF,        
-  kOem3 = 0xC0,        
-
-   
-
-
-
-
-
-
+  kOem1 = 0xBA,
+  kOemPlus = 0xBB,
+  kOemComma = 0xBC,
+  kOemMinus = 0xBD,
+  kOemPeriod = 0xBE,
+  kOem2 = 0xBF,
+  kOem3 = 0xC0,
 
   kXboxOneGamepadA = 0xC3,
   kXboxOneGamepadB = 0xC4,
@@ -268,28 +237,23 @@ enum class VirtualKey : uint16_t {
   kXboxOneGamepadRightThumbstickRight = 0xD9,
   kXboxOneGamepadRightThumbstickLeft = 0xDA,
 
-  kOem4 = 0xDB,   
-  kOem5 = 0xDC,   
-  kOem6 = 0xDD,   
-  kOem7 = 0xDE,   
+  kOem4 = 0xDB,
+  kOem5 = 0xDC,
+  kOem6 = 0xDD,
+  kOem7 = 0xDE,
   kOem8 = 0xDF,
 
-  kOemAx = 0xE1,     
-  kOem102 = 0xE2,    
-  kIcoHelp = 0xE3,   
-  kIco00 = 0xE4,     
+  kOemAx = 0xE1,
+  kOem102 = 0xE2,
+  kIcoHelp = 0xE3,
+  kIco00 = 0xE4,
 
   kProcessKey = 0xE5,
 
   kIcoClear = 0xE6,
 
-   
-
-
-
   kPacket = 0xE7,
 
-   
   kOemReset = 0xE9,
   kOemJump = 0xEA,
   kOemPa1 = 0xEB,
@@ -314,15 +278,10 @@ enum class VirtualKey : uint16_t {
   kPa1 = 0xFD,
   kOemClear = 0xFE,
 
-   
-
-
-
   kXInputPadA = 0x5800,
   kXInputPadB = 0x5801,
   kXInputPadX = 0x5802,
   kXInputPadY = 0x5803,
-   
   kXInputPadRShoulder = 0x5804,
   kXInputPadLShoulder = 0x5805,
   kXInputPadLTrigger = 0x5806,
@@ -356,5 +315,5 @@ enum class VirtualKey : uint16_t {
   kXInputPadRThumbDownLeft = 0x5837,
 };
 
-}   
-}   
+}
+}

@@ -3,10 +3,10 @@
 
 #ifndef __cplusplus
 #error Do not include the hpp header in a c project!
-#endif  
+#endif
 
 extern "C" {
 #include "aes.h"
 }
 
-#endif  
+#endif

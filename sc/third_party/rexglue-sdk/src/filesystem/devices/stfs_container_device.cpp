@@ -68,7 +68,6 @@ std::unique_ptr<StfsHeader> StfsContainerDevice::ReadPackageHeader(
 }
 
 bool StfsContainerDevice::Initialize() {
-   
   if (std::filesystem::is_directory(host_path_) && !ResolveFromFolder(host_path_)) {
     REXFS_ERROR("Could not resolve an STFS container given path {}", rex::path_to_utf8(host_path_));
     return false;
@@ -79,7 +78,6 @@ bool StfsContainerDevice::Initialize() {
     return false;
   }
 
-   
   auto open_result = OpenFiles();
   if (open_result != Error::kSuccess) {
     REXFS_ERROR("Failed to open STFS container: {}", static_cast<int>(open_result));
@@ -100,7 +98,6 @@ bool StfsContainerDevice::Initialize() {
 }
 
 StfsContainerDevice::Error StfsContainerDevice::OpenFiles() {
-   
   REXFS_INFO("Loading STFS header file: {}", rex::path_to_utf8(host_path_));
 
   auto header_file = rex::filesystem::OpenFile(host_path_, "rb");
@@ -117,16 +114,11 @@ StfsContainerDevice::Error StfsContainerDevice::OpenFiles() {
     return header_result;
   }
 
-   
-
-
   if (header_.metadata.data_file_count <= 1) {
     REXFS_INFO("STFS container is a single file.");
     files_.emplace(std::make_pair(0, header_file));
     return Error::kSuccess;
   }
-
-   
 
   auto data_fragment_path = host_path_;
   data_fragment_path += ".data";
@@ -136,7 +128,6 @@ StfsContainerDevice::Error StfsContainerDevice::OpenFiles() {
     return Error::kErrorFileMismatch;
   }
 
-   
   auto fragment_files = filesystem::ListFiles(data_fragment_path);
   std::sort(fragment_files.begin(), fragment_files.end(),
             [](filesystem::FileInfo& left, filesystem::FileInfo& right) {
@@ -161,7 +152,6 @@ StfsContainerDevice::Error StfsContainerDevice::OpenFiles() {
 
     rex::filesystem::Seek(file, 0L, SEEK_END);
     files_total_size_ += rex::filesystem::Tell(file);
-     
     files_.emplace(std::make_pair(i, file));
   }
   REXFS_INFO("SVOD successfully mapped {} files.", fragment_files.size());
@@ -182,15 +172,12 @@ void StfsContainerDevice::Dump(string::StringBuffer* string_buffer) {
 }
 
 Entry* StfsContainerDevice::ResolvePath(const std::string_view path) {
-   
-
 
   REXFS_DEBUG("StfsContainerDevice::ResolvePath({})", path);
   return root_entry_->ResolvePath(path);
 }
 
 StfsContainerDevice::Error StfsContainerDevice::ReadHeaderAndVerify(FILE* header_file) {
-   
   rex::filesystem::Seek(header_file, 0L, SEEK_END);
   files_total_size_ = rex::filesystem::Tell(header_file);
   rex::filesystem::Seek(header_file, 0L, SEEK_SET);
@@ -199,17 +186,14 @@ StfsContainerDevice::Error StfsContainerDevice::ReadHeaderAndVerify(FILE* header
     return Error::kErrorTooSmall;
   }
 
-   
   if (fread(&header_, sizeof(StfsHeader), 1, header_file) != 1) {
     return Error::kErrorReadError;
   }
 
   if (!header_.header.is_magic_valid()) {
-     
     return Error::kErrorFileMismatch;
   }
 
-   
   if (header_.metadata.volume_type == XContentVolumeType::kStfs) {
     blocks_per_hash_table_ =
         header_.metadata.volume_descriptor.stfs.flags.bits.read_only_format ? 1 : 2;
@@ -223,8 +207,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadHeaderAndVerify(FILE* header
 }
 
 StfsContainerDevice::Error StfsContainerDevice::ReadSVOD() {
-   
-
 
   auto& svod_header = files_.at(0);
   const char* MEDIA_MAGIC = "MICROSOFT*XBOX*MEDIA";
@@ -232,11 +214,7 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSVOD() {
   uint8_t magic_buf[20];
   size_t magic_offset;
 
-   
   if (header_.metadata.volume_descriptor.svod.features.bits.enhanced_gdf_layout) {
-     
-
-
 
     rex::filesystem::Seek(svod_header, 0x2000, SEEK_SET);
     if (fread(magic_buf, 1, countof(magic_buf), svod_header) != countof(magic_buf)) {
@@ -260,14 +238,10 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSVOD() {
       return Error::kErrorReadError;
     }
     if (std::memcmp(magic_buf, MEDIA_MAGIC, 20) == 0) {
-       
-
-
 
       svod_base_offset_ = 0x10000;
       magic_offset = 0x12000;
 
-       
       const char* XSF_MAGIC = "XSF";
       rex::filesystem::Seek(svod_header, 0x2000, SEEK_SET);
       if (fread(magic_buf, 1, 3, svod_header) != 3) {
@@ -290,15 +264,10 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSVOD() {
         return Error::kErrorReadError;
       }
       if (std::memcmp(magic_buf, MEDIA_MAGIC, 20) == 0) {
-         
-
-
-
 
         svod_base_offset_ = 0xB000;
         magic_offset = 0xD000;
 
-         
         if (header_.metadata.data_file_count == 1) {
           svod_layout_ = SvodLayoutType::kSingleFile;
           REXFS_INFO("SVOD is a single file. Magic block present at 0xD000.");
@@ -315,7 +284,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSVOD() {
     }
   }
 
-   
   rex::filesystem::Seek(svod_header, magic_offset + 0x14, SEEK_SET);
 
   struct {
@@ -341,24 +309,20 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSVOD() {
   root_entry->write_timestamp_ = root_creation_timestamp;
   root_entry_ = std::unique_ptr<Entry>(root_entry);
 
-   
   return ReadEntrySVOD(root_data.block, 0, root_entry);
 }
 
 StfsContainerDevice::Error StfsContainerDevice::ReadEntrySVOD(uint32_t block, uint32_t ordinal,
                                                               StfsContainerEntry* parent) {
-   
 
   size_t ordinal_offset = ordinal * 0x4;
   size_t block_offset = ordinal_offset / 0x800;
   size_t true_ordinal_offset = ordinal_offset % 0x800;
 
-   
   size_t entry_address, entry_file;
   BlockToOffsetSVOD(block + block_offset, &entry_address, &entry_file);
   entry_address += true_ordinal_offset;
 
-   
   auto& file = files_.at(entry_file);
   rex::filesystem::Seek(file, entry_address, SEEK_SET);
 
@@ -387,7 +351,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadEntrySVOD(uint32_t block, ui
 
   auto name = std::string(name_buffer.get(), dir_entry.name_length);
 
-   
   if (dir_entry.node_l) {
     auto node_result = ReadEntrySVOD(block, dir_entry.node_l, parent);
     if (node_result != Error::kSuccess) {
@@ -395,17 +358,11 @@ StfsContainerDevice::Error StfsContainerDevice::ReadEntrySVOD(uint32_t block, ui
     }
   }
 
-   
   size_t data_address, data_file;
   BlockToOffsetSVOD(dir_entry.data_block, &data_address, &data_file);
 
-   
-
-
-
   auto entry = StfsContainerEntry::Create(this, parent, name, &files_);
   if (dir_entry.attributes & kFileAttributeDirectory) {
-     
     entry->attributes_ = kFileAttributeDirectory | kFileAttributeReadOnly;
     entry->data_offset_ = 0;
     entry->data_size_ = 0;
@@ -415,14 +372,12 @@ StfsContainerDevice::Error StfsContainerDevice::ReadEntrySVOD(uint32_t block, ui
     entry->write_timestamp_ = root_entry_->create_timestamp();
 
     if (dir_entry.length) {
-       
       auto directory_result = ReadEntrySVOD(dir_entry.data_block, 0, entry.get());
       if (directory_result != Error::kSuccess) {
         return directory_result;
       }
     }
   } else {
-     
     entry->attributes_ = kFileAttributeNormal | kFileAttributeReadOnly;
     entry->size_ = dir_entry.length;
     entry->allocation_size_ = rex::round_up(dir_entry.length, kBlockSize);
@@ -433,7 +388,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadEntrySVOD(uint32_t block, ui
     entry->create_timestamp_ = root_entry_->create_timestamp();
     entry->write_timestamp_ = root_entry_->create_timestamp();
 
-     
     if (entry->attributes() & system::X_FILE_ATTRIBUTE_NORMAL) {
       uint32_t block_index = dir_entry.data_block;
       size_t remaining_size = rex::round_up(dir_entry.length, 0x800);
@@ -450,7 +404,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadEntrySVOD(uint32_t block, ui
         remaining_size -= BLOCK_SIZE;
 
         if (offset - last_offset == 0x800) {
-           
           entry->block_list_[last_record].length += BLOCK_SIZE;
           last_offset = offset;
           continue;
@@ -465,7 +418,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadEntrySVOD(uint32_t block, ui
 
   parent->children_.emplace_back(std::move(entry));
 
-   
   if (dir_entry.node_r) {
     auto node_result = ReadEntrySVOD(block, dir_entry.node_r, parent);
     if (node_result != Error::kSuccess) {
@@ -478,18 +430,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadEntrySVOD(uint32_t block, ui
 
 void StfsContainerDevice::BlockToOffsetSVOD(size_t block, size_t* out_address,
                                             size_t* out_file_index) {
-   
-
-
-
-
-
-
-
-
-
-
-
 
   const size_t BLOCK_SIZE = 0x800;
   const size_t HASH_BLOCK_SIZE = 0x1000;
@@ -499,10 +439,8 @@ void StfsContainerDevice::BlockToOffsetSVOD(size_t block, size_t* out_address,
   const size_t MAX_FILE_SIZE = 0xA290000;
   const size_t BLOCK_OFFSET = header_.metadata.volume_descriptor.svod.start_data_block();
 
-   
   size_t true_block = block - (BLOCK_OFFSET * 2);
   if (svod_layout_ == SvodLayoutType::kEnhancedGDF) {
-     
     true_block += 0x2;
   }
 
@@ -510,22 +448,18 @@ void StfsContainerDevice::BlockToOffsetSVOD(size_t block, size_t* out_address,
   size_t file_index = true_block / BLOCKS_PER_FILE;
   size_t offset = 0;
 
-   
   size_t level0_table_count = (file_block / BLOCKS_PER_L0_HASH) + 1;
   offset += level0_table_count * HASH_BLOCK_SIZE;
 
-   
   size_t level1_table_count = (level0_table_count / HASHES_PER_L1_HASH) + 1;
   offset += level1_table_count * HASH_BLOCK_SIZE;
 
-   
   if (svod_layout_ == SvodLayoutType::kSingleFile) {
     offset += svod_base_offset_;
   }
 
   size_t block_address = (file_block * BLOCK_SIZE) + offset;
 
-   
   if (block_address >= MAX_FILE_SIZE) {
     file_index += 1;
     block_address %= MAX_FILE_SIZE;
@@ -545,7 +479,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSTFS() {
 
   std::vector<StfsContainerEntry*> all_entries;
 
-   
   StfsDirectoryBlock directory;
 
   auto& descriptor = header_.metadata.volume_descriptor.stfs;
@@ -564,7 +497,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSTFS() {
       auto& dir_entry = directory.entries[m];
 
       if (dir_entry.name[0] == 0) {
-         
         break;
       }
 
@@ -596,18 +528,11 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSTFS() {
 
       all_entries.push_back(entry.get());
 
-       
-
-
       if (entry->attributes() & system::X_FILE_ATTRIBUTE_NORMAL) {
         uint32_t block_index = dir_entry.start_block_number();
         size_t remaining_size = dir_entry.length;
-         
-
 
         size_t blocks_read = 0;
-         
-
 
         const bool contiguous = dir_entry.flags.contiguous;
         while (remaining_size && block_index != kEndOfChain) {
@@ -631,7 +556,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSTFS() {
         }
 
         if (remaining_size) {
-           
           REXFS_WARN(
               "STFS file {} only found {} bytes for file, expected {} ({} "
               "bytes missing)",
@@ -639,8 +563,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSTFS() {
               remaining_size);
           assert_always();
         }
-
-         
 
         if (blocks_read != dir_entry.allocated_data_blocks()) {
           REXFS_WARN(
@@ -671,10 +593,6 @@ StfsContainerDevice::Error StfsContainerDevice::ReadSTFS() {
 }
 
 size_t StfsContainerDevice::BlockToOffsetSTFS(uint64_t block_index) const {
-   
-
-
-
 
   uint64_t base = kBlocksPerHashLevel[0];
   uint64_t block = block_index;
@@ -717,7 +635,6 @@ uint32_t StfsContainerDevice::BlockToHashBlockNumberSTFS(uint32_t block_index,
     return block + blocks_per_hash_table_;
   }
 
-   
   return block_step[1];
 }
 
@@ -732,25 +649,19 @@ const StfsHashEntry* StfsContainerDevice::GetBlockHash(uint32_t block_index) {
 
   auto& descriptor = header_.metadata.volume_descriptor.stfs;
 
-   
   uint32_t secondary_table_offset = descriptor.flags.bits.root_active_index ? kBlockSize : 0;
 
   auto hash_offset_lv0 = BlockToHashBlockOffsetSTFS(block_index, 0);
   if (!cached_hash_tables_.count(hash_offset_lv0)) {
-     
 
     if (descriptor.flags.bits.read_only_format) {
       secondary_table_offset = 0;
     } else {
-       
 
-
-       
       if (descriptor.total_block_count > kBlocksPerHashLevel[0]) {
         auto hash_offset_lv1 = BlockToHashBlockOffsetSTFS(block_index, 1);
 
         if (!cached_hash_tables_.count(hash_offset_lv1)) {
-           
           if (descriptor.total_block_count > kBlocksPerHashLevel[1]) {
             auto hash_offset_lv2 = BlockToHashBlockOffsetSTFS(block_index, 2);
 
@@ -811,7 +722,6 @@ XContentPackageType StfsContainerDevice::ReadMagic(const std::filesystem::path& 
 }
 
 bool StfsContainerDevice::ResolveFromFolder(const std::filesystem::path& path) {
-   
   std::queue<filesystem::FileInfo> queue;
 
   filesystem::FileInfo folder;
@@ -829,7 +739,6 @@ bool StfsContainerDevice::ResolveFromFolder(const std::filesystem::path& path) {
         queue.push(file);
       }
     } else {
-       
       auto path = current_file.path / current_file.name;
       auto magic = ReadMagic(path);
 
@@ -843,10 +752,9 @@ bool StfsContainerDevice::ResolveFromFolder(const std::filesystem::path& path) {
   }
 
   if (host_path_ == path) {
-     
     return false;
   }
   return true;
 }
 
-}   
+}

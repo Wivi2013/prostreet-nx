@@ -15,7 +15,6 @@ ModulosShaders::~ModulosShaders() {
 
 VkResult ModulosShaders::Obtener(const Shader& shader, VkShaderModule& modulo) {
   modulo = VK_NULL_HANDLE;
-   
   auto [it, nuevo] = modulos_.try_emplace(&shader, VK_NULL_HANDLE);
   if (nuevo) {
     VkShaderModuleCreateInfo info{};
@@ -31,4 +30,4 @@ VkResult ModulosShaders::Obtener(const Shader& shader, VkShaderModule& modulo) {
   modulo = it->second;
   return VK_SUCCESS;
 }
-}   
+}

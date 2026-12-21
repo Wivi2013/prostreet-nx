@@ -12,74 +12,20 @@ namespace disruptorplus
     template<typename WaitStrategy>
     class sequence_barrier_group;
 
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     template<typename WaitStrategy>
     class sequence_barrier
     {
     public:
-    
-         
-
-
-
-
-
-
-
-
-
-
 
         sequence_barrier(WaitStrategy& waitStrategy)
         : m_waitStrategy(waitStrategy)
         , m_lastPublished(static_cast<sequence_t>(-1))
         {}
-        
-         
-
-
-
-
-
-
 
         sequence_t last_published() const
         {
             return m_lastPublished.load(std::memory_order_acquire);
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         sequence_t wait_until_published(sequence_t sequence) const
         {
@@ -92,31 +38,6 @@ namespace disruptorplus
             const std::atomic<sequence_t>* const sequences[] = { &m_lastPublished };
             return m_waitStrategy.wait_until_published(sequence, 1, sequences);
         }
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<class Rep, class Period>
         sequence_t wait_until_published(
@@ -133,30 +54,6 @@ namespace disruptorplus
             return m_waitStrategy.wait_until_published(sequence, 1, sequences, timeout);
         }
 
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         template<class Clock, class Duration>
         sequence_t wait_until_published(
             sequence_t sequence,
@@ -171,40 +68,18 @@ namespace disruptorplus
             const std::atomic<sequence_t>* const sequences[] = { &m_lastPublished };
             return m_waitStrategy.wait_until_published(sequence, 1, sequences, timeoutTime);
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         void publish(sequence_t sequence)
         {
             m_lastPublished.store(sequence, std::memory_order_release);
             m_waitStrategy.signal_all_when_blocking();
         }
-        
     private:
-    
         friend class sequence_barrier_group<WaitStrategy>;
-    
         WaitStrategy& m_waitStrategy;
-    
-         
         uint8_t m_pad1[CacheLineSize - sizeof(sequence_t)];
         std::atomic<sequence_t> m_lastPublished;
         uint8_t m_pad2[CacheLineSize - sizeof(sequence_t)];
-        
     };
 }
 

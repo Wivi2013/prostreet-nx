@@ -71,7 +71,6 @@ size_t RingBuffer::Read(uint8_t* buffer, size_t count) {
 
   ring_size_t cnt = static_cast<ring_size_t>(count);
 
-   
   if (read_offset_ < write_offset_) {
     assert_true(read_offset_ + cnt <= write_offset_);
   } else if (read_offset_ + cnt >= capacity_) {
@@ -101,7 +100,6 @@ size_t RingBuffer::Write(const uint8_t* buffer, size_t count) {
 
   ring_size_t cnt = static_cast<ring_size_t>(count);
 
-   
   if (write_offset_ < read_offset_) {
     assert_true(write_offset_ + cnt <= read_offset_);
   } else if (write_offset_ + cnt >= capacity_) {
@@ -123,4 +121,4 @@ size_t RingBuffer::Write(const uint8_t* buffer, size_t count) {
   return count;
 }
 
-}   
+}

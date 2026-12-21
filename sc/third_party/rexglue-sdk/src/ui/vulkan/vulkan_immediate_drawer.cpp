@@ -25,11 +25,10 @@ namespace rex {
 namespace ui {
 namespace vulkan {
 
- 
 namespace shaders {
 #include "../shaders/vulkan_spirv/immediate_ps.h"
 #include "../shaders/vulkan_spirv/immediate_vs.h"
-}   
+}
 
 std::unique_ptr<VulkanImmediateDrawer> VulkanImmediateDrawer::Create(
     const VulkanDevice* const vulkan_device, const UISamplers* const ui_samplers) {
@@ -51,7 +50,6 @@ VulkanImmediateDrawer::VulkanImmediateTexture::~VulkanImmediateTexture() {
 }
 
 VulkanImmediateDrawer::~VulkanImmediateDrawer() {
-   
 
   auto vulkan_presenter = static_cast<VulkanPresenter*>(presenter());
   if (vulkan_presenter) {
@@ -129,8 +127,6 @@ bool VulkanImmediateDrawer::Initialize() {
     return false;
   }
 
-   
-
   size_t white_texture_pending_upload_index;
   if (!CreateTextureResource(1, 1, ImmediateTextureFilter::kNearest, false, nullptr, white_texture_,
                              white_texture_pending_upload_index)) {
@@ -159,7 +155,6 @@ bool VulkanImmediateDrawer::Initialize() {
     return false;
   }
 
-   
   batch_open_ = false;
 
   return true;
@@ -173,7 +168,6 @@ std::unique_ptr<ImmediateTexture> VulkanImmediateDrawer::CreateTexture(
   size_t pending_upload_index;
   if (CreateTextureResource(width, height, filter, is_repeated, data, texture->resource_,
                             pending_upload_index)) {
-     
     texture->immediate_drawer_ = this;
     texture->immediate_drawer_index_ = textures_.size();
     textures_.push_back(texture.get());
@@ -192,15 +186,12 @@ void VulkanImmediateDrawer::Begin(UIDrawContext& ui_draw_context, float coordina
   const VulkanUIDrawContext& vulkan_ui_draw_context =
       static_cast<const VulkanUIDrawContext&>(ui_draw_context);
 
-   
-
   last_paint_submission_index_ = vulkan_ui_draw_context.submission_index_current();
   last_completed_submission_index_ = vulkan_ui_draw_context.submission_index_completed();
 
   const VulkanDevice::Functions& dfn = vulkan_device_->functions();
   const VkDevice device = vulkan_device_->device();
 
-   
   for (auto it = textures_deleted_.begin(); it != textures_deleted_.end();) {
     if (it->second > last_completed_submission_index_) {
       ++it;
@@ -213,7 +204,6 @@ void VulkanImmediateDrawer::Begin(UIDrawContext& ui_draw_context, float coordina
     textures_deleted_.pop_back();
   }
 
-   
   auto erase_texture_uploads_end = texture_upload_buffers_submitted_.begin();
   while (erase_texture_uploads_end != texture_upload_buffers_submitted_.end()) {
     if (erase_texture_uploads_end->submission_index > last_completed_submission_index_) {
@@ -228,12 +218,7 @@ void VulkanImmediateDrawer::Begin(UIDrawContext& ui_draw_context, float coordina
 
   vertex_buffer_pool_->Reclaim(last_completed_submission_index_);
 
-   
-
-   
-
   if (!EnsurePipelinesCreatedForCurrentRenderPass()) {
-     
     return;
   }
 
@@ -271,7 +256,6 @@ void VulkanImmediateDrawer::BeginDrawBatch(const ImmediateDrawBatch& batch) {
 
   const VulkanDevice::Functions& dfn = vulkan_device_->functions();
 
-   
   size_t vertex_buffer_size = sizeof(ImmediateVertex) * batch.vertex_count;
   VkBuffer vertex_buffer;
   VkDeviceSize vertex_buffer_offset;
@@ -286,7 +270,6 @@ void VulkanImmediateDrawer::BeginDrawBatch(const ImmediateDrawBatch& batch) {
   std::memcpy(vertex_buffer_mapping, batch.vertices, vertex_buffer_size);
   dfn.vkCmdBindVertexBuffers(draw_command_buffer, 0, 1, &vertex_buffer, &vertex_buffer_offset);
 
-   
   batch_has_index_buffer_ = batch.indices != nullptr;
   if (batch_has_index_buffer_) {
     size_t index_buffer_size = sizeof(uint16_t) * batch.index_count;
@@ -310,7 +293,6 @@ void VulkanImmediateDrawer::BeginDrawBatch(const ImmediateDrawBatch& batch) {
 
 void VulkanImmediateDrawer::Draw(const ImmediateDraw& draw) {
   if (!batch_open_) {
-     
 
     return;
   }
@@ -320,7 +302,6 @@ void VulkanImmediateDrawer::Draw(const ImmediateDraw& draw) {
       *static_cast<const VulkanUIDrawContext*>(ui_draw_context());
   VkCommandBuffer draw_command_buffer = vulkan_ui_draw_context.draw_command_buffer();
 
-   
   VkPipeline pipeline;
   switch (draw.primitive_type) {
     case ImmediatePrimitiveType::kLines:
@@ -334,16 +315,13 @@ void VulkanImmediateDrawer::Draw(const ImmediateDraw& draw) {
       return;
   }
   if (pipeline == VK_NULL_HANDLE) {
-     
     return;
   }
 
-   
   VkRect2D scissor;
   uint32_t scissor_left, scissor_top;
   if (!ScissorToRenderTarget(draw, scissor_left, scissor_top, scissor.extent.width,
                              scissor.extent.height)) {
-     
 
     return;
   }
@@ -357,13 +335,11 @@ void VulkanImmediateDrawer::Draw(const ImmediateDraw& draw) {
     dfn.vkCmdSetScissor(draw_command_buffer, 0, 1, &scissor);
   }
 
-   
   if (current_pipeline_ != pipeline) {
     current_pipeline_ = pipeline;
     dfn.vkCmdBindPipeline(draw_command_buffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
   }
 
-   
   uint32_t texture_descriptor_index;
   VulkanImmediateTexture* texture = static_cast<VulkanImmediateTexture*>(draw.texture);
   if (texture && texture->immediate_drawer_ == this) {
@@ -379,7 +355,6 @@ void VulkanImmediateDrawer::Draw(const ImmediateDraw& draw) {
                                 pipeline_layout_, 0, 1, &texture_descriptor_set, 0, nullptr);
   }
 
-   
   if (batch_has_index_buffer_) {
     dfn.vkCmdDrawIndexed(draw_command_buffer, draw.count, 1, draw.index_offset, draw.base_vertex,
                          0);
@@ -395,7 +370,6 @@ void VulkanImmediateDrawer::EndDrawBatch() {
 void VulkanImmediateDrawer::End() {
   assert_false(batch_open_);
 
-   
   if (!texture_uploads_pending_.empty()) {
     VulkanPresenter& vulkan_presenter = *static_cast<VulkanPresenter*>(presenter());
     VkCommandBuffer setup_command_buffer =
@@ -406,7 +380,6 @@ void VulkanImmediateDrawer::End() {
       const VulkanUIDrawContext& vulkan_ui_draw_context =
           *static_cast<const VulkanUIDrawContext*>(ui_draw_context());
 
-       
       std::vector<VkImageMemoryBarrier> image_memory_barriers;
       image_memory_barriers.reserve(texture_uploads_pending_count);
       VkImageMemoryBarrier image_memory_barrier;
@@ -428,12 +401,9 @@ void VulkanImmediateDrawer::End() {
                                uint32_t(image_memory_barriers.size()),
                                image_memory_barriers.data());
 
-       
-
       for (size_t i = 0; i < texture_uploads_pending_count; ++i) {
         const PendingTextureUpload& pending_texture_upload = texture_uploads_pending_[i];
         if (pending_texture_upload.buffer != VK_NULL_HANDLE) {
-           
           VkBufferImageCopy copy_region;
           copy_region.bufferOffset = 0;
           copy_region.bufferRowLength = pending_texture_upload.width;
@@ -458,7 +428,6 @@ void VulkanImmediateDrawer::End() {
           submitted_texture_upload_buffer.buffer_memory = pending_texture_upload.buffer_memory;
           submitted_texture_upload_buffer.submission_index = last_paint_submission_index_;
         } else {
-           
           VkClearColorValue white_clear_value;
           white_clear_value.float32[0] = 1.0f;
           white_clear_value.float32[1] = 1.0f;
@@ -495,8 +464,6 @@ void VulkanImmediateDrawer::End() {
 }
 
 void VulkanImmediateDrawer::OnLeavePresenter() {
-   
-
 
   VulkanPresenter& vulkan_presenter = *static_cast<VulkanPresenter*>(presenter());
   vulkan_presenter.AwaitUISubmissionCompletionFromUIThread(last_paint_submission_index_);
@@ -526,14 +493,12 @@ bool VulkanImmediateDrawer::EnsurePipelinesCreatedForCurrentRenderPass() {
   VkFormat render_pass_format = vulkan_ui_draw_context.render_pass_format();
 
   if (render_pass_format == pipeline_framebuffer_format_) {
-     
 
     return pipeline_triangle_ != VK_NULL_HANDLE && pipeline_line_ != VK_NULL_HANDLE;
   }
 
   if (last_paint_submission_index_ && pipeline_triangle_ != VK_NULL_HANDLE &&
       pipeline_line_ != VK_NULL_HANDLE) {
-     
     VulkanPresenter& vulkan_presenter = *static_cast<VulkanPresenter*>(presenter());
     vulkan_presenter.AwaitUISubmissionCompletionFromUIThread(last_paint_submission_index_);
   }
@@ -541,14 +506,9 @@ bool VulkanImmediateDrawer::EnsurePipelinesCreatedForCurrentRenderPass() {
   const VulkanDevice::Functions& dfn = vulkan_device_->functions();
   const VkDevice device = vulkan_device_->device();
 
-   
-
   util::DestroyAndNullHandle(dfn.vkDestroyPipeline, device, pipeline_line_);
   util::DestroyAndNullHandle(dfn.vkDestroyPipeline, device, pipeline_triangle_);
-   
   pipeline_framebuffer_format_ = render_pass_format;
-
-   
 
   VkPipelineShaderStageCreateInfo stages[2] = {};
   stages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
@@ -680,8 +640,6 @@ bool VulkanImmediateDrawer::EnsurePipelinesCreatedForCurrentRenderPass() {
     return false;
   }
 
-   
-
   input_assembly_state.topology = VK_PRIMITIVE_TOPOLOGY_LINE_LIST;
   pipeline_create_info.flags =
       (pipeline_create_info.flags & ~VK_PIPELINE_CREATE_ALLOW_DERIVATIVES_BIT) |
@@ -702,7 +660,6 @@ bool VulkanImmediateDrawer::EnsurePipelinesCreatedForCurrentRenderPass() {
 }
 
 uint32_t VulkanImmediateDrawer::AllocateTextureDescriptor() {
-   
   if (texture_descriptor_pool_recycled_first_) {
     TextureDescriptorPool* pool = texture_descriptor_pool_recycled_first_;
     assert_not_zero(pool->recycled_bits);
@@ -724,8 +681,6 @@ uint32_t VulkanImmediateDrawer::AllocateTextureDescriptor() {
   allocate_info.descriptorSetCount = 1;
   allocate_info.pSetLayouts = &texture_descriptor_set_layout_;
 
-   
-
   while (texture_descriptor_pool_unallocated_first_) {
     TextureDescriptorPool* pool = texture_descriptor_pool_unallocated_first_;
     assert_not_zero(pool->unallocated_count);
@@ -736,7 +691,6 @@ uint32_t VulkanImmediateDrawer::AllocateTextureDescriptor() {
     if (allocate_result == VK_SUCCESS) {
       --pool->unallocated_count;
     } else {
-       
       pool->unallocated_count = 0;
     }
     if (!pool->unallocated_count) {
@@ -747,7 +701,6 @@ uint32_t VulkanImmediateDrawer::AllocateTextureDescriptor() {
     }
   }
 
-   
   VkDescriptorPoolSize descriptor_pool_size;
   descriptor_pool_size.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
   descriptor_pool_size.descriptorCount = TextureDescriptorPool::kDescriptorCount;
@@ -807,7 +760,6 @@ void VulkanImmediateDrawer::FreeTextureDescriptor(uint32_t descriptor_index) {
   assert_true(allocation_index < TextureDescriptorPool::kDescriptorCount - pool->unallocated_count);
   assert_zero(pool->recycled_bits & (uint64_t(1) << allocation_index));
   if (!pool->recycled_bits) {
-     
     pool->recycled_next = texture_descriptor_pool_recycled_first_;
     texture_descriptor_pool_recycled_first_ = pool;
   }
@@ -821,8 +773,6 @@ bool VulkanImmediateDrawer::CreateTextureResource(uint32_t width, uint32_t heigh
                                                   size_t& pending_upload_index_out) {
   const VulkanDevice::Functions& dfn = vulkan_device_->functions();
   const VkDevice device = vulkan_device_->device();
-
-   
 
   VkImageCreateInfo image_create_info;
   image_create_info.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
@@ -861,7 +811,6 @@ bool VulkanImmediateDrawer::CreateTextureResource(uint32_t width, uint32_t heigh
   image_view_create_info.image = image;
   image_view_create_info.viewType = VK_IMAGE_VIEW_TYPE_2D;
   image_view_create_info.format = VK_FORMAT_R8G8B8A8_UNORM;
-   
 
   VkComponentSwizzle swizzle = (data || !vulkan_device_->properties().imageViewFormatSwizzle)
                                    ? VK_COMPONENT_SWIZZLE_IDENTITY
@@ -915,10 +864,6 @@ bool VulkanImmediateDrawer::CreateTextureResource(uint32_t width, uint32_t heigh
   descriptor_write.pTexelBufferView = nullptr;
   dfn.vkUpdateDescriptorSets(device, 1, &descriptor_write, 0, nullptr);
 
-   
-
-   
-
   VkBuffer upload_buffer = VK_NULL_HANDLE;
   VkDeviceMemory upload_buffer_memory = VK_NULL_HANDLE;
   if (data) {
@@ -965,7 +910,6 @@ bool VulkanImmediateDrawer::CreateTextureResource(uint32_t width, uint32_t heigh
 
   pending_upload_index_out = texture_uploads_pending_.size();
   PendingTextureUpload& pending_upload = texture_uploads_pending_.emplace_back();
-   
   pending_upload.texture = nullptr;
   pending_upload.buffer = upload_buffer;
   pending_upload.buffer_memory = upload_buffer_memory;
@@ -986,7 +930,6 @@ void VulkanImmediateDrawer::DestroyTextureResource(VulkanImmediateTexture::Resou
 }
 
 void VulkanImmediateDrawer::OnImmediateTextureDestroyed(VulkanImmediateTexture& texture) {
-   
   size_t pending_upload_index = texture.pending_upload_index_;
   if (pending_upload_index != SIZE_MAX) {
     if (pending_upload_index + 1 < texture_uploads_pending_.size()) {
@@ -999,13 +942,11 @@ void VulkanImmediateDrawer::OnImmediateTextureDestroyed(VulkanImmediateTexture& 
     texture_uploads_pending_.pop_back();
   }
 
-   
   VulkanImmediateTexture*& texture_at_index = textures_[texture.immediate_drawer_index_];
   texture_at_index = textures_.back();
   texture_at_index->immediate_drawer_index_ = texture.immediate_drawer_index_;
   textures_.pop_back();
 
-   
   if (texture.last_usage_submission_ > last_completed_submission_index_) {
     textures_deleted_.emplace_back(
         std::make_pair(texture.resource_, texture.last_usage_submission_));
@@ -1014,6 +955,6 @@ void VulkanImmediateDrawer::OnImmediateTextureDestroyed(VulkanImmediateTexture& 
   }
 }
 
-}   
-}   
-}   
+}
+}
+}

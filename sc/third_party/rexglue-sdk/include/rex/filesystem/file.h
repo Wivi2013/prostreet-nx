@@ -32,7 +32,6 @@ class File {
   virtual X_STATUS WriteSync(std::span<const uint8_t> buffer, size_t byte_offset,
                              size_t* out_bytes_written) = 0;
 
-   
   virtual X_STATUS ReadAsync(std::span<uint8_t> buffer, size_t byte_offset,
                              size_t* out_bytes_read) {
     (void)buffer;
@@ -42,7 +41,6 @@ class File {
     return X_STATUS_NOT_IMPLEMENTED;
   }
 
-   
   virtual X_STATUS WriteAsync(std::span<const uint8_t> buffer, size_t byte_offset,
                               size_t* out_bytes_written) {
     (void)buffer;
@@ -57,19 +55,15 @@ class File {
     return X_STATUS_NOT_IMPLEMENTED;
   }
 
-   
-
   virtual X_STATUS Flush() { return X_STATUS_SUCCESS; }
 
-   
   uint32_t file_access() const { return file_access_; }
   const Entry* entry() const { return entry_; }
   Entry* entry() { return entry_; }
 
  protected:
-   
   uint32_t file_access_ = 0;
   Entry* entry_ = nullptr;
 };
 
-}   
+}

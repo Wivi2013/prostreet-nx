@@ -1,7 +1,4 @@
 #pragma once
- 
-
-
 
 #include <rex/thread.h>
 #include <algorithm>
@@ -17,7 +14,6 @@ namespace nfsps::native {
 
 class ParallelFor {
  public:
-   
   using Part = void (*)(void* context, size_t begin, size_t end);
 
   explicit ParallelFor(uint32_t helpers) {
@@ -43,8 +39,6 @@ class ParallelFor {
   uint32_t helpers() const { return uint32_t(threads_.size()); }
   uint64_t runs() const { return runs_; }
   uint64_t helper_parts() const { return helper_parts_; }
-
-   
 
   void Run(size_t count, size_t min_part, size_t align, Part fn, void* context) {
     const size_t workers = threads_.size() + 1;
@@ -110,4 +104,4 @@ class ParallelFor {
   bool stop_ = false;
 };
 
-}   
+}

@@ -29,9 +29,6 @@ namespace rex::codegen {
 
 namespace {
 
- 
-
-
 const CallEdge* findCallEdgeAt(const FunctionNode* node, uint32_t site) {
   for (const auto& edge : node->calls()) {
     if (edge.site == site)
@@ -43,12 +40,6 @@ const CallEdge* findCallEdgeAt(const FunctionNode* node, uint32_t site) {
   }
   return nullptr;
 }
-
- 
-
-
-
-
 
 void validateConfigBoundaries(CodegenContext& ctx) {
   auto& graph = ctx.graph;
@@ -67,8 +58,6 @@ void validateConfigBoundaries(CodegenContext& ctx) {
                       AuthorityName(node->authority()));
       continue;
     }
-
-     
 
     uint32_t declared = fc.getSize(addr);
     if (declared == 0)
@@ -124,42 +113,33 @@ VoidResult validateGraph(CodegenContext& ctx) {
           bool targetExists = false;
           bool isInternalJump = false;
 
-           
           if (node->containsAddress(target)) {
             isInternalJump = true;
             targetExists = true;
           }
-
-           
 
           if (!targetExists && node->isWithinBounds(target)) {
             isInternalJump = true;
             targetExists = true;
           }
 
-           
           if (!targetExists && graph.isEntryPoint(target)) {
             targetExists = true;
           }
 
-           
           if (!targetExists && graph.isImport(target)) {
             targetExists = true;
           }
 
-           
-
           if (!targetExists) {
             const FunctionNode* containingFunc = graph.getFunctionContaining(target);
             if (containingFunc) {
-               
 
               targetExists = true;
             }
           }
 
           if (!targetExists) {
-             
             errors.Add(AnalysisErrors::Category::UnresolvedCall, target, site,
                        fmt::format("{} 0x{:08X} from 0x{:08X} - target not in any function",
                                    isCall ? "bl" : "b", target, site));
@@ -169,16 +149,13 @@ VoidResult validateGraph(CodegenContext& ctx) {
           if (!isInternalJump) {
             const CallEdge* edge = findCallEdgeAt(node.get(), site);
             if (!edge) {
-               
 
               const FunctionNode* containingFunc = graph.getFunctionContaining(target);
               if (!containingFunc) {
-                 
                 errors.Add(AnalysisErrors::Category::UnresolvedCall, target, site,
                            fmt::format("{} 0x{:08X} from 0x{:08X} in {} - no CallEdge recorded",
                                        isCall ? "bl" : "b", target, site, node->name()));
               }
-               
 
             } else {
               edgesVerified++;
@@ -204,7 +181,7 @@ VoidResult validateGraph(CodegenContext& ctx) {
   return Ok();
 }
 
-}   
+}
 
 namespace phases {
 
@@ -213,6 +190,6 @@ VoidResult Validate(CodegenContext& ctx, ProgressReporter* reporter) {
   return validateGraph(ctx);
 }
 
-}   
+}
 
-}   
+}

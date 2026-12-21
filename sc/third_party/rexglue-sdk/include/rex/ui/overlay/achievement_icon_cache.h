@@ -21,7 +21,7 @@
 
 namespace rex {
 class Runtime;
-}   
+}
 
 namespace rex::ui {
 
@@ -31,12 +31,6 @@ class ImmediateTexture;
 class AchievementIconCache {
  public:
   AchievementIconCache(ImmediateDrawer* immediate_drawer, rex::Runtime* runtime);
-
-   
-
-
-
-
 
   ImmediateTexture* GetIcon(const rex::system::AchievementInfo& achievement);
 
@@ -50,4 +44,4 @@ class AchievementIconCache {
   std::unordered_map<std::string, std::unique_ptr<ImmediateTexture>> cache_;
 };
 
-}   
+}

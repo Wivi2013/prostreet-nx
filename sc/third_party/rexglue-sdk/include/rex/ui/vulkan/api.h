@@ -10,7 +10,7 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
-#include <rex/assert.h>   
+#include <rex/assert.h>
 #include <rex/platform.h>
 
 #ifndef VK_NO_PROTOTYPES
@@ -21,7 +21,6 @@
 #define VK_ENABLE_BETA_EXTENSIONS
 #endif
 
- 
 #ifndef VULKAN_HPP_NO_TO_STRING
 #define VULKAN_HPP_NO_TO_STRING
 #endif
@@ -36,7 +35,6 @@
 #ifndef VK_USE_PLATFORM_XCB_KHR
 #define VK_USE_PLATFORM_XCB_KHR
 #endif
- 
 
 #ifndef VK_USE_PLATFORM_WAYLAND_KHR
 #define VK_USE_PLATFORM_WAYLAND_KHR
@@ -64,13 +62,10 @@
 #endif
 
 #if REX_PLATFORM_SWITCH
- 
 
 #ifndef VK_USE_PLATFORM_VI_NN
 #define VK_USE_PLATFORM_VI_NN
 #endif
- 
-
 
 #ifndef VULKAN_HPP_ENABLE_DYNAMIC_LOADER_TOOL
 #define VULKAN_HPP_ENABLE_DYNAMIC_LOADER_TOOL 0

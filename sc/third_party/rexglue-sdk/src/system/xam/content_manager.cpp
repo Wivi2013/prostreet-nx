@@ -29,22 +29,6 @@
 #include <rex/system/xfile.h>
 #include <rex/system/xobject.h>
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_STRING(content_backup_root, "", "Kernel",
                       "Carpeta donde dejar una copia de cada guardado, con una subcarpeta por perfil. "
                       "Vacia = no se copia nada");
@@ -67,7 +51,6 @@ static int content_device_id_ = 0;
 
 namespace {
 
- 
 std::string NombreSeguro(const std::string_view original) {
   std::string limpio;
   for (const char c : original) {
@@ -75,7 +58,6 @@ std::string NombreSeguro(const std::string_view original) {
     if (u < 0x20 || u == 0x7F) {
       continue;
     }
-     
     if (c == '/' || c == ':' || c == '*' || c == '?' || c == '"' || c == '<' || c == '>' ||
         c == '|' || u == 0x5C) {
       continue;
@@ -88,7 +70,6 @@ std::string NombreSeguro(const std::string_view original) {
   return limpio.empty() ? std::string("sin_nombre") : limpio;
 }
 
- 
 std::string QueHayDentro(const std::filesystem::path& carpeta) {
   std::string texto;
   uint64_t total = 0;
@@ -142,7 +123,6 @@ bool CopiarFichero(const std::filesystem::path& origen, const std::filesystem::p
   return bien;
 }
 
- 
 bool CopiarCarpeta(const std::filesystem::path& origen, const std::filesystem::path& destino,
                    uint32_t& ficheros) {
   std::error_code ec;
@@ -162,7 +142,6 @@ bool CopiarCarpeta(const std::filesystem::path& origen, const std::filesystem::p
   return bien;
 }
 
- 
 void CopiaParaElUsuario(const std::string_view nombre, const std::filesystem::path& origen) {
   const std::string raiz = REXCVAR_GET(content_backup_root);
   if (raiz.empty()) {
@@ -179,7 +158,6 @@ void CopiaParaElUsuario(const std::string_view nombre, const std::filesystem::pa
     ec.clear();
     std::filesystem::rename(actual, anterior, ec);
     if (ec) {
-       
       uint32_t n = 0;
       CopiarCarpeta(actual, anterior, n);
       std::filesystem::remove_all(actual, ec);
@@ -198,7 +176,7 @@ void CopiaParaElUsuario(const std::string_view nombre, const std::filesystem::pa
   }
 }
 
-}   
+}
 
 ContentPackage::ContentPackage(KernelState* kernel_state, const std::string_view root_name,
                                const XCONTENT_AGGREGATE_DATA& data,
@@ -285,7 +263,6 @@ const std::vector<ContentManager::DlcPackage>& ContentManager::DlcPackages() {
       return;
     }
 
-     
     std::vector<std::filesystem::path> candidates;
     for (const auto& f : rex::filesystem::ListFiles(root)) {
       if (f.type == rex::filesystem::FileInfo::Type::kFile) {
@@ -305,7 +282,7 @@ const std::vector<ContentManager::DlcPackage>& ContentManager::DlcPackages() {
     for (const auto& path : candidates) {
       auto header = rex::filesystem::StfsContainerDevice::ReadPackageHeader(path);
       if (!header) {
-        continue;   
+        continue;
       }
       const auto& meta = header->metadata;
       if (meta.content_type != XContentType::kMarketplaceContent) {
@@ -321,7 +298,6 @@ const std::vector<ContentManager::DlcPackage>& ContentManager::DlcPackages() {
       pkg.data.content_type = XContentType::kMarketplaceContent;
       pkg.data.xuid = 0;
       pkg.data.title_id = meta.execution_info.title_id;
-       
 
       pkg.data.set_file_name(file_name);
       auto display = meta.display_name(rex::system::XLanguage::kEnglish);
@@ -379,8 +355,6 @@ std::filesystem::path ContentManager::ResolvePackageRoot(uint64_t xuid, XContent
   auto title_id_str = fmt::format("{:08X}", title_id);
   auto content_type_str = fmt::format("{:08X}", uint32_t(content_type));
 
-   
-
   return root_path_ / xuid_str / title_id_str / content_type_str;
 }
 
@@ -388,12 +362,9 @@ std::filesystem::path ContentManager::ResolvePackagePath(uint64_t xuid,
                                                          const XCONTENT_AGGREGATE_DATA& data) {
   uint64_t used_xuid = (data.xuid != uint64_t(-1) && data.xuid != 0) ? uint64_t(data.xuid) : xuid;
 
-   
   if (data.content_type == XContentType::kMarketplaceContent) {
     used_xuid = 0;
   }
-
-   
 
   auto package_root = ResolvePackageRoot(used_xuid, data.content_type, data.title_id);
   return package_root / rex::to_path(data.file_name());
@@ -415,8 +386,6 @@ std::filesystem::path ContentManager::ResolvePackageHeaderPath(const std::string
   auto content_type_str = fmt::format("{:08X}", uint32_t(content_type));
   std::string final_name = std::string(file_name) + ".header";
 
-   
-
   return root_path_ / xuid_str / title_id_str / kGameContentHeaderDirName / content_type_str /
          final_name;
 }
@@ -430,13 +399,10 @@ std::vector<XCONTENT_AGGREGATE_DATA> ContentManager::ListContent(uint32_t device
     title_id = kernel_state_->title_id();
   }
 
-   
-
   auto package_root = ResolvePackageRoot(xuid, content_type, title_id);
   auto file_infos = rex::filesystem::ListFiles(package_root);
   for (const auto& file_info : file_infos) {
     if (file_info.type != rex::filesystem::FileInfo::Type::kDirectory) {
-       
       continue;
     }
 
@@ -455,8 +421,6 @@ std::vector<XCONTENT_AGGREGATE_DATA> ContentManager::ListContent(uint32_t device
     }
   }
 
-   
-
   if (content_type == XContentType::kMarketplaceContent && xuid == 0) {
     for (const auto& pkg : DlcPackages()) {
       if (pkg.data.title_id != title_id) {
@@ -474,9 +438,6 @@ std::vector<XCONTENT_AGGREGATE_DATA> ContentManager::ListContent(uint32_t device
       }
     }
   }
-
-   
-
 
   REXSYS_INFO("[guardado] listar tipo {:08X} en {}: {} entrada(s)", uint32_t(content_type),
               rex::path_to_utf8(package_root), result.size());
@@ -638,8 +599,6 @@ X_RESULT ContentManager::OpenContent(const std::string_view root_name, uint64_t 
     REXSYS_INFO("[dlc] open «{}» (root {}) from {}", data.file_name(), root_name,
                 rex::path_to_utf8(dlc->path));
   } else {
-     
-
 
     REXSYS_INFO("[guardado] abrir «{}» (raiz {}) en {} -> {}", data.file_name(), root_name,
                 rex::path_to_utf8(package_path), QueHayDentro(package_path));
@@ -664,21 +623,18 @@ X_RESULT ContentManager::CloseContent(const std::string_view root_name) {
   ContentPackage* package = nullptr;
   {
     auto global_lock = global_critical_region_.Acquire();
-     
     auto it = open_packages_.find(string::string_key_case(root_name));
     if (it == open_packages_.end()) {
       return X_ERROR_FILE_NOT_FOUND;
     }
     package = DetachPackage(it);
   }
-   
   const std::filesystem::path ruta = package->package_path();
   const std::string nombre = package->GetPackageContentData().file_name();
   const bool stfs_file = package->is_stfs_file();
-  delete package;   
+  delete package;
 
   if (stfs_file) {
-     
     REXSYS_INFO("[dlc] close «{}» (root {})", nombre, root_name);
     return X_ERROR_SUCCESS;
   }
@@ -727,7 +683,6 @@ X_RESULT ContentManager::DeleteContent(uint64_t xuid, const XCONTENT_AGGREGATE_D
   auto global_lock = global_critical_region_.Acquire();
 
   if (IsContentOpen(data)) {
-     
     return X_ERROR_ACCESS_DENIED;
   }
 
@@ -766,7 +721,6 @@ X_RESULT ContentManager::UnmountContent(uint64_t xuid, const XCONTENT_AGGREGATE_
 
 X_RESULT ContentManager::UnmountAndDeleteContent(uint64_t xuid,
                                                  const XCONTENT_AGGREGATE_DATA& data) {
-   
   ContentPackage* package = nullptr;
   {
     auto global_lock = global_critical_region_.Acquire();
@@ -777,7 +731,6 @@ X_RESULT ContentManager::UnmountAndDeleteContent(uint64_t xuid,
   }
   delete package;
 
-   
   auto package_path = ResolvePackagePath(xuid, data);
 
   uint64_t used_xuid = (data.xuid != uint64_t(-1) && data.xuid != 0) ? uint64_t(data.xuid) : xuid;
@@ -803,15 +756,12 @@ std::filesystem::path ContentManager::ResolveGameUserContentPath() {
   auto title_id = fmt::format("{:08X}", kernel_state_->title_id());
   auto user_name = rex::to_path(kernel_state_->user_profile()->name());
 
-   
-
   return root_path_ / title_id / kGameUserContentDirName / user_name;
 }
 
 std::unordered_map<string::string_key_case, ContentPackage*,
                    string::string_key_case::Hash>::iterator
 ContentManager::FindOpenPackageByData(const XCONTENT_AGGREGATE_DATA& data) {
-   
   uint32_t query_title = data.title_id;
   if (query_title == kCurrentlyRunningTitleId) {
     query_title = kernel_state_->title_id();
@@ -824,8 +774,6 @@ ContentManager::FindOpenPackageByData(const XCONTENT_AGGREGATE_DATA& data) {
     if (pkg_title == kCurrentlyRunningTitleId) {
       pkg_title = kernel_state_->title_id();
     }
-
-     
 
     if (data.content_type == pkg.content_type && data.file_name() == pkg.file_name() &&
         query_title == pkg_title) {
@@ -859,7 +807,6 @@ std::filesystem::path ContentManager::GetOpenPackagePath(const std::string_view 
 }
 
 void ContentManager::CloseOpenedFilesFromContent(const std::string_view root_name) {
-   
 
   const std::vector<object_ref<XFile>> all_files_handles =
       kernel_state_->object_table()->GetObjectsByType<XFile>(XObject::Type::File);
@@ -890,7 +837,6 @@ static X_RESULT ExtractEntry(rex::filesystem::Entry* entry,
     return X_ERROR_SUCCESS;
   }
 
-   
   std::error_code ec;
   std::filesystem::create_directories(dest_path.parent_path(), ec);
 
@@ -906,7 +852,7 @@ static X_RESULT ExtractEntry(rex::filesystem::Entry* entry,
     return X_ERROR_ACCESS_DENIED;
   }
 
-  constexpr size_t kBufferSize = 4 * 1024 * 1024;   
+  constexpr size_t kBufferSize = 4 * 1024 * 1024;
   auto buffer = std::make_unique<uint8_t[]>(kBufferSize);
   size_t remaining = entry->size();
   size_t offset = 0;
@@ -933,13 +879,10 @@ X_RESULT ContentManager::InstallContent(const std::filesystem::path& package_pat
     return X_ERROR_FILE_NOT_FOUND;
   }
 
-   
   auto device = std::make_unique<rex::filesystem::StfsContainerDevice>("", package_path);
   if (!device->Initialize()) {
     return X_ERROR_ACCESS_DENIED;
   }
-
-   
 
   auto file_name = rex::path_to_utf8(package_path.filename());
 
@@ -950,7 +893,6 @@ X_RESULT ContentManager::InstallContent(const std::filesystem::path& package_pat
   content_data.xuid = 0;
   content_data.set_file_name(file_name);
 
-   
   auto display_name = device->header().metadata.display_name(rex::system::XLanguage::kEnglish);
   if (!display_name.empty()) {
     content_data.set_display_name(display_name);
@@ -960,14 +902,12 @@ X_RESULT ContentManager::InstallContent(const std::filesystem::path& package_pat
 
   auto install_path = ResolvePackagePath(0, content_data);
 
-   
   std::error_code ec;
   std::filesystem::create_directories(install_path, ec);
   if (ec) {
     return X_ERROR_ACCESS_DENIED;
   }
 
-   
   auto* root = device->ResolvePath("");
   if (!root) {
     return X_ERROR_ACCESS_DENIED;
@@ -990,7 +930,6 @@ X_RESULT ContentManager::InstallContent(const std::filesystem::path& package_pat
     }
   }
 
-   
   uint32_t license_mask = 0;
   for (size_t i = 0; i < 0x10; i++) {
     if (device->header().header.licenses[i].license_flags) {
@@ -998,10 +937,9 @@ X_RESULT ContentManager::InstallContent(const std::filesystem::path& package_pat
     }
   }
 
-   
   return WriteContentHeaderFile(0, content_data, license_mask);
 }
 
-}   
-}   
-}   
+}
+}
+}

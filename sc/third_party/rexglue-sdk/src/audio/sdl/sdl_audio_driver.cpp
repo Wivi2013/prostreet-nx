@@ -47,10 +47,9 @@ namespace rex::audio::sdl {
 
 namespace {
 
- 
 struct VolcadoSalida {
   std::vector<float> muestras;
-  uint64_t saltadas = 0;   
+  uint64_t saltadas = 0;
   bool escrito = false;
 };
 VolcadoSalida volcado_salida;
@@ -84,7 +83,7 @@ void GrabarSalida(const float* datos, int bytes, uint32_t canales) {
     u32(36 + bytes_datos);
     fichero.write("WAVEfmt ", 8);
     u32(16);
-    u16(3);   
+    u16(3);
     u16(uint16_t(canales));
     u32(48000);
     u32(48000 * canales * 4);
@@ -114,7 +113,7 @@ void ContarTrama(bool silencio) {
   ultimo_informe_salida = ahora;
 }
 
-}   
+}
 
 SDLAudioDriver::SDLAudioDriver(memory::Memory* memory, rex::thread::Semaphore* semaphore)
     : AudioDriver(memory), semaphore_(semaphore) {}
@@ -129,10 +128,8 @@ SDLAudioDriver::~SDLAudioDriver() {
 }
 
 bool SDLAudioDriver::Initialize() {
-   
   SDL_SetHint(SDL_HINT_AUDIO_CATEGORY, "playback");
 
-   
   SDL_SetAppMetadataProperty(SDL_PROP_APP_METADATA_NAME_STRING, "rexglue");
 
   if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
@@ -165,8 +162,6 @@ bool SDLAudioDriver::Initialize() {
     obtained_spec = desired_spec;
   }
 
-   
-
   if (obtained_spec.channels <= 2) {
     SDL_DestroyAudioStream(sdl_stream_);
     sdl_stream_ = nullptr;
@@ -184,9 +179,6 @@ bool SDLAudioDriver::Initialize() {
       return false;
     }
   }
-
-   
-
 
   const char* device_name = SDL_GetAudioDeviceName(sdl_device);
   REXAPU_INFO("audio endpoint '{}': {} ch, {} Hz, format 0x{:04X}; submitting {} ch",
@@ -215,7 +207,7 @@ void SDLAudioDriver::Bomba() {
   while (bomba_activa_.load(std::memory_order_relaxed)) {
     const auto ahora = Reloj::now();
     if (ahora < plazo) {
-      std::this_thread::yield();   
+      std::this_thread::yield();
       continue;
     }
     size_t en_cola;
@@ -305,13 +297,11 @@ void SDLAudioDriver::SDLCallback(void* userdata, SDL_AudioStream* stream, int ad
     REXAPU_ERROR("SDLAudioDriver::SDLCallback failed to allocate {} samples", sample_count);
     return;
   }
-   
   const StereoFold fold = GetStereoFold();
   const SurroundMix mix = GetSurroundMix();
   const float gain = GetOutputGain();
   const int32_t rafaga = REXCVAR_GET(audio_sdl_rafaga_tramas);
   if (rafaga > 1) {
-     
 
     while (additional_amount > 0) {
       if (driver->rafaga_leido_ >= driver->rafaga_.size()) {
@@ -340,7 +330,6 @@ void SDLAudioDriver::SDLCallback(void* userdata, SDL_AudioStream* stream, int ad
         }
       }
       if (driver->rafaga_leido_ >= driver->rafaga_.size()) {
-         
         std::memset(data, 0, len);
         if (!SDL_PutAudioStreamData(stream, data, len)) {
           break;
@@ -416,4 +405,4 @@ void SDLAudioDriver::SDLCallback(void* userdata, SDL_AudioStream* stream, int ad
   SDL_stack_free(data);
 }
 
-}   
+}

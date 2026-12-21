@@ -21,8 +21,6 @@
 
 namespace rex::memory {
 
- 
-
 using ring_size_t = uint32_t;
 
 class RingBuffer {
@@ -124,10 +122,6 @@ class RingBuffer {
   ring_size_t write_offset_ = 0;
 };
 
- 
-
-
-
 template <>
 inline uint32_t RingBuffer::ReadAndSwap<uint32_t>() {
   assert_true(capacity_ >= 4);
@@ -141,4 +135,4 @@ inline uint32_t RingBuffer::ReadAndSwap<uint32_t>() {
   return rex::byte_swap(ring_value);
 }
 
-}   
+}

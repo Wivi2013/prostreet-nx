@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <rex/kernel/xboxkrnl/private.h>
@@ -22,19 +21,14 @@
 namespace rex::kernel::xboxkrnl {
 
 void HalReturnToFirmware_entry(u32 routine) {
-   
 
-
-   
   assert_true(routine == 1);
-
-   
 
   REXKRNL_ERROR("Game requested shutdown via HalReturnToFirmware");
   exit(0);
 }
 
-}   
+}
 
 REX_EXPORT(__imp__HalReturnToFirmware, rex::kernel::xboxkrnl::HalReturnToFirmware_entry)
 

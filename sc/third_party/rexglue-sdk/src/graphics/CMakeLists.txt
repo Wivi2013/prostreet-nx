@@ -1,13 +1,6 @@
- 
- 
- 
- 
- 
-
 set(REXGPU_XENOS_SOURCES
     plugin_main.cpp
 
-     
     flags.cpp
     register_file.cpp
     registers.cpp
@@ -15,7 +8,6 @@ set(REXGPU_XENOS_SOURCES
     format/ucode.cpp
     sampler_info.cpp
 
-     
     graphics_system.cpp
     command_processor.cpp
     util/draw_extent_estimator.cpp
@@ -30,7 +22,6 @@ set(REXGPU_XENOS_SOURCES
     pipeline/shader/translator_disasm.cpp
 )
 
- 
 set(REXGPU_XENOS_SPIRV_SOURCES
     pipeline/shader/spirv_builder.cpp
     pipeline/shader/spirv.cpp
@@ -41,7 +32,6 @@ set(REXGPU_XENOS_SPIRV_SOURCES
     pipeline/shader/spirv_translator_rb.cpp
 )
 
- 
 set(REXGPU_XENOS_VULKAN_SOURCES
     vulkan/graphics_system.cpp
     vulkan/deferred_command_buffer.cpp
@@ -54,14 +44,11 @@ set(REXGPU_XENOS_VULKAN_SOURCES
     vulkan/texture_cache.cpp
 )
 
- 
 if(REXGLUE_USE_D3D12)
-     
     set(REXGPU_XENOS_DXBC_THIRDPARTY_SOURCES
         ${REXGLUE_ROOT}/thirdparty/dxbc/DXBCChecksum.cpp
     )
 
-     
     set(REXGPU_XENOS_DXBC_SOURCES
         pipeline/shader/dxbc.cpp
         pipeline/shader/dxbc_translator.cpp
@@ -71,7 +58,6 @@ if(REXGLUE_USE_D3D12)
         pipeline/shader/dxbc_translator_om.cpp
     )
 
-     
     set(REXGPU_XENOS_D3D12_SOURCES
         d3d12/graphics_system.cpp
         d3d12/command_processor.cpp
@@ -97,8 +83,6 @@ if(REXGLUE_USE_D3D12)
 endif()
 
 if(REXGLUE_PLATFORM_SWITCH)
-     
-     
     add_library(rexgpu-xenos STATIC ${REXGPU_XENOS_SOURCES})
 else()
     add_library(rexgpu-xenos SHARED ${REXGPU_XENOS_SOURCES})
@@ -113,7 +97,7 @@ set_target_properties(rexgpu-xenos PROPERTIES
 
 target_include_directories(rexgpu-xenos PRIVATE
     ${REXGLUE_ROOT}/thirdparty/renderdoc
-    ${REXGLUE_ROOT}   
+    ${REXGLUE_ROOT}
 )
 
 target_compile_options(rexgpu-xenos PRIVATE -Wno-unused-variable)
@@ -136,9 +120,6 @@ if(REXGPU_XENOS_DXBC_THIRDPARTY_SOURCES)
         PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 endif()
 
- 
- 
- 
 target_link_libraries(rexgpu-xenos PRIVATE
     rexruntime
     xxHash::xxhash

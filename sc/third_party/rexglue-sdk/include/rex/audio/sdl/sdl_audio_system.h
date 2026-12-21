@@ -32,4 +32,4 @@ class SDLAudioSystem : public AudioSystem {
   void Initialize() override;
 };
 
-}   
+}

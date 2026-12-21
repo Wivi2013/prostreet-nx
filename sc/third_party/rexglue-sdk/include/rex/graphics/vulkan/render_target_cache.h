@@ -34,37 +34,22 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
  public:
   union RenderPassKey {
     struct {
-       
 
+      xenos::MsaaSamples msaa_samples : xenos::kMsaaSamplesBits;
 
+      uint32_t depth_and_color_used : 1 + xenos::kMaxColorRenderTargets;
 
-
-
-
-
-
-
-
-
-
-
-      xenos::MsaaSamples msaa_samples : xenos::kMsaaSamplesBits;   
-
-      uint32_t depth_and_color_used : 1 + xenos::kMaxColorRenderTargets;   
-
-
-
-      xenos::DepthRenderTargetFormat depth_format : xenos::kDepthRenderTargetFormatBits;   
+      xenos::DepthRenderTargetFormat depth_format : xenos::kDepthRenderTargetFormatBits;
 
       xenos::ColorRenderTargetFormat color_0_view_format
-          : xenos::kColorRenderTargetFormatBits;   
+          : xenos::kColorRenderTargetFormatBits;
       xenos::ColorRenderTargetFormat color_1_view_format
-          : xenos::kColorRenderTargetFormatBits;   
+          : xenos::kColorRenderTargetFormatBits;
       xenos::ColorRenderTargetFormat color_2_view_format
-          : xenos::kColorRenderTargetFormatBits;   
+          : xenos::kColorRenderTargetFormatBits;
       xenos::ColorRenderTargetFormat color_3_view_format
-          : xenos::kColorRenderTargetFormatBits;     
-      uint32_t color_rts_use_transfer_formats : 1;   
+          : xenos::kColorRenderTargetFormatBits;
+      uint32_t color_rts_use_transfer_formats : 1;
     };
     uint32_t key = 0;
     struct Hasher {
@@ -89,8 +74,6 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
                           VulkanCommandProcessor& command_processor);
   ~VulkanRenderTargetCache();
 
-   
-
   bool Initialize(uint32_t shared_memory_binding_count);
   void Shutdown(bool from_destructor = false);
   void ClearCache() override;
@@ -102,16 +85,12 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
 
   VkBuffer edram_buffer() const { return edram_buffer_; }
 
-   
-
-
   bool Resolve(const memory::Memory& memory, VulkanSharedMemory& shared_memory,
                VulkanTextureCache& texture_cache, uint32_t& written_address_out,
                uint32_t& written_length_out);
 
   bool Update(bool is_rasterization_done, reg::RB_DEPTHCONTROL normalized_depth_control,
               uint32_t normalized_color_mask, const Shader& vertex_shader) override;
-   
   RenderPassKey last_update_render_pass_key() const { return last_update_render_pass_key_; }
   VkRenderPass last_update_render_pass() const { return last_update_render_pass_; }
   const Framebuffer* last_update_framebuffer() const { return last_update_framebuffer_; }
@@ -119,9 +98,6 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
                                          uint32_t* color_attachment_count_out,
                                          VkRenderingAttachmentInfo* depth_attachment,
                                          VkRenderingAttachmentInfo* stencil_attachment) const;
-
-   
-
 
   bool IsFixedRG16TruncatedToMinus1To1() const {
     return GetPath() == Path::kHostRenderTargets && !color_rg16_draw_format_fallback_to_float_ &&
@@ -147,9 +123,6 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
     return subpass_has_attachments ? msaa_2x_attachments_supported_
                                    : msaa_2x_no_attachments_supported_;
   }
-
-   
-
 
   VkRenderPass GetHostRenderTargetsRenderPass(RenderPassKey key);
   VkRenderPass GetFragmentShaderInterlockRenderPass() const {
@@ -178,49 +151,25 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
 
  private:
   enum class EdramBufferUsage {
-     
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-     
     kFragmentRead,
-     
     kFragmentReadWrite,
-     
     kComputeRead,
-     
     kComputeWrite,
     kTransferRead,
     kTransferWrite,
   };
 
   enum class EdramBufferModificationStatus {
-     
 
     kUnmodified,
-     
 
     kViaFragmentShaderInterlock,
-     
     kViaUnordered,
   };
 
   enum ResolveCopyDescriptorSet : uint32_t {
-     
     kResolveCopyDescriptorSetEdram,
-     
     kResolveCopyDescriptorSetDest,
 
     kResolveCopyDescriptorSetCount,
@@ -247,7 +196,6 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
 
   Path path_ = Path::kHostRenderTargets;
 
-   
   VkDescriptorSetLayout descriptor_set_layout_storage_buffer_ = VK_NULL_HANDLE;
   VkDescriptorSetLayout descriptor_set_layout_sampled_image_ = VK_NULL_HANDLE;
   VkDescriptorSetLayout descriptor_set_layout_sampled_image_x2_ = VK_NULL_HANDLE;
@@ -269,21 +217,13 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   std::array<VkPipeline, size_t(draw_util::ResolveCopyShaderIndex::kCount)>
       resolve_copy_pipelines_{};
 
-   
-
-
   RenderPassKey last_update_render_pass_key_;
   VkRenderPass last_update_render_pass_ = VK_NULL_HANDLE;
-   
   uint32_t last_update_framebuffer_pitch_tiles_at_32bpp_ = 0;
-   
   const RenderTarget* const*
       last_update_framebuffer_attachments_[1 + xenos::kMaxColorRenderTargets] = {};
   const Framebuffer* last_update_framebuffer_ = VK_NULL_HANDLE;
 
-   
-
-   
   class VulkanRenderTarget final : public RenderTarget {
    public:
     static constexpr VkPipelineStageFlags kColorDrawStageMask =
@@ -298,7 +238,6 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
     static constexpr VkImageLayout kDepthDrawLayout =
         VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
-     
     VulkanRenderTarget(RenderTargetKey key, VulkanRenderTargetCache& render_target_cache,
                        VkImage image, VkDeviceMemory memory, VkImageView view_depth_color,
                        VkImageView view_depth_stencil, VkImageView view_stencil,
@@ -367,41 +306,34 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
     VkImage image_;
     VkDeviceMemory memory_;
 
-     
-
     VkImageView view_depth_color_;
-     
     VkImageView view_depth_stencil_;
     VkImageView view_stencil_;
     VkImageView view_srgb_;
     VkImageView view_color_transfer_separate_;
 
-     
     size_t descriptor_set_index_transfer_source_;
 
     VkPipelineStageFlags current_stage_mask_ = 0;
     VkAccessFlags current_access_mask_ = 0;
     VkImageLayout current_layout_ = VK_IMAGE_LAYOUT_UNDEFINED;
 
-     
     uint32_t temporary_sort_index_ = 0;
   };
 
   struct FramebufferKey {
     RenderPassKey render_pass_key;
 
-     
-    uint32_t pitch_tiles_at_32bpp : 8;   
+    uint32_t pitch_tiles_at_32bpp : 8;
 
-    uint32_t depth_base_tiles : xenos::kEdramBaseTilesBits;     
-    uint32_t color_0_base_tiles : xenos::kEdramBaseTilesBits;   
+    uint32_t depth_base_tiles : xenos::kEdramBaseTilesBits;
+    uint32_t color_0_base_tiles : xenos::kEdramBaseTilesBits;
 
-    uint32_t color_1_base_tiles : xenos::kEdramBaseTilesBits;   
-    uint32_t color_2_base_tiles : xenos::kEdramBaseTilesBits;   
+    uint32_t color_1_base_tiles : xenos::kEdramBaseTilesBits;
+    uint32_t color_2_base_tiles : xenos::kEdramBaseTilesBits;
 
-    uint32_t color_3_base_tiles : xenos::kEdramBaseTilesBits;   
+    uint32_t color_3_base_tiles : xenos::kEdramBaseTilesBits;
 
-     
     FramebufferKey() { Reset(); }
     FramebufferKey(const FramebufferKey& key) { std::memcpy(this, &key, sizeof(*this)); }
     FramebufferKey& operator=(const FramebufferKey& key) {
@@ -416,11 +348,9 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   };
 
   enum TransferUsedDescriptorSet : uint32_t {
-     
     kTransferUsedDescriptorSetHostDepthBuffer,
     kTransferUsedDescriptorSetHostDepthStencilTextures,
     kTransferUsedDescriptorSetDepthStencilTextures,
-     
     kTransferUsedDescriptorSetColorTexture,
 
     kTransferUsedDescriptorSetCount,
@@ -435,12 +365,9 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
                                                 << kTransferUsedDescriptorSetColorTexture,
   };
 
-   
-
   enum TransferUsedPushConstantDword : uint32_t {
     kTransferUsedPushConstantDwordHostDepthAddress,
     kTransferUsedPushConstantDwordAddress,
-     
     kTransferUsedPushConstantDwordStencilMask,
 
     kTransferUsedPushConstantDwordCount,
@@ -483,21 +410,8 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
     kColorToStencilBit,
     kDepthToStencilBit,
 
-     
-
-
-
-
-
     kColorAndHostDepthToDepth,
-     
     kDepthAndHostDepthToDepth,
-
-     
-
-
-
-
 
     kColorAndHostDepthCopyToDepth,
     kDepthAndHostDepthCopyToDepth,
@@ -525,14 +439,9 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
       uint32_t dest_color_rt_index : xenos::kColorRenderTargetIndexBits;
       uint32_t dest_resource_format : xenos::kRenderTargetFormatBits;
       xenos::MsaaSamples source_msaa_samples : xenos::kMsaaSamplesBits;
-       
-
 
       xenos::MsaaSamples host_depth_source_msaa_samples : xenos::kMsaaSamplesBits;
       uint32_t source_resource_format : xenos::kRenderTargetFormatBits;
-
-       
-
 
       static_assert(size_t(TransferMode::kCount) <= (size_t(1) << 4));
       TransferMode mode : 4;
@@ -581,14 +490,8 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   union TransferAddressConstant {
     uint32_t constant;
     struct {
-       
       uint32_t dest_pitch : xenos::kEdramPitchTilesBits;
       uint32_t source_pitch : xenos::kEdramPitchTilesBits;
-       
-
-
-
-
 
       int32_t source_to_dest : xenos::kEdramBaseTilesBits + 1;
     };
@@ -607,16 +510,10 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
     TransferInvocation(const Transfer& transfer, const TransferShaderKey& shader_key)
         : transfer(transfer), shader_key(shader_key) {}
     bool operator<(const TransferInvocation& other_invocation) const {
-       
-
-
-
 
       if (shader_key != other_invocation.shader_key) {
         return shader_key < other_invocation.shader_key;
       }
-       
-
 
       assert_not_null(transfer.source);
       assert_not_null(other_invocation.transfer.source);
@@ -641,7 +538,6 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
     struct {
       xenos::MsaaSamples msaa_samples : 2;
       uint32_t resource_format : 4;
-       
 
       uint32_t is_depth : 1;
     };
@@ -665,21 +561,12 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
     }
   };
 
-   
-
-
-
-
-
-
-
   static constexpr uint32_t kDumpSamplesPerGroupX = 8;
   static constexpr uint32_t kDumpSamplesPerGroupY = 16;
 
   union DumpPitches {
     uint32_t pitches;
     struct {
-       
       uint32_t dest_pitch : xenos::kEdramPitchTilesBits;
       uint32_t source_pitch : xenos::kEdramPitchTilesBits;
     };
@@ -693,7 +580,6 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   union DumpOffsets {
     uint32_t offsets;
     struct {
-       
 
       uint32_t dispatch_first_tile : xenos::kEdramBaseTilesBits + 1;
       uint32_t source_base_tiles : xenos::kEdramBaseTilesBits;
@@ -706,10 +592,8 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   };
 
   enum DumpDescriptorSet : uint32_t {
-     
 
     kDumpDescriptorSetEdram,
-     
 
     kDumpDescriptorSetSource,
 
@@ -717,9 +601,7 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   };
 
   enum DumpPushConstant : uint32_t {
-     
     kDumpPushConstantPitches,
-     
     kDumpPushConstantOffsets,
 
     kDumpPushConstantCount,
@@ -731,7 +613,6 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
     DumpInvocation(const ResolveCopyDumpRectangle& rectangle, const DumpPipelineKey& pipeline_key)
         : rectangle(rectangle), pipeline_key(pipeline_key) {}
     bool operator<(const DumpInvocation& other_invocation) const {
-       
 
       if (pipeline_key != other_invocation.pipeline_key) {
         return pipeline_key < other_invocation.pipeline_key;
@@ -778,21 +659,13 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
     }
   };
 
-   
   const Framebuffer* GetHostRenderTargetsFramebuffer(
       RenderPassKey render_pass_key, uint32_t pitch_tiles_at_32bpp,
       const RenderTarget* const* depth_and_color_render_targets);
 
   VkShaderModule GetTransferShader(TransferShaderKey key);
-   
-
 
   VkPipeline const* GetTransferPipelines(TransferPipelineKey key);
-
-   
-
-
-
 
   void PerformTransfersAndResolveClears(
       uint32_t render_target_count, RenderTarget* const* render_targets,
@@ -805,8 +678,6 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   bool TryResolveCopyDirectly(const draw_util::ResolveInfo& resolve_info,
                               draw_util::ResolveCopyShaderIndex copy_shader,
                               bool draw_resolution_scaled);
-
-   
 
   bool DumpRenderTargets(uint32_t dump_base, uint32_t dump_row_length_used, uint32_t dump_rows,
                          uint32_t dump_pitch);
@@ -824,13 +695,9 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   bool color_rg16_draw_format_fallback_to_float_ = false;
   bool color_rgba16_draw_format_fallback_to_float_ = false;
 
-   
   std::unordered_map<RenderPassKey, VkRenderPass, RenderPassKey::Hasher> render_passes_;
 
   std::unordered_map<FramebufferKey, Framebuffer, FramebufferKey::Hasher> framebuffers_;
-
-   
-
 
   VkPipelineLayout host_depth_store_pipeline_layout_ = VK_NULL_HANDLE;
   VkPipeline host_depth_store_pipelines_[size_t(xenos::MsaaSamples::k4X) + 1] = {};
@@ -838,18 +705,14 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   std::unique_ptr<ui::vulkan::VulkanUploadBufferPool> transfer_vertex_buffer_pool_;
   VkShaderModule transfer_passthrough_vertex_shader_ = VK_NULL_HANDLE;
   VkPipelineLayout transfer_pipeline_layouts_[size_t(TransferPipelineLayoutIndex::kCount)] = {};
-   
   std::unordered_map<TransferShaderKey, VkShaderModule, TransferShaderKey::Hasher>
       transfer_shaders_;
-   
-
 
   std::unordered_map<TransferPipelineKey, std::array<VkPipeline, 4>, TransferPipelineKey::Hasher>
       transfer_pipelines_;
 
   VkPipelineLayout dump_pipeline_layout_color_ = VK_NULL_HANDLE;
   VkPipelineLayout dump_pipeline_layout_depth_ = VK_NULL_HANDLE;
-   
 
   std::unordered_map<DumpPipelineKey, VkPipeline, DumpPipelineKey::Hasher> dump_pipelines_;
   VkPipelineLayout direct_resolve_pipeline_layout_color_ = VK_NULL_HANDLE;
@@ -857,21 +720,16 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   std::unordered_map<DirectResolvePipelineKey, VkPipeline, DirectResolvePipelineKey::Hasher>
       direct_resolve_pipelines_;
 
-   
   std::vector<Transfer> clear_transfers_[2];
 
-   
   std::vector<TransferInvocation> current_transfer_invocations_;
 
-   
   std::vector<ResolveCopyDumpRectangle> dump_rectangles_;
   std::vector<DumpInvocation> dump_invocations_;
   std::vector<ResolveCopyDispatch> direct_resolve_dispatches_;
   uint64_t direct_resolve_attempt_count_ = 0;
   uint64_t direct_resolve_success_count_ = 0;
   uint64_t direct_resolve_fallback_count_ = 0;
-
-   
 
   VkRenderPass fsi_render_pass_ = VK_NULL_HANDLE;
   Framebuffer fsi_framebuffer_;
@@ -881,4 +739,4 @@ class VulkanRenderTargetCache final : public RenderTargetCache {
   VkPipeline resolve_fsi_clear_64bpp_pipeline_ = VK_NULL_HANDLE;
 };
 
-}   
+}

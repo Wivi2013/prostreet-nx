@@ -26,14 +26,13 @@
 namespace rex::system {
 class KernelState;
 class XFile;
-}   
+}
 
 namespace rex::filesystem {
 
 class Device;
 class File;
 
- 
 enum class FileAction {
   kSuperseded = 0,
   kOpened = 1,
@@ -44,21 +43,14 @@ enum class FileAction {
 };
 
 enum class FileDisposition {
-   
   kSuperscede = 0,
-   
   kOpen = 1,
-   
   kCreate = 2,
-   
   kOpenIf = 3,
-   
   kOverwrite = 4,
-   
   kOverwriteIf = 5,
 };
 
- 
 using FileAccess = rex::filesystem::FileAccess;
 
 enum FileAttributeFlags : uint32_t {
@@ -103,8 +95,6 @@ class Entry {
   bool is_read_only() const;
 
   Entry* GetChild(const std::string_view name);
-   
-
 
   Entry* ResolvePath(const std::string_view path);
 
@@ -118,8 +108,6 @@ class Entry {
   virtual bool Truncate() { return false; }
   X_STATUS Rename(const std::filesystem::path& file_path);
   void Touch();
-
-   
 
   virtual X_STATUS Open(uint32_t desired_access, File** out_file) = 0;
 
@@ -157,7 +145,7 @@ class Entry {
   std::string path_;
   std::string absolute_path_;
   std::string name_;
-  uint32_t attributes_;   
+  uint32_t attributes_;
   size_t size_;
   size_t allocation_size_;
   uint64_t create_timestamp_;
@@ -167,4 +155,4 @@ class Entry {
   bool delete_on_close_ = false;
 };
 
-}   
+}

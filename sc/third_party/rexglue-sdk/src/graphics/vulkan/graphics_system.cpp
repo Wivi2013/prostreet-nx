@@ -32,4 +32,4 @@ std::unique_ptr<CommandProcessor> VulkanGraphicsSystem::CreateCommandProcessor()
   return std::make_unique<VulkanCommandProcessor>(this, kernel_state_);
 }
 
-}   
+}

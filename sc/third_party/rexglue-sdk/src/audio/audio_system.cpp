@@ -33,24 +33,12 @@ REXCVAR_DEFINE_BOOL(audio_diag_prioridad_critica, false, "Audio",
                     "como en la Switch, donde van por encima de los hilos del juego y no ceden el "
                     "nucleo mientras tienen trabajo");
 
- 
-
-
-
-
-
-
-
-
-
-
-
 namespace rex::audio {
 
 namespace {
 constexpr std::chrono::milliseconds kWorkerShutdownTimeout{500};
 std::atomic<GanchoAntesDeTrama> g_gancho_antes_de_trama{nullptr};
-}   
+}
 
 void SetGanchoAntesDeTrama(GanchoAntesDeTrama gancho) {
   g_gancho_antes_de_trama.store(gancho, std::memory_order_release);
@@ -103,7 +91,6 @@ X_STATUS AudioSystem::Setup(system::KernelState* kernel_state) {
   worker_thread_->set_name("Audio Worker");
   worker_thread_->Create();
 #if REX_PLATFORM_WIN32
-   
 
   if (REXCVAR_GET(audio_diag_prioridad_critica) && worker_thread_->thread()) {
     worker_thread_->thread()->set_priority(15);
@@ -114,14 +101,10 @@ X_STATUS AudioSystem::Setup(system::KernelState* kernel_state) {
 }
 
 void AudioSystem::WorkerThreadMain() {
-   
   Initialize();
 
-   
   uint32_t diag_pump_count = 0;
   while (worker_running_) {
-     
-
 
     auto result = rex::thread::WaitAny(wait_handles_, rex::countof(wait_handles_), true,
                                        std::chrono::milliseconds(500));
@@ -137,7 +120,6 @@ void AudioSystem::WorkerThreadMain() {
     }
 
     if (result.first == thread::WaitResult::kSuccess && result.second == kMaximumClientCount) {
-       
       if (paused_) {
         pause_fence_.Signal();
         thread::Wait(resume_event_.get(), false);
@@ -146,7 +128,6 @@ void AudioSystem::WorkerThreadMain() {
       continue;
     }
 
-     
     bool pumped = false;
     if (result.first == rex::thread::WaitResult::kSuccess) {
       auto index = result.second;
@@ -190,7 +171,6 @@ void AudioSystem::WorkerThreadMain() {
   }
   worker_running_ = false;
 
-   
 }
 
 int AudioSystem::FindFreeClient() {
@@ -211,7 +191,6 @@ void AudioSystem::Shutdown() {
     return;
   }
 
-   
   if (xma_decoder_) {
     xma_decoder_->Shutdown();
   }
@@ -219,9 +198,6 @@ void AudioSystem::Shutdown() {
   worker_running_ = false;
   shutdown_event_->Set();
   if (worker_thread_) {
-     
-
-
 
     rex::thread::Thread* host_thread = worker_thread_->thread();
     bool exited = host_thread && rex::thread::Wait(host_thread, false, kWorkerShutdownTimeout) ==
@@ -233,8 +209,6 @@ void AudioSystem::Shutdown() {
     }
     worker_thread_.reset();
   }
-
-   
 
   for (size_t i = 0; i < kMaximumClientCount; i++) {
     if (clients_[i].in_use) {
@@ -305,7 +279,6 @@ void AudioSystem::UnregisterClient(size_t index) {
   memory()->SystemHeapFree(clients_[index].wrapped_callback_arg);
   clients_[index] = {nullptr, 0, 0, 0, false};
 
-   
   auto client_semaphore = client_semaphores_[index].get();
   rex::thread::WaitResult wait_result;
   do {
@@ -316,8 +289,6 @@ void AudioSystem::UnregisterClient(size_t index) {
 
 bool AudioSystem::Save(stream::ByteStream* stream) {
   stream->Write(kAudioSaveSignature);
-
-   
 
   uint32_t used_clients = 0;
   for (size_t i = 0; i < kMaximumClientCount; i++) {
@@ -355,7 +326,6 @@ bool AudioSystem::Restore(stream::ByteStream* stream) {
 
     auto& client = clients_[id];
 
-     
     if (client.driver) {
       UnregisterClient(id);
     }
@@ -393,7 +363,6 @@ void AudioSystem::Pause() {
   }
   paused_ = true;
 
-   
   shutdown_event_->Set();
   pause_fence_.Wait();
 
@@ -411,4 +380,4 @@ void AudioSystem::Resume() {
   xma_decoder_->Resume();
 }
 
-}   
+}

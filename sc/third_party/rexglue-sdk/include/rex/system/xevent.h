@@ -16,7 +16,6 @@
 
 namespace rex::system {
 
- 
 struct X_KEVENT {
   X_DISPATCH_HEADER header;
 };
@@ -50,4 +49,4 @@ class XEvent : public XObject {
   std::unique_ptr<rex::thread::Event> event_;
 };
 
-}   
+}

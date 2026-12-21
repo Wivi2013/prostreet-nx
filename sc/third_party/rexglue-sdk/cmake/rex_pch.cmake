@@ -1,6 +1,3 @@
- 
- 
-
 function(rex_target_pch target)
     target_precompile_headers(${target} PRIVATE
         <algorithm>

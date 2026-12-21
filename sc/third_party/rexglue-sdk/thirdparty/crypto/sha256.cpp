@@ -7,7 +7,6 @@
 
 #include "sha256.h"
 
- 
 #ifndef _MSC_VER
 #if defined(__APPLE__)
 #if !defined(__BYTE_ORDER) && defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__)
@@ -21,17 +20,14 @@
 
 namespace sha256 {
 
- 
 SHA256::SHA256() {
   reset();
 }
 
- 
 void SHA256::reset() {
   m_numBytes = 0;
   m_bufferSize = 0;
 
-   
   m_hash[0] = 0x6a09e667;
   m_hash[1] = 0xbb67ae85;
   m_hash[2] = 0x3c6ef372;
@@ -58,23 +54,20 @@ inline uint32_t swap(uint32_t x) {
   return (x >> 24) | ((x >> 8) & 0x0000FF00) | ((x << 8) & 0x00FF0000) | (x << 24);
 }
 
- 
 inline uint32_t f1(uint32_t e, uint32_t f, uint32_t g) {
   uint32_t term1 = rotate(e, 6) ^ rotate(e, 11) ^ rotate(e, 25);
-  uint32_t term2 = (e & f) ^ (~e & g);   
+  uint32_t term2 = (e & f) ^ (~e & g);
   return term1 + term2;
 }
 
 inline uint32_t f2(uint32_t a, uint32_t b, uint32_t c) {
   uint32_t term1 = rotate(a, 2) ^ rotate(a, 13) ^ rotate(a, 22);
-  uint32_t term2 = ((a | b) & c) | (a & b);   
+  uint32_t term2 = ((a | b) & c) | (a & b);
   return term1 + term2;
 }
-}   
+}
 
- 
 void SHA256::processBlock(const void* data) {
-   
   uint32_t a = m_hash[0];
   uint32_t b = m_hash[1];
   uint32_t c = m_hash[2];
@@ -84,9 +77,7 @@ void SHA256::processBlock(const void* data) {
   uint32_t g = m_hash[6];
   uint32_t h = m_hash[7];
 
-   
   const uint32_t* input = (uint32_t*)data;
-   
   uint32_t words[64];
   int i;
   for (i = 0; i < 16; i++)
@@ -96,9 +87,8 @@ void SHA256::processBlock(const void* data) {
     words[i] = swap(input[i]);
 #endif
 
-  uint32_t x, y;   
+  uint32_t x, y;
 
-   
   x = h + f1(e, f, g) + 0x428a2f98 + words[0];
   y = f2(a, b, c);
   d += x;
@@ -132,7 +122,6 @@ void SHA256::processBlock(const void* data) {
   e += x;
   a = x + y;
 
-   
   x = h + f1(e, f, g) + 0xd807aa98 + words[8];
   y = f2(a, b, c);
   d += x;
@@ -166,14 +155,12 @@ void SHA256::processBlock(const void* data) {
   e += x;
   a = x + y;
 
-   
   for (; i < 24; i++)
     words[i] = words[i - 16] +
                (rotate(words[i - 15], 7) ^ rotate(words[i - 15], 18) ^ (words[i - 15] >> 3)) +
                words[i - 7] +
                (rotate(words[i - 2], 17) ^ rotate(words[i - 2], 19) ^ (words[i - 2] >> 10));
 
-   
   x = h + f1(e, f, g) + 0xe49b69c1 + words[16];
   y = f2(a, b, c);
   d += x;
@@ -207,14 +194,12 @@ void SHA256::processBlock(const void* data) {
   e += x;
   a = x + y;
 
-   
   for (; i < 32; i++)
     words[i] = words[i - 16] +
                (rotate(words[i - 15], 7) ^ rotate(words[i - 15], 18) ^ (words[i - 15] >> 3)) +
                words[i - 7] +
                (rotate(words[i - 2], 17) ^ rotate(words[i - 2], 19) ^ (words[i - 2] >> 10));
 
-   
   x = h + f1(e, f, g) + 0x983e5152 + words[24];
   y = f2(a, b, c);
   d += x;
@@ -248,14 +233,12 @@ void SHA256::processBlock(const void* data) {
   e += x;
   a = x + y;
 
-   
   for (; i < 40; i++)
     words[i] = words[i - 16] +
                (rotate(words[i - 15], 7) ^ rotate(words[i - 15], 18) ^ (words[i - 15] >> 3)) +
                words[i - 7] +
                (rotate(words[i - 2], 17) ^ rotate(words[i - 2], 19) ^ (words[i - 2] >> 10));
 
-   
   x = h + f1(e, f, g) + 0x27b70a85 + words[32];
   y = f2(a, b, c);
   d += x;
@@ -289,14 +272,12 @@ void SHA256::processBlock(const void* data) {
   e += x;
   a = x + y;
 
-   
   for (; i < 48; i++)
     words[i] = words[i - 16] +
                (rotate(words[i - 15], 7) ^ rotate(words[i - 15], 18) ^ (words[i - 15] >> 3)) +
                words[i - 7] +
                (rotate(words[i - 2], 17) ^ rotate(words[i - 2], 19) ^ (words[i - 2] >> 10));
 
-   
   x = h + f1(e, f, g) + 0xa2bfe8a1 + words[40];
   y = f2(a, b, c);
   d += x;
@@ -330,14 +311,12 @@ void SHA256::processBlock(const void* data) {
   e += x;
   a = x + y;
 
-   
   for (; i < 56; i++)
     words[i] = words[i - 16] +
                (rotate(words[i - 15], 7) ^ rotate(words[i - 15], 18) ^ (words[i - 15] >> 3)) +
                words[i - 7] +
                (rotate(words[i - 2], 17) ^ rotate(words[i - 2], 19) ^ (words[i - 2] >> 10));
 
-   
   x = h + f1(e, f, g) + 0x19a4c116 + words[48];
   y = f2(a, b, c);
   d += x;
@@ -371,14 +350,12 @@ void SHA256::processBlock(const void* data) {
   e += x;
   a = x + y;
 
-   
   for (; i < 64; i++)
     words[i] = words[i - 16] +
                (rotate(words[i - 15], 7) ^ rotate(words[i - 15], 18) ^ (words[i - 15] >> 3)) +
                words[i - 7] +
                (rotate(words[i - 2], 17) ^ rotate(words[i - 2], 19) ^ (words[i - 2] >> 10));
 
-   
   x = h + f1(e, f, g) + 0x748f82ee + words[56];
   y = f2(a, b, c);
   d += x;
@@ -412,7 +389,6 @@ void SHA256::processBlock(const void* data) {
   e += x;
   a = x + y;
 
-   
   m_hash[0] += a;
   m_hash[1] += b;
   m_hash[2] += c;
@@ -423,7 +399,6 @@ void SHA256::processBlock(const void* data) {
   m_hash[7] += h;
 }
 
- 
 void SHA256::add(const void* data, size_t numBytes) {
   const uint8_t* current = (const uint8_t*)data;
 
@@ -434,18 +409,15 @@ void SHA256::add(const void* data, size_t numBytes) {
     }
   }
 
-   
   if (m_bufferSize == BlockSize) {
     processBlock(m_buffer);
     m_numBytes += BlockSize;
     m_bufferSize = 0;
   }
 
-   
   if (numBytes == 0)
     return;
 
-   
   while (numBytes >= BlockSize) {
     processBlock(current);
     current += BlockSize;
@@ -453,41 +425,27 @@ void SHA256::add(const void* data, size_t numBytes) {
     numBytes -= BlockSize;
   }
 
-   
   while (numBytes > 0) {
     m_buffer[m_bufferSize++] = *current++;
     numBytes--;
   }
 }
 
- 
 void SHA256::processBuffer() {
-   
 
-
-   
-
-
-
-   
   size_t paddedLength = m_bufferSize * 8;
 
-   
   paddedLength++;
 
-   
   size_t lower11Bits = paddedLength & 511;
   if (lower11Bits <= 448)
     paddedLength += 448 - lower11Bits;
   else
     paddedLength += 512 + 448 - lower11Bits;
-   
   paddedLength /= 8;
 
-   
   unsigned char extra[BlockSize];
 
-   
   if (m_bufferSize < BlockSize)
     m_buffer[m_bufferSize] = 128;
   else
@@ -499,16 +457,13 @@ void SHA256::processBuffer() {
   for (; i < paddedLength; i++)
     extra[i - BlockSize] = 0;
 
-   
   uint64_t msgBits = 8 * (m_numBytes + m_bufferSize);
-   
   unsigned char* addLength;
   if (paddedLength < BlockSize)
     addLength = m_buffer + paddedLength;
   else
     addLength = extra + paddedLength - BlockSize;
 
-   
   *addLength++ = (unsigned char)((msgBits >> 56) & 0xFF);
   *addLength++ = (unsigned char)((msgBits >> 48) & 0xFF);
   *addLength++ = (unsigned char)((msgBits >> 40) & 0xFF);
@@ -518,20 +473,15 @@ void SHA256::processBuffer() {
   *addLength++ = (unsigned char)((msgBits >> 8) & 0xFF);
   *addLength = (unsigned char)(msgBits & 0xFF);
 
-   
   processBlock(m_buffer);
-   
   if (paddedLength > BlockSize)
     processBlock(extra);
 }
 
- 
 std::string SHA256::getHash() {
-   
   unsigned char rawHash[HashBytes];
   getHash(rawHash);
 
-   
   std::string result;
   result.reserve(2 * HashBytes);
   for (int i = 0; i < HashBytes; i++) {
@@ -543,14 +493,11 @@ std::string SHA256::getHash() {
   return result;
 }
 
- 
 void SHA256::getHash(unsigned char buffer[SHA256::HashBytes]) {
-   
   uint32_t oldHash[HashValues];
   for (int i = 0; i < HashValues; i++)
     oldHash[i] = m_hash[i];
 
-   
   processBuffer();
 
   unsigned char* current = buffer;
@@ -560,23 +507,20 @@ void SHA256::getHash(unsigned char buffer[SHA256::HashBytes]) {
     *current++ = (m_hash[i] >> 8) & 0xFF;
     *current++ = m_hash[i] & 0xFF;
 
-     
     m_hash[i] = oldHash[i];
   }
 }
 
- 
 std::string SHA256::operator()(const void* data, size_t numBytes) {
   reset();
   add(data, numBytes);
   return getHash();
 }
 
- 
 std::string SHA256::operator()(const std::string& text) {
   reset();
   add(text.c_str(), text.size());
   return getHash();
 }
 
-}   
+}

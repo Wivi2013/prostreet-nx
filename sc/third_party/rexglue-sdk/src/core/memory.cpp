@@ -30,23 +30,11 @@ bool IsWritableExecutableMemoryPreferred() {
   return REXCVAR_GET(writable_executable_memory);
 }
 
- 
-
-
-
-
-
-
-
-
 void copy_128_aligned(void* dest, const void* src, size_t count) {
   std::memcpy(dest, src, count * 16);
 }
 
 #if REX_ARCH_AMD64
-
- 
-
 
 #if REX_COMPILER_GNUC
 #define REX_WORKAROUND_CONSTANT_RETURN_IF(x) \
@@ -71,7 +59,7 @@ void copy_and_swap_16_aligned(void* dest_ptr, const void* src_ptr, size_t count)
     _mm_store_si128(reinterpret_cast<__m128i*>(&dest[i]), output);
   }
   REX_WORKAROUND_CONSTANT_RETURN_IF(count % 8 == 0);
-  for (; i < count; ++i) {   
+  for (; i < count; ++i) {
     dest[i] = byte_swap(src[i]);
   }
 }
@@ -89,7 +77,7 @@ void copy_and_swap_16_unaligned(void* dest_ptr, const void* src_ptr, size_t coun
     _mm_storeu_si128(reinterpret_cast<__m128i*>(&dest[i]), output);
   }
   REX_WORKAROUND_CONSTANT_RETURN_IF(count % 8 == 0);
-  for (; i < count; ++i) {   
+  for (; i < count; ++i) {
     dest[i] = byte_swap(src[i]);
   }
 }
@@ -110,7 +98,7 @@ void copy_and_swap_32_aligned(void* dest_ptr, const void* src_ptr, size_t count)
     _mm_store_si128(reinterpret_cast<__m128i*>(&dest[i]), output);
   }
   REX_WORKAROUND_CONSTANT_RETURN_IF(count % 4 == 0);
-  for (; i < count; ++i) {   
+  for (; i < count; ++i) {
     dest[i] = byte_swap(src[i]);
   }
 }
@@ -128,7 +116,7 @@ void copy_and_swap_32_unaligned(void* dest_ptr, const void* src_ptr, size_t coun
     _mm_storeu_si128(reinterpret_cast<__m128i*>(&dest[i]), output);
   }
   REX_WORKAROUND_CONSTANT_RETURN_IF(count % 4 == 0);
-  for (; i < count; ++i) {   
+  for (; i < count; ++i) {
     dest[i] = byte_swap(src[i]);
   }
 }
@@ -149,7 +137,7 @@ void copy_and_swap_64_aligned(void* dest_ptr, const void* src_ptr, size_t count)
     _mm_store_si128(reinterpret_cast<__m128i*>(&dest[i]), output);
   }
   REX_WORKAROUND_CONSTANT_RETURN_IF(count % 2 == 0);
-  for (; i < count; ++i) {   
+  for (; i < count; ++i) {
     dest[i] = byte_swap(src[i]);
   }
 }
@@ -167,7 +155,7 @@ void copy_and_swap_64_unaligned(void* dest_ptr, const void* src_ptr, size_t coun
     _mm_storeu_si128(reinterpret_cast<__m128i*>(&dest[i]), output);
   }
   REX_WORKAROUND_CONSTANT_RETURN_IF(count % 2 == 0);
-  for (; i < count; ++i) {   
+  for (; i < count; ++i) {
     dest[i] = byte_swap(src[i]);
   }
 }
@@ -182,7 +170,7 @@ void copy_and_swap_16_in_32_aligned(void* dest_ptr, const void* src_ptr, size_t 
     _mm_store_si128(reinterpret_cast<__m128i*>(&dest[i]), output);
   }
   REX_WORKAROUND_CONSTANT_RETURN_IF(count % 4 == 0);
-  for (; i < count; ++i) {   
+  for (; i < count; ++i) {
     dest[i] = (src[i] >> 16) | (src[i] << 16);
   }
 }
@@ -197,17 +185,12 @@ void copy_and_swap_16_in_32_unaligned(void* dest_ptr, const void* src_ptr, size_
     _mm_storeu_si128(reinterpret_cast<__m128i*>(&dest[i]), output);
   }
   REX_WORKAROUND_CONSTANT_RETURN_IF(count % 4 == 0);
-  for (; i < count; ++i) {   
+  for (; i < count; ++i) {
     dest[i] = (src[i] >> 16) | (src[i] << 16);
   }
 }
 
 #elif REX_ARCH_ARM64
-
- 
-
-
-
 
 void copy_and_swap_16_aligned(void* dst_ptr, const void* src_ptr, size_t count) {
   copy_and_swap_16_unaligned(dst_ptr, src_ptr, count);
@@ -226,7 +209,6 @@ void copy_and_swap_16_unaligned(void* dst_ptr, const void* src_ptr, size_t count
     vst1q_u8(dst, data);
 
     count -= 8;
-     
 
     dst += 16;
     src += 16;
@@ -320,7 +302,6 @@ void copy_and_swap_16_in_32_unaligned(void* dst_ptr, const void* src_ptr, size_t
 
 #else
 
- 
 void copy_and_swap_16_aligned(void* dest, const void* src, size_t count) {
   return copy_and_swap_16_unaligned(dest, src, count);
 }
@@ -376,5 +357,5 @@ void copy_and_swap_16_in_32_unaligned(void* dst_ptr, const void* src_ptr, size_t
 
 #endif
 
-}   
-}   
+}
+}

@@ -11,9 +11,6 @@ struct ClearRectangle {
   int32_t left, top, right, bottom;
 };
 
- 
-
-
 inline bool GetClearRectangle(const std::array<std::array<float, 2>, 3>& positions,
                               const ClearRectangle& scissor, bool multisampled,
                               ClearRectangle& result) {
@@ -35,8 +32,6 @@ inline bool GetClearRectangle(const std::array<std::array<float, 2>, 3>& positio
     corners |= corner;
   }
 
-   
-
   if (multisampled && (std::trunc(left) != left || std::trunc(right) != right ||
                        std::trunc(top) != top || std::trunc(bottom) != bottom)) return false;
   const auto edge = [](float value) { return int32_t(std::ceil(value - 0.5f)); };
@@ -46,4 +41,4 @@ inline bool GetClearRectangle(const std::array<std::array<float, 2>, 3>& positio
   return true;
 }
 
-}  
+}

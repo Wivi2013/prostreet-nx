@@ -29,16 +29,8 @@
 
 namespace rex {
 
- 
-
-
-
- 
-
-
 class SehException : public std::exception {
  public:
-   
   enum Code : u32 {
     ACCESS_VIOLATION = 0xC0000005,
     IN_PAGE_ERROR = 0xC0000006,
@@ -78,10 +70,6 @@ class SehException : public std::exception {
   uintptr_t address_;
 };
 
- 
-
-
-
 inline void initialize_seh_thread() {
   platform::seh_active() = false;
 }
@@ -89,10 +77,6 @@ inline void initialize_seh_thread() {
 inline void initialize_seh() {
   platform::seh_initialize();
 }
-
- 
-
-
 
 #if REX_PLATFORM_WIN32
 
@@ -115,7 +99,7 @@ class SehGuard {
 
 #define SEH_END }
 
-#else   
+#else
 
 class SehGuard {
  public:
@@ -146,6 +130,6 @@ class SehGuard {
 
 #define SEH_END }
 
-#endif   
+#endif
 
-}   
+}

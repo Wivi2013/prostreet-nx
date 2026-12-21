@@ -24,9 +24,6 @@ namespace rex::codegen {
 
 namespace {
 
- 
-
-
 void mergeAndSeal(CodegenContext& ctx) {
   REXCODEGEN_TRACE("Analyze: resolving jumps and sealing functions...");
 
@@ -84,7 +81,7 @@ void mergeAndSeal(CodegenContext& ctx) {
   }
 }
 
-}   
+}
 
 namespace phases {
 
@@ -94,6 +91,6 @@ VoidResult Merge(CodegenContext& ctx, ProgressReporter* reporter) {
   return Ok();
 }
 
-}   
+}
 
-}   
+}

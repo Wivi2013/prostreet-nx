@@ -1,39 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -50,8 +15,8 @@ and r0.z, r1.z, l(1)
 ishl r0.z, r0.w, r0.z
 uge r0.z, vThreadID.x, r0.z
 if_nz r0.z
-  ret 
-endif 
+  ret
+endif
 ubfe r0.z, l(11), l(13), CB0[0][0].z
 ishl r2.x, vThreadID.x, l(3)
 movc r1.zw, r1.zzzw, l(0,0,4,4), l(0,0,3,3)
@@ -67,7 +32,7 @@ if_nz r0.y
   uge r0.y, r0.z, l(40)
   movc r0.y, r0.y, l(-40), l(40)
   iadd r0.z, r0.y, r0.z
-endif 
+endif
 imad r0.y, r0.w, l(80), r0.z
 imad r0.x, r0.x, l(1280), r0.y
 udiv null, r0.x, r0.x, l(0x00280000)
@@ -75,8 +40,7 @@ ushr r0.x, r0.x, l(2)
 store_uav_typed U0[0].xyzw, r0.xxxx, CB0[0][0].xxxx
 iadd r0.y, r0.x, l(1)
 store_uav_typed U0[0].xyzw, r0.yyyy, CB0[0][0].xxxx
-ret 
- 
+ret
 #endif
 
 const BYTE resolve_clear_32bpp_cs[] = {

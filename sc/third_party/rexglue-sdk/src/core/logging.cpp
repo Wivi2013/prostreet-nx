@@ -45,14 +45,6 @@ REXCVAR_DEFINE_BOOL(log_verbose, false, "Log", "Enable verbose logging (sets lev
 
 REXCVAR_DEFINE_BOOL(log_noisy, false, "Log", "Enable noisy/high-frequency log macros");
 
- 
-
-
-
-
-
-
-
 REXCVAR_DEFINE_INT32(log_flush_interval, 1, "Log", "Periodic flush interval in seconds (0 = off)")
     .range(0, 60)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
@@ -64,42 +56,6 @@ REXCVAR_DEFINE_INT32(log_max_file_size_mb, 5, "Log", "Max log file size in MB be
 REXCVAR_DEFINE_INT32(log_max_files, 20, "Log", "Max number of rotated log files to keep")
     .range(1, 100)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(log_async, false, "Log",
                     "Escribir el log desde un hilo aparte (el hilo que llama solo encola). Quita los "
@@ -160,15 +116,12 @@ std::vector<spdlog::sink_ptr> BuildDefaultSinks() {
   return sinks;
 }
 
- 
 std::vector<spdlog::sink_ptr> BuildCategorySinks(const std::string& name) {
   auto it = g_config.category_sinks.find(name);
   if (it != g_config.category_sinks.end()) {
     if (g_config.category_sinks_exclusive) {
-       
       return it->second;
     }
-     
     auto sinks = BuildDefaultSinks();
     for (auto& s : it->second)
       sinks.push_back(s);
@@ -177,7 +130,6 @@ std::vector<spdlog::sink_ptr> BuildCategorySinks(const std::string& name) {
   return BuildDefaultSinks();
 }
 
- 
 spdlog::level::level_enum ResolveCategoryLevel(const std::string& name) {
   auto it = g_config.category_levels.find(name);
   if (it != g_config.category_levels.end())
@@ -185,15 +137,12 @@ spdlog::level::level_enum ResolveCategoryLevel(const std::string& name) {
   return g_config.default_level;
 }
 
- 
 bool g_async_listo = false;
 
- 
 std::shared_ptr<spdlog::logger> CreateCategoryLogger(const std::string& name) {
   auto sinks = BuildCategorySinks(name);
   std::shared_ptr<spdlog::logger> logger;
   if (g_async_listo) {
-     
     logger = std::make_shared<spdlog::async_logger>(name, sinks.begin(), sinks.end(),
                                                     spdlog::thread_pool(),
                                                     spdlog::async_overflow_policy::block);
@@ -206,7 +155,7 @@ std::shared_ptr<spdlog::logger> CreateCategoryLogger(const std::string& name) {
   return logger;
 }
 
-}   
+}
 
 void InitLoggingEarly() {
   std::lock_guard lock(g_mutex);
@@ -224,13 +173,11 @@ void InitLoggingEarly() {
 
   g_config.default_level = kDefaultLogLevel;
 
-   
   for (auto& entry : g_registry) {
     if (!entry.name.empty() && !entry.logger)
       entry.logger = CreateCategoryLogger(entry.name);
   }
 
-   
   for (auto& entry : g_registry) {
     if (entry.name == "core") {
       spdlog::set_default_logger(entry.logger);
@@ -258,11 +205,6 @@ void InitLogging(const LogConfig& config) {
 
   g_config = config;
 
-   
-
-
-
-
 #if !REX_PLATFORM_WIN32
   if (g_early_sink) {
     for (auto& entry : g_registry) {
@@ -273,7 +215,6 @@ void InitLogging(const LogConfig& config) {
   }
 #endif
 
-   
   if (config.log_to_console) {
     auto sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
     sink->set_level(spdlog::level::trace);
@@ -281,7 +222,6 @@ void InitLogging(const LogConfig& config) {
     g_console_sink = sink;
   }
 
-   
   std::string resolved_path;
   if (config.log_file) {
     resolved_path = config.log_file;
@@ -301,14 +241,11 @@ void InitLogging(const LogConfig& config) {
 
   g_extra_sinks = config.extra_sinks;
 
-   
-
   if (REXCVAR_GET(log_async) && !g_async_listo) {
     spdlog::init_thread_pool(static_cast<size_t>(REXCVAR_GET(log_async_cola)), 1);
     g_async_listo = true;
   }
 
-   
   for (auto& entry : g_registry) {
     if (entry.name.empty())
       continue;
@@ -319,7 +256,6 @@ void InitLogging(const LogConfig& config) {
       entry.has_explicit_level = true;
   }
 
-   
   for (auto& entry : g_registry) {
     if (entry.name == "core") {
       spdlog::set_default_logger(entry.logger);
@@ -328,7 +264,6 @@ void InitLogging(const LogConfig& config) {
   }
   g_initialized = true;
 
-   
   int flush_interval = REXCVAR_GET(log_flush_interval);
   if (flush_interval > 0)
     spdlog::flush_every(std::chrono::seconds(flush_interval));
@@ -350,7 +285,7 @@ void ShutdownLogging() {
     if (entry.logger)
       entry.logger->flush();
 
-  spdlog::shutdown();   
+  spdlog::shutdown();
   g_async_listo = false;
   g_registry.clear();
   g_console_sink.reset();
@@ -371,7 +306,6 @@ void FlushLogging() {
 LogCategoryId RegisterLogCategory(const char* name) {
   std::lock_guard lock(g_mutex);
 
-   
   for (size_t i = 0; i < g_registry.size(); ++i) {
     if (g_registry[i].name == name) {
       return LogCategoryId{static_cast<uint16_t>(i)};
@@ -425,7 +359,6 @@ std::optional<LogCategoryId> FindCategory(const std::string& name) {
 }
 
 std::span<const LogCategoryEntry> GetAllCategories() {
-   
   return {g_registry.data(), g_registry.size()};
 }
 
@@ -547,10 +480,6 @@ void SetFilePattern(const std::string& pattern) {
     g_file_sink->set_pattern(pattern);
 }
 
- 
-
-
-
 std::optional<spdlog::level::level_enum> ParseLogLevel(const std::string& level_str) {
   static const std::unordered_map<std::string, spdlog::level::level_enum> level_map = {
       {"trace", spdlog::level::trace},  {"debug", spdlog::level::debug},
@@ -580,10 +509,8 @@ LogConfig BuildLogConfig(const char* log_file, const std::string& cli_level,
   LogConfig config;
   config.log_file = log_file;
 
-   
   config.default_level = kDefaultLogLevel;
 
-   
   if (auto env_level = rex::platform::env::get("REX_LOG_LEVEL")) {
     if (auto level = ParseLogLevel(*env_level))
       config.default_level = *level;
@@ -592,13 +519,11 @@ LogConfig BuildLogConfig(const char* log_file, const std::string& cli_level,
       config.default_level = *level;
   }
 
-   
   if (!cli_level.empty()) {
     if (auto level = ParseLogLevel(cli_level))
       config.default_level = *level;
   }
 
-   
   for (const auto& [cat_name, level_str] : category_levels) {
     if (level_str.empty())
       continue;
@@ -634,4 +559,4 @@ std::map<std::string, std::string> ParseCategoryLevelsFromConfig(
   return result;
 }
 
-}   
+}

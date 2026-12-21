@@ -1,5 +1,3 @@
- 
-
 #include "nfsmw_nativo_ganchos.h"
 
 #include "nfsmw_nativo_shaders.h"
@@ -7,14 +5,14 @@
 #include <rex/cvar.h>
 #include <rex/hook.h>
 #include <rex/logging.h>
-#include "nfsmw_informe_diferido.h"   
+#include "nfsmw_informe_diferido.h"
 
 #include <atomic>
 #include <chrono>
 #include <mutex>
 #include <span>
 #include <unordered_map>
-#include <array>   
+#include <array>
 #include <string>
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_sombra_d3d, false, "NFSMW",
@@ -23,9 +21,8 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_sombra_d3d, false, "NFSMW",
                     "lee de los paquetes (linea «sombra D3D»). No cambia lo que se dibuja")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
- 
 #if defined(NFSPS_MWPORT)
-#define NFSPS_MARCADOR_REGISTRO false   
+#define NFSPS_MARCADOR_REGISTRO false
 #else
 #define NFSPS_MARCADOR_REGISTRO true
 #endif
@@ -36,14 +33,12 @@ REXCVAR_DEFINE_BOOL(nfsmw_d3d_marcador_registro, NFSPS_MARCADOR_REGISTRO, "NFSMW
                     "primer desacuerdo. false = como antes")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
- 
 REXCVAR_DEFINE_BOOL(nfsmw_d3d_vegetacion_juego, true, "NFSMW",
                     "Renderizador nativo (25/09, build 184): los DrawVertices y DrawIndexedVertices que el anillo "
                     "tiraria como vegetacion del mapa de sombras (sin color, con prueba de alfa o descarte) se saltan "
                     "enteros en el hilo del juego: sin FlushState, DRAW_INDX ni registro. Empieza mirando (el anillo "
                     "comprueba el veredicto de cada dibujo) y se apaga solo al primer desacuerdo. false = como antes")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
 
 REXCVAR_DECLARE(bool, nfsmw_nativo_ps_solo_alfa);
 REXCVAR_DECLARE(int32_t, nfsmw_nativo_ps_solo_alfa_alternar_s);
@@ -52,12 +47,7 @@ REXCVAR_DECLARE(bool, nfsmw_sombras_sin_vegetacion);
 namespace nfsmw::nativo {
 namespace {
 
- 
-
 #if defined(NFSPS_MWPORT)
- 
-
-
 
 constexpr uint32_t kDispositivoVs = 0x3190;
 constexpr uint32_t kDispositivoPs = 0x318C;
@@ -66,7 +56,6 @@ constexpr uint32_t kDispositivoVs = 0x4FE8;
 constexpr uint32_t kDispositivoPs = 0x3290;
 #endif
 
- 
 constexpr uint32_t kTamanoCola = uint32_t(1) << 16;
 
 std::atomic<ShadersNativos*> g_shaders{nullptr};
@@ -82,7 +71,6 @@ std::atomic<uint32_t> g_avisos{0};
 
 RegistroDibujo g_cola[kTamanoCola];
 
-
 struct alignas(64) CursorDibujos {
   std::atomic<uint32_t> publicado{0};
   uint32_t remoto = 0;
@@ -95,22 +83,21 @@ uint32_t LeerBE(const uint8_t* p) {
   return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3];
 }
 
- 
-constexpr uint32_t kFotoCada = 64;             
-constexpr uint32_t kFotos = 256;               
+constexpr uint32_t kFotoCada = 64;
+constexpr uint32_t kFotos = 256;
 constexpr uint32_t kDispositivoFetch = 0x480;
 constexpr uint32_t kDispositivoConstantesVs = 0x780;
 constexpr uint32_t kDispositivoConstantesPs = 0x1780;
 
 std::atomic<uint64_t> g_mascara_grupo[kGruposEspejo];
-std::atomic<uint32_t> g_desplazamiento_grupo[kGruposEspejo];   
+std::atomic<uint32_t> g_desplazamiento_grupo[kGruposEspejo];
 
 struct Foto {
-  std::atomic<uint64_t> secuencia{0};   
+  std::atomic<uint64_t> secuencia{0};
   InstantaneaEspejo datos;
 };
 Foto g_fotos[kFotos];
-uint64_t g_siguiente_foto = 1;   
+uint64_t g_siguiente_foto = 1;
 uint32_t g_contador_fotos = 0;
 
 int GrupoDe(uint32_t registro_base) {
@@ -120,35 +107,20 @@ int GrupoDe(uint32_t registro_base) {
   return registro_base == 0x4900 ? 8 : -1;
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
 constexpr uint64_t kComprobacionesDibujo = 20000;
-constexpr uint64_t kComprobarDibujoCada = 1024;   
-RegistroDibujo g_dibujo_en_curso;   
+constexpr uint64_t kComprobarDibujoCada = 1024;
+RegistroDibujo g_dibujo_en_curso;
 bool g_dibujo_pendiente = false;
 uint64_t g_turno_dibujo = 0;
 std::atomic<bool> g_dibujo_apagado{false};
 std::atomic<bool> g_dibujo_aplicando{false};
-std::atomic<uint64_t> g_dibujo_iguales{0};   
+std::atomic<uint64_t> g_dibujo_iguales{0};
 std::atomic<bool> g_dibujo_distinto{false};
- 
 uint32_t g_dibujo_que = 0;
 RegistroDibujo g_dibujo_busqueda;
 RegistroDibujo g_dibujo_marcador;
 bool g_dibujo_hay_busqueda = false;
 bool g_dibujo_hay_marcador = false;
- 
 uint64_t g_i_dibujos = 0;
 uint64_t g_i_en_marcador = 0;
 uint64_t g_i_comprobando = 0;
@@ -161,7 +133,6 @@ bool DibujoEnMarcador() {
   return activo && !g_dibujo_apagado.load(std::memory_order_relaxed);
 }
 
- 
 void EncolarDibujo(const RegistroDibujo& registro) {
   const uint32_t escritura = g_productor.publicado.load(std::memory_order_relaxed);
   const uint32_t siguiente = (escritura + 1) & (kTamanoCola - 1);
@@ -215,8 +186,7 @@ void InformeDibujo() {
   g_i_en_marcador = g_i_comprobando = g_i_por_cola = g_i_sin_flushstate = 0;
 }
 
-}   
-
+}
 
 namespace ganchos_detalle {
 
@@ -227,7 +197,6 @@ const EntradaShader* IdentificarCreacion(const uint8_t* base, uint32_t direccion
   }
   const uint8_t* p = base + direccion;
 #if defined(NFSPS_MWPORT)
-   
   const uint32_t etiqueta = LeerBE(p);
   if ((etiqueta & ~0x21u) != 0x102A1100u || (etiqueta & 1u) != (vertices ? 1u : 0u)) {
     return nullptr;
@@ -259,7 +228,6 @@ void RecordarCreacion(uint32_t objeto, const EntradaShader* entrada, bool vertic
     return;
   }
   std::lock_guard<std::mutex> cerrojo(g_mutex);
-   
   if (entrada) {
     g_objetos.insert_or_assign(objeto, entrada);
   } else {
@@ -268,9 +236,8 @@ void RecordarCreacion(uint32_t objeto, const EntradaShader* entrada, bool vertic
   g_generacion.fetch_add(1, std::memory_order_acq_rel);
 }
 
-}   
+}
 
- 
 const ShadersNativos* BibliotecaActiva() {
   return g_shaders.load(std::memory_order_acquire);
 }
@@ -298,12 +265,12 @@ bool AnotarDibujo(FuncionDibujo funcion, const uint8_t* base, uint32_t dispositi
   registro.args[3] = r7;
   registro.funcion = funcion;
   registro.sombra = 0;
-  registro.vegetacion = vegetacion;   
+  registro.vegetacion = vegetacion;
   static const bool sombra = REXCVAR_GET(nfsmw_nativo_sombra_d3d);
   if (sombra && ++g_contador_fotos % kFotoCada == 0) {
     const uint64_t secuencia = g_siguiente_foto++;
     Foto& foto = g_fotos[secuencia % kFotos];
-    foto.secuencia.store(0, std::memory_order_release);   
+    foto.secuencia.store(0, std::memory_order_release);
     InstantaneaEspejo& d = foto.datos;
     const uint8_t* disp = base + dispositivo;
     for (uint32_t g = 0; g < kGruposEspejo; ++g) {
@@ -329,10 +296,9 @@ bool AnotarDibujo(FuncionDibujo funcion, const uint8_t* base, uint32_t dispositi
     foto.secuencia.store(secuencia, std::memory_order_release);
     registro.sombra = secuencia;
   }
-   
 
   if (DibujoEnMarcador()) {
-    if (g_dibujo_pendiente) {   
+    if (g_dibujo_pendiente) {
       EncolarDibujo(g_dibujo_en_curso);
       ++g_i_sin_flushstate;
     }
@@ -360,7 +326,6 @@ uint32_t DecidirModoDibujo() {
   if (!DibujoEnMarcador()) {
     return 0;
   }
-   
 
   if (g_dibujo_distinto.load(std::memory_order_relaxed)) {
     std::atomic_thread_fence(std::memory_order_acquire);
@@ -388,7 +353,7 @@ void EntregarDibujo(const RegistroDibujo& registro, uint32_t modo, bool en_marca
     return;
   }
   ++g_i_en_marcador;
-  if (modo == kDibujoComprobar) {   
+  if (modo == kDibujoComprobar) {
     ++g_i_comprobando;
     EncolarDibujo(registro);
   }
@@ -405,7 +370,7 @@ void TerminarDibujo() {
 
 void AnotarComprobacionDibujo(bool igual, uint32_t que, const RegistroDibujo* busqueda,
                               const RegistroDibujo* marcador) {
-  if (igual) {   
+  if (igual) {
     g_dibujo_iguales.store(g_dibujo_iguales.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed);
     return;
   }
@@ -429,7 +394,6 @@ void AprenderGrupoEspejo(uint32_t registro_base, uint64_t mascara, uint32_t desp
   if (g < 0 || !desplazamiento) {
     return;
   }
-   
 
   uint32_t esperado = 0;
   g_desplazamiento_grupo[g].compare_exchange_strong(esperado, desplazamiento, std::memory_order_relaxed);
@@ -446,7 +410,7 @@ bool LeerInstantanea(uint64_t secuencia, InstantaneaEspejo& salida) {
   }
   salida = foto.datos;
   std::atomic_thread_fence(std::memory_order_acquire);
-  return foto.secuencia.load(std::memory_order_relaxed) == secuencia;   
+  return foto.secuencia.load(std::memory_order_relaxed) == secuencia;
 }
 
 bool SacarDibujo(RegistroDibujo& registro) {
@@ -472,101 +436,31 @@ uint64_t GeneracionObjetos() {
   return g_generacion.load(std::memory_order_acquire);
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace {
 namespace vegetacion {
 
-constexpr uint64_t kComprobaciones = 200000;   
-constexpr uint64_t kMuestraCada = 4096;        
+constexpr uint64_t kComprobaciones = 200000;
+constexpr uint64_t kMuestraCada = 4096;
 
-constexpr uint32_t kModoEdram = 0x2D94;      
-constexpr uint32_t kMascaraColor = 0x2D1C;   
-constexpr uint32_t kControlColor = 0x2D7C;   
-constexpr uint32_t kIndiceBase = 0x2D14;     
-
-
+constexpr uint32_t kModoEdram = 0x2D94;
+constexpr uint32_t kMascaraColor = 0x2D1C;
+constexpr uint32_t kControlColor = 0x2D7C;
+constexpr uint32_t kIndiceBase = 0x2D14;
 
 constexpr uint32_t kSucios20 = 0x20;
 constexpr uint32_t kSucios28 = 0x28;
 constexpr uint32_t kSucios30 = 0x30;
-constexpr uint32_t kBloques = 0x28C0;       
-constexpr uint8_t kBloquesMascara = 0x3F;   
-constexpr uint32_t kTipoOclusion = 9;       
+constexpr uint32_t kBloques = 0x28C0;
+constexpr uint8_t kBloquesMascara = 0x3F;
+constexpr uint32_t kTipoOclusion = 9;
 constexpr uint32_t kMaxConsultas = 16;
 
 enum Que : uint32_t { kQueNada, kQueJuegoSi, kQueAnilloSi, kQueOclusion, kQueSinIdentidad, kQueModelo, kQues };
 
- 
-int8_t g_activo = -1;   
+int8_t g_activo = -1;
 bool g_aplicando = false;
 bool g_apagado = false;
-bool g_ajustes = false;   
+bool g_ajustes = false;
 uint64_t g_turno = 0;
 uint64_t g_mirados_total = 0;
 struct Memo {
@@ -575,7 +469,6 @@ struct Memo {
 };
 std::array<Memo, 32> g_memo{};
 uint64_t g_memo_generacion = UINT64_MAX;
- 
 int64_t g_i_siguiente_ms = 0;
 uint64_t g_i_mirados = 0;
 uint64_t g_i_si = 0;
@@ -586,18 +479,12 @@ uint64_t g_i_destinos = 0;
 uint64_t g_i_oclusion = 0;
 uint64_t g_i_ajustes = 0;
 uint64_t g_i_cuenta = 0;
-std::array<uint32_t, 64> g_i_bloques{};   
-
- 
-
+std::array<uint32_t, 64> g_i_bloques{};
 
 std::mutex g_consultas_cerrojo;
 std::array<uint32_t, kMaxConsultas> g_consultas{};
 uint32_t g_n_consultas = 0;
-std::atomic<uint32_t> g_consultas_abiertas{0};   
-
- 
-
+std::atomic<uint32_t> g_consultas_abiertas{0};
 
 enum Contador : uint32_t {
   kSiSi,
@@ -615,11 +502,9 @@ enum Contador : uint32_t {
   kMuestrasBien,
   kContadores
 };
- 
 
 alignas(64) std::atomic<uint64_t> g_contadores[kContadores];
-alignas(64) std::array<uint64_t, kContadores> g_previos{};   
-
+alignas(64) std::array<uint64_t, kContadores> g_previos{};
 
 alignas(64) std::atomic<bool> g_distinto{false};
 uint32_t g_que = kQueNada;
@@ -641,11 +526,10 @@ const char* SiNo(bool valor) {
   return valor ? "si" : "no";
 }
 
-inline void Contar(Contador c) {   
+inline void Contar(Contador c) {
   g_contadores[c].store(g_contadores[c].load(std::memory_order_relaxed) + 1, std::memory_order_relaxed);
 }
 
- 
 void Desacuerdo(Que que, uint16_t banderas, const DetalleVegetacion& anillo) {
   if (g_distinto.load(std::memory_order_relaxed)) {
     return;
@@ -655,10 +539,6 @@ void Desacuerdo(Que que, uint16_t banderas, const DetalleVegetacion& anillo) {
   g_detalle = anillo;
   g_distinto.store(true, std::memory_order_release);
 }
-
- 
-
-
 
 const EntradaShader* Entrada(uint32_t objeto) {
   const uint64_t generacion = g_generacion.load(std::memory_order_relaxed);
@@ -674,8 +554,6 @@ const EntradaShader* Entrada(uint32_t objeto) {
   return memo.entrada;
 }
 
- 
-
 bool Estructura(const uint8_t* d, uint32_t& motivo) {
   const uint32_t objeto_ps = LeerBE(d + kDispositivoPs);
   const uint32_t objeto_vs = LeerBE(d + kDispositivoVs);
@@ -683,8 +561,6 @@ bool Estructura(const uint8_t* d, uint32_t& motivo) {
     motivo = kVegMotivoSinShaders;
     return false;
   }
-   
-
 
   uint32_t modo = LeerBE(d + kModoEdram) & 0x7;
   if (modo == 5 && (LeerBE64(d + kSucios30) & 0x100)) {
@@ -722,7 +598,6 @@ void RefrescarAjustesVegetacion() {
               REXCVAR_GET(nfsmw_sombras_sin_vegetacion);
 }
 
- 
 void ApagarVegetacion() {
   if (g_apagado) {
     return;
@@ -749,7 +624,6 @@ void ApagarVegetacion() {
                SiNo(a.temprana), a.modo, a.mascara, a.control, a.ps, a.salidas, SiNo(a.descarta), a.vs);
 }
 
- 
 void InformeVegetacion() {
   const int64_t ahora = std::chrono::duration_cast<std::chrono::milliseconds>(
                             std::chrono::steady_clock::now().time_since_epoch())
@@ -801,8 +675,8 @@ void InformeVegetacion() {
   g_i_bloques.fill(0);
 }
 
-}   
-}   
+}
+}
 
 uint16_t DecidirVegetacion(FuncionDibujo funcion, uint8_t* base, uint32_t dispositivo, uint32_t r5, uint32_t r6,
                            uint32_t r7, bool& saltar) {
@@ -815,7 +689,6 @@ uint16_t DecidirVegetacion(FuncionDibujo funcion, uint8_t* base, uint32_t dispos
       (funcion != FuncionDibujo::kVertices && funcion != FuncionDibujo::kIndexados)) {
     return 0;
   }
-   
 
   if (g_distinto.load(std::memory_order_relaxed)) {
     std::atomic_thread_fence(std::memory_order_acquire);
@@ -854,7 +727,6 @@ uint16_t DecidirVegetacion(FuncionDibujo funcion, uint8_t* base, uint32_t dispos
     return banderas;
   }
   ++g_i_si;
-   
   if (bloques) {
     ++g_i_bloque;
     ++g_i_bloques[bloques];
@@ -880,7 +752,7 @@ uint16_t DecidirVegetacion(FuncionDibujo funcion, uint8_t* base, uint32_t dispos
   if (!g_aplicando) {
     const uint64_t comprobados = g_contadores[kAcuerdos].load(std::memory_order_relaxed);
     if (comprobados < kComprobaciones) {
-      return banderas;   
+      return banderas;
     }
     g_aplicando = true;
     REXLOG_INFO("[vegetacion] {} dibujos de vegetacion que el juego saltaria comprobados en el anillo, 0 desacuerdos: "
@@ -891,8 +763,6 @@ uint16_t DecidirVegetacion(FuncionDibujo funcion, uint8_t* base, uint32_t dispos
     ++g_i_muestras;
     return uint16_t(banderas | kVegMuestra);
   }
-   
-
 
   uint8_t* espejo = base + dispositivo;
   const uint32_t indice = funcion == FuncionDibujo::kVertices ? r5 : 0u;
@@ -921,7 +791,7 @@ void AnotarConsultaD3D(const uint8_t* base, uint32_t consulta, uint32_t banderas
   while (i < g_n_consultas && g_consultas[i] != consulta) {
     ++i;
   }
-  if (empieza) {   
+  if (empieza) {
     if (i == g_n_consultas) {
       if (g_n_consultas == kMaxConsultas) {
         g_consultas_abiertas.store(UINT32_MAX, std::memory_order_relaxed);
@@ -964,7 +834,7 @@ void AnotarVegetacionAnillo(uint16_t banderas, const DetalleVegetacion& anillo) 
   }
   if (saltaria) {
     if (!anillo.ajustes) {
-      Contar(kAjustesDistintos);   
+      Contar(kAjustesDistintos);
     } else if (anillo.oclusion) {
       Desacuerdo(kQueOclusion, banderas, anillo);
     } else {
@@ -975,7 +845,7 @@ void AnotarVegetacionAnillo(uint16_t banderas, const DetalleVegetacion& anillo) 
     }
     return;
   }
-  if (completo) {   
+  if (completo) {
     Contar((banderas & kVegBloque)       ? kNoSiBloque
            : (banderas & kVegDestinos)   ? kNoSiDestinos
            : (banderas & kVegOclusion)   ? kNoSiOclusion
@@ -998,19 +868,14 @@ EstadisticasGanchos EstadisticasDeGanchos() {
   return e;
 }
 
-}   
-
- 
+}
 
 #include "nfsmw_microcodigo_versiones.h"
 
- 
-
 #if !defined(NFSMW_NATIVE_SHADER_LIBRARY) && !defined(NFSPS_MWPORT)
- 
 
 REX_EXTERN(__imp__sub_8259BC90);
-REX_HOOK_RAW(sub_8259BC90) {   
+REX_HOOK_RAW(sub_8259BC90) {
   const auto* entrada =
       nfsmw::nativo::ganchos_detalle::IdentificarCreacion(base, ctx.r3.u32, false);
   __imp__sub_8259BC90(ctx, base);
@@ -1019,7 +884,7 @@ REX_HOOK_RAW(sub_8259BC90) {
 }
 
 REX_EXTERN(__imp__sub_8259C038);
-REX_HOOK_RAW(sub_8259C038) {   
+REX_HOOK_RAW(sub_8259C038) {
   const auto* entrada = nfsmw::nativo::ganchos_detalle::IdentificarCreacion(base, ctx.r3.u32, true);
   __imp__sub_8259C038(ctx, base);
   nfsmw::nativo::ganchos_detalle::RecordarCreacion(ctx.r3.u32, entrada, true);
@@ -1027,22 +892,7 @@ REX_HOOK_RAW(sub_8259C038) {
 }
 #endif
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#if !defined(NFSPS_MWPORT)   
+#if !defined(NFSPS_MWPORT)
 REX_EXTERN(__imp__sub_825A2FB8);
 REX_HOOK_RAW(sub_825A2FB8) {
   namespace mc = nfsmw::nativo::microcodigo;
@@ -1058,7 +908,6 @@ REX_HOOK_RAW(sub_825A2FB8) {
   const uint32_t ranura = mc::RanuraDe(mc::Fisica(destino) & ~uint32_t(3));
   mc::EmpezarEscritura(ranura);
   __imp__sub_825A2FB8(ctx, base);
-   
 
   if (en_su_sitio) {
     mc::Contar(mc::g_parches_en_su_sitio);
@@ -1069,4 +918,4 @@ REX_HOOK_RAW(sub_825A2FB8) {
   }
   mc::TerminarEscritura(ranura);
 }
-#endif   
+#endif

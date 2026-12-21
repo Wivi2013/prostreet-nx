@@ -56,19 +56,6 @@ X_STATUS HostPathEntry::Open(uint32_t desired_access, File** out_file) {
     REXFS_ERROR("Attempting to open file for write access on read-only device");
     return X_STATUS_ACCESS_DENIED;
   }
-   
-
-
-
-
-
-
-
-
-
-
-
-
 
   if (attributes_ & kFileAttributeDirectory) {
     *out_file = new HostPathFile(desired_access, this, nullptr);
@@ -78,7 +65,6 @@ X_STATUS HostPathEntry::Open(uint32_t desired_access, File** out_file) {
   auto file_handle = rex::filesystem::FileHandle::OpenExisting(
       host_path_, desired_access, static_cast<HostPathDevice*>(device_)->allow_share_delete());
   if (!file_handle) {
-     
     return X_STATUS_NO_SUCH_FILE;
   }
   *out_file = new HostPathFile(desired_access, this, std::move(file_handle));
@@ -127,13 +113,11 @@ std::unique_ptr<Entry> HostPathEntry::CreateEntryInternal(const std::string_view
 
 bool HostPathEntry::DeleteEntryInternal(Entry* entry) {
   auto full_path = host_path_ / rex::to_path(entry->name());
-  std::error_code ec;   
+  std::error_code ec;
   if (entry->attributes() & kFileAttributeDirectory) {
-     
     auto removed = std::filesystem::remove_all(full_path, ec);
     return removed >= 1 && removed != static_cast<std::uintmax_t>(-1);
   } else {
-     
     return !std::filesystem::is_directory(full_path) && std::filesystem::remove(full_path, ec);
   }
 }
@@ -199,4 +183,4 @@ bool HostPathEntry::SetWriteTimestamp(uint64_t timestamp) {
   return true;
 }
 
-}   
+}

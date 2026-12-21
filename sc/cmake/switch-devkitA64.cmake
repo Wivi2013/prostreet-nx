@@ -1,17 +1,3 @@
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
-
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_VERSION 1)
 set(CMAKE_SYSTEM_PROCESSOR aarch64)
@@ -34,8 +20,6 @@ if(NOT DEFINED DEVKITPRO)
     endif()
 endif()
 
- 
- 
 file(TO_CMAKE_PATH "${DEVKITPRO}" DEVKITPRO)
 
 set(_DEVKITA64 "${DEVKITPRO}/devkitA64")
@@ -60,17 +44,11 @@ set(CMAKE_C_COMPILER_RANLIB "${CMAKE_RANLIB}" CACHE FILEPATH "" FORCE)
 set(CMAKE_CXX_COMPILER_AR "${CMAKE_AR}" CACHE FILEPATH "" FORCE)
 set(CMAKE_CXX_COMPILER_RANLIB "${CMAKE_RANLIB}" CACHE FILEPATH "" FORCE)
 
- 
- 
- 
 set(_SWITCH_ARCH_FLAGS "-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -ftls-model=local-exec -fPIE -D__SWITCH__ -DNX -D_GNU_SOURCE -DSPDLOG_NO_TZ_OFFSET")
 set(CMAKE_C_FLAGS_INIT "-ffunction-sections -fdata-sections ${_SWITCH_ARCH_FLAGS} -Wno-psabi")
 set(CMAKE_CXX_FLAGS_INIT "-ffunction-sections -fdata-sections ${_SWITCH_ARCH_FLAGS} -Wno-psabi")
 set(CMAKE_ASM_FLAGS_INIT "${_SWITCH_ARCH_FLAGS}")
 
- 
- 
- 
 set(_SWITCH_SPECS_SOURCE "${DEVKITPRO}/libnx/switch.specs")
 if(NOT EXISTS "${_SWITCH_SPECS_SOURCE}")
     message(FATAL_ERROR "libnx linker specs not found: ${_SWITCH_SPECS_SOURCE}")
@@ -83,8 +61,6 @@ string(REPLACE
     "${_SWITCH_SPECS_CONTENT}")
 set(_SWITCH_SPECS_CONFIGURED "${CMAKE_BINARY_DIR}/switch.specs")
 file(WRITE "${_SWITCH_SPECS_CONFIGURED}" "${_SWITCH_SPECS_CONTENT}")
- 
- 
 set(CMAKE_EXE_LINKER_FLAGS_INIT "-specs=\"${_SWITCH_SPECS_CONFIGURED}\" -Wl,--gc-sections -Wl,--allow-multiple-definition -Wl,--no-relax")
 set(CMAKE_DL_LIBS "")
 

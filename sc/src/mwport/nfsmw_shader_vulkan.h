@@ -6,9 +6,6 @@
 
 namespace nfsmw::native {
 
- 
-
-
 class ModulosShaders {
  public:
   ModulosShaders(VkDevice dispositivo, PFN_vkCreateShaderModule crear,
@@ -24,4 +21,4 @@ class ModulosShaders {
   PFN_vkDestroyShaderModule destruir_;
   std::unordered_map<const Shader*, VkShaderModule> modulos_;
 };
-}   
+}

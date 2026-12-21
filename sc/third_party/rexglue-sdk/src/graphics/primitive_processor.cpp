@@ -40,81 +40,7 @@ REXCVAR_DEFINE_INT32(primitive_processor_cache_min_indices, 0, "GPU",
                      "Minimum indices for primitive processor cache")
     .range(0, 1000000);
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace rex::graphics {
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 PrimitiveProcessor::~PrimitiveProcessor() {
   ShutdownCommon();
@@ -132,25 +58,11 @@ bool PrimitiveProcessor::InitializeCommon(bool full_32bit_vertex_indices_support
       !line_loops_supported || REXCVAR_GET(force_convert_line_loops_to_strips);
   convert_quad_lists_to_triangle_lists_ =
       !quad_lists_supported || REXCVAR_GET(force_convert_quad_lists_to_triangle_lists);
-   
-
 
   expand_point_sprites_in_vs_ = !point_sprites_supported_without_vs_expansion;
   expand_rectangle_lists_in_vs_ = !rectangle_lists_supported_without_vs_expansion;
 
-   
   size_t builtin_index_buffer_size = 0;
-   
-
-
-
-
-
-
-
-
-
-
 
   uint32_t builtin_ib_two_triangle_strip_count = 0;
   if (expand_point_sprites_in_vs_) {
@@ -168,8 +80,6 @@ bool PrimitiveProcessor::InitializeCommon(bool full_32bit_vertex_indices_support
   } else {
     builtin_ib_offset_two_triangle_strips_ = SIZE_MAX;
   }
-   
-
 
   if (convert_triangle_fans_to_lists_) {
     builtin_ib_offset_triangle_fans_to_lists_ = builtin_index_buffer_size;
@@ -188,15 +98,12 @@ bool PrimitiveProcessor::InitializeCommon(bool full_32bit_vertex_indices_support
             builtin_index_buffer_size, [this, builtin_ib_two_triangle_strip_count](void* mapping) {
               uint32_t* mapping_32bit = reinterpret_cast<uint32_t*>(mapping);
               if (builtin_ib_offset_two_triangle_strips_ != SIZE_MAX) {
-                 
                 uint32_t* two_triangle_strip_ptr =
                     mapping_32bit + builtin_ib_offset_two_triangle_strips_ / sizeof(uint32_t);
                 for (uint32_t i = 0; i < builtin_ib_two_triangle_strip_count; ++i) {
                   if (i) {
-                     
                     *(two_triangle_strip_ptr++) = UINT32_MAX;
                   }
-                   
 
                   uint32_t two_triangle_strip_first_index = i << 2;
                   for (uint32_t j = 0; j < 4; ++j) {
@@ -206,8 +113,6 @@ bool PrimitiveProcessor::InitializeCommon(bool full_32bit_vertex_indices_support
               }
               uint16_t* mapping_16bit = reinterpret_cast<uint16_t*>(mapping);
               if (builtin_ib_offset_triangle_fans_to_lists_ != SIZE_MAX) {
-                 
-
 
                 uint16_t* triangle_list_ptr =
                     mapping_16bit + builtin_ib_offset_triangle_fans_to_lists_ / sizeof(uint16_t);
@@ -221,15 +126,12 @@ bool PrimitiveProcessor::InitializeCommon(bool full_32bit_vertex_indices_support
                 uint16_t* triangle_list_ptr =
                     mapping_16bit +
                     builtin_ib_offset_quad_lists_to_triangle_lists_ / sizeof(uint16_t);
-                 
                 for (uint32_t i = 0; i < UINT16_MAX / 4; ++i) {
                   uint16_t quad_first_index = uint16_t(i * 4);
-                   
 
                   *(triangle_list_ptr++) = quad_first_index;
                   *(triangle_list_ptr++) = quad_first_index + 1;
                   *(triangle_list_ptr++) = quad_first_index + 2;
-                   
                   *(triangle_list_ptr++) = quad_first_index;
                   *(triangle_list_ptr++) = quad_first_index + 2;
                   *(triangle_list_ptr++) = quad_first_index + 3;
@@ -246,7 +148,6 @@ bool PrimitiveProcessor::InitializeCommon(bool full_32bit_vertex_indices_support
 
 void PrimitiveProcessor::ShutdownCommon() {
   if (memory_invalidation_callback_handle_) {
-     
 
     {
       std::lock_guard<std::mutex> cache_lock(cache_mutex_);
@@ -263,7 +164,6 @@ void PrimitiveProcessor::ShutdownCommon() {
 
 void PrimitiveProcessor::ClearPerFrameCache() {
   if (!memory_invalidation_callback_handle_) {
-     
     return;
   }
   std::lock_guard<std::mutex> cache_lock(cache_mutex_);
@@ -282,10 +182,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
   const RegisterFile& regs = register_file_;
   auto vgt_draw_initiator = regs.Get<reg::VGT_DRAW_INITIATOR>();
 
-   
-
-
-
   xenos::PrimitiveType guest_primitive_type = vgt_draw_initiator.prim_type;
   xenos::PrimitiveType host_primitive_type = guest_primitive_type;
   bool tessellation_enabled =
@@ -295,27 +191,17 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
   xenos::TessellationMode tessellation_mode = regs.Get<reg::VGT_HOS_CNTL>().tess_mode;
   Shader::HostVertexShaderType host_vertex_shader_type;
   if (tessellation_enabled) {
-     
-
-
 
     host_vertex_shader_type = Shader::HostVertexShaderType(-1);
     switch (guest_primitive_type) {
       case xenos::PrimitiveType::kTriangleList:
-         
-
-
 
         switch (tessellation_mode) {
           case xenos::TessellationMode::kDiscrete:
-             
-
 
             host_vertex_shader_type = Shader::HostVertexShaderType::kTriangleDomainCPIndexed;
             break;
           case xenos::TessellationMode::kContinuous:
-             
-
 
             host_vertex_shader_type = Shader::HostVertexShaderType::kTriangleDomainCPIndexed;
             break;
@@ -325,16 +211,11 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
         break;
       case xenos::PrimitiveType::kQuadList:
         switch (tessellation_mode) {
-           
-
-
 
           case xenos::TessellationMode::kDiscrete:
-             
             host_vertex_shader_type = Shader::HostVertexShaderType::kQuadDomainCPIndexed;
             break;
           case xenos::TessellationMode::kContinuous:
-             
             host_vertex_shader_type = Shader::HostVertexShaderType::kQuadDomainCPIndexed;
             break;
           default:
@@ -342,17 +223,14 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
         }
         break;
       case xenos::PrimitiveType::kTrianglePatch:
-         
 
         host_vertex_shader_type = Shader::HostVertexShaderType::kTriangleDomainPatchIndexed;
         break;
       case xenos::PrimitiveType::kQuadPatch:
-         
 
         host_vertex_shader_type = Shader::HostVertexShaderType::kQuadDomainPatchIndexed;
         break;
       default:
-         
         break;
     }
     if (host_vertex_shader_type == Shader::HostVertexShaderType(-1)) {
@@ -376,7 +254,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
       case xenos::PrimitiveType::kLineStrip:
       case xenos::PrimitiveType::kTriangleList:
       case xenos::PrimitiveType::kTriangleStrip:
-         
         break;
       case xenos::PrimitiveType::kRectangleList:
         if (expand_rectangle_lists_in_vs_) {
@@ -409,7 +286,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
     }
   }
 
-   
   uint32_t guest_draw_vertex_count = vgt_draw_initiator.num_indices;
   auto vgt_dma_size = regs.Get<reg::VGT_DMA_SIZE>();
   if (vgt_draw_initiator.source_select == xenos::SourceSelect::kDMA &&
@@ -430,7 +306,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
   cacheable.host_index_buffer_handle = SIZE_MAX;
   if (host_vertex_shader_type == Shader::HostVertexShaderType::kPointListAsTriangleStrip ||
       host_vertex_shader_type == Shader::HostVertexShaderType::kRectangleListAsTriangleStrip) {
-     
 
     uint32_t primitive_count = guest_draw_vertex_count;
     if (host_vertex_shader_type == Shader::HostVertexShaderType::kRectangleListAsTriangleStrip) {
@@ -445,10 +320,8 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
       cacheable.index_buffer_type = ProcessedIndexBufferType::kHostBuiltinForAuto;
       cacheable.host_shader_index_endian = xenos::Endian::kNone;
     } else {
-       
       assert_true(vgt_draw_initiator.source_select == xenos::SourceSelect::kDMA);
       if (vgt_draw_initiator.source_select != xenos::SourceSelect::kDMA) {
-         
         REXGPU_ERROR(
             "Primitive processor: Unsupported vertex index source {}. Report "
             "the game to Xenia developers!",
@@ -456,7 +329,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
         return false;
       }
       xenos::IndexFormat guest_index_format = vgt_draw_initiator.index_size;
-       
       cacheable.index_buffer_type = ProcessedIndexBufferType::kHostBuiltinForDMA;
       xenos::Endian guest_index_endian = vgt_dma_size.swap_mode;
       if (guest_index_format == xenos::IndexFormat::kInt16 &&
@@ -474,9 +346,7 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
                                                                          : xenos::Endian::kNone;
       }
       cacheable.host_shader_index_endian = guest_index_endian;
-       
       uint32_t index_size_log2 = guest_index_format == xenos::IndexFormat::kInt16 ? 1 : 2;
-       
       guest_index_base = regs[XE_GPU_REG_VGT_DMA_BASE] & ~uint32_t((1 << index_size_log2) - 1);
       guest_index_buffer_needed_bytes = guest_draw_vertex_count << index_size_log2;
       if (guest_index_base > SharedMemory::kBufferSize ||
@@ -490,7 +360,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
       }
     }
   } else if (vgt_draw_initiator.source_select == xenos::SourceSelect::kAutoIndex) {
-     
 
     if (tessellation_enabled && tessellation_mode == xenos::TessellationMode::kAdaptive) {
       REXGPU_ERROR(
@@ -515,8 +384,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
           cacheable.host_index_buffer_handle = builtin_ib_offset_triangle_fans_to_lists_;
           break;
         case xenos::PrimitiveType::kLineLoop:
-           
-
 
           assert_true(host_primitive_type == xenos::PrimitiveType::kLineStrip);
           cacheable.host_draw_vertex_count =
@@ -539,10 +406,8 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
       }
     }
   } else {
-     
     assert_true(vgt_draw_initiator.source_select == xenos::SourceSelect::kDMA);
     if (vgt_draw_initiator.source_select != xenos::SourceSelect::kDMA) {
-       
       REXGPU_ERROR(
           "Primitive processor: Unsupported vertex index source {}. Report the "
           "game to Xenia developers!",
@@ -551,7 +416,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
     }
     xenos::IndexFormat guest_index_format = vgt_draw_initiator.index_size;
     cacheable.host_index_format = guest_index_format;
-     
     xenos::Endian guest_index_endian = vgt_dma_size.swap_mode;
     if (guest_index_format == xenos::IndexFormat::kInt16 &&
         (guest_index_endian != xenos::Endian::kNone &&
@@ -570,7 +434,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
     bool guest_primitive_reset_enabled = false;
     uint32_t guest_primitive_reset_index_guest_endian = 0;
     if (tessellation_enabled && tessellation_mode == xenos::TessellationMode::kAdaptive) {
-       
 
       if (guest_index_format != xenos::IndexFormat::kInt32) {
         REXGPU_ERROR(
@@ -593,8 +456,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
           case xenos::PrimitiveType::k2DTriStrip:
             guest_primitive_reset_index_guest_endian = xenos::GpuSwap(
                 regs.Get<reg::VGT_MULTI_PRIM_IB_RESET_INDX>().reset_indx, guest_index_endian);
-             
-
 
             guest_primitive_reset_enabled =
                 guest_index_format == xenos::IndexFormat::kInt16
@@ -602,19 +463,13 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
                     : true;
             break;
           default:
-             
-
-
-
 
             break;
         }
       }
     }
 
-     
     uint32_t index_size_log2 = guest_index_format == xenos::IndexFormat::kInt16 ? 1 : 2;
-     
     guest_index_base = regs[XE_GPU_REG_VGT_DMA_BASE] & ~uint32_t((1 << index_size_log2) - 1);
     guest_index_buffer_needed_bytes = guest_draw_vertex_count << index_size_log2;
     if (guest_index_base > SharedMemory::kBufferSize ||
@@ -634,9 +489,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
             ? UINT16_MAX
             : GpuSwap(xenos::kVertexIndexMask, guest_index_endian);
     if (host_primitive_type != guest_primitive_type) {
-       
-
-
 
       CacheTransaction cache_transaction(
           *this, CacheKey(guest_index_base, guest_draw_vertex_count, guest_index_format,
@@ -664,16 +516,11 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
         }
         single_primitive_ranges_.clear();
         if (guest_index_format == xenos::IndexFormat::kInt16) {
-           
-
-
-
 
           auto guest_indices = reinterpret_cast<const uint16_t*>(guest_indices_ptr);
           if (guest_primitive_reset_enabled &&
               IsResetUsed(guest_indices, guest_draw_vertex_count,
                           guest_primitive_reset_index_guest_endian)) {
-             
 
             cacheable.host_draw_vertex_count = GetMultiPrimitiveHostIndexCountAndRanges(
                 host_index_count_getter, guest_indices, guest_draw_vertex_count,
@@ -694,13 +541,11 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
               host_indices, guest_indices, guest_primitive_type, PassthroughIndexTransform(),
               single_primitive_ranges_.cbegin(), single_primitive_ranges_.cend());
         } else {
-           
 
           auto guest_indices = reinterpret_cast<const uint32_t*>(guest_indices_ptr);
           if (guest_primitive_reset_enabled && IsResetUsed(guest_indices, guest_draw_vertex_count,
                                                            guest_primitive_reset_index_guest_endian,
                                                            guest_index_mask_guest_endian)) {
-             
 
             cacheable.host_draw_vertex_count = GetMultiPrimitiveHostIndexCountAndRanges(
                 host_index_count_getter, guest_indices, guest_draw_vertex_count,
@@ -760,24 +605,14 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
         cache_transaction.SetNewResult(cacheable);
       }
     } else {
-       
-
-
 
       cacheable.host_draw_vertex_count = guest_draw_vertex_count;
       cacheable.index_buffer_type = ProcessedIndexBufferType::kGuestDMA;
       cacheable.host_primitive_reset_enabled = guest_primitive_reset_enabled;
       if (guest_primitive_reset_enabled) {
         if (guest_index_format == xenos::IndexFormat::kInt16) {
-           
-
 
           if (guest_primitive_reset_index_guest_endian != UINT16_MAX) {
-             
-
-
-
-
 
             CacheTransaction cache_transaction(
                 *this, CacheKey(guest_index_base, guest_draw_vertex_count, guest_index_format,
@@ -815,15 +650,6 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
             }
           }
         } else {
-           
-
-
-
-
-
-
-
-
 
           CacheTransaction cache_transaction(
               *this, CacheKey(guest_index_base, guest_draw_vertex_count, guest_index_format,
@@ -871,13 +697,9 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
         }
       }
 
-       
-
-
       if (cacheable.index_buffer_type == ProcessedIndexBufferType::kGuestDMA &&
           guest_index_format == xenos::IndexFormat::kInt32 && !full_32bit_vertex_indices_used_ &&
           host_vertex_shader_type != Shader::HostVertexShaderType::kVertex) {
-         
         CacheTransaction cache_transaction(
             *this, CacheKey(guest_index_base, guest_draw_vertex_count, guest_index_format,
                             guest_index_endian, guest_primitive_reset_enabled,
@@ -905,11 +727,8 @@ bool PrimitiveProcessor::Process(ProcessingResult& result_out) {
     }
   }
 
-   
-
   if (cacheable.index_buffer_type == ProcessedIndexBufferType::kGuestDMA ||
       cacheable.index_buffer_type == ProcessedIndexBufferType::kHostBuiltinForDMA) {
-     
 
     if (!shared_memory_.RequestRange(guest_index_base, guest_index_buffer_needed_bytes)) {
       REXGPU_ERROR(
@@ -964,10 +783,10 @@ bool PrimitiveProcessor::IsResetUsed(const uint16_t* source, uint32_t count,
       }
 #else
 #error SIMD 16-bit IsResetUsed not implemented.
-#endif   
+#endif
     }
   }
-#endif   
+#endif
   while (count--) {
     if (*(source++) == reset_index_guest_endian) {
       return true;
@@ -980,10 +799,6 @@ void PrimitiveProcessor::Get16BitResetIndexUsage(const uint16_t* source, uint32_
                                                  uint16_t reset_index_guest_endian,
                                                  bool& is_reset_index_used_out,
                                                  bool& is_ffff_used_as_vertex_index_out) {
-   
-
-
-
 
   is_ffff_used_as_vertex_index_out = false;
   if (reset_index_guest_endian == UINT16_MAX) {
@@ -1022,7 +837,7 @@ void PrimitiveProcessor::Get16BitResetIndexUsage(const uint16_t* source, uint32_
       is_ffff_simd = vmaxq_u16(is_ffff_simd, source_simd);
 #else
 #error SIMD Get16BitResetIndexUsage not implemented.
-#endif   
+#endif
     }
 #if REX_ARCH_AMD64
     if (_mm_movemask_epi8(is_reset_simd)) {
@@ -1044,9 +859,9 @@ void PrimitiveProcessor::Get16BitResetIndexUsage(const uint16_t* source, uint32_
     }
 #else
 #error SIMD Get16BitResetIndexUsage not implemented.
-#endif   
+#endif
   }
-#endif   
+#endif
   while (count--) {
     uint16_t index = *(source++);
     if (index == reset_index_guest_endian) {
@@ -1061,7 +876,6 @@ void PrimitiveProcessor::Get16BitResetIndexUsage(const uint16_t* source, uint32_
 bool PrimitiveProcessor::IsResetUsed(const uint32_t* source, uint32_t count,
                                      uint32_t reset_index_guest_endian,
                                      uint32_t low_bits_mask_guest_endian) {
-   
 
 #if XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE
   while (count &&
@@ -1092,10 +906,10 @@ bool PrimitiveProcessor::IsResetUsed(const uint32_t* source, uint32_t count,
       }
 #else
 #error SIMD 32-bit IsResetUsed not implemented.
-#endif   
+#endif
     }
   }
-#endif   
+#endif
   while (count--) {
     if ((*(source++) & low_bits_mask_guest_endian) == reset_index_guest_endian) {
       return true;
@@ -1118,8 +932,6 @@ void PrimitiveProcessor::ReplaceResetIndex16To16(uint16_t* dest, const uint16_t*
     SimdVectorU16 reset_index_guest_endian_simd = ReplicateU16(reset_index_guest_endian);
     while (count >= kSimdVectorU16Elements) {
       count -= kSimdVectorU16Elements;
-       
-
 
       SimdVectorU16 source_simd = LoadAlignedVectorU16(source);
       source += kSimdVectorU16Elements;
@@ -1131,12 +943,12 @@ void PrimitiveProcessor::ReplaceResetIndex16To16(uint16_t* dest, const uint16_t*
       result_simd = vorrq_u16(source_simd, vceqq_u16(source_simd, reset_index_guest_endian_simd));
 #else
 #error SIMD ReplaceResetIndex16To16 not implemented.
-#endif   
+#endif
       StoreUnalignedVectorU16(dest, result_simd);
       dest += kSimdVectorU16Elements;
     }
   }
-#endif   
+#endif
   while (count--) {
     uint16_t index = *(source++);
     *(dest++) = index != reset_index_guest_endian ? index : UINT16_MAX;
@@ -1159,36 +971,26 @@ void PrimitiveProcessor::ReplaceResetIndex16To24(uint32_t* dest, const uint16_t*
       count -= kSimdVectorU16Elements;
       SimdVectorU16 source_simd = LoadAlignedVectorU16(source);
       source += kSimdVectorU16Elements;
-       
-
-
-
-
-
-
-
 
 #if REX_ARCH_AMD64
       __m128i are_reset = _mm_cmpeq_epi16(source_simd, reset_index_guest_endian_simd);
       __m128i result = _mm_or_si128(source_simd, are_reset);
       StoreUnalignedVectorU32(dest, _mm_unpacklo_epi16(result, are_reset));
-       
 
       StoreUnalignedVectorU32(dest + kSimdVectorU16Elements / 2,
                               _mm_unpackhi_epi16(result, are_reset));
 #elif REX_ARCH_ARM64
-       
       uint16x8x2_t result;
       result.val[1] = vceqq_u16(source_simd, reset_index_guest_endian_simd);
       result.val[0] = vorrq_u16(source_simd, result.val[1]);
       vst2q_u16(reinterpret_cast<uint16_t*>(dest), result);
 #else
 #error SIMD ReplaceResetIndex16To24 not implemented.
-#endif   
+#endif
       dest += kSimdVectorU16Elements;
     }
   }
-#endif   
+#endif
   while (count--) {
     uint16_t index = *(source++);
     *(dest++) = index != reset_index_guest_endian ? index : UINT32_MAX;
@@ -1231,7 +1033,6 @@ template void PrimitiveProcessor::ReplaceResetIndex32To24<xenos::Endian::k16in32
   XE_GPU_PRIMITIVE_PROCESSOR_INSTANTIATE_CONVERSION_NO_PASSTHROUGH(ConverterName)
 XE_GPU_PRIMITIVE_PROCESSOR_INSTANTIATE_CONVERSION(TriangleFanToList)
 XE_GPU_PRIMITIVE_PROCESSOR_INSTANTIATE_CONVERSION_NO_PASSTHROUGH(LineLoopToStrip)
- 
 
 XE_GPU_PRIMITIVE_PROCESSOR_INSTANTIATE_CONVERSION(QuadListToTriangleList)
 #undef XE_GPU_PRIMITIVE_PROCESSOR_INSTANTIATE_CONVERSION_NO_PASSTHROUGH
@@ -1241,7 +1042,6 @@ void PrimitiveProcessor::LineLoopToStrip(uint16_t* dest, const uint16_t* source,
                                          uint32_t source_index_count,
                                          const PassthroughIndexTransform& index_transform) {
   if (source_index_count <= 1) {
-     
     return;
   }
   std::memcpy(dest, source, sizeof(*source) * source_index_count);
@@ -1251,7 +1051,6 @@ void PrimitiveProcessor::LineLoopToStrip(uint32_t* dest, const uint32_t* source,
                                          uint32_t source_index_count,
                                          const PassthroughIndexTransform& index_transform) {
   if (source_index_count <= 1) {
-     
     return;
   }
   std::memcpy(dest, source, sizeof(*source) * source_index_count);
@@ -1272,7 +1071,6 @@ uint32_t PrimitiveProcessor::GetMultiPrimitiveHostIndexCountAndRanges(
       }
       ++guest_index_offset;
     }
-     
     uint32_t guest_primitive_index_count = guest_index_offset - guest_primitive_offset;
     uint32_t host_primitive_index_count =
         single_primitive_guest_to_host_count(guest_primitive_index_count);
@@ -1282,10 +1080,8 @@ uint32_t PrimitiveProcessor::GetMultiPrimitiveHostIndexCountAndRanges(
       host_total_index_count += host_primitive_index_count;
     }
     if (guest_index_offset >= source_index_count) {
-       
       break;
     }
-     
     ++guest_index_offset;
   }
   return host_total_index_count;
@@ -1305,7 +1101,6 @@ uint32_t PrimitiveProcessor::GetMultiPrimitiveHostIndexCountAndRanges(
       }
       ++guest_index_offset;
     }
-     
     uint32_t guest_primitive_index_count = guest_index_offset - guest_primitive_offset;
     uint32_t host_primitive_index_count =
         single_primitive_guest_to_host_count(guest_primitive_index_count);
@@ -1315,10 +1110,8 @@ uint32_t PrimitiveProcessor::GetMultiPrimitiveHostIndexCountAndRanges(
       host_total_index_count += host_primitive_index_count;
     }
     if (guest_index_offset >= source_index_count) {
-       
       break;
     }
-     
     ++guest_index_offset;
   }
   return host_total_index_count;
@@ -1329,7 +1122,6 @@ PrimitiveProcessor::CacheTransaction::CacheTransaction(PrimitiveProcessor& proce
   assert_zero(processor_.cache_currently_processing_size_bytes_);
   if (REXCVAR_GET(primitive_processor_cache_min_indices) < 0 ||
       key_.count < uint32_t(REXCVAR_GET(primitive_processor_cache_min_indices))) {
-     
     key_.key = 0;
   }
   if (!key_.count) {
@@ -1339,7 +1131,6 @@ PrimitiveProcessor::CacheTransaction::CacheTransaction(PrimitiveProcessor& proce
     const uint32_t reset_index =
         processor_.register_file_.Get<reg::VGT_MULTI_PRIM_IB_RESET_INDX>().reset_indx;
     if (processor_.cache_primitive_reset_index_ != reset_index) {
-       
 
       processor_.ClearPerFrameCache();
       processor_.cache_primitive_reset_index_ = reset_index;
@@ -1355,16 +1146,12 @@ PrimitiveProcessor::CacheTransaction::CacheTransaction(PrimitiveProcessor& proce
       result_ = processor_.cache_entry_pool_[cache_map_it->second].result;
       result_type_ = ResultType::kExisting;
     } else {
-       
 
       processor_.cache_currently_processing_base_ = key_.base;
       processor_.cache_currently_processing_size_bytes_ = size_bytes;
     }
   }
   if (result_type_ != ResultType::kExisting) {
-     
-
-
 
     if (!processor_.memory_invalidation_callback_handle_) {
       processor_.memory_invalidation_callback_handle_ =
@@ -1382,7 +1169,6 @@ PrimitiveProcessor::CacheTransaction::~CacheTransaction() {
 
   std::lock_guard<std::mutex> cache_lock(processor_.cache_mutex_);
 
-   
   const bool conversion_still_valid = processor_.cache_currently_processing_size_bytes_ != 0;
   processor_.cache_currently_processing_base_ = 0;
   processor_.cache_currently_processing_size_bytes_ = 0;
@@ -1399,7 +1185,6 @@ PrimitiveProcessor::CacheTransaction::~CacheTransaction() {
     }
     CacheEntry& new_entry = processor_.cache_entry_pool_[new_entry_index];
 
-     
     uint32_t bucket_start_index = key_.base >> kCacheBucketSizeBytesLog2;
     uint32_t bucket_count = CacheEntry::GetBucketCount(key_);
     for (uint32_t link_index = 0; link_index < bucket_count; ++link_index) {
@@ -1409,12 +1194,9 @@ PrimitiveProcessor::CacheTransaction::~CacheTransaction() {
       uint64_t bucket_non_empty_l1_bit = uint64_t(1) << (bucket_index & 63);
       size_t& bucket_first_entry_ref = processor_.cache_bucket_first_entries_[bucket_index];
       if (bucket_non_empty_l1_ref & bucket_non_empty_l1_bit) {
-         
 
         new_entry.buckets_next[link_index] = bucket_first_entry_ref;
         CacheEntry& bucket_first_entry = processor_.cache_entry_pool_[bucket_first_entry_ref];
-         
-
 
         bucket_first_entry.buckets_prev[size_t(
             (bucket_first_entry.key.base >> kCacheBucketSizeBytesLog2) != bucket_index)] =
@@ -1442,8 +1224,6 @@ std::pair<uint32_t, uint32_t> PrimitiveProcessor::MemoryInvalidationCallback(
   length = std::min(length, SharedMemory::kBufferSize - physical_address_start);
   uint32_t physical_address_end = physical_address_start + length;
   if (!exact_range) {
-     
-
 
     physical_address_start &= ~(kCacheBucketSizeBytes - 1);
     physical_address_end = rex::align(physical_address_end, kCacheBucketSizeBytes);
@@ -1456,7 +1236,6 @@ std::pair<uint32_t, uint32_t> PrimitiveProcessor::MemoryInvalidationCallback(
   uint32_t bucket_l2_bits_index_first = bucket_index_first >> 12;
   uint32_t bucket_l2_bits_index_last = bucket_index_last >> 12;
   std::lock_guard<std::mutex> cache_lock(cache_mutex_);
-   
   if (cache_currently_processing_size_bytes_ &&
       cache_currently_processing_base_ < physical_address_end &&
       cache_currently_processing_base_ + cache_currently_processing_size_bytes_ >
@@ -1474,7 +1253,6 @@ std::pair<uint32_t, uint32_t> PrimitiveProcessor::MemoryInvalidationCallback(
         (bucket_l1_bits_index_last & 63) != 63) {
       bucket_l2_bits_mask &= (uint64_t(1) << ((bucket_l1_bits_index_last & 63) + 1)) - 1;
     }
-     
 
     while (bucket_l2_bits_mask) {
       uint32_t bucket_l2_bit_shift;
@@ -1492,8 +1270,6 @@ std::pair<uint32_t, uint32_t> PrimitiveProcessor::MemoryInvalidationCallback(
       if (bucket_l1_bits_index == bucket_l1_bits_index_last && (bucket_index_last & 63) != 63) {
         bucket_l1_bits_mask &= (uint64_t(1) << ((bucket_index_last & 63) + 1)) - 1;
       }
-       
-
 
       while (bucket_l1_bits_mask) {
         uint32_t bucket_l1_bit_shift;
@@ -1504,33 +1280,25 @@ std::pair<uint32_t, uint32_t> PrimitiveProcessor::MemoryInvalidationCallback(
         }
         bucket_l1_bits_mask &= ~(uint64_t(1) << bucket_l1_bit_shift);
         uint32_t bucket_index = (bucket_l1_bits_index << 6) | bucket_l1_bit_shift;
-         
         size_t entry_index = cache_bucket_first_entries_[bucket_index];
         do {
           CacheEntry& entry = cache_entry_pool_[entry_index];
           CacheKey entry_key = entry.key;
-           
-
-
 
           uint32_t entry_bucket_index_first = entry_key.base >> kCacheBucketSizeBytesLog2;
           assert_true((bucket_index - entry_bucket_index_first) <= 1,
                       "Cache entries only store list links within two buckets");
           size_t next_entry_index = entry.buckets_next[bucket_index - entry_bucket_index_first];
-           
 
           if (entry_key.base < physical_address_end) {
             uint32_t entry_end = entry_key.base + entry_key.GetSizeBytes();
             if (entry_end > physical_address_start) {
-               
               any_invalidated = true;
-               
               auto entry_map_it = cache_map_.find(entry_key);
               assert_true(entry_map_it != cache_map_.end());
               if (entry_map_it != cache_map_.end()) {
                 cache_map_.erase(entry_map_it);
               }
-               
               uint32_t entry_link_index_last =
                   ((entry_end - 1) >> kCacheBucketSizeBytesLog2) - entry_bucket_index_first;
               assert_true(entry_link_index_last <= 1,
@@ -1549,7 +1317,6 @@ std::pair<uint32_t, uint32_t> PrimitiveProcessor::MemoryInvalidationCallback(
                   if (entry_link_next != SIZE_MAX) {
                     cache_bucket_first_entries_[entry_bucket_index] = entry_link_next;
                   } else {
-                     
 
                     cache_buckets_non_empty_l1_[entry_bucket_index >> 6] &=
                         ~(uint64_t(1) << (entry_bucket_index & 63));
@@ -1563,7 +1330,6 @@ std::pair<uint32_t, uint32_t> PrimitiveProcessor::MemoryInvalidationCallback(
                       entry_link_prev;
                 }
               }
-               
               entry.free_next = cache_bucket_free_first_entry_;
               cache_bucket_free_first_entry_ = entry_index;
             }
@@ -1584,4 +1350,4 @@ std::pair<uint32_t, uint32_t> PrimitiveProcessor::MemoryInvalidationCallbackThun
       ->MemoryInvalidationCallback(physical_address_start, length, exact_range);
 }
 
-}   
+}

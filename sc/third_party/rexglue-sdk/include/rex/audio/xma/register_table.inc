@@ -7,9 +7,6 @@
  ******************************************************************************
  */
 
- 
-
-
 #ifndef XE_XMA_REGISTER
 #define XE_XMA_REGISTER(index, name)
 #define __XE_XMA_REGISTER_UNSET
@@ -29,51 +26,18 @@
   XE_XMA_REGISTER(index + 9, Context9##suffix)
 #endif
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
 XE_XMA_REGISTER(0x0600, ContextArrayAddress)
- 
 XE_XMA_REGISTER(0x0606, CurrentContextIndex)
 XE_XMA_REGISTER(0x0607, NextContextIndex)
- 
 
 XE_XMA_REGISTER_CONTEXT_GROUP(0x0610, Unknown610)
- 
 XE_XMA_REGISTER_CONTEXT_GROUP(0x0620, Unknown620)
- 
-
 
 XE_XMA_REGISTER_CONTEXT_GROUP(0x0650, Kick)
- 
 XE_XMA_REGISTER_CONTEXT_GROUP(0x0660, Unknown660)
- 
-
 
 XE_XMA_REGISTER_CONTEXT_GROUP(0x0690, Lock)
- 
 XE_XMA_REGISTER_CONTEXT_GROUP(0x06A0, Clear)
-
- 
-
- 
-
-
-
-
 
 #ifdef __XE_XMA_REGISTER_UNSET
 #undef __XE_XMA_REGISTER_UNSET

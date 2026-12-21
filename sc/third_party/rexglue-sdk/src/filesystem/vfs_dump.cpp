@@ -39,19 +39,16 @@ int vfs_dump_main(const std::vector<std::string>& args) {
   std::filesystem::path base_path = rex::to_path(REXCVAR_GET(dump_path));
   std::unique_ptr<vfs::Device> device;
 
-   
   device = std::make_unique<vfs::StfsContainerDevice>("", source);
   if (!device->Initialize()) {
     REXFS_ERROR("Failed to initialize device");
     return 1;
   }
 
-   
   std::queue<vfs::Entry*> queue;
   auto root = device->ResolvePath("/");
   queue.push(root);
 
-   
   size_t buffer_size = 0;
   uint8_t* buffer = nullptr;
 
@@ -85,14 +82,11 @@ int vfs_dump_main(const std::vector<std::string>& args) {
       fwrite(map->data(), map->size(), 1, file);
       map->Close();
     } else {
-       
       if (!buffer || entry->size() > buffer_size) {
-         
         if (buffer) {
           delete[] buffer;
         }
 
-         
         buffer_size = rex::round_up(entry->size(), 512_MiB);
         buffer = new uint8_t[buffer_size];
       }
@@ -113,7 +107,4 @@ int vfs_dump_main(const std::vector<std::string>& args) {
   return 0;
 }
 
-}   
-
- 
-
+}

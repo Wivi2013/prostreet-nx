@@ -10,7 +10,6 @@ extern "C" void* RexGmShadowFor(uint64_t address);
 namespace nfsps::native {
 namespace {
 constexpr size_t kLimit = 4 * 1024 * 1024;
- 
 
 constexpr size_t kCount = 4096;
 struct Entry { OriginalShader original; uint32_t object, raw; uint64_t hash; };
@@ -60,7 +59,6 @@ void RememberCode(uint8_t* base, const Owner& owner) {
     }
     return;
   }
-   
   if (patched.size() == 16384) return;
   patched.push_back({hash, owner.bytes, {owner.container_hash, owner.variant}, false});
   generation.fetch_add(1, std::memory_order_release);
@@ -74,7 +72,6 @@ void RememberPatchedVertexShader(uint8_t* base, uint32_t object,
   auto existing = std::find_if(owners.begin(), owners.end(), [&](const auto& item) {
     return item.destination == destination;
   });
-   
 
   if(existing!=owners.end())existing->bytes=0;
   if(variant>1)return;
@@ -130,7 +127,7 @@ bool FindOriginalProgram(uint32_t stage,uint32_t physical_address,uint64_t progr
   for(const auto& entry:entries) {
     if(entry.original.stage!=stage)continue;
     uint32_t raw=entry.raw;
-    if(raw<0x20000000){}  
+    if(raw<0x20000000){}
     else if(raw>=0xA0000000&&raw<0xE0000000)raw&=0x1FFFFFFF;
     else if(raw>=0xE0000000&&raw<0xFFD00000)raw=raw-0xE0000000+0x1000;
     else continue;
@@ -159,8 +156,6 @@ OriginalShader PrepareOriginalShader(uint8_t* base, uint32_t guest, uint32_t sta
   const uint32_t tag = BE(header.data());
   const uint32_t metadata = BE(header.data() + 4), microcode = BE(header.data() + 8);
   const uint64_t total = uint64_t(metadata) + microcode;
-   
-
 
   if ((tag & ~0x21u) != 0x102A1100 || (tag & 1) != (stage == 0 ? 1u : 0u) ||
       metadata < 36 || !microcode || total > 65536 || total < metadata ||
@@ -172,7 +167,6 @@ OriginalShader PrepareOriginalShader(uint8_t* base, uint32_t guest, uint32_t sta
 
 void RememberOriginalShader(uint8_t* base, uint32_t object, OriginalShader candidate) {
   if (candidate.bytes.empty()) return;
-   
 
   std::array<uint8_t, 4> pointer;
   const uint32_t member = candidate.stage == 0 ? 0x20 : 0x18;
@@ -199,20 +193,5 @@ void RememberOriginalShader(uint8_t* base, uint32_t object, OriginalShader candi
   stored_bytes += candidate.bytes.size();
   entries.push_back({std::move(candidate), object, raw, hash});
   generation.fetch_add(1, std::memory_order_release);
-}
-
-void AppendOriginalShaders(CaptureStream& stream) {
-  std::lock_guard lock(mutex);
-  if (rejected || entries.empty()) stream.Mark(MissingIdentity);
-  const uint32_t stats[] = {calls[0].load(), calls[1].load(), rejected.load(),
-                           uint32_t(entries.size()), uint32_t(stored_bytes)};
-  stream.Words(Event::IdentityStats, stats);
-  for (const auto& entry : entries) {
-    const auto& original = entry.original;
-    const uint32_t meta[] = {original.stage, entry.object, original.guest, entry.raw,
-        original.metadata, original.microcode, uint32_t(entry.hash), uint32_t(entry.hash >> 32)};
-    stream.Record(Event::OriginalShader,
-        {reinterpret_cast<const uint8_t*>(meta), sizeof(meta)}, original.bytes);
-  }
 }
 }

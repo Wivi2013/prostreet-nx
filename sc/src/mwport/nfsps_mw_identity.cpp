@@ -1,7 +1,3 @@
- 
-
-
-
 #include "nfsps_mw_identity.h"
 
 #include <atomic>
@@ -23,16 +19,16 @@ uint32_t BE(const uint8_t* p) {
   return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3];
 }
 
-struct Vertex {   
+struct Vertex {
   const EntradaShader* entry;
-  uint32_t bytes, descriptor;   
+  uint32_t bytes, descriptor;
 };
-struct Located {   
+struct Located {
   const EntradaShader* entry;
   uint32_t bytes;
 };
-struct Owner {   
-  uint32_t object, bytes, descriptor;   
+struct Owner {
+  uint32_t object, bytes, descriptor;
   const EntradaShader* entry;
 };
 struct Patched {
@@ -44,15 +40,15 @@ constexpr size_t kMaxPatched = 16384;
 constexpr size_t kMaxOwners = 4096;
 
 std::mutex g_mutex;
-std::atomic<bool> g_active{false};   
+std::atomic<bool> g_active{false};
 std::atomic<uint64_t> g_generation{1};
-std::unordered_map<uint32_t, Vertex> g_vertex;     
-std::unordered_map<uint64_t, Located> g_located;   
-std::unordered_map<uint32_t, Owner> g_owners;      
-std::unordered_map<uint64_t, Patched> g_patched;   
+std::unordered_map<uint32_t, Vertex> g_vertex;
+std::unordered_map<uint64_t, Located> g_located;
+std::unordered_map<uint32_t, Owner> g_owners;
+std::unordered_map<uint64_t, Patched> g_patched;
 
 std::atomic<uint64_t> g_by_patch{0}, g_by_address{0}, g_ambiguous{0}, g_unknown{0};
-uint32_t g_notes = 0;   
+uint32_t g_notes = 0;
 
 uint64_t PatchedKey(uint64_t hash, uint32_t bytes) {
   return hash ^ (uint64_t(bytes) * 0x9E3779B97F4A7C15ull);
@@ -62,7 +58,6 @@ uint64_t Hash(std::span<const uint32_t> host) {
   return XXH3_64bits(host.data(), host.size() * sizeof(uint32_t));
 }
 
- 
 bool Physical(uint32_t raw, uint32_t& physical) {
   if (raw < 0x20000000u) {
     physical = raw;
@@ -76,7 +71,6 @@ bool Physical(uint32_t raw, uint32_t& physical) {
   return true;
 }
 
- 
 void RememberCode(const uint8_t* base, uint32_t destination, const Owner& owner) {
   if (!owner.bytes || !owner.entry || uint64_t(destination) + owner.bytes > (uint64_t(1) << 32)) {
     return;
@@ -101,7 +95,7 @@ void RememberCode(const uint8_t* base, uint32_t destination, const Owner& owner)
   g_generation.fetch_add(1, std::memory_order_release);
 }
 
-}   
+}
 
 ShaderCode ReadShaderCode(const uint8_t* base, uint32_t container) {
   ShaderCode code;
@@ -128,20 +122,18 @@ ShaderCode ReadShaderCode(const uint8_t* base, uint32_t container) {
 void RememberShaderAddress(const uint8_t* base, uint32_t object, const ShaderCode& code,
                            const EntradaShader* entry, bool vertex) {
   if (!entry && !g_active.load(std::memory_order_relaxed)) {
-    return;   
+    return;
   }
   g_active.store(true, std::memory_order_relaxed);
   if (!object || object > UINT32_MAX - 0x24) {
     return;
   }
-   
   const uint32_t raw = BE(base + object + (vertex ? 0x20 : 0x18));
   uint32_t physical = 0;
   const bool located = entry && code.bytes && raw && Physical(raw, physical) &&
                        uint64_t(physical) + code.offset + code.bytes <= 0x20000000ull;
   std::lock_guard<std::mutex> lock(g_mutex);
   if (vertex) {
-     
     if (entry && code.bytes) {
       g_vertex.insert_or_assign(object, Vertex{entry, code.bytes, code.descriptor});
     } else {
@@ -160,10 +152,8 @@ void RememberPatchedVertex(const uint8_t* base, uint32_t object, uint32_t destin
     return;
   }
   std::lock_guard<std::mutex> lock(g_mutex);
-   
   Owner owner{object, 0, 0, nullptr};
   const auto vs = g_vertex.find(object);
-   
 
   if (variant == 0 && vs != g_vertex.end() && uint64_t(object) + 0x368 + vs->second.descriptor <= UINT32_MAX) {
     owner = Owner{object, vs->second.bytes, object + 0x368 + vs->second.descriptor, vs->second.entry};
@@ -192,7 +182,7 @@ void RefreshPatchedVertex(const uint8_t* base, uint32_t destination, uint32_t de
     return;
   }
   const auto vs = g_vertex.find(owner.object);
-  if (vs == g_vertex.end() || vs->second.entry != owner.entry) {   
+  if (vs == g_vertex.end() || vs->second.entry != owner.entry) {
     owner.bytes = 0;
     return;
   }
@@ -253,4 +243,4 @@ void InformeIdentidadProStreet() {
               owners, patched);
 }
 
-}   
+}

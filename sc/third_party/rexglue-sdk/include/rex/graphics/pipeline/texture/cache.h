@@ -28,37 +28,8 @@
 
 namespace rex::graphics {
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class TextureCache {
  public:
-   
-
-
-
 
   static constexpr uint32_t kMaxDrawResolutionScaleAlongAxis = 7;
 
@@ -66,7 +37,6 @@ class TextureCache {
   TextureCache& operator=(const TextureCache& texture_cache) = delete;
   virtual ~TextureCache();
 
-   
   static bool GetConfigDrawResolutionScale(uint32_t& x_out, uint32_t& y_out);
   uint32_t draw_resolution_scale_x() const { return draw_resolution_scale_x_; }
   uint32_t draw_resolution_scale_y() const { return draw_resolution_scale_y_; }
@@ -81,7 +51,6 @@ class TextureCache {
   virtual void BeginFrame();
 
   void MarkRangeAsResolved(uint32_t start_unscaled, uint32_t length_unscaled);
-   
 
   virtual bool EnsureScaledResolveMemoryCommitted(uint32_t  ,
                                                   uint32_t  ,
@@ -111,8 +80,6 @@ class TextureCache {
 
   virtual void RequestTextures(uint32_t used_texture_mask);
 
-   
-
   uint32_t GetActiveTextureHostSwizzle(uint32_t fetch_constant_index) const {
     const TextureBinding* binding = GetValidTextureBinding(fetch_constant_index);
     return binding ? binding->host_swizzle : xenos::XE_GPU_TEXTURE_SWIZZLE_0000;
@@ -132,36 +99,28 @@ class TextureCache {
 
  protected:
   struct TextureKey {
-     
 
+    uint32_t base_page : 17;
+    xenos::DataDimension dimension : 2;
+    uint32_t width_minus_1 : 13;
 
+    uint32_t height_minus_1 : 13;
+    uint32_t tiled : 1;
+    uint32_t packed_mips : 1;
 
-     
+    uint32_t mip_page : 17;
 
-    uint32_t base_page : 17;              
-    xenos::DataDimension dimension : 2;   
-    uint32_t width_minus_1 : 13;          
+    uint32_t depth_or_array_size_minus_1 : 10;
+    uint32_t pitch : 9;
+    uint32_t mip_max_level : 4;
+    xenos::TextureFormat format : 6;
+    xenos::Endian endianness : 2;
 
-    uint32_t height_minus_1 : 13;   
-    uint32_t tiled : 1;             
-    uint32_t packed_mips : 1;       
+    uint32_t signed_separate : 1;
 
-    uint32_t mip_page : 17;   
+    uint32_t scaled_resolve : 1;
 
-     
-    uint32_t depth_or_array_size_minus_1 : 10;   
-    uint32_t pitch : 9;                          
-    uint32_t mip_max_level : 4;                  
-    xenos::TextureFormat format : 6;             
-    xenos::Endian endianness : 2;                
-
-
-    uint32_t signed_separate : 1;   
-
-     
-    uint32_t scaled_resolve : 1;   
-
-    uint32_t is_valid : 1;   
+    uint32_t is_valid : 1;
 
     TextureKey() { MakeInvalid(); }
     TextureKey(const TextureKey& key) { std::memcpy(this, &key, sizeof(*this)); }
@@ -170,7 +129,6 @@ class TextureCache {
       return *this;
     }
     void MakeInvalid() {
-       
       std::memset(this, 0, sizeof(*this));
     }
 
@@ -207,8 +165,6 @@ class TextureCache {
     uint32_t GetGuestBaseSize() const { return guest_layout().base.level_data_extent_bytes; }
     uint32_t GetGuestMipsSize() const { return guest_layout().mips_total_extent_bytes; }
 
-     
-
     bool force_load_3d_tiling() const { return force_load_3d_tiling_; }
     void SetForceLoad3DTiling(bool force) { force_load_3d_tiling_ = force; }
 
@@ -230,16 +186,11 @@ class TextureCache {
 
     void WatchCallback(const std::unique_lock<std::recursive_mutex>& global_lock, bool is_mip);
 
-     
-
-
-
     void MarkAsUsed();
 
     void LogAction(const char* action) const;
 
    protected:
-     
     explicit Texture(TextureCache& texture_cache, const TextureKey& key, bool track_usage = true);
 
     void SetHostMemoryUsage(uint64_t new_host_memory_usage) {
@@ -263,120 +214,22 @@ class TextureCache {
     bool in_usage_list_;
     bool force_load_3d_tiling_ = false;
 
-     
-
-
     bool base_outdated_ = false;
-     
     bool mips_outdated_ = false;
     std::atomic<uint32_t> outdated_mask_{0};
-     
     SharedMemory::WatchHandle base_watch_handle_ = nullptr;
     SharedMemory::WatchHandle mips_watch_handle_ = nullptr;
   };
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   
-
-
-
-
-
-
   struct LoadConstants {
     uint32_t is_tiled_3d_endian_scale;
-     
     uint32_t guest_offset;
-     
 
     uint32_t guest_pitch_aligned;
-     
     uint32_t guest_z_stride_block_rows_aligned;
 
-     
-
-     
-
     uint32_t size_blocks[3];
-     
     uint32_t host_offset;
-
-     
 
     uint32_t host_pitch;
     uint32_t height_texels;
@@ -429,16 +282,11 @@ class TextureCache {
   };
 
   struct LoadShaderInfo {
-     
-
 
     uint32_t source_bpe_log2;
     uint32_t dest_bpe_log2;
-     
-
 
     uint32_t bytes_per_host_block;
-     
 
     uint32_t guest_x_blocks_per_thread_log2;
 
@@ -452,14 +300,10 @@ class TextureCache {
 
   struct TextureBinding {
     TextureKey key;
-     
     uint32_t host_swizzle;
-     
 
     uint8_t swizzled_signs;
-     
     Texture* texture;
-     
 
     Texture* texture_signed;
 
@@ -478,41 +322,18 @@ class TextureCache {
   const RegisterFile& register_file() const { return register_file_; }
   SharedMemory& shared_memory() const { return shared_memory_; }
 
-   
-
-
-
   void DestroyAllTextures(bool from_destructor = false);
 
-   
-
-
   virtual bool IsSignedVersionSeparateForFormat(TextureKey  ) const { return false; }
-   
-
 
   virtual bool IsScaledResolveSupportedForFormat(TextureKey  ) const { return false; }
-   
-
-
-
-
-
-
-
 
   virtual uint32_t GetHostFormatSwizzle(TextureKey key) const = 0;
 
   virtual uint32_t GetMaxHostTextureWidthHeight(xenos::DataDimension dimension) const = 0;
   virtual uint32_t GetMaxHostTextureDepthOrArraySize(xenos::DataDimension dimension) const = 0;
 
-   
-
-
   virtual std::unique_ptr<Texture> CreateTexture(TextureKey key) = 0;
-
-   
-
 
   Texture* FindOrCreateTexture(TextureKey key);
 
@@ -521,21 +342,12 @@ class TextureCache {
     return load_shader_info_[load_shader_index];
   }
   bool LoadTextureData(Texture& texture);
-   
-
-
 
   virtual bool LoadTextureDataFromResidentMemoryImpl(Texture& texture, bool load_base,
                                                      bool load_mips) = 0;
 
-   
-
-
   static void BindingInfoFromFetchConstant(const xenos::xe_gpu_texture_fetch_t& fetch,
                                            TextureKey& key_out, uint8_t* swizzled_signs_out);
-
-   
-
 
   void ResetTextureBindings(bool from_destructor = false);
 
@@ -543,7 +355,6 @@ class TextureCache {
     const TextureBinding& binding = texture_bindings_[fetch_constant_index];
     return binding.key.is_valid ? &binding : nullptr;
   }
-   
 
   virtual void UpdateTextureBindingsImpl(uint32_t  ) {}
 
@@ -564,14 +375,10 @@ class TextureCache {
 
   void UpdateTexturesTotalHostMemoryUsage(uint64_t add, uint64_t subtract);
 
-   
   static void WatchCallback(const std::unique_lock<std::recursive_mutex>& global_lock,
                             void* context, void* data, uint64_t argument, bool invalidated_by_gpu);
 
-   
-
   bool IsRangeScaledResolved(uint32_t start_unscaled, uint32_t length_unscaled);
-   
 
   static void ScaledResolveGlobalWatchCallbackThunk(
       const std::unique_lock<std::recursive_mutex>& global_lock, void* context,
@@ -588,16 +395,11 @@ class TextureCache {
   static const LoadShaderInfo load_shader_info_[kLoadShaderCount];
 
   rex::thread::global_critical_region global_critical_region_;
-   
-
 
   std::unique_ptr<uint32_t[]> scaled_resolve_pages_;
-   
-
 
   uint64_t scaled_resolve_pages_l2_[SharedMemory::kBufferSize >> (12 + 5 + 6)];
 
-   
   SharedMemory::GlobalWatchHandle scaled_resolve_global_watch_handle_ = nullptr;
 
   uint64_t current_submission_index_ = 0;
@@ -610,15 +412,11 @@ class TextureCache {
   Texture* texture_used_first_ = nullptr;
   Texture* texture_used_last_ = nullptr;
 
-   
-
-
   std::atomic<bool> texture_became_outdated_{false};
 
   std::array<TextureBinding, xenos::kTextureFetchConstantCount> texture_bindings_;
-   
 
   uint32_t texture_bindings_in_sync_ = 0;
 };
 
-}   
+}

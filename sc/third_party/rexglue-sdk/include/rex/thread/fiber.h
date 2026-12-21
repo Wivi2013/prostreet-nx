@@ -14,14 +14,11 @@
 #include <rex/platform.h>
 #include <cstddef>
 
- 
-
 #if REX_PLATFORM_SWITCH
 #include <cstdint>
 #include <vector>
 #elif REX_PLATFORM_LINUX || REX_PLATFORM_MAC
 #if REX_PLATFORM_MAC && !defined(_XOPEN_SOURCE)
- 
 
 #define _XOPEN_SOURCE 700
 #endif
@@ -31,34 +28,22 @@
 #endif
 
 #if REX_PLATFORM_SWITCH
- 
 
 extern "C" [[noreturn]] void rex_fiber_trampoline(void);
 #endif
 
 namespace rex::thread {
 
- 
-
-
 struct Fiber {
-   
-
 
   static Fiber* ConvertCurrentThread();
 
-   
-
   static Fiber* Create(size_t stack_size, void (*entry)(void*), void* arg);
-
-   
 
   static void SwitchTo(Fiber* target);
 
-   
   void Destroy();
 
-   
   static Fiber* Current() { return tls_current_; }
 
  private:
@@ -69,18 +54,13 @@ struct Fiber {
   bool is_thread_fiber_ = false;
 #elif REX_PLATFORM_SWITCH
  public:
-   
-
-
-
-
 
   struct Context {
     uint64_t x19, x20, x21, x22, x23, x24, x25, x26, x27, x28;
-    uint64_t fp;    
-    uint64_t lr;    
+    uint64_t fp;
+    uint64_t lr;
     uint64_t sp;
-    uint64_t d8, d9, d10, d11, d12, d13, d14, d15;   
+    uint64_t d8, d9, d10, d11, d12, d13, d14, d15;
   };
 
  private:
@@ -102,4 +82,4 @@ struct Fiber {
 #endif
 };
 
-}   
+}

@@ -67,8 +67,6 @@ void DisassembleResultOperand(const InstructionResult& result, string::StringBuf
         break;
     }
   }
-   
-
 
   if (!result.original_write_mask) {
     out->Append("._");
@@ -151,7 +149,6 @@ void ParsedExecInstruction::Disassemble(string::StringBuffer* out) const {
   }
   if (is_yield) {
     if (type == Type::kConditional) {
-       
 
       out->Append(',');
     }
@@ -236,7 +233,7 @@ void ParsedAllocInstruction::Disassemble(string::StringBuffer* out) const {
     case AllocType::kVsPosition:
       out->Append("position");
       break;
-    case AllocType::kVsInterpolators:   
+    case AllocType::kVsInterpolators:
       if (is_vertex_shader) {
         out->Append("interpolators");
       } else {
@@ -262,8 +259,8 @@ void ParsedVertexFetchInstruction::Disassemble(string::StringBuffer* out) const 
       {0},
       {0},
       {0},
-      TYPE(FMT_8_8_8_8),      
-      TYPE(FMT_2_10_10_10),   
+      TYPE(FMT_8_8_8_8),
+      TYPE(FMT_2_10_10_10),
       {0},
       {0},
       {0},
@@ -272,8 +269,8 @@ void ParsedVertexFetchInstruction::Disassemble(string::StringBuffer* out) const 
       {0},
       {0},
       {0},
-      TYPE(FMT_10_11_11),   
-      TYPE(FMT_11_11_10),   
+      TYPE(FMT_10_11_11),
+      TYPE(FMT_11_11_10),
       {0},
       {0},
       {0},
@@ -281,29 +278,20 @@ void ParsedVertexFetchInstruction::Disassemble(string::StringBuffer* out) const 
       {0},
       {0},
       {0},
-      TYPE(FMT_16_16),         
-      TYPE(FMT_16_16_16_16),   
+      TYPE(FMT_16_16),
+      TYPE(FMT_16_16_16_16),
       {0},
       {0},
       {0},
       {0},
-      TYPE(FMT_16_16_FLOAT),         
-      TYPE(FMT_16_16_16_16_FLOAT),   
-      TYPE(FMT_32),                  
-      TYPE(FMT_32_32),               
-      TYPE(FMT_32_32_32_32),         
-      TYPE(FMT_32_FLOAT),            
-      TYPE(FMT_32_32_FLOAT),         
-      TYPE(FMT_32_32_32_32_FLOAT),   
-      {0},
-      {0},
-      {0},
-      {0},
-      {0},
-      {0},
-      {0},
-      {0},
-      {0},
+      TYPE(FMT_16_16_FLOAT),
+      TYPE(FMT_16_16_16_16_FLOAT),
+      TYPE(FMT_32),
+      TYPE(FMT_32_32),
+      TYPE(FMT_32_32_32_32),
+      TYPE(FMT_32_FLOAT),
+      TYPE(FMT_32_32_FLOAT),
+      TYPE(FMT_32_32_32_32_FLOAT),
       {0},
       {0},
       {0},
@@ -313,7 +301,16 @@ void ParsedVertexFetchInstruction::Disassemble(string::StringBuffer* out) const 
       {0},
       {0},
       {0},
-      TYPE(FMT_32_32_32_FLOAT),   
+      {0},
+      {0},
+      {0},
+      {0},
+      {0},
+      {0},
+      {0},
+      {0},
+      {0},
+      TYPE(FMT_32_32_32_FLOAT),
 #undef TYPE
   };
   out->Append("   ");
@@ -504,4 +501,4 @@ void ParsedAluInstruction::Disassemble(string::StringBuffer* out) const {
   }
 }
 
-}   
+}

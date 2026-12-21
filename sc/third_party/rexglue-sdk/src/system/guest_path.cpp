@@ -19,8 +19,6 @@
 namespace rex::system {
 
 std::string NormalizeGuestPath(std::string_view path) {
-   
-
 
   std::string result = rex::string::utf8_fix_path_separators(path, U'/');
 
@@ -41,4 +39,4 @@ std::string NormalizeGuestPath(std::string_view path) {
   return result;
 }
 
-}   
+}

@@ -17,27 +17,24 @@
 
 #include <simde/x86/sse.h>
 
- 
 #ifndef _MM_DENORMALS_ZERO_MASK
 #define _MM_DENORMALS_ZERO_MASK 0x0040
 #endif
 
 namespace rex::platform {
 
- 
 #if defined(__x86_64__) || defined(_M_X64)
 
 struct FPSCRPlatform {
   static constexpr size_t RoundShift = 13;
   static constexpr size_t RoundMaskVal = SIMDE_MM_ROUND_MASK;
   static constexpr size_t FlushMask = SIMDE_MM_FLUSH_ZERO_MASK | _MM_DENORMALS_ZERO_MASK;
-   
-  static constexpr u32 ExceptionMask = (1 << 7) |    
-                                       (1 << 8) |    
-                                       (1 << 9) |    
-                                       (1 << 10) |   
-                                       (1 << 11) |   
-                                       (1 << 12);    
+  static constexpr u32 ExceptionMask = (1 << 7) |
+                                       (1 << 8) |
+                                       (1 << 9) |
+                                       (1 << 10) |
+                                       (1 << 11) |
+                                       (1 << 12);
   static constexpr size_t GuestToHost[] = {SIMDE_MM_ROUND_NEAREST, SIMDE_MM_ROUND_TOWARD_ZERO,
                                            SIMDE_MM_ROUND_UP, SIMDE_MM_ROUND_DOWN};
 
@@ -46,28 +43,24 @@ struct FPSCRPlatform {
   static inline void setcsr(u32 csr) noexcept { simde_mm_setcsr(csr); }
 
   static inline void InitHostExceptions(u32& csr) noexcept {
-    csr |= ExceptionMask;   
+    csr |= ExceptionMask;
   }
 };
 
 #elif defined(__aarch64__) || defined(_M_ARM64)
 
 struct FPSCRPlatform {
-   
   static constexpr size_t RoundShift = 22;
   static constexpr size_t RoundMaskVal = 3 << RoundShift;
-   
   static constexpr size_t FlushMask = (1 << 19) | (1 << 24);
-   
   static constexpr size_t GuestToHost[] = {0 << RoundShift, 3 << RoundShift, 1 << RoundShift,
                                            2 << RoundShift};
-   
-  static constexpr u32 ExceptionMask = (1 << 8) |    
-                                       (1 << 9) |    
-                                       (1 << 10) |   
-                                       (1 << 11) |   
-                                       (1 << 12) |   
-                                       (1 << 15);    
+  static constexpr u32 ExceptionMask = (1 << 8) |
+                                       (1 << 9) |
+                                       (1 << 10) |
+                                       (1 << 11) |
+                                       (1 << 12) |
+                                       (1 << 15);
 
   static inline u32 getcsr() noexcept {
     u64 csr;
@@ -78,7 +71,7 @@ struct FPSCRPlatform {
   static inline void setcsr(u32 csr) noexcept { __asm__ __volatile__("msr fpcr, %0" : : "r"(csr)); }
 
   static inline void InitHostExceptions(u32& csr) noexcept {
-    csr &= ~ExceptionMask;   
+    csr &= ~ExceptionMask;
   }
 };
 
@@ -86,4 +79,4 @@ struct FPSCRPlatform {
 #error "Missing implementation for FPSCR."
 #endif
 
-}   
+}

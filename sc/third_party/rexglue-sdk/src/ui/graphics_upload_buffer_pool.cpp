@@ -42,7 +42,6 @@ void GraphicsUploadBufferPool::Reclaim(uint64_t completed_submission_index) {
 }
 
 void GraphicsUploadBufferPool::ChangeSubmissionTimeline() {
-   
   if (writable_last_) {
     writable_last_->next_ = submitted_first_;
   } else {
@@ -52,7 +51,6 @@ void GraphicsUploadBufferPool::ChangeSubmissionTimeline() {
   submitted_first_ = nullptr;
   submitted_last_ = nullptr;
 
-   
   Page* page = writable_first_;
   while (page) {
     page->last_submission_index_ = 0;
@@ -61,7 +59,6 @@ void GraphicsUploadBufferPool::ChangeSubmissionTimeline() {
 }
 
 void GraphicsUploadBufferPool::ClearCache() {
-   
   current_page_flushed_ = 0;
   current_page_used_ = 0;
   while (submitted_first_) {
@@ -104,9 +101,7 @@ GraphicsUploadBufferPool::Page* GraphicsUploadBufferPool::Request(uint64_t submi
   assert_true(!submitted_last_ || submission_index >= submitted_last_->last_submission_index_);
   size_t current_page_used_aligned = rex::align(current_page_used_, alignment);
   if (current_page_used_aligned + size > page_size_ || !writable_first_) {
-     
     if (writable_first_) {
-       
       FlushWrites();
       if (submitted_last_) {
         submitted_last_->next_ = writable_first_;
@@ -121,16 +116,13 @@ GraphicsUploadBufferPool::Page* GraphicsUploadBufferPool::Request(uint64_t submi
       }
     }
     if (!writable_first_) {
-       
       writable_first_ = CreatePageImplementation();
       if (!writable_first_) {
-         
         return nullptr;
       }
       writable_first_->last_submission_index_ = submission_index;
       writable_first_->next_ = nullptr;
       writable_last_ = writable_first_;
-       
 
     }
     current_page_used_ = 0;
@@ -166,5 +158,5 @@ GraphicsUploadBufferPool::Page* GraphicsUploadBufferPool::RequestPartial(uint64_
 
 void GraphicsUploadBufferPool::FlushPageWrites(Page* page, size_t offset, size_t size) {}
 
-}   
-}   
+}
+}

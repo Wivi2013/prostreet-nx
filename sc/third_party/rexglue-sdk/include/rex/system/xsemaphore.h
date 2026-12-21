@@ -47,4 +47,4 @@ class XSemaphore : public XObject {
   uint32_t maximum_count_ = 0;
 };
 
-}   
+}

@@ -25,7 +25,6 @@ class Memory;
 
 namespace rex::kernel::crt {
 
- 
 struct HeapDiagnostics {
   uint64_t capacity;
   uint64_t allocated;
@@ -68,10 +67,8 @@ class ReXHeap {
   HeapDiagnostics GetDiagnosticsLocked() const;
 };
 
- 
 bool InitHeap(uint32_t heap_size_mb, rex::memory::Memory* memory);
 
- 
 ReXHeap& GetHeap();
 
-}   
+}

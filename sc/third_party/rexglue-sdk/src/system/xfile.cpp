@@ -35,7 +35,6 @@ XFile::XFile() : XObject(kObjectType) {
 }
 
 XFile::~XFile() {
-   
   async_event_->Set();
   file_->Destroy();
 }
@@ -58,12 +57,10 @@ X_STATUS XFile::QueryDirectory(X_FILE_DIRECTORY_INFORMATION* out_info, size_t le
   rex::filesystem::Entry* entry = nullptr;
 
   if (!file_name.empty()) {
-     
     assert_true(rex::string::utf8_find_any_of(file_name, "\\") == std::string_view::npos);
 
     find_engine_.SetRule(file_name);
 
-     
     find_index_ = 0;
     entry = file_->entry()->IterateChildren(find_engine_, &find_index_);
     if (!entry) {
@@ -113,27 +110,16 @@ X_STATUS XFile::ReadInternal(uint32_t buffer_guest_address, uint32_t buffer_leng
                              uint64_t byte_offset, uint32_t* out_bytes_read, uint32_t apc_context,
                              bool notify_completion) {
   if (byte_offset == uint64_t(-1)) {
-     
     byte_offset = position_;
   }
 
   size_t bytes_read = 0;
   X_STATUS result = X_STATUS_SUCCESS;
-   
 
   if (buffer_length) {
     if (UINT32_MAX - buffer_guest_address < buffer_length) {
       result = X_STATUS_ACCESS_VIOLATION;
     } else {
-       
-
-
-
-
-
-
-
-
 
       uint32_t buffer_guest_high_address = buffer_guest_address + buffer_length - 1;
       rex::memory::BaseHeap* buffer_start_heap = memory()->LookupHeap(buffer_guest_address);
@@ -203,12 +189,8 @@ X_STATUS XFile::ReadScatter(uint32_t segments_guest_address, uint32_t length, ui
   std::lock_guard<std::mutex> lock(file_lock_);
   X_STATUS result = X_STATUS_SUCCESS;
 
-   
-
   rex::be<uint32_t>* segments =
       reinterpret_cast<rex::be<uint32_t>*>(memory()->TranslateVirtual(segments_guest_address));
-
-   
 
   uint32_t page_size = 4096;
 
@@ -258,7 +240,6 @@ X_STATUS XFile::Write(uint32_t buffer_guest_address, uint32_t buffer_length, uin
                       uint32_t* out_bytes_written, uint32_t apc_context) {
   std::lock_guard<std::mutex> lock(file_lock_);
   if (byte_offset == uint64_t(-1)) {
-     
     byte_offset = position_;
   }
 
@@ -371,4 +352,4 @@ void XFile::NotifyIOCompletionPorts(XIOCompletion::IONotification& notification)
   }
 }
 
-}   
+}

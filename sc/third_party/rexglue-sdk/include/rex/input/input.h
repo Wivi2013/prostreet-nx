@@ -50,8 +50,6 @@ enum X_INPUT_GAMEPAD_BUTTON {
   X_INPUT_GAMEPAD_Y = 0x8000,
 };
 
- 
-
 enum X_INPUT_KEYSTROKE_FLAGS {
   X_INPUT_KEYSTROKE_KEYDOWN = 0x0001,
   X_INPUT_KEYSTROKE_KEYUP = 0x0002,
@@ -90,7 +88,6 @@ struct X_INPUT_CAPABILITIES {
 };
 static_assert_size(X_INPUT_CAPABILITIES, sizeof(X_INPUT_GAMEPAD) + sizeof(X_INPUT_VIBRATION) + 4);
 
- 
 struct X_INPUT_KEYSTROKE {
   be<uint16_t> virtual_key;
   be<uint16_t> unicode;
@@ -100,4 +97,4 @@ struct X_INPUT_KEYSTROKE {
 };
 static_assert_size(X_INPUT_KEYSTROKE, 8);
 
-}   
+}

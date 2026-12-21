@@ -15,15 +15,10 @@ class InputSystem;
 
 namespace nfsps {
 
- 
-
-
-
 void AddQuickSettingsFonts(ImFontAtlas* atlas);
 
 class QuickSettingsDialog final : public rex::ui::ImGuiDialog {
  public:
-   
 
   QuickSettingsDialog(rex::ui::ImGuiDrawer* drawer, std::filesystem::path config_path,
                       bool native_graphics, std::function<void()> on_close,
@@ -46,12 +41,10 @@ class QuickSettingsDialog final : public rex::ui::ImGuiDialog {
   std::size_t selected_ = 0;
   const char* status_ = nullptr;
   bool closing_ = false;
-   
-
 
   bool plus_armed_ = false;
   bool l_armed_ = false;
   bool r_armed_ = false;
 };
 
-}   
+}

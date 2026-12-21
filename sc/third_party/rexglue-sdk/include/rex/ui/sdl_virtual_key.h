@@ -17,8 +17,6 @@
 
 namespace rex::ui {
 
- 
-
 VirtualKey TranslateSDLScancode(SDL_Scancode scancode);
 
-}   
+}

@@ -33,7 +33,6 @@ DXC_API_IMPORT HRESULT __stdcall DxcCreateInstance2(
 
 struct __declspec(uuid("5F956ED5-78D1-4B15-8247-F7187614A041"))
 IDxbcConverter : public IUnknown {
-   
   virtual HRESULT STDMETHODCALLTYPE Convert(
     _In_reads_bytes_(DxbcSize) LPCVOID pDxbc,
     _In_ UINT32 DxbcSize,
@@ -41,8 +40,6 @@ IDxbcConverter : public IUnknown {
     _Outptr_result_bytebuffer_maybenull_(*pDxilSize) LPVOID *ppDxil,
     _Out_ UINT32 *pDxilSize,
     _Outptr_result_maybenull_z_ LPWSTR *ppDiag) = 0;
-
-   
 
   virtual HRESULT STDMETHODCALLTYPE ConvertInDriver(
     _In_reads_bytes_(pBytecode[1]) const UINT32 *pBytecode,
@@ -58,7 +55,7 @@ IDxbcConverter : public IUnknown {
 };
 
 __declspec(selectany)
-extern const CLSID CLSID_DxbcConverter = {  
+extern const CLSID CLSID_DxbcConverter = {
   0x4900391e,
   0xb752,
   0x4edd,

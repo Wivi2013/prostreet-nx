@@ -78,6 +78,6 @@ UISamplers::UISamplers(const VulkanDevice* vulkan_device) : vulkan_device_(vulka
   samplers_.fill(VK_NULL_HANDLE);
 }
 
-}   
-}   
-}   
+}
+}
+}

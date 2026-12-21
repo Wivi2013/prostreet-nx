@@ -16,9 +16,6 @@
 
 namespace rex::ui::d3d12 {
 
- 
-
-
 D3D12UploadBufferPool::D3D12UploadBufferPool(const D3D12Provider& provider, size_t page_size)
     : GraphicsUploadBufferPool(
           rex::align(page_size, size_t(D3D12_DEFAULT_RESOURCE_PLACEMENT_ALIGNMENT))),
@@ -89,7 +86,6 @@ GraphicsUploadBufferPool::Page* D3D12UploadBufferPool::CreatePageImplementation(
     buffer->Release();
     return nullptr;
   }
-   
   return new D3D12Page(buffer.Get(), mapping);
 }
 
@@ -98,4 +94,4 @@ D3D12UploadBufferPool::D3D12Page::D3D12Page(ID3D12Resource* buffer, void* mappin
   gpu_address_ = buffer_->GetGPUVirtualAddress();
 }
 
-}   
+}

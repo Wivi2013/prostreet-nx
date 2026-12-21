@@ -13,19 +13,6 @@ struct TextureByteRange {
   uint32_t end = 0;
 };
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
 class TextureWrites {
  public:
   static constexpr uint32_t kPhysicalSize = 0x20000000;
@@ -33,7 +20,6 @@ class TextureWrites {
   static constexpr uint32_t kBlockShift = 16;
   static constexpr uint32_t kPagesPerBlock = 1u << (kBlockShift - kPageShift);
 
-   
   void SetPaged(bool paged) {
     if (paged == paged_) return;
     paged_ = paged;
@@ -52,7 +38,6 @@ class TextureWrites {
     if (!bytes || address >= kPhysicalSize || bytes > kPhysicalSize - address) return false;
     writes_[position_++ % writes_.size()] = {address, address + bytes};
     if (paged_) {
-       
 
       const uint64_t stamp = position_;
       const uint32_t first = address >> kPageShift, last = (address + bytes - 1) >> kPageShift;
@@ -95,9 +80,6 @@ class TextureWrites {
     return true;
   }
 
-   
-
-
   uint64_t queries() const { return queries_; }
   uint64_t failed_overlap() const { return failed_overlap_; }
   uint64_t failed_history() const { return failed_history_; }
@@ -107,9 +89,9 @@ class TextureWrites {
   uint64_t position_ = 0;
   bool paged_ = false;
   uint64_t paged_since_ = 0;
-  std::vector<uint64_t> pages_;    
-  std::vector<uint64_t> blocks_;   
+  std::vector<uint64_t> pages_;
+  std::vector<uint64_t> blocks_;
   mutable uint64_t queries_ = 0, failed_overlap_ = 0, failed_history_ = 0;
 };
 
-}   
+}

@@ -41,18 +41,14 @@ class ImGuiDrawer : public WindowInputListener, public UIDrawer {
 
   ImGuiIO& GetIO();
 
-   
   Style& style() { return style_; }
   const Style& style() const { return style_; }
 
   void AddDialog(ImGuiDialog* dialog);
   void RemoveDialog(ImGuiDialog* dialog);
 
-   
-
   bool HasDialogs() const { return !dialogs_.empty(); }
 
-   
   void SetPresenter(Presenter* new_presenter);
   void SetImmediateDrawer(ImmediateDrawer* new_immediate_drawer);
   void SetPresenterAndImmediateDrawer(Presenter* new_presenter,
@@ -72,7 +68,6 @@ class ImGuiDrawer : public WindowInputListener, public UIDrawer {
   void OnMouseUp(MouseEvent& e) override;
   void OnMouseWheel(MouseEvent& e) override;
   void OnTouchEvent(TouchEvent& e) override;
-   
 
  private:
   void Initialize();
@@ -99,45 +94,31 @@ class ImGuiDrawer : public WindowInputListener, public UIDrawer {
 
   ImGuiContext* internal_state_ = nullptr;
 
-   
   std::vector<ImGuiDialog*> dialogs_;
-   
-
-
 
   size_t dialog_loop_next_index_ = SIZE_MAX;
 
   Presenter* presenter_ = nullptr;
 
   ImmediateDrawer* immediate_drawer_ = nullptr;
-   
 
   std::unique_ptr<ImmediateTexture> font_texture_;
 
-   
-
-
   uint32_t touch_pointer_id_ = TouchEvent::kPointerIDNone;
-   
-
-
 
   bool reset_mouse_position_after_next_frame_ = false;
 
   double frame_time_tick_frequency_;
   uint64_t last_frame_time_ticks_;
 
-   
-
   static void PlatformSetImeData(ImGuiContext* context, ImGuiViewport* viewport,
                                  ImGuiPlatformImeData* data);
   void SetWindowTextInputActive(bool active);
 
-   
   bool text_input_active_ = false;
 };
 
-}   
-}   
+}
+}
 
-#endif   
+#endif

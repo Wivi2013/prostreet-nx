@@ -1,6 +1,3 @@
-// LZX decompressor (Xbox 360 XEX "normal" compression), following libmspack lzxd.c as used by the
-// port's runtime: window from the XEX header, no reset interval, 32 KB frames, no LZX DELTA.
-
 const FRAME = 32768;
 const NUM_CHARS = 256;
 const MIN_MATCH = 2;
@@ -18,7 +15,6 @@ function fail(message) {
   throw new Error('The executable could not be decompressed (' + message + ').');
 }
 
-// Canonical Huffman lookup over 16 bits: table[code << (16 - length)...] = symbol.
 function buildTable(lens, count, allowEmpty = false) {
   const table = new Uint16Array(1 << 16);
   let pos = 0;
@@ -113,7 +109,7 @@ export function lzxDecompress(input, outputLength, windowSize) {
   let blockType = 0;
   let blockLength = 0;
   let blockRemaining = 0;
-  let pos = 0;  // output position == window position, unwrapped
+  let pos = 0;
   let frame = 0;
   let translated = null;
 
@@ -229,7 +225,6 @@ export function lzxDecompress(input, outputLength, windowSize) {
     if (left > 0) ensure(16);
     if (left & 15) remove(left & 15);
 
-    // E8 translation goes to a separate output: later matches copy from the untranslated window.
     const translate = intelStarted && intelFilesize && frame < 32768 && frameSize > 10;
     if (translate && !translated) {
       translated = new Uint8Array(outputLength);

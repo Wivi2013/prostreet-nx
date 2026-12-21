@@ -28,15 +28,12 @@
 namespace rex {
 namespace system {
 class KernelState;
-}   
-}   
+}
+}
 
 namespace rex {
 namespace system {
 namespace xam {
-
- 
-
 
 constexpr uint32_t kCurrentlyRunningTitleId = 0xFFFFFFFF;
 
@@ -44,7 +41,6 @@ struct XCONTENT_DATA {
   be<uint32_t> device_id;
   be<XContentType> content_type;
   union {
-     
 
     uint16_t uint[128];
     char16_t chars[128];
@@ -52,14 +48,9 @@ struct XCONTENT_DATA {
 
   char file_name_raw[42];
 
-   
-
-
-
   uint8_t padding[2];
 
   bool operator==(const XCONTENT_DATA& other) const {
-     
 
     return device_id == other.device_id && content_type == other.content_type &&
            file_name() == other.file_name();
@@ -76,8 +67,6 @@ struct XCONTENT_DATA {
   }
 
   void set_display_name(const std::u16string_view value) {
-     
-
 
     std::fill_n(display_name_raw.chars, countof(display_name_raw.chars), 0);
     rex::string::copy_and_swap_truncating(display_name_raw.chars, value,
@@ -88,14 +77,13 @@ struct XCONTENT_DATA {
     std::fill_n(file_name_raw, countof(file_name_raw), 0);
     rex::string::copy_unterminated(file_name_raw, value, rex::countof(file_name_raw));
 
-     
     padding[0] = padding[1] = 0;
   }
 };
 static_assert_size(XCONTENT_DATA, 0x134);
 
 struct XCONTENT_AGGREGATE_DATA : XCONTENT_DATA {
-  be<uint64_t> xuid;   
+  be<uint64_t> xuid;
   be<uint32_t> title_id;
 
   XCONTENT_AGGREGATE_DATA() = default;
@@ -110,7 +98,6 @@ struct XCONTENT_AGGREGATE_DATA : XCONTENT_DATA {
   }
 
   bool operator==(const XCONTENT_AGGREGATE_DATA& other) const {
-     
 
     return device_id == other.device_id && title_id == other.title_id &&
            content_type == other.content_type && file_name() == other.file_name();
@@ -122,7 +109,6 @@ class ContentPackage {
  public:
   ContentPackage(KernelState* kernel_state, const std::string_view root_name,
                  const XCONTENT_AGGREGATE_DATA& data, const std::filesystem::path& package_path);
-   
 
   ContentPackage(KernelState* kernel_state, const std::string_view root_name,
                  const XCONTENT_AGGREGATE_DATA& data, const std::filesystem::path& stfs_file,
@@ -186,17 +172,9 @@ class ContentManager {
   bool IsContentOpen(const XCONTENT_AGGREGATE_DATA& data) const;
   void CloseOpenedFilesFromContent(const std::string_view root_name);
 
-   
   std::filesystem::path GetOpenPackagePath(const std::string_view root_name) const;
 
-   
-
-
   X_RESULT InstallContent(const std::filesystem::path& package_path);
-
-   
-
-
 
   void set_dlc_root(const std::filesystem::path& path) { dlc_root_ = path; }
 
@@ -225,7 +203,6 @@ class ContentManager {
   KernelState* kernel_state_;
   std::filesystem::path root_path_;
 
-   
   rex::thread::global_critical_region global_critical_region_;
   std::unordered_map<string::string_key_case, ContentPackage*, string::string_key_case::Hash>
       open_packages_;
@@ -235,6 +212,6 @@ class ContentManager {
   std::vector<DlcPackage> dlc_packages_;
 };
 
-}   
-}   
-}   
+}
+}
+}

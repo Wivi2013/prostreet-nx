@@ -44,4 +44,4 @@ bool IsAchievementUnlocked(uint32_t id) {
   return ks->achievements().IsUnlocked(id);
 }
 
-}   
+}

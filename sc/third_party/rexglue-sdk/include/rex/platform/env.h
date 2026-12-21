@@ -16,17 +16,10 @@
 
 namespace rex::platform::env {
 
- 
-
-
 std::optional<std::string> get(std::string_view name);
-
- 
 
 bool set(std::string_view name, std::string_view value);
 
- 
-
 bool unset(std::string_view name);
 
-}   
+}

@@ -29,7 +29,6 @@ REXCVAR_DEFINE_BOOL(vulkan_sparse_shared_memory, true, "GPU/Vulkan",
 
 #include <rex/platform.h>
 #if REX_PLATFORM_SWITCH
- 
 extern "C" void RexSwitchPerfCount(unsigned id);
 extern "C" void RexSwitchPerfAdd(unsigned id, uint64_t value);
 #endif
@@ -57,7 +56,6 @@ bool VulkanSharedMemory::Initialize() {
   const VkBufferCreateFlags sparse_flags =
       VK_BUFFER_CREATE_SPARSE_BINDING_BIT | VK_BUFFER_CREATE_SPARSE_RESIDENCY_BIT;
 
-   
   VkBufferCreateInfo buffer_create_info;
   buffer_create_info.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
   buffer_create_info.pNext = nullptr;
@@ -80,14 +78,11 @@ bool VulkanSharedMemory::Initialize() {
         rex::bit_scan_forward(std::max(uint64_t(buffer_memory_requirements.alignment), uint64_t(1)),
                               &allocation_size_log2);
         if (allocation_size_log2 < kBufferSizeLog2) {
-           
-
 
           InitializeSparseHostGpuMemory(std::max(
               allocation_size_log2,
               std::max(kHostGpuMemoryOptimalSparseAllocationLog2, kBufferSizeLog2 - uint32_t(10))));
         } else {
-           
 
           dfn.vkDestroyBuffer(device, buffer_, nullptr);
           buffer_ = VK_NULL_HANDLE;
@@ -105,7 +100,6 @@ bool VulkanSharedMemory::Initialize() {
     }
   }
 
-   
   if (buffer_ == VK_NULL_HANDLE) {
     REXGPU_INFO(
         "Vulkan sparse binding is not used for shared memory emulation - video "
@@ -164,7 +158,6 @@ bool VulkanSharedMemory::Initialize() {
     }
   }
 
-   
   last_usage_ = Usage::kTransferDestination;
   last_written_range_ = std::make_pair<uint32_t, uint32_t>(0, 0);
 
@@ -188,8 +181,6 @@ void VulkanSharedMemory::Shutdown(bool from_destructor) {
     dfn.vkFreeMemory(device, memory, nullptr);
   }
   buffer_memory_.clear();
-
-   
 
   if (!from_destructor) {
     ShutdownCommon();
@@ -215,13 +206,10 @@ void VulkanSharedMemory::Use(Usage usage, std::pair<uint32_t, uint32_t> written_
     GetUsageMasks(usage, dst_stage_mask, dst_access_mask);
     VkDeviceSize offset, size;
     if (last_usage_ == usage) {
-       
-
 
       offset = VkDeviceSize(last_written_range_.first);
       size = VkDeviceSize(last_written_range_.second);
     } else {
-       
 
       offset = 0;
       size = VK_WHOLE_SIZE;
@@ -289,7 +277,6 @@ bool VulkanSharedMemory::UploadRanges(
     RexSwitchPerfAdd(15, pages << page_size_log2());
   }
 #endif
-   
 
   Use(Usage::kTransferDestination,
       std::make_pair(upload_page_ranges.front().first << page_size_log2(),
@@ -353,7 +340,6 @@ void VulkanSharedMemory::GetUsageMasks(Usage usage, VkPipelineStageFlags& stage_
   switch (usage) {
     case Usage::kComputeWrite:
       stage_mask = VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
-       
       access_mask = VK_ACCESS_SHADER_WRITE_BIT;
       return;
     case Usage::kTransferDestination:
@@ -378,4 +364,4 @@ void VulkanSharedMemory::GetUsageMasks(Usage usage, VkPipelineStageFlags& stage_
   }
 }
 
-}   
+}

@@ -19,7 +19,6 @@
 #include <rex/ppc/intrinsics.h>
 #include <rex/ppc/stack.h>
 
- 
 using rex::ppc::FindPPCFuncByName;
 using rex::ppc::GetPPCFuncRegistry;
 using rex::ppc::GuestToHostFunction;

@@ -40,7 +40,6 @@ nlohmann::json buildTemplateData(const rex::codegen::CodegenContext& ctx,
                                  const std::unordered_map<uint32_t, std::string>& rexcrtByAddr) {
   const auto& cfg = ctx.Config();
 
-   
   size_t codeMin = ~size_t(0);
   size_t codeMax = 0;
   for (const auto& section : ctx.binary().sections()) {
@@ -52,7 +51,6 @@ nlohmann::json buildTemplateData(const rex::codegen::CodegenContext& ctx,
     }
   }
 
-   
   nlohmann::json functionsJson = nlohmann::json::array();
   for (const auto* fn : functions) {
     std::string funcName;
@@ -79,7 +77,6 @@ nlohmann::json buildTemplateData(const rex::codegen::CodegenContext& ctx,
     });
   }
 
-   
   nlohmann::json configFlags = {
       {"skip_lr", cfg.skipLr},
       {"ctr_as_local", cfg.ctrAsLocalVariable},
@@ -107,7 +104,7 @@ nlohmann::json buildTemplateData(const rex::codegen::CodegenContext& ctx,
   };
 }
 
-}   
+}
 
 namespace rex::codegen {
 
@@ -134,12 +131,11 @@ bool IsGeneratedOutputName(std::string_view filename, std::string_view projectNa
   return filename.starts_with(projectPrefix);
 }
 
-constexpr size_t kOutputBufferReserveSize = 32 * 1024 * 1024;   
+constexpr size_t kOutputBufferReserveSize = 32 * 1024 * 1024;
 
 CodegenWriter::CodegenWriter(CodegenContext& ctx, Runtime* runtime)
     : ctx_(ctx), runtime_(runtime) {}
 
- 
 FunctionGraph& CodegenWriter::graph() {
   return ctx_.graph;
 }
@@ -167,23 +163,19 @@ bool CodegenWriter::write(bool force) {
   writtenFiles_.clear();
   unchangedFiles_.clear();
 
-   
   if (ctx_.errors.HasErrors() && !force) {
     REXCODEGEN_ERROR("Code generation blocked: {} validation errors. Use --force to override.",
                      ctx_.errors.Count());
     return false;
   }
 
-   
   std::filesystem::path outputPath = ctx_.configDir() / config().outDirectoryPath;
   REXCODEGEN_TRACE("Output path: {}", outputPath.string());
   std::filesystem::create_directories(outputPath);
 
-   
   REXCODEGEN_TRACE("Recompile: starting");
   out.reserve(kOutputBufferReserveSize);
 
-   
   std::vector<const FunctionNode*> functions;
   functions.reserve(graph().functionCount());
   for (const auto& [addr, node] : graph().functions()) {
@@ -192,7 +184,6 @@ bool CodegenWriter::write(bool force) {
   std::sort(functions.begin(), functions.end(),
             [](const auto* a, const auto* b) { return a->base() < b->base(); });
 
-   
   std::unordered_map<uint32_t, std::string> rexcrtByAddr;
   for (const auto& [name, addr] : config().rexcrtFunctions) {
     auto crtName = fmt::format("rexcrt_{}", name);
@@ -210,33 +201,27 @@ bool CodegenWriter::write(bool force) {
 
   auto tmplData = buildTemplateData(ctx_, functions, rexcrtByAddr);
 
-   
   REXCODEGEN_TRACE("Recompile: generating {}_pch.h", projectName);
   out = renderWithJson(registry, "codegen/pch_h", tmplData);
   SaveCurrentOutData(fmt::format("{}_pch.h", projectName));
 
-   
   REXCODEGEN_TRACE("Recompile: generating {}_funcs.h", projectName);
   out = renderWithJson(registry, "codegen/funcs_h", tmplData);
   SaveCurrentOutData(fmt::format("{}_funcs.h", projectName));
 
-   
   REXCODEGEN_TRACE("Recompile: generating {}_init.h", projectName);
   out = renderWithJson(registry, "codegen/init_h", tmplData);
   SaveCurrentOutData(fmt::format("{}_init.h", projectName));
 
-   
   REXCODEGEN_TRACE("Recompile: generating {}_init.cpp", projectName);
   out = renderWithJson(registry, "codegen/init_cpp", tmplData);
   SaveCurrentOutData(fmt::format("{}_init.cpp", projectName));
 
-   
   REXCODEGEN_TRACE("Recompile: generating {}_register.cpp", projectName);
   tmplData["is_dll"] = ctx_.isDllModule();
   out = renderWithJson(registry, "codegen/register_cpp", tmplData);
   SaveCurrentOutData(fmt::format("{}_register.cpp", projectName));
 
-   
   std::erase_if(functions, [](const FunctionNode* fn) {
     return fn->authority() == FunctionAuthority::IMPORT;
   });
@@ -244,7 +229,6 @@ bool CodegenWriter::write(bool force) {
     return rexcrtByAddr.contains(static_cast<uint32_t>(fn->base()));
   });
 
-   
   EmitContext emitCtx{binary(), config(), graph(),
                       static_cast<uint32_t>(analysisState().entryPoint), nullptr};
   if (runtime_)
@@ -279,7 +263,6 @@ bool CodegenWriter::write(bool force) {
   auto buckets = partition.Assign(sizes, maxFileBytes);
 
   for (size_t index = 0; index < buckets.size(); ++index) {
-     
     std::unordered_set<std::string> needed;
     for (size_t entry : buckets[index]) {
       needed.insert(references[entry].begin(), references[entry].end());
@@ -306,7 +289,6 @@ bool CodegenWriter::write(bool force) {
 
   REXCODEGEN_TRACE("Recompilation complete.");
 
-   
   REXCODEGEN_TRACE("Recompile: generating sources.cmake");
   {
     auto& recompFiles = tmplData["recomp_files"];
@@ -318,7 +300,6 @@ bool CodegenWriter::write(bool force) {
     SaveCurrentOutData("sources.cmake");
   }
 
-   
   return FlushPendingWrites();
 }
 
@@ -335,7 +316,6 @@ bool CodegenWriter::FlushPendingWrites() {
   std::unordered_set<std::string> emitted;
   emitted.reserve(pendingWrites.size());
 
-   
   bool ok = true;
 
   for (const auto& [filename, content] : pendingWrites) {
@@ -381,4 +361,4 @@ bool CodegenWriter::FlushPendingWrites() {
   return ok;
 }
 
-}   
+}

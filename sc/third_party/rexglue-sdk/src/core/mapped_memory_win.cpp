@@ -31,9 +31,7 @@ namespace rex::memory {
 
 class Win32MappedMemory : public MappedMemory {
  public:
-   
   static inline const HANDLE kFileHandleInvalid = INVALID_HANDLE_VALUE;
-   
   static constexpr HANDLE kMappingHandleInvalid = nullptr;
 
   ~Win32MappedMemory() override {
@@ -269,8 +267,6 @@ class Win32ChunkedMappedMemoryWriter : public ChunkedMappedMemoryWriter {
         return false;
       }
 
-       
-
       if (low_address_space) {
         bool successful = false;
         data_ = reinterpret_cast<uint8_t*>(0x10000000);
@@ -283,8 +279,6 @@ class Win32ChunkedMappedMemoryWriter : public ChunkedMappedMemoryWriter {
             successful = true;
           }
 #else
-           
-
 
           if (VirtualAlloc2FromApp(process, data_, capacity_, MEM_RESERVE | MEM_RESERVE_PLACEHOLDER,
                                    PAGE_NOACCESS, nullptr, 0)) {
@@ -362,4 +356,4 @@ std::unique_ptr<ChunkedMappedMemoryWriter> ChunkedMappedMemoryWriter::Open(
                                                           low_address_space);
 }
 
-}   
+}

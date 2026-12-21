@@ -22,27 +22,15 @@
 
 namespace rex::runtime {
 
- 
-
-
 struct MapParseOptions {
-   
   uint32_t base_address = 0;
 
-   
   bool functions_only = false;
 
-   
   std::string_view prefix_filter;
 };
 
- 
-
-
 enum class MapParseError { FileNotFound, FileReadError, InvalidFormat, Empty };
-
- 
-
 
 constexpr std::string_view to_string(MapParseError error) {
   switch (error) {
@@ -58,34 +46,10 @@ constexpr std::string_view to_string(MapParseError error) {
   return "Unknown error";
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMap(
     const std::filesystem::path& map_path, const MapParseOptions& options = {});
-
- 
-
-
-
-
-
 
 std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMapString(
     std::string_view map_data, const MapParseOptions& options = {});
 
-}   
+}

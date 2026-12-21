@@ -102,7 +102,7 @@ class KeyEvent : public UIEvent {
   VirtualKey virtual_key_ = VirtualKey::kNone;
 
   int repeat_count_ = 0;
-  bool prev_state_ = false;   
+  bool prev_state_ = false;
 
   bool modifier_shift_pressed_ = false;
   bool modifier_ctrl_pressed_ = false;
@@ -122,7 +122,6 @@ class MouseEvent : public UIEvent {
   };
 
  public:
-   
   static constexpr uint32_t kScrollPerDetent = 120;
 
   explicit MouseEvent(Window* target, Button button, int32_t x, int32_t y, int32_t scroll_x = 0,
@@ -145,8 +144,6 @@ class MouseEvent : public UIEvent {
   int32_t y() const { return y_; }
   int32_t scroll_x() const { return scroll_x_; }
   int32_t scroll_y() const { return scroll_y_; }
-   
-
 
   float dx() const { return dx_; }
   float dy() const { return dy_; }
@@ -157,7 +154,6 @@ class MouseEvent : public UIEvent {
   int32_t x_ = 0;
   int32_t y_ = 0;
   int32_t scroll_x_ = 0;
-   
   int32_t scroll_y_ = 0;
   float dx_ = 0.0f;
   float dy_ = 0.0f;
@@ -168,13 +164,10 @@ class TouchEvent : public UIEvent {
   enum class Action {
     kDown,
     kUp,
-     
 
     kCancel,
     kMove,
   };
-
-   
 
   static constexpr uint32_t kPointerIDNone = UINT32_MAX;
 
@@ -186,7 +179,6 @@ class TouchEvent : public UIEvent {
 
   uint32_t pointer_id() { return pointer_id_; }
   Action action() const { return action_; }
-   
   float x() const { return x_; }
   float y() const { return y_; }
 
@@ -198,5 +190,5 @@ class TouchEvent : public UIEvent {
   float y_;
 };
 
-}   
-}   
+}
+}

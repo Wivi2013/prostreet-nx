@@ -69,4 +69,4 @@ Shader::Translation* VulkanShader::CreateTranslationInstance(uint64_t modificati
   return new VulkanTranslation(*this, modification);
 }
 
-}   
+}

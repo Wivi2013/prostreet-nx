@@ -27,10 +27,10 @@ class MenuItem {
   typedef std::unique_ptr<MenuItem, void (*)(MenuItem*)> MenuItemPtr;
 
   enum class Type {
-    kPopup,   
+    kPopup,
     kSeparator,
-    kNormal,   
-    kString,   
+    kNormal,
+    kString,
   };
 
   static std::unique_ptr<MenuItem> Create(Type type);
@@ -48,11 +48,6 @@ class MenuItem {
   const std::string& text() { return text_; }
   const std::string& hotkey() { return hotkey_; }
 
-   
-
-
-
-
   void AddChild(MenuItem* child_item);
   void AddChild(std::unique_ptr<MenuItem> child_item);
   void AddChild(MenuItemPtr child_item);
@@ -68,8 +63,6 @@ class MenuItem {
   virtual void OnChildAdded(MenuItem* child_item) { (void)child_item; }
   virtual void OnChildRemoved(MenuItem* child_item) { (void)child_item; }
 
-   
-
   void OnSelected();
 
   Type type_;
@@ -82,5 +75,5 @@ class MenuItem {
   std::function<void()> callback_;
 };
 
-}   
-}   
+}
+}

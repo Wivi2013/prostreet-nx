@@ -13,9 +13,7 @@
 
 namespace rex::codegen {
 
- 
-
 std::string renderWithJson(TemplateRegistry& registry, const std::string& id,
                            const nlohmann::json& data);
 
-}   
+}

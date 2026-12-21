@@ -89,10 +89,6 @@ void RenderTargetCache::GetPSIColorFormatInfo(xenos::ColorRenderTargetFormat for
     } break;
     case xenos::ColorRenderTargetFormat::k_16_16:
     case xenos::ColorRenderTargetFormat::k_16_16_16_16:
-       
-
-
-
 
       clamp_rgb_low = clamp_alpha_low = -32.0f;
       clamp_rgb_high = clamp_alpha_high = 32.0f;
@@ -115,8 +111,6 @@ void RenderTargetCache::GetPSIColorFormatInfo(xenos::ColorRenderTargetFormat for
       break;
     case xenos::ColorRenderTargetFormat::k_16_16_FLOAT:
     case xenos::ColorRenderTargetFormat::k_16_16_16_16_FLOAT:
-       
-
 
       clamp_rgb_low = clamp_alpha_low = -65504.0f;
       clamp_rgb_high = clamp_alpha_high = 65504.0f;
@@ -138,7 +132,6 @@ void RenderTargetCache::GetPSIColorFormatInfo(xenos::ColorRenderTargetFormat for
       }
       break;
     case xenos::ColorRenderTargetFormat::k_32_FLOAT:
-       
       clamp_rgb_low = clamp_alpha_low = clamp_rgb_high = clamp_alpha_high = std::nanf("");
       write_mask &= 0b0001;
       if (!(write_mask & 0b0001)) {
@@ -146,7 +139,6 @@ void RenderTargetCache::GetPSIColorFormatInfo(xenos::ColorRenderTargetFormat for
       }
       break;
     case xenos::ColorRenderTargetFormat::k_32_32_FLOAT:
-       
       clamp_rgb_low = clamp_alpha_low = clamp_rgb_high = clamp_alpha_high = std::nanf("");
       write_mask &= 0b0011;
       if (!(write_mask & 0b0001)) {
@@ -158,11 +150,9 @@ void RenderTargetCache::GetPSIColorFormatInfo(xenos::ColorRenderTargetFormat for
       break;
     default:
       assert_unhandled_case(format);
-       
       write_mask = 0;
       break;
   }
-   
 
   if (!write_mask) {
     keep_mask_low = keep_mask_high = ~uint32_t(0);
@@ -174,13 +164,10 @@ uint32_t RenderTargetCache::Transfer::GetRangeRectangles(uint32_t start_tiles, u
                                                          xenos::MsaaSamples msaa_samples,
                                                          bool is_64bpp, Rectangle* rectangles_out,
                                                          const Rectangle* cutout) {
-   
-
 
   assert_true(start_tiles < xenos::kEdramTileCount);
   assert_true(end_tiles <= xenos::kEdramTileCount);
   assert_true(start_tiles <= end_tiles);
-   
 
   assert_true(start_tiles >= base_tiles || end_tiles <= base_tiles);
   assert_not_zero(pitch_tiles);
@@ -191,17 +178,13 @@ uint32_t RenderTargetCache::Transfer::GetRangeRectangles(uint32_t start_tiles, u
                         (uint32_t(msaa_samples >= xenos::MsaaSamples::k4X) + uint32_t(is_64bpp));
   uint32_t tile_height =
       xenos::kEdramTileHeightSamples >> uint32_t(msaa_samples >= xenos::MsaaSamples::k2X);
-   
 
   uint32_t rectangle_count = 0;
-   
 
   uint32_t local_offset = start_tiles < base_tiles ? xenos::kEdramTileCount : 0;
   uint32_t local_start = local_offset + start_tiles - base_tiles;
   uint32_t local_end = local_offset + end_tiles - base_tiles;
-   
   uint32_t rows_start = local_start / pitch_tiles;
-   
   uint32_t rows_end = (local_end + (pitch_tiles - 1)) / pitch_tiles;
   uint32_t row_first_start = local_start - rows_start * pitch_tiles;
   uint32_t row_last_end = pitch_tiles - (rows_end * pitch_tiles - local_end);
@@ -255,8 +238,6 @@ uint32_t RenderTargetCache::Transfer::AddRectangle(const Rectangle& rectangle,
                                                    const Rectangle* cutout) {
   uint32_t rectangle_right = rectangle.x_pixels + rectangle.width_pixels;
   uint32_t rectangle_bottom = rectangle.y_pixels + rectangle.height_pixels;
-   
-
 
   if (!cutout || !cutout->width_pixels || !cutout->height_pixels ||
       cutout->x_pixels >= rectangle_right ||
@@ -271,25 +252,20 @@ uint32_t RenderTargetCache::Transfer::AddRectangle(const Rectangle& rectangle,
   uint32_t rectangle_count = 0;
   uint32_t cutout_right = cutout->x_pixels + cutout->width_pixels;
   uint32_t cutout_bottom = cutout->y_pixels + cutout->height_pixels;
-   
   if (cutout->y_pixels > rectangle.y_pixels) {
-     
     assert_true(cutout->y_pixels < rectangle_bottom);
     if (rectangles_out) {
       Rectangle& rectangle_upper = rectangles_out[rectangle_count];
       rectangle_upper.x_pixels = rectangle.x_pixels;
       rectangle_upper.y_pixels = rectangle.y_pixels;
       rectangle_upper.width_pixels = rectangle.width_pixels;
-       
 
       rectangle_upper.height_pixels = cutout->y_pixels - rectangle.y_pixels;
     }
     ++rectangle_count;
   }
-   
   uint32_t middle_top = std::max(cutout->y_pixels, rectangle.y_pixels);
   uint32_t middle_height = std::min(cutout_bottom, rectangle_bottom) - middle_top;
-   
   if (cutout->x_pixels > rectangle.x_pixels) {
     assert_true(cutout->x_pixels < rectangle_right);
     if (rectangles_out) {
@@ -301,7 +277,6 @@ uint32_t RenderTargetCache::Transfer::AddRectangle(const Rectangle& rectangle,
     }
     ++rectangle_count;
   }
-   
   if (cutout_right < rectangle_right) {
     assert_true(cutout_right > rectangle.x_pixels);
     if (rectangles_out) {
@@ -313,7 +288,6 @@ uint32_t RenderTargetCache::Transfer::AddRectangle(const Rectangle& rectangle,
     }
     ++rectangle_count;
   }
-   
   if (cutout_bottom < rectangle_bottom) {
     assert_true(cutout_bottom > rectangle.y_pixels);
     if (rectangles_out) {
@@ -361,7 +335,6 @@ void RenderTargetCache::ShutdownCommon() {
 }
 
 void RenderTargetCache::ClearCache() {
-   
   if (!render_targets_.empty()) {
     std::unordered_set<RenderTargetKey, RenderTargetKey::Hasher> used_render_targets;
     for (const auto& ownership_range_pair : ownership_ranges_) {
@@ -407,7 +380,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
   xenos::MsaaSamples msaa_samples = rb_surface_info.msaa_samples;
   assert_true(msaa_samples <= xenos::MsaaSamples::k4X);
   if (msaa_samples > xenos::MsaaSamples::k4X) {
-     
     assert_always();
     REXGPU_ERROR("{}x MSAA requested by the guest, Xenos only supports up to 4x",
                  uint32_t(1) << uint32_t(msaa_samples));
@@ -415,7 +387,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
   }
   uint32_t msaa_samples_x_log2 = uint32_t(msaa_samples >= xenos::MsaaSamples::k4X);
   uint32_t pitch_pixels = rb_surface_info.surface_pitch;
-   
 
   assert_true(pitch_pixels || !is_rasterization_done);
   if (!pitch_pixels) {
@@ -436,11 +407,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
         draw_resolution_scale_x();
     uint32_t max_render_target_width = GetMaxRenderTargetWidth();
     if (pitch_pixels_tile_aligned_scaled > max_render_target_width) {
-       
-
-
-
-
 
       REXGPU_ERROR(
           "Surface pitch aligned to EDRAM tiles and resolution-scaled {} "
@@ -450,11 +416,7 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
     }
   }
 
-   
-
-
   uint32_t depth_and_color_rts_used_bits = 0;
-   
   uint32_t edram_bases[1 + xenos::kMaxColorRenderTargets];
   uint32_t resource_formats[1 + xenos::kMaxColorRenderTargets];
   uint32_t rts_are_64bpp = 0;
@@ -463,7 +425,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
       depth_and_color_rts_used_bits |= 1;
       auto rb_depth_info = regs.Get<reg::RB_DEPTH_INFO>();
       edram_bases[0] = rb_depth_info.depth_base;
-       
 
       resource_formats[0] = interlock_barrier_only ? 0 : uint32_t(rb_depth_info.depth_format);
     }
@@ -483,8 +444,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
       }
       xenos::ColorRenderTargetFormat color_resource_format;
       if (interlock_barrier_only) {
-         
-
 
         color_resource_format = is_64bpp ? xenos::ColorRenderTargetFormat::k_16_16_16_16
                                          : xenos::ColorRenderTargetFormat::k_8_8_8_8;
@@ -497,25 +456,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
 
   uint32_t rts_remaining;
   uint32_t rt_index;
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   rts_remaining = depth_and_color_rts_used_bits & ~(uint32_t(1));
   while (rex::bit_scan_forward(rts_remaining, &rt_index)) {
@@ -532,7 +472,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
     }
   }
 
-   
   if (!interlock_barrier_only) {
     for (size_t i = 0; i < rex::countof(last_update_transfers_); ++i) {
       last_update_transfers_[i].clear();
@@ -540,7 +479,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
   }
 
   if (!depth_and_color_rts_used_bits) {
-     
 
     std::memset(last_update_used_render_targets_, 0, sizeof(last_update_used_render_targets_));
     if (are_accumulated_render_targets_valid_) {
@@ -564,8 +502,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
     return true;
   }
 
-   
-
   uint32_t height_used =
       std::min(GetRenderTargetHeight(pitch_tiles_at_32bpp, msaa_samples),
                draw_extent_estimator_.EstimateMaxY(
@@ -573,17 +509,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
                        ? REXCVAR_GET(execute_unclipped_draw_vs_on_cpu_for_psi_render_backend)
                        : true,
                    vertex_shader));
-
-   
-
-
-
-
-
-
-
-
-
 
   std::pair<uint32_t, uint32_t> edram_bases_sorted[1 + xenos::kMaxColorRenderTargets];
   uint32_t edram_bases_sorted_count = 0;
@@ -594,12 +519,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
         std::make_pair(edram_bases[rt_index], rt_index);
   }
   std::sort(edram_bases_sorted, edram_bases_sorted + edram_bases_sorted_count);
-   
-
-
-
-
-
 
   uint32_t rt_max_distance_tiles_at_64bpp = xenos::kEdramTileCount * 2;
   if (REXCVAR_GET(mrt_edram_used_range_clamp_to_min) && edram_bases_sorted_count >= 2) {
@@ -610,7 +529,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
                    (edram_bases_sorted[i].first - rt_base_prev.first)
                        << (((rts_are_64bpp >> rt_base_prev.second) & 1) ^ 1));
     }
-     
 
     const std::pair<uint32_t, uint32_t>& rt_base_last =
         edram_bases_sorted[edram_bases_sorted_count - 1];
@@ -619,8 +537,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
                  (xenos::kEdramTileCount + edram_bases_sorted[0].first - rt_base_last.first)
                      << (((rts_are_64bpp >> rt_base_last.second) & 1) ^ 1));
   }
-
-   
 
   RenderTargetKey rt_keys[1 + xenos::kMaxColorRenderTargets];
   RenderTarget* rts[1 + xenos::kMaxColorRenderTargets];
@@ -647,8 +563,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
       rts[rt_bit_index] = render_target;
     }
     uint32_t rt_is_64bpp = (rts_are_64bpp >> rt_bit_index) & 1;
-     
-
 
     rt_lengths_tiles[i] = std::min(std::min(length_used_tiles_at_32bpp << rt_is_64bpp,
                                             rt_max_distance_tiles_at_64bpp >> (rt_is_64bpp ^ 1)),
@@ -659,10 +573,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
   }
 
   if (interlock_barrier_only) {
-     
-
-
-
 
     bool interlock_barrier_needed = false;
     for (uint32_t i = 0; i < edram_bases_sorted_count; ++i) {
@@ -678,11 +588,6 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
     }
   }
 
-   
-
-
-
-
   for (uint32_t i = 0; i < edram_bases_sorted_count; ++i) {
     const std::pair<uint32_t, uint32_t>& rt_base_index = edram_bases_sorted[i];
     uint32_t rt_bit_index = rt_base_index.second;
@@ -691,37 +596,29 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
   }
 
   if (interlock_barrier_only) {
-     
     return true;
   }
 
-   
   for (uint32_t i = 0; i < 1 + xenos::kMaxColorRenderTargets; ++i) {
     last_update_used_render_targets_[i] =
         (depth_and_color_rts_used_bits & (uint32_t(1) << i)) ? rts[i] : nullptr;
   }
   if (are_accumulated_render_targets_valid_) {
-     
     for (uint32_t i = 0; i < 1 + xenos::kMaxColorRenderTargets; ++i) {
       RenderTarget* current_rt =
           (depth_and_color_rts_used_bits & (uint32_t(1) << i)) ? rts[i] : nullptr;
       const RenderTarget* accumulated_rt = last_update_accumulated_render_targets_[i];
       if (!accumulated_rt) {
         if (current_rt) {
-           
-
-
 
           are_accumulated_render_targets_valid_ = false;
           break;
         }
-         
         last_update_accumulated_render_targets_[i] = current_rt;
         continue;
       }
       if (current_rt) {
         if (current_rt != accumulated_rt) {
-           
           are_accumulated_render_targets_valid_ = false;
           break;
         }
@@ -729,14 +626,12 @@ bool RenderTargetCache::Update(bool is_rasterization_done,
         RenderTargetKey accumulated_rt_key = accumulated_rt->key();
         if (accumulated_rt_key.pitch_tiles_at_32bpp != pitch_tiles_at_32bpp ||
             accumulated_rt_key.msaa_samples != msaa_samples) {
-           
 
           are_accumulated_render_targets_valid_ = false;
           break;
         }
       }
     }
-     
 
     for (uint32_t i = 1;
          are_accumulated_render_targets_valid_ && i < 1 + xenos::kMaxColorRenderTargets; ++i) {
@@ -792,10 +687,8 @@ uint32_t RenderTargetCache::GetRenderTargetHeight(uint32_t pitch_tiles_at_32bpp,
   if (!pitch_tiles_at_32bpp) {
     return 0;
   }
-   
 
   uint32_t tile_rows = (xenos::kEdramTileCount + (pitch_tiles_at_32bpp - 1)) / pitch_tiles_at_32bpp;
-   
 
   static_assert(!(xenos::kTexture2DCubeMaxWidthHeight % xenos::kEdramTileHeightSamples),
                 "Maximum guest render target height is assumed to always be a multiple "
@@ -814,9 +707,7 @@ void RenderTargetCache::GetHostDepthStoreRectangleInfo(
     const Transfer::Rectangle& transfer_rectangle, xenos::MsaaSamples msaa_samples,
     HostDepthStoreRectangleConstant& rectangle_constant_out, uint32_t& group_count_x_out,
     uint32_t& group_count_y_out) const {
-   
   HostDepthStoreRectangleConstant rectangle_constant;
-   
 
   assert_zero(transfer_rectangle.x_pixels & 7);
   assert_zero(transfer_rectangle.y_pixels & 7);
@@ -827,7 +718,6 @@ void RenderTargetCache::GetHostDepthStoreRectangleInfo(
   rectangle_constant.y_pixels_div_8 = transfer_rectangle.y_pixels >> 3;
   rectangle_constant.width_pixels_div_8_minus_1 = (transfer_rectangle.width_pixels >> 3) - 1;
   rectangle_constant_out = rectangle_constant;
-   
   uint32_t pixel_size_x = draw_resolution_scale_x()
                           << uint32_t(msaa_samples >= xenos::MsaaSamples::k4X);
   uint32_t pixel_size_y = draw_resolution_scale_y()
@@ -847,8 +737,6 @@ void RenderTargetCache::GetResolveCopyRectanglesToDump(
   }
   auto get_rectangles_in_extent = [&](uint32_t extent_start, uint32_t extent_end,
                                       uint32_t range_local_offset) {
-     
-
 
     auto it = ownership_ranges_.lower_bound(extent_start);
     if (it != ownership_ranges_.cbegin()) {
@@ -866,7 +754,6 @@ void RenderTargetCache::GetResolveCopyRectanglesToDump(
       if (rt_key.IsEmpty()) {
         continue;
       }
-       
 
       while (it != ownership_ranges_.cend()) {
         auto it_next = std::next(it);
@@ -887,13 +774,10 @@ void RenderTargetCache::GetResolveCopyRectanglesToDump(
       uint32_t rows_end = (range_local_end + (pitch - 1)) / pitch;
       uint32_t row_first_start = range_local_start - rows_start * pitch;
       if (row_first_start >= row_length) {
-         
         if (rows_start + 1 < rows_end) {
-           
           ++rows_start;
           row_first_start = 0;
         } else {
-           
           continue;
         }
       }
@@ -901,7 +785,6 @@ void RenderTargetCache::GetResolveCopyRectanglesToDump(
       auto it_rt = render_targets_.find(rt_key);
       assert_true(it_rt != render_targets_.cend());
       assert_not_null(it_rt->second);
-       
       rectangles_out.emplace_back(
           it_rt->second, rows_start, rows_end - rows_start, row_first_start,
           std::min(pitch - (rows_end * pitch - range_local_end), row_length));
@@ -910,7 +793,6 @@ void RenderTargetCache::GetResolveCopyRectanglesToDump(
   uint32_t resolve_area_end = base + (rows - 1) * pitch + row_length;
   get_rectangles_in_extent(base, std::min(resolve_area_end, xenos::kEdramTileCount), 0);
   if (resolve_area_end > xenos::kEdramTileCount) {
-     
     get_rectangles_in_extent(0, std::min(resolve_area_end & (xenos::kEdramTileCount - 1), base),
                              xenos::kEdramTileCount);
   }
@@ -983,7 +865,6 @@ bool RenderTargetCache::PrepareHostRenderTargetsResolveClear(
   uint32_t pitch_pixels_scaled = pitch_pixels * draw_resolution_scale_x();
   uint32_t max_render_target_width = GetMaxRenderTargetWidth();
   if (pitch_pixels_scaled > max_render_target_width) {
-     
 
     REXGPU_ERROR(
         "Surface pitch aligned to EDRAM tiles and resolution-scaled {} larger "
@@ -1009,12 +890,8 @@ bool RenderTargetCache::PrepareHostRenderTargetsResolveClear(
   clear_rectangle.height_pixels = std::min(uint32_t(resolve_info.height_div_8) << 3,
                                            render_target_height_pixels - clear_rectangle.y_pixels);
   if (!clear_rectangle.width_pixels || !clear_rectangle.height_pixels) {
-     
     return false;
   }
-
-   
-
 
   uint32_t clear_start_tiles_at_32bpp =
       ((clear_rectangle.y_pixels << msaa_samples_y_log2) / xenos::kEdramTileHeightSamples) *
@@ -1027,7 +904,6 @@ bool RenderTargetCache::PrepareHostRenderTargetsResolveClear(
       ((clear_rectangle.x_pixels + clear_rectangle.width_pixels - 1) << msaa_samples_x_log2) /
           xenos::kEdramTileWidthSamples +
       1 - clear_start_tiles_at_32bpp;
-   
 
   uint32_t depth_clear_start_tiles_base_relative = 0;
   uint32_t depth_clear_length_tiles = 0;
@@ -1050,7 +926,6 @@ bool RenderTargetCache::PrepareHostRenderTargetsResolveClear(
                                color_clear_start_tiles_base_relative;
   }
   if (depth_clear_length_tiles && color_clear_length_tiles) {
-     
 
     uint32_t depth_clear_start_tiles_wrapped =
         (resolve_info.depth_original_base + depth_clear_start_tiles_base_relative) &
@@ -1082,7 +957,6 @@ bool RenderTargetCache::PrepareHostRenderTargetsResolveClear(
     depth_render_target_key.resource_format = resolve_info.depth_edram_info.format;
     depth_render_target = GetOrCreateRenderTarget(depth_render_target_key);
     if (!depth_render_target) {
-       
       depth_render_target_key = RenderTargetKey();
       depth_clear_length_tiles = 0;
     }
@@ -1098,13 +972,11 @@ bool RenderTargetCache::PrepareHostRenderTargetsResolveClear(
         xenos::ColorRenderTargetFormat(resolve_info.color_edram_info.format)));
     color_render_target = GetOrCreateRenderTarget(color_render_target_key);
     if (!color_render_target) {
-       
       color_render_target_key = RenderTargetKey();
       color_clear_length_tiles = 0;
     }
   }
   if (!depth_clear_length_tiles && !color_clear_length_tiles) {
-     
     return false;
   }
 
@@ -1126,13 +998,9 @@ bool RenderTargetCache::PrepareHostRenderTargetsResolveClear(
 
 void RenderTargetCache::PixelShaderInterlockFullEdramBarrierPlaced() {
   assert_true(GetPath() == Path::kPixelShaderInterlock);
-   
   OwnershipRange empty_range(xenos::kEdramTileCount, RenderTargetKey(), RenderTargetKey(),
                              RenderTargetKey());
   if (ownership_ranges_.size() == 1) {
-     
-
-
 
     assert_true(!ownership_ranges_.begin()->first);
     OwnershipRange& all_edram_range = ownership_ranges_.begin()->second;
@@ -1169,7 +1037,6 @@ RenderTargetCache::RenderTarget* RenderTargetCache::GetOrCreateRenderTarget(Rend
           key.is_depth ? "depth" : "color", static_cast<uint32_t>(key.resource_format),
           static_cast<uint32_t>(key.base_tiles));
     }
-     
     render_targets_.emplace(key, render_target);
   }
   return render_target;
@@ -1178,7 +1045,6 @@ RenderTargetCache::RenderTarget* RenderTargetCache::GetOrCreateRenderTarget(Rend
 bool RenderTargetCache::WouldOwnershipChangeRequireTransfers(RenderTargetKey dest,
                                                              uint32_t start_tiles_base_relative,
                                                              uint32_t length_tiles) const {
-   
 
   assert_true(start_tiles_base_relative <= (xenos::kEdramTileCount - uint32_t(length_tiles != 0)));
   assert_true(length_tiles <= xenos::kEdramTileCount);
@@ -1188,9 +1054,6 @@ bool RenderTargetCache::WouldOwnershipChangeRequireTransfers(RenderTargetKey des
   bool host_depth_encoding_different = dest.is_depth && GetPath() == Path::kHostRenderTargets &&
                                        IsHostDepthEncodingDifferent(dest.GetDepthFormat());
   auto would_require_transfers_in_extent = [&](uint32_t extent_start, uint32_t extent_end) -> bool {
-     
-
-
 
     auto it = ownership_ranges_.lower_bound(extent_start);
     if (it != ownership_ranges_.begin()) {
@@ -1201,17 +1064,13 @@ bool RenderTargetCache::WouldOwnershipChangeRequireTransfers(RenderTargetKey des
     }
     for (; it != ownership_ranges_.end(); ++it) {
       if (it->first >= extent_end) {
-         
         break;
       }
       if (it->second.IsOwnedBy(dest, host_depth_encoding_different)) {
-         
 
         continue;
       }
       RenderTargetKey transfer_source = it->second.render_target;
-       
-
 
       if (!transfer_source.IsEmpty() && transfer_source != dest) {
         return true;
@@ -1219,7 +1078,6 @@ bool RenderTargetCache::WouldOwnershipChangeRequireTransfers(RenderTargetKey des
     }
     return false;
   };
-   
 
   uint32_t start_tiles =
       (dest.base_tiles + start_tiles_base_relative) & (xenos::kEdramTileCount - 1);
@@ -1228,7 +1086,6 @@ bool RenderTargetCache::WouldOwnershipChangeRequireTransfers(RenderTargetKey des
     return true;
   }
   if (end_tiles > xenos::kEdramTileCount) {
-     
     if (would_require_transfers_in_extent(
             0, std::min(end_tiles & (xenos::kEdramTileCount - 1), start_tiles))) {
       return true;
@@ -1241,7 +1098,6 @@ void RenderTargetCache::ChangeOwnership(RenderTargetKey dest, uint32_t start_til
                                         uint32_t length_tiles,
                                         std::vector<Transfer>* transfers_append_out,
                                         const Transfer::Rectangle* resolve_clear_cutout) {
-   
 
   assert_true(start_tiles_base_relative <= (xenos::kEdramTileCount - uint32_t(length_tiles != 0)));
   assert_true(length_tiles <= xenos::kEdramTileCount);
@@ -1253,46 +1109,34 @@ void RenderTargetCache::ChangeOwnership(RenderTargetKey dest, uint32_t start_til
   bool host_depth_encoding_different = dest.is_depth && GetPath() == Path::kHostRenderTargets &&
                                        IsHostDepthEncodingDifferent(dest.GetDepthFormat());
   auto change_ownership_in_extent = [&](uint32_t extent_start, uint32_t extent_end) {
-     
-
-
-
 
     auto it = ownership_ranges_.lower_bound(extent_start);
     if (it != ownership_ranges_.begin()) {
       auto it_pre = std::prev(it);
       if (it_pre->second.end_tiles > extent_start &&
           !it_pre->second.IsOwnedBy(dest, host_depth_encoding_different)) {
-         
         ownership_ranges_.emplace(extent_start, it_pre->second);
         it_pre->second.end_tiles = extent_start;
-         
 
         it = std::next(it_pre);
       }
     }
     while (it != ownership_ranges_.end()) {
       if (it->first >= extent_end) {
-         
         break;
       }
       if (it->second.IsOwnedBy(dest, host_depth_encoding_different)) {
-         
 
         ++it;
         continue;
       }
-       
 
       if (it->second.end_tiles > extent_end) {
-         
         ownership_ranges_.emplace(extent_end, it->second);
         it->second.end_tiles = extent_end;
       }
       if (transfers_append_out) {
         RenderTargetKey transfer_source = it->second.render_target;
-         
-
 
         if (!transfer_source.IsEmpty() && transfer_source != dest) {
           uint32_t transfer_end_tiles = std::min(it->second.end_tiles, extent_end);
@@ -1305,7 +1149,6 @@ void RenderTargetCache::ChangeOwnership(RenderTargetKey dest, uint32_t start_til
                     ? it->second.GetHostDepthRenderTarget(dest.GetDepthFormat())
                     : RenderTargetKey();
             if (transfer_host_depth_source == transfer_source) {
-               
               transfer_host_depth_source = RenderTargetKey();
             }
             if (!transfers_append_out->empty() &&
@@ -1316,7 +1159,6 @@ void RenderTargetCache::ChangeOwnership(RenderTargetKey dest, uint32_t start_til
                 (transfer_host_depth_source.IsEmpty() ||
                  transfers_append_out->back().host_depth_source->key() ==
                      transfer_host_depth_source)) {
-               
 
               transfers_append_out->back().end_tiles = transfer_end_tiles;
             } else {
@@ -1342,17 +1184,14 @@ void RenderTargetCache::ChangeOwnership(RenderTargetKey dest, uint32_t start_til
           }
         }
       }
-       
       it->second.render_target = dest;
       if (host_depth_encoding_different) {
         it->second.GetHostDepthRenderTarget(dest.GetDepthFormat()) = dest;
       }
-       
       std::map<uint32_t, OwnershipRange>::iterator it_next;
       if (it != ownership_ranges_.end()) {
         it_next = std::next(it);
         if (it_next != ownership_ranges_.end() && it_next->second.AreOwnersSame(it->second)) {
-           
           it->second.end_tiles = it_next->second.end_tiles;
           auto it_after = std::next(it_next);
           ownership_ranges_.erase(it_next);
@@ -1361,7 +1200,6 @@ void RenderTargetCache::ChangeOwnership(RenderTargetKey dest, uint32_t start_til
       } else {
         it_next = ownership_ranges_.end();
       }
-       
 
       if (it != ownership_ranges_.begin()) {
         auto it_prev = std::prev(it);
@@ -1373,16 +1211,14 @@ void RenderTargetCache::ChangeOwnership(RenderTargetKey dest, uint32_t start_til
       it = it_next;
     }
   };
-   
 
   uint32_t start_tiles =
       (dest.base_tiles + start_tiles_base_relative) & (xenos::kEdramTileCount - 1);
   uint32_t end_tiles = start_tiles + length_tiles;
   change_ownership_in_extent(start_tiles, std::min(end_tiles, xenos::kEdramTileCount));
   if (end_tiles > xenos::kEdramTileCount) {
-     
     change_ownership_in_extent(0, std::min(end_tiles & (xenos::kEdramTileCount - 1), start_tiles));
   }
 }
 
-}   
+}

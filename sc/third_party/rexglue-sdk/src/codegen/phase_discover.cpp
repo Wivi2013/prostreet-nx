@@ -35,10 +35,6 @@ namespace rex::codegen {
 
 namespace {
 
- 
-
-
-
 void discoverFunction(CodegenContext& ctx, uint32_t funcAddr,
                       const std::unordered_set<uint32_t>& knownFunctions) {
   auto& graph = ctx.graph;
@@ -49,13 +45,11 @@ void discoverFunction(CodegenContext& ctx, uint32_t funcAddr,
   if (!node)
     return;
 
-   
   if (!node->canDiscover()) {
     REXCODEGEN_TRACE("Analyze: function 0x{:08X} already discovered, skipping", funcAddr);
     return;
   }
 
-   
   if (node->isImport()) {
     node->discoverAsImport();
     return;
@@ -63,17 +57,12 @@ void discoverFunction(CodegenContext& ctx, uint32_t funcAddr,
 
   REXCODEGEN_TRACE("Analyze: discovering function 0x{:08X} ({})", funcAddr, node->name());
 
-   
   uint32_t pdataSize = 0;
 
-   
-
-
   if (node->authority() == FunctionAuthority::CONFIG) {
-    pdataSize = node->size();   
+    pdataSize = node->size();
     REXCODEGEN_TRACE("Analyze: 0x{:08X} is CONFIG, using declared size={}", funcAddr, pdataSize);
   } else {
-     
     auto pdataIt = ctx.scan.pdataSizes.find(funcAddr);
     if (pdataIt != ctx.scan.pdataSizes.end()) {
       pdataSize = pdataIt->second;
@@ -81,7 +70,6 @@ void discoverFunction(CodegenContext& ctx, uint32_t funcAddr,
     }
   }
 
-   
   const CodeRegion* region = nullptr;
   for (const auto& r : ctx.scan.codeRegions) {
     if (r.contains(funcAddr)) {
@@ -94,7 +82,6 @@ void discoverFunction(CodegenContext& ctx, uint32_t funcAddr,
     return;
   }
 
-   
   auto result = discoverBlocks(decoded, funcAddr, *region, knownFunctions, pdataSize,
                                &ctx.Config().switchTables);
 
@@ -103,16 +90,13 @@ void discoverFunction(CodegenContext& ctx, uint32_t funcAddr,
     return;
   }
 
-   
   node->discover(std::move(result.blocks), std::move(result.instructions),
                  std::move(result.labels));
 
-   
   for (const auto& jt : result.jumpTables) {
     graph.addJumpTableToFunction(funcAddr, jt);
   }
 
-   
   for (uint32_t target : result.externalCalls) {
     if (!graph.isEntryPoint(target) && !graph.isImport(target)) {
       if (binary.isInImportExportRange(target)) {
@@ -122,13 +106,11 @@ void discoverFunction(CodegenContext& ctx, uint32_t funcAddr,
     }
   }
 
-   
   for (const auto& branch : result.unresolvedBranches) {
     graph.addUnresolvedJumpToFunction(funcAddr, branch.site, branch.target, branch.isCall,
                                       branch.isConditional);
   }
 
-   
   if (pdataSize > 0) {
     std::unordered_set<uint32_t> discoveredAddrs;
     for (const auto& block : result.blocks) {
@@ -143,11 +125,9 @@ void discoverFunction(CodegenContext& ctx, uint32_t funcAddr,
       for (uint32_t offset = 0; offset < pdataSize; offset += 4) {
         uint32_t site = funcAddr + offset;
 
-         
         if (discoveredAddrs.count(site))
           continue;
 
-         
         auto invalidIt = ctx.analysisState().invalidInstructions.find(site);
         if (invalidIt != ctx.analysisState().invalidInstructions.end()) {
           continue;
@@ -171,14 +151,12 @@ void discoverFunction(CodegenContext& ctx, uint32_t funcAddr,
           target = isAbsolute ? static_cast<uint32_t>(branchOffset) : site + branchOffset;
         }
 
-         
         if (!isCall && target >= funcAddr && target < pdataEnd) {
           continue;
         }
 
         graph.addUnresolvedJumpToFunction(funcAddr, site, target, isCall, false);
 
-         
         if (isCall && !graph.isEntryPoint(target) && !graph.isImport(target)) {
           if (binary.isInImportExportRange(target)) {
             continue;
@@ -196,7 +174,6 @@ void discoverAllFunctions(CodegenContext& ctx) {
   auto& graph = ctx.graph;
   auto& binary = ctx.binary();
 
-   
   size_t iteration = 0;
   size_t lastFunctionCount = 0;
   const size_t maxIterations = REXCVAR_GET(max_discovery_iterations);
@@ -221,7 +198,6 @@ void discoverAllFunctions(CodegenContext& ctx) {
 
   REXCODEGEN_TRACE("Analyze: {} functions after call graph expansion", graph.functionCount());
 
-   
   {
     VTableScanner vtScanner(binary);
     auto vtables = vtScanner.scan();
@@ -245,7 +221,6 @@ void discoverAllFunctions(CodegenContext& ctx) {
     REXCODEGEN_TRACE("Analyze: VTable scan found {} vtables, {} new functions", vtables.size(),
                      newFunctions);
 
-     
     if (newFunctions > 0) {
       size_t vtableIteration = 0;
       const size_t maxVtableIterations = REXCVAR_GET(max_vtable_iterations);
@@ -267,10 +242,6 @@ void discoverAllFunctions(CodegenContext& ctx) {
   REXCODEGEN_TRACE("Analyze: {} total functions after vtable scan", graph.functionCount());
 }
 
- 
-
-
-
 void functionPointerScan(CodegenContext& ctx) {
   if (!ctx.hasDecoded()) {
     REXCODEGEN_WARN("functionPointerScan: DecodedBinary not initialized, skipping");
@@ -286,14 +257,10 @@ void functionPointerScan(CodegenContext& ctx) {
     return;
   }
 
-   
   std::unordered_set<uint32_t> existingFunctions;
   for (const auto& [addr, node] : graph.functions()) {
     existingFunctions.insert(addr);
   }
-
-   
-
 
   std::array<std::pair<uint32_t, uint32_t>, 32> lisValues{};
   std::bitset<32> lisValid;
@@ -301,14 +268,13 @@ void functionPointerScan(CodegenContext& ctx) {
   size_t foundCount = 0;
 
   for (const auto& region : codeRegions) {
-    lisValid.reset();   
+    lisValid.reset();
 
     for (uint32_t addr = region.start; addr < region.end; addr += 4) {
       auto* insn = decoded.get(addr);
       if (!insn)
         continue;
 
-       
       if (isLis(*insn)) {
         uint8_t rd = static_cast<uint8_t>(insn->D.RT);
         uint32_t hi = static_cast<uint32_t>(static_cast<int16_t>(insn->D.d)) << 16;
@@ -317,41 +283,33 @@ void functionPointerScan(CodegenContext& ctx) {
         continue;
       }
 
-       
       if (insn->opcode == rex::codegen::ppc::Opcode::addi) {
         uint8_t ra = static_cast<uint8_t>(insn->D.RA);
         if (ra == 0)
-          continue;   
+          continue;
 
         if (!lisValid.test(ra))
           continue;
 
         uint32_t hi = lisValues[ra].first;
         int16_t lo = static_cast<int16_t>(insn->D.d);
-        uint32_t fullAddr = hi + lo;   
+        uint32_t fullAddr = hi + lo;
 
-         
         if (fullAddr & 0x3)
           continue;
 
-         
         const CodeRegion* targetRegion = decoded.regionContaining(fullAddr);
         if (!targetRegion)
           continue;
 
-         
         if (existingFunctions.contains(fullAddr))
           continue;
 
-         
-
         int32_t distance = static_cast<int32_t>(fullAddr) - static_cast<int32_t>(addr);
         if (distance > -0x1000 && distance < 0x1000) {
-           
           continue;
         }
 
-         
         graph.addFunction(fullAddr, 4, FunctionAuthority::DISCOVERED, true);
         existingFunctions.insert(fullAddr);
         foundCount++;
@@ -360,7 +318,6 @@ void functionPointerScan(CodegenContext& ctx) {
                          addr);
       }
 
-       
       if (insn->opcode == rex::codegen::ppc::Opcode::ori) {
         uint8_t ra = static_cast<uint8_t>(insn->D.RA);
         if (!lisValid.test(ra))
@@ -368,9 +325,8 @@ void functionPointerScan(CodegenContext& ctx) {
 
         uint32_t hi = lisValues[ra].first;
         uint16_t lo = static_cast<uint16_t>(insn->D.d);
-        uint32_t fullAddr = hi | lo;   
+        uint32_t fullAddr = hi | lo;
 
-         
         if (fullAddr & 0x3)
           continue;
 
@@ -393,18 +349,14 @@ void functionPointerScan(CodegenContext& ctx) {
                          addr);
       }
 
-       
-
-
     }
   }
 
   REXCODEGEN_TRACE("functionPointerScan: found {} new function pointer targets", foundCount);
 }
 
-}   
+}
 
- 
 size_t discoverPendingFunctions(CodegenContext& ctx,
                                 const std::unordered_set<uint32_t>& knownFunctions) {
   std::vector<uint32_t> pending;
@@ -427,6 +379,6 @@ VoidResult Discover(CodegenContext& ctx, ProgressReporter* reporter) {
   return Ok();
 }
 
-}   
+}
 
-}   
+}

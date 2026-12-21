@@ -45,12 +45,9 @@ void aes_decrypt_buffer(const uint8_t* session_key, const uint8_t* input_buffer,
   const uint8_t* ct = input_buffer;
   uint8_t* pt = output_buffer;
   for (size_t n = 0; n < input_size; n += 16, ct += 16, pt += 16) {
-     
     rijndaelDecrypt(rk, Nr, ct, pt);
     for (size_t i = 0; i < 16; i++) {
-       
       pt[i] ^= ivec[i];
-       
       ivec[i] = ct[i];
     }
   }
@@ -72,19 +69,15 @@ bool XexModule::GetOptHeader(const xex2_header* header, xex2_header_keys key, vo
   for (uint32_t i = 0; i < header->header_count; i++) {
     const xex2_opt_header& opt_header = header->headers[i];
     if (opt_header.key == key) {
-       
       switch (key & 0xFF) {
         case 0x00: {
-           
 
           *reinterpret_cast<uint32_t*>(out_ptr) = static_cast<uint32_t>(opt_header.value);
         } break;
         case 0x01: {
-           
           *out_ptr = const_cast<void*>(reinterpret_cast<const void*>(&opt_header.value));
         } break;
         default: {
-           
           *out_ptr = reinterpret_cast<void*>(uintptr_t(header) + opt_header.offset);
         } break;
       }
@@ -114,7 +107,6 @@ const PESection* XexModule::GetPESection(const char* name) {
 }
 
 uint32_t XexModule::GetProcAddress(uint16_t ordinal) const {
-   
   if (xex_security_info()->export_table) {
     auto export_table =
         memory()->TranslateVirtual<const xex2_export_table*>(xex_security_info()->export_table);
@@ -131,7 +123,6 @@ uint32_t XexModule::GetProcAddress(uint16_t ordinal) const {
     return ordinal_offset;
   }
 
-   
   assert_not_zero(base_address_);
 
   xex2_opt_data_directory* pe_export_directory = 0;
@@ -155,7 +146,6 @@ uint32_t XexModule::GetProcAddress(const std::string_view name) const {
 
   xex2_opt_data_directory* pe_export_directory = 0;
   if (!GetOptHeader(XEX_HEADER_EXPORTS_BY_NAME, &pe_export_directory)) {
-     
     return 0;
   }
 
@@ -163,13 +153,10 @@ uint32_t XexModule::GetProcAddress(const std::string_view name) const {
                                                                        pe_export_directory->offset);
   assert_not_null(e);
 
-   
   uint32_t* function_table = reinterpret_cast<uint32_t*>(uintptr_t(e) + e->AddressOfFunctions);
 
-   
   uint32_t* name_table = reinterpret_cast<uint32_t*>(uintptr_t(e) + e->AddressOfNames);
 
-   
   uint16_t* ordinal_table = reinterpret_cast<uint16_t*>(uintptr_t(e) + e->AddressOfNameOrdinals);
 
   for (uint32_t i = 0; i < e->NumberOfNames; i++) {
@@ -177,27 +164,22 @@ uint32_t XexModule::GetProcAddress(const std::string_view name) const {
     uint16_t ordinal = ordinal_table[i];
     uint32_t addr = base_address_ + function_table[ordinal];
     if (name == std::string_view(fn_name)) {
-       
       return addr;
     }
   }
 
-   
   return 0;
 }
 
 int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
   if (!is_patch()) {
-     
     return 1;
   }
 
-   
   xex2_opt_delta_patch_descriptor* patch_header = nullptr;
   GetOptHeader(XEX_HEADER_DELTA_PATCH_DESCRIPTOR, reinterpret_cast<void**>(&patch_header));
   assert_not_null(patch_header);
 
-   
   uint8_t digest[0x14];
   sha1::SHA1 s;
   s.processBytes(module->xex_security_info()->rsa_signature, 0x100);
@@ -233,11 +215,10 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
   uint32_t delta_target_size =
       patch_header->size_of_target_headers - patch_header->delta_headers_target_offset;
   if (patch_header->delta_headers_source_size > delta_target_size) {
-    return 5;   
+    return 5;
 
   }
 
-   
   uint32_t original_image_size = module->image_size();
   uint32_t header_target_size = patch_header->size_of_target_headers;
 
@@ -248,14 +229,11 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
 
   size_t mem_size = module->xex_header_mem_.size();
 
-   
   if (header_target_size > module->xex_header_mem_.size()) {
     module->xex_header_mem_.resize(header_target_size);
   }
 
   auto header_ptr = (uint8_t*)module->xex_header();
-
-   
 
   if (patch_header->delta_headers_source_offset) {
     memmove(header_ptr + patch_header->delta_headers_target_offset,
@@ -263,7 +241,6 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
             patch_header->delta_headers_source_size);
   }
 
-   
   if (header_target_size < module->xex_header_mem_.size()) {
     memset(header_ptr + header_target_size, 0, module->xex_header_mem_.size() - header_target_size);
   }
@@ -271,7 +248,6 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
   auto file_format_header = opt_file_format_info();
   assert_not_null(file_format_header);
 
-   
   uint32_t headerpatch_size = patch_header->info.compressed_len + 0xC;
 
   int result_code =
@@ -282,17 +258,14 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
     return result_code;
   }
 
-   
   if (module->xex_header_mem_.size() > header_target_size) {
     module->xex_header_mem_.resize(header_target_size);
   }
 
-   
   module->ReadSecurityInfo();
 
   uint32_t new_image_size = module->image_size();
 
-   
   if (new_image_size > original_image_size) {
     uint32_t size_delta = new_image_size - original_image_size;
     uint32_t addr_new_mem = module->base_address_ + original_image_size;
@@ -315,18 +288,13 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
   uint8_t orig_session_key[0x10];
   memcpy(orig_session_key, module->session_key_, 0x10);
 
-   
   aes_decrypt_buffer(module->is_dev_kit_ ? xe_xex2_devkit_key : xe_xex2_retail_key,
                      reinterpret_cast<const uint8_t*>(module->xex_security_info()->aes_key), 16,
                      module->session_key_, 16);
 
-   
   aes_decrypt_buffer(module->session_key_,
                      reinterpret_cast<const uint8_t*>(xex_security_info()->aes_key), 16,
                      session_key_, 16);
-
-   
-
 
   uint8_t test_delta_key[0x10];
   aes_decrypt_buffer(module->session_key_, patch_header->image_key_source, 0x10, test_delta_key,
@@ -337,7 +305,6 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
     return 7;
   }
 
-   
   bool free_input = false;
   const uint8_t* patch_buffer = xexp_data_mem_.data();
   const size_t patch_length = xexp_data_mem_.size();
@@ -346,10 +313,8 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
 
   switch (file_format_header->encryption_type) {
     case XEX_ENCRYPTION_NONE:
-       
       break;
     case XEX_ENCRYPTION_NORMAL:
-       
       free_input = true;
       input_buffer = (const uint8_t*)calloc(1, patch_length);
       aes_decrypt_buffer(session_key_, patch_buffer, patch_length, (uint8_t*)input_buffer,
@@ -366,28 +331,22 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
   const uint8_t* p = input_buffer;
   uint8_t* base_exe = memory()->TranslateVirtual(module->base_address_);
 
-   
-
   if (patch_header->delta_image_source_offset) {
     memmove(base_exe + patch_header->delta_image_target_offset,
             base_exe + patch_header->delta_image_source_offset,
             patch_header->delta_image_source_size);
   }
 
-   
   uint32_t image_target_size =
       patch_header->delta_image_target_offset + patch_header->delta_image_source_size;
 
-   
   if (image_target_size < original_image_size) {
     memset(base_exe + image_target_size, 0, original_image_size - image_target_size);
   }
 
-   
   while (cur_block->block_size) {
     const auto* next_block = (const xex2_compressed_block_info*)p;
 
-     
     s.reset();
     s.processBytes(p, cur_block->block_size);
     s.finalize(digest);
@@ -398,13 +357,11 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
       break;
     }
 
-     
     p += 20;
     p += 4;
 
     uint32_t block_data_size = cur_block->block_size - 20 - 4;
 
-     
     result_code =
         lzxdelta_apply_patch((xex2_delta_patch*)p, block_data_size,
                              file_format_header->compression_info.normal.window_size, base_exe);
@@ -417,7 +374,6 @@ int XexModule::ApplyPatch(XexModule* module, bool require_matching_source) {
   }
 
   if (!result_code) {
-     
     if (original_image_size > new_image_size) {
       uint32_t size_delta = original_image_size - new_image_size;
       uint32_t addr_free_mem = module->base_address_ + new_image_size;
@@ -457,7 +413,6 @@ int XexModule::ReadImage(const void* xex_addr, size_t xex_length, bool use_dev_k
   is_dev_kit_ = use_dev_key;
 
   if (is_patch()) {
-     
     const uint32_t data_len = static_cast<uint32_t>(xex_length - xex_header()->header_size);
     xexp_data_mem_.resize(data_len);
     std::memcpy(xexp_data_mem_.data(), (uint8_t*)xex_addr + xex_header()->header_size, data_len);
@@ -494,12 +449,10 @@ int XexModule::ReadImage(const void* xex_addr, size_t xex_length, bool use_dev_k
     return 0;
   }
 
-   
   return 3;
 }
 
 int XexModule::ReadImageUncompressed(const void* xex_addr, size_t xex_length) {
-   
   const uint32_t exe_length = static_cast<uint32_t>(xex_length - xex_header()->header_size);
 
   uint32_t uncompressed_size = exe_length;
@@ -544,7 +497,6 @@ int XexModule::ReadImageBasicCompressed(const void* xex_addr, size_t xex_length)
 
   auto heap = memory()->LookupHeap(base_address_);
 
-   
   uint32_t uncompressed_size = 0;
 
   auto* file_info = opt_file_format_info();
@@ -557,17 +509,14 @@ int XexModule::ReadImageBasicCompressed(const void* xex_addr, size_t xex_length)
     uncompressed_size += data_size + zero_size;
   }
 
-   
   uint32_t total_size = 0;
   for (uint32_t i = 0; i < xex_security_info()->page_descriptor_count; i++) {
-     
     xex2_page_descriptor desc;
     desc.value = rex::byte_swap(xex_security_info()->page_descriptors[i].value);
 
     total_size += desc.page_count * heap->page_size();
   }
 
-   
   bool alloc_result =
       heap->AllocFixed(base_address_, total_size, 4096,
                        rex::memory::kMemoryAllocationReserve | rex::memory::kMemoryAllocationCommit,
@@ -579,7 +528,7 @@ int XexModule::ReadImageBasicCompressed(const void* xex_addr, size_t xex_length)
   }
 
   uint8_t* buffer = memory()->TranslateVirtual(base_address_);
-  std::memset(buffer, 0, total_size);   
+  std::memset(buffer, 0, total_size);
   uint8_t* d = buffer;
 
   uint32_t rk[4 * (MAXNR + 1)];
@@ -593,7 +542,6 @@ int XexModule::ReadImageBasicCompressed(const void* xex_addr, size_t xex_length)
     switch (opt_file_format_info()->encryption_type) {
       case XEX_ENCRYPTION_NONE:
         if (data_size > uncompressed_size - (d - buffer)) {
-           
           return 1;
         }
         memcpy(d, p, data_size);
@@ -602,12 +550,9 @@ int XexModule::ReadImageBasicCompressed(const void* xex_addr, size_t xex_length)
         const uint8_t* ct = p;
         uint8_t* pt = d;
         for (size_t m = 0; m < data_size; m += 16, ct += 16, pt += 16) {
-           
           rijndaelDecrypt(rk, Nr, ct, pt);
           for (size_t i = 0; i < 16; i++) {
-             
             pt[i] ^= ivec[i];
-             
             ivec[i] = ct[i];
           }
         }
@@ -628,30 +573,19 @@ int XexModule::ReadImageCompressed(const void* xex_addr, size_t xex_length) {
   const uint32_t exe_length = static_cast<uint32_t>(xex_length - xex_header()->header_size);
   const uint8_t* exe_buffer = (const uint8_t*)xex_addr + xex_header()->header_size;
 
-   
-
-
-
-
-
-
-
   uint8_t* compress_buffer = NULL;
   const uint8_t* p = NULL;
   uint8_t* d = NULL;
   sha1::SHA1 s;
 
-   
   bool free_input = false;
   const uint8_t* input_buffer = exe_buffer;
   size_t input_size = exe_length;
 
   switch (opt_file_format_info()->encryption_type) {
     case XEX_ENCRYPTION_NONE:
-       
       break;
     case XEX_ENCRYPTION_NORMAL:
-       
       free_input = true;
       input_buffer = (const uint8_t*)calloc(1, exe_length);
       aes_decrypt_buffer(session_key_, exe_buffer, exe_length, (uint8_t*)input_buffer, exe_length);
@@ -669,7 +603,6 @@ int XexModule::ReadImageCompressed(const void* xex_addr, size_t xex_length) {
   p = input_buffer;
   d = compress_buffer;
 
-   
   int result_code = 0;
 
   uint8_t block_calced_digest[0x14];
@@ -677,7 +610,6 @@ int XexModule::ReadImageCompressed(const void* xex_addr, size_t xex_length) {
     const uint8_t* pnext = p + cur_block->block_size;
     const auto* next_block = (const xex2_compressed_block_info*)p;
 
-     
     s.reset();
     s.processBytes(p, cur_block->block_size);
     s.finalize(block_calced_digest);
@@ -686,7 +618,6 @@ int XexModule::ReadImageCompressed(const void* xex_addr, size_t xex_length) {
       break;
     }
 
-     
     p += 4;
     p += 20;
 
@@ -709,7 +640,6 @@ int XexModule::ReadImageCompressed(const void* xex_addr, size_t xex_length) {
   if (!result_code) {
     uint32_t uncompressed_size = image_size();
 
-     
     bool alloc_result =
         memory()
             ->LookupHeap(base_address_)
@@ -722,7 +652,6 @@ int XexModule::ReadImageCompressed(const void* xex_addr, size_t xex_length) {
       uint8_t* buffer = memory()->TranslateVirtual(base_address_);
       std::memset(buffer, 0, uncompressed_size);
 
-       
       result_code = lzx_decompress(compress_buffer, d - compress_buffer, buffer, uncompressed_size,
                                    compression_info->normal.window_size, nullptr, 0);
     } else {
@@ -744,68 +673,43 @@ int XexModule::ReadImageCompressed(const void* xex_addr, size_t xex_length) {
 int XexModule::ReadPEHeaders() {
   const uint8_t* p = memory()->TranslateVirtual(base_address_);
 
-   
   auto doshdr = reinterpret_cast<const IMAGE_DOS_HEADER*>(p);
   if (doshdr->e_magic != IMAGE_DOS_SIGNATURE) {
     REXLOG_ERROR("PE signature mismatch; likely bad decryption/decompression");
     return 1;
   }
 
-   
   p += doshdr->e_lfanew;
 
-   
   auto nthdr = reinterpret_cast<const IMAGE_NT_HEADERS32*>(p);
   if (nthdr->Signature != IMAGE_NT_SIGNATURE) {
     return 1;
   }
 
-   
   const IMAGE_FILE_HEADER* filehdr = &nthdr->FileHeader;
   if ((filehdr->Machine != IMAGE_FILE_MACHINE_POWERPCBE) ||
       !(filehdr->Characteristics & IMAGE_FILE_32BIT_MACHINE)) {
     return 1;
   }
-   
   if (filehdr->SizeOfOptionalHeader != IMAGE_SIZEOF_NT_OPTIONAL_HEADER) {
     return 1;
   }
 
-   
   const IMAGE_OPTIONAL_HEADER32* opthdr = &nthdr->OptionalHeader;
   if (opthdr->Magic != IMAGE_NT_OPTIONAL_HDR32_MAGIC) {
     return 1;
   }
-   
   if (opthdr->Subsystem != IMAGE_SUBSYSTEM_XBOX) {
     return 1;
   }
 
   pe_time_date_stamp_ = filehdr->TimeDateStamp;
 
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
- 
-
 #define offsetof1(type, member) ((std::size_t)&(((type*)0)->member))
 #define IMAGE_FIRST_SECTION1(ntheader)                                                        \
   ((PIMAGE_SECTION_HEADER)((uint8_t*)ntheader + offsetof1(IMAGE_NT_HEADERS, OptionalHeader) + \
                            ((PIMAGE_NT_HEADERS)(ntheader))->FileHeader.SizeOfOptionalHeader))
 
-   
   size_t upper_address = 0;
   const IMAGE_SECTION_HEADER* sechdr = IMAGE_FIRST_SECTION1(nthdr);
   for (size_t n = 0; n < filehdr->NumberOfSections; n++, sechdr++) {
@@ -813,7 +717,6 @@ int XexModule::ReadPEHeaders() {
     upper_address = std::max(upper_address, physical_address + sechdr->Misc.VirtualSize);
   }
 
-   
   sechdr = IMAGE_FIRST_SECTION1(nthdr);
   for (size_t n = 0; n < filehdr->NumberOfSections; n++, sechdr++) {
     PESection section;
@@ -827,14 +730,8 @@ int XexModule::ReadPEHeaders() {
     pe_sections_.push_back(section);
   }
 
-   
-
-
-
   exception_dir_rva_ = opthdr->DataDirectory[IMAGE_DIRECTORY_ENTRY_EXCEPTION].VirtualAddress;
   exception_dir_size_ = opthdr->DataDirectory[IMAGE_DIRECTORY_ENTRY_EXCEPTION].Size;
-
-   
 
   return 0;
 }
@@ -882,29 +779,22 @@ bool XexModule::Load(const std::string_view name, const std::string_view path, c
   assert_false(loaded_);
   loaded_ = true;
 
-   
   xex_header_mem_.resize(src_header->header_size);
   std::memcpy(xex_header_mem_.data(), src_header, src_header->header_size);
 
-   
   ReadSecurityInfo();
 
   auto sec_header = xex_security_info();
-
-   
 
   base_address_ = xex_security_info()->load_address;
   rex::be<uint32_t>* base_addr_opt = nullptr;
   if (GetOptHeader(XEX_HEADER_IMAGE_BASE_ADDRESS, &base_addr_opt))
     base_address_ = *base_addr_opt;
 
-   
   name_ = name;
   path_ = path;
 
   uint8_t* data = memory()->TranslateVirtual(base_address_);
-
-   
 
   int result_code = ReadImage(xex_addr, xex_length, false);
   if (result_code) {
@@ -917,13 +807,10 @@ bool XexModule::Load(const std::string_view name, const std::string_view path, c
     }
   }
 
-   
-
   return true;
 }
 
 bool XexModule::LoadContinue() {
-   
 
   assert_false(finished_load_);
   if (finished_load_) {
@@ -937,7 +824,6 @@ bool XexModule::LoadContinue() {
     return false;
   }
 
-   
   xex2_opt_generic_u32* alternate_titleids;
   if (GetOptHeader(xex2_header_keys::XEX_HEADER_ALTERNATE_TITLE_IDS, &alternate_titleids)) {
     auto count = alternate_titleids->count();
@@ -945,8 +831,6 @@ bool XexModule::LoadContinue() {
       opt_alternate_title_ids_.push_back(alternate_titleids->values[i]);
     }
   }
-
-   
 
   auto heap = memory()->LookupHeap(base_address_);
   auto page_size = heap->page_size();
@@ -956,7 +840,6 @@ bool XexModule::LoadContinue() {
 
   auto sec_header = xex_security_info();
   for (uint32_t i = 0, page = 0; i < sec_header->page_descriptor_count; i++) {
-     
     xex2_page_descriptor desc;
     desc.value = rex::byte_swap(sec_header->page_descriptors[i].value);
 
@@ -970,20 +853,14 @@ bool XexModule::LoadContinue() {
     page += desc.page_count;
   }
 
-   
-
-
-   
   xex2_opt_import_libraries* opt_import_libraries = nullptr;
   GetOptHeader(XEX_HEADER_IMPORT_LIBRARIES, &opt_import_libraries);
 
   if (opt_import_libraries) {
-     
 
     const char* string_table[32];
     std::memset(string_table, 0, sizeof(string_table));
 
-     
     for (size_t i = 0, o = 0; i < opt_import_libraries->string_table.size &&
                               o < opt_import_libraries->string_table.count;
          ++o) {
@@ -993,7 +870,6 @@ bool XexModule::LoadContinue() {
       string_table[o] = str;
       i += std::strlen(str) + 1;
 
-       
       if ((i % 4) != 0) {
         i += 4 - (i % 4);
       }
@@ -1015,9 +891,7 @@ bool XexModule::LoadContinue() {
     }
   }
 
-   
   for (uint32_t i = 0, page = 0; i < sec_header->page_descriptor_count; i++) {
-     
     xex2_page_descriptor desc;
     desc.value = rex::byte_swap(sec_header->page_descriptors[i].value);
 
@@ -1036,7 +910,6 @@ bool XexModule::LoadContinue() {
     page += desc.page_count;
   }
 
-   
   PopulateBinaryData();
 
   return true;
@@ -1048,7 +921,6 @@ bool XexModule::Unload() {
   }
   loaded_ = false;
 
-   
   if (!is_patch()) {
     assert_not_zero(base_address_);
 
@@ -1062,13 +934,9 @@ bool XexModule::Unload() {
 
 bool XexModule::SetupLibraryImports(const std::string_view name,
                                     const xex2_import_library* library) {
-   
-
-
 
   auto base_name = rex::string::utf8_find_base_name_from_guest_path(name);
 
-   
   auto* export_resolver = kernel_state_->emulator()->export_resolver();
 
   ImportLibrary library_info;
@@ -1076,9 +944,6 @@ bool XexModule::SetupLibraryImports(const std::string_view name,
   library_info.id = library->id;
   library_info.version.value = library->version().value;
   library_info.min_version.value = library->version_min().value;
-
-   
-
 
   std::unordered_map<uint16_t, ImportLibraryFn> import_map;
 
@@ -1097,20 +962,16 @@ bool XexModule::SetupLibraryImports(const std::string_view name,
     import_info.ordinal = ordinal;
 
     if (record_type == 0) {
-       
       import_info.value_address = record_addr;
 
-       
       if (export_resolver) {
         auto kernel_export = export_resolver->GetExportByOrdinal(base_name, ordinal);
         if (kernel_export && kernel_export->type == runtime::Export::Type::kVariable) {
           if (kernel_export->is_implemented() && kernel_export->variable_ptr) {
-             
             *record_slot = kernel_export->variable_ptr;
             REXLOG_DEBUG("Patched variable import {}:{:#x} ({}) -> {:#x}", base_name, ordinal,
                          kernel_export->name, kernel_export->variable_ptr);
           } else {
-             
             *record_slot = 0xD000BEEF | (kernel_export->ordinal & 0xFFF) << 16;
             REXLOG_WARN("Variable import {}:{:#x} ({}) not implemented", base_name, ordinal,
                         kernel_export->name);
@@ -1118,13 +979,11 @@ bool XexModule::SetupLibraryImports(const std::string_view name,
         }
       }
     } else if (record_type == 1) {
-       
 
       import_info.thunk_address = record_addr;
     }
   }
 
-   
   std::vector<uint16_t> ordinals;
   ordinals.reserve(import_map.size());
   for (const auto& [ordinal, _] : import_map) {
@@ -1147,12 +1006,10 @@ bool XexModule::ContainsAddress(uint32_t address) {
   return address >= low_address_ && address < high_address_;
 }
 
- 
 void XexModule::PopulateBinaryData() {
   binary_sections_.clear();
   binary_symbols_.clear();
 
-   
   for (const auto& pe_sec : pe_sections_) {
     BinarySection sec;
     sec.name = pe_sec.name;
@@ -1164,13 +1021,12 @@ void XexModule::PopulateBinaryData() {
     binary_sections_.push_back(std::move(sec));
   }
 
-   
   for (const auto& lib : import_libs_) {
     for (const auto& import : lib.imports) {
       BinarySymbol sym;
       sym.name = fmt::format("{}@{}", lib.name, import.ordinal);
       sym.address = import.thunk_address;
-      sym.size = 16;   
+      sym.size = 16;
       sym.type = BinarySymbolType::Import;
       binary_symbols_.push_back(std::move(sym));
     }
@@ -1193,4 +1049,4 @@ std::span<const BinarySymbol> XexModule::binary_symbols() const {
   return binary_symbols_;
 }
 
-}   
+}

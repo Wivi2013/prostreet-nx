@@ -64,17 +64,13 @@ class D3D12PrimitiveProcessor final : public PrimitiveProcessor {
 
   Microsoft::WRL::ComPtr<ID3D12Resource> builtin_index_buffer_;
   D3D12_GPU_VIRTUAL_ADDRESS builtin_index_buffer_gpu_address_ = 0;
-   
-
 
   Microsoft::WRL::ComPtr<ID3D12Resource> builtin_index_buffer_upload_;
-   
 
   uint64_t builtin_index_buffer_upload_submission_ = UINT64_MAX;
 
   std::unique_ptr<ui::d3d12::D3D12UploadBufferPool> frame_index_buffer_pool_;
-   
   std::deque<D3D12_GPU_VIRTUAL_ADDRESS> frame_index_buffers_;
 };
 
-}   
+}

@@ -7,13 +7,10 @@ import subprocess
 import tarfile
 from pathlib import Path, PurePosixPath
 
-
 ROOT = Path(__file__).resolve().parents[1]
-
 
 def git(repo, *args):
     return subprocess.check_output(["git", "-C", str(repo), *args])
-
 
 def submodules(repo, revision, prefix=None):
     args = ["ls-tree", "-rz", "-r", revision]
@@ -28,7 +25,6 @@ def submodules(repo, revision, prefix=None):
         if kind == b"commit":
             result.append((name.decode(), commit.decode()))
     return result
-
 
 def materialized_blob(repo, revision, path):
     for _ in range(32):
@@ -46,7 +42,6 @@ def materialized_blob(repo, revision, path):
         if path == ".." or path.startswith("../") or path.startswith("/"):
             raise ValueError(f"Link outside source snapshot: {path}")
     raise ValueError(f"Symlink cycle: {path}")
-
 
 def repair_links(repo, revision, target, prefix=None):
     result = {"materialized": [], "unmaterialized": []}
@@ -79,7 +74,6 @@ def repair_links(repo, revision, target, prefix=None):
         elif existing != data:
             raise RuntimeError(f"Unexpected modified symlink materialization: {destination}")
     return result
-
 
 def export(repo, revision, target, prefix=None):
     target = target.resolve()
@@ -127,7 +121,6 @@ def export(repo, revision, target, prefix=None):
             proc.wait()
     return {"written": written, "preserved": kept, "symlink_text_files": links}
 
-
 def checkout(repository, pin, target, submodules=False, jobs=4):
     if not target.exists():
         target.mkdir(parents=True)
@@ -142,7 +135,6 @@ def checkout(repository, pin, target, submodules=False, jobs=4):
     if submodules:
         git(target, "submodule", "update", "--init", "--recursive", "--depth", "1", "--jobs", str(jobs))
 
-
 def prepare_mesa():
     config = json.loads((ROOT / "dependencies.json").read_text(encoding="utf-8"))["mesa"]
     target = ROOT / "third_party/mesa-switch"
@@ -155,7 +147,6 @@ def prepare_mesa():
         git(target, "apply", "--check", str(patch))
         git(target, "apply", str(patch))
     print(target)
-
 
 def main():
     parser = argparse.ArgumentParser(description="Restore the pinned build dependencies.")
@@ -201,7 +192,6 @@ def main():
         export(repo, pin, destination)
         repair_links(repo, pin, destination)
     print(f"Restored {len(resolved)} pinned SDK libraries.")
-
 
 if __name__ == "__main__":
     main()

@@ -75,12 +75,9 @@ XThread::XThread(KernelState* kernel_state, uint32_t stack_size, uint32_t xapi_t
   creation_params_.start_address = start_address;
   creation_params_.start_context = start_context;
 
-   
-
   creation_params_.creation_flags = creation_flags;
   creation_params_.guest_process = guest_process;
 
-   
   if (creation_params_.stack_size < 16 * 1024) {
     creation_params_.stack_size = 16 * 1024;
   }
@@ -89,7 +86,6 @@ XThread::XThread(KernelState* kernel_state, uint32_t stack_size, uint32_t xapi_t
     host_object_ = true;
   }
 
-   
   kernel_state_->RegisterThread(this);
 }
 
@@ -99,7 +95,6 @@ XThread::~XThread() {
     main_fiber_ = nullptr;
   }
 
-   
   kernel_state_->UnregisterThread(this);
 
   thread_.reset();
@@ -110,7 +105,6 @@ XThread::~XThread() {
   FreeStack();
 
   if (thread_) {
-     
     REXSYS_ERROR("Thread disposed without exiting");
   }
 }
@@ -123,7 +117,7 @@ XThread* GetBoundCurrentXThread() {
   return current_xthread_tls_;
 }
 
-}   
+}
 
 bool XThread::IsInThread() {
   return GetBoundCurrentXThread() != nullptr;
@@ -145,7 +139,6 @@ void XThread::CheckTitleTermination() {
   XThread* self = GetBoundCurrentXThread();
   if (self && self->is_guest_thread() && self->is_running() &&
       self->kernel_state()->is_terminating_title()) {
-     
     self->Exit(0);
   }
 }
@@ -183,7 +176,6 @@ void XThread::set_name(const std::string_view name) {
   thread_name_ = fmt::format("{} ({:08X})", name, handle());
 
   if (thread_) {
-     
 
     thread_->set_name(thread_name_);
   }
@@ -191,14 +183,9 @@ void XThread::set_name(const std::string_view name) {
 
 static uint8_t next_cpu = 0;
 static uint8_t GetFakeCpuNumber(uint8_t proc_mask) {
-   
   if (!proc_mask) {
     next_cpu = (next_cpu + 1) % 6;
-    return next_cpu;   
-
-
-
-
+    return next_cpu;
 
   }
   assert_false(proc_mask & 0xC0);
@@ -213,10 +200,9 @@ void XThread::InitializeGuestObject() {
   auto guest_thread = guest_object<X_KTHREAD>();
   uint32_t guest_ptr = guest_object();
 
-  guest_thread->header.type = 6;   
+  guest_thread->header.type = 6;
   guest_thread->suspend_count = (creation_params_.creation_flags & X_CREATE_SUSPENDED) ? 1 : 0;
 
-   
   guest_thread->unk_10 = guest_ptr + 0x010;
   guest_thread->unk_14 = guest_ptr + 0x010;
 
@@ -233,26 +219,21 @@ void XThread::InitializeGuestObject() {
   guest_thread->tls_address = tls_dynamic_address_;
   guest_thread->thread_state = 0;
 
-   
   guest_thread->apc_lists[0].Initialize(memory());
   guest_thread->apc_lists[1].Initialize(memory());
 
-   
   uint32_t process_ptr = creation_params_.guest_process
                              ? creation_params_.guest_process
                              : kernel_state_->process_info_block_address();
   guest_thread->process = process_ptr;
   guest_thread->may_queue_apcs = 1;
 
-   
   uint32_t kpcrb = pcr_address_ + offsetof(X_KPCR, prcb_data);
   guest_thread->a_prcb_ptr = kpcrb;
   guest_thread->another_prcb_ptr = kpcrb;
 
-   
   auto* ctx = thread_state_->context();
 
-   
   if (process_ptr) {
     auto target_process = memory()->TranslateVirtual<X_KPROCESS*>(process_ptr);
     guest_thread->process_type = target_process->process_type;
@@ -269,18 +250,15 @@ void XThread::InitializeGuestObject() {
   }
 
   guest_thread->msr_mask = 0xFDFFD7FF;
-   
   guest_thread->stack_alloc_base = stack_base_;
   guest_thread->create_time = chrono::Clock::QueryGuestSystemTime();
 
-   
   guest_thread->timer_list.flink_ptr = guest_ptr + offsetof(X_KTHREAD, timer_list);
   guest_thread->timer_list.blink_ptr = guest_ptr + offsetof(X_KTHREAD, timer_list);
 
   guest_thread->thread_id = thread_id_;
   guest_thread->start_address = creation_params_.start_address;
 
-   
   guest_thread->unk_154.flink_ptr = guest_ptr + offsetof(X_KTHREAD, unk_154);
   guest_thread->unk_154.blink_ptr = guest_ptr + offsetof(X_KTHREAD, unk_154);
 
@@ -293,7 +271,7 @@ bool XThread::AllocateStack(uint32_t size) {
   auto heap = memory()->LookupHeap(kStackAddressRangeBegin);
 
   auto alignment = heap->page_size();
-  auto padding = heap->page_size() * 2;   
+  auto padding = heap->page_size() * 2;
   size = rex::round_up(size, alignment);
   auto actual_size = size + padding;
 
@@ -310,10 +288,8 @@ bool XThread::AllocateStack(uint32_t size) {
   stack_limit_ = address + (padding / 2);
   stack_base_ = stack_limit_ + size;
 
-   
   memory()->Fill(stack_alloc_base_, actual_size, 0xBE);
 
-   
   heap->Protect(stack_alloc_base_, padding / 2, memory::kMemoryProtectNoAccess);
   heap->Protect(stack_base_, padding / 2, memory::kMemoryProtectNoAccess);
 
@@ -335,49 +311,32 @@ void XThread::FreeStack() {
 #if REX_PLATFORM_SWITCH
 namespace {
 
- 
-
-
-
-
-
-
-
 int SwitchPriorityFor(bool guest_thread, std::string_view name) {
   if (guest_thread) {
     return REX_SWITCH_PRIO_GUEST;
   }
-   
-
-
 
   if (name.starts_with("Audio Worker") || name.starts_with("XMA Decoder")) {
     return REX_SWITCH_PRIO_AUDIO;
   }
-  return REX_SWITCH_PRIO_PRESENT;   
+  return REX_SWITCH_PRIO_PRESENT;
 }
 
-}   
+}
 #endif
 
 X_STATUS XThread::Create() {
-   
   if (!CreateNative<X_KTHREAD>()) {
     REXSYS_WARN("Unable to allocate thread object");
     return X_STATUS_NO_MEMORY;
   }
 
-   
   if (!AllocateStack(creation_params_.stack_size)) {
     return X_STATUS_NO_MEMORY;
   }
 
-   
-
   scratch_size_ = 4 * 16;
   scratch_address_ = memory()->SystemHeapAlloc(scratch_size_);
-
-   
 
   xex2_opt_tls_info* tls_header = nullptr;
   auto module = kernel_state_->GetExecutableModule();
@@ -393,9 +352,6 @@ X_STATUS XThread::Create() {
     tls_extended_size = tls_header->data_size;
   }
 
-   
-
-
   uint32_t tls_slot_size = tls_slots * 4;
   tls_total_size_ = tls_slot_size + tls_extended_size;
   tls_static_address_ = memory()->SystemHeapAlloc(tls_total_size_);
@@ -405,28 +361,11 @@ X_STATUS XThread::Create() {
     return X_STATUS_NO_MEMORY;
   }
 
-   
   memory()->Fill(tls_static_address_, tls_total_size_, 0);
   if (tls_extended_size) {
-     
     assert_not_zero(tls_header->raw_data_address);
     memory()->Copy(tls_static_address_, tls_header->raw_data_address, tls_header->raw_data_size);
   }
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   pcr_address_ = memory()->SystemHeapAlloc(0x2D8);
   if (!pcr_address_) {
@@ -434,7 +373,6 @@ X_STATUS XThread::Create() {
     return X_STATUS_NO_MEMORY;
   }
 
-   
   thread_state_ =
       std::make_unique<runtime::ThreadState>(thread_id_, stack_base_, pcr_address_, memory());
 
@@ -443,7 +381,6 @@ X_STATUS XThread::Create() {
 
   uint8_t cpu_index = GetFakeCpuNumber(static_cast<uint8_t>(creation_params_.creation_flags >> 24));
 
-   
   InitializeGuestObject();
 
   X_KPCR* pcr = memory()->TranslateVirtual<X_KPCR*>(pcr_address_);
@@ -460,11 +397,10 @@ X_STATUS XThread::Create() {
 
   pcr->prcb_data.dpc_active = 0;
 
-   
   RetainHandle();
 
   rex::thread::Thread::CreationParameters params;
-  params.stack_size = 16_MiB;   
+  params.stack_size = 16_MiB;
   params.create_suspended = true;
   thread_ = rex::thread::Thread::Create(params, [this]() {
     rex::initialize_seh_thread();
@@ -473,16 +409,13 @@ X_STATUS XThread::Create() {
 #endif
     runtime::ThreadState::Bind(thread_state_.get());
 
-     
     rex::thread::set_current_thread_id(handle());
 
-     
     thread_->set_name(thread_name_);
 
     PROFILE_THREAD_ENTER(thread_name_.c_str());
     PROFILE_THREAD_CREATED();
 
-     
     current_xthread_tls_ = this;
     running_ = true;
     Execute();
@@ -492,37 +425,28 @@ X_STATUS XThread::Create() {
     PROFILE_THREAD_EXITED();
     PROFILE_THREAD_EXIT();
 
-     
     ReleaseHandle();
   });
 
   if (!thread_) {
-     
     REXSYS_ERROR("CreateThread failed");
     return X_STATUS_NO_MEMORY;
   }
 
-   
   if (thread_name_.empty()) {
     set_name(fmt::format("XThread{:04X}", thread_->system_id()));
   }
 
 #if !REX_PLATFORM_SWITCH
-   
 
   if (creation_params_.creation_flags & 0x60) {
     thread_->set_priority(creation_params_.creation_flags & 0x20 ? 1 : 0);
   }
 #endif
 
-   
-
   SetActiveCpu(cpu_index);
 
-   
-
   if ((creation_params_.creation_flags & X_CREATE_SUSPENDED) == 0) {
-     
     thread_->Resume();
   }
 
@@ -530,26 +454,19 @@ X_STATUS XThread::Create() {
 }
 
 X_STATUS XThread::Exit(int exit_code) {
-   
   assert_true(XThread::GetCurrentThread() == this);
-   
-
 
   auto self = retain_object(this);
 
-   
   auto kthread = guest_object<X_KTHREAD>();
   kthread->terminated = 1;
 
-   
   RundownAPCs();
 
-   
   X_KTHREAD* thread = guest_object<X_KTHREAD>();
   thread->header.signal_state = 1;
   thread->exit_status = exit_code;
 
-   
   uint32_t process_guest = thread->process;
   if (process_guest) {
     auto* ctx = thread_state_->context();
@@ -562,39 +479,26 @@ X_STATUS XThread::Exit(int exit_code) {
 
   kernel_state_->OnThreadExit(this);
 
-   
-
-   
-
-
-
   FreeStack();
 
-   
   current_xthread_tls_ = nullptr;
   PROFILE_THREAD_EXIT();
 
   running_ = false;
   ReleaseHandle();
 
-   
   rex::thread::Thread::Exit(exit_code);
   return X_STATUS_SUCCESS;
 }
 
 X_STATUS XThread::Terminate(int exit_code) {
-   
 
-   
   X_KTHREAD* thread = guest_object<X_KTHREAD>();
   thread->header.signal_state = 1;
   thread->exit_status = exit_code;
 
-   
-
   running_ = false;
   if (XThread::IsInThread(this)) {
-     
 
     auto self = retain_object(this);
     FreeStack();
@@ -613,10 +517,8 @@ void XThread::Execute() {
   REXSYS_NOISY_DEBUG("Execute thid {} (handle={:08X}, '{}', native={:08X})", thread_id_, handle(),
                      thread_name_, thread_->system_id());
 
-   
   kernel_state_->OnThreadExecute(this);
 
-   
   DeliverAPCs();
 
   uint32_t address;
@@ -624,23 +526,16 @@ void XThread::Execute() {
   bool want_exit_code;
   int exit_code = 0;
 
-   
-
   if (creation_params_.xapi_thread_startup) {
     address = creation_params_.xapi_thread_startup;
     args.push_back(creation_params_.start_address);
     args.push_back(creation_params_.start_context);
     want_exit_code = false;
   } else {
-     
     address = creation_params_.start_address;
     args.push_back(creation_params_.start_context);
     want_exit_code = true;
   }
-
-   
-
-
 
   auto* runtime = Runtime::instance();
   if (!runtime || !runtime->function_dispatcher()) {
@@ -659,7 +554,6 @@ void XThread::Execute() {
   auto* ctx = thread_state_->context();
   uint8_t* base = memory->virtual_membase();
 
-   
   if (args.size() > 0)
     ctx->r3.u64 = args[0];
   if (args.size() > 1)
@@ -679,18 +573,12 @@ void XThread::Execute() {
 
   ctx->fpscr.InitHost();
 
-   
-
-
   main_fiber_ = rex::thread::Fiber::ConvertCurrentThread();
 
-   
   REXSYS_NOISY_DEBUG("XThread::Execute - Calling function at {:08X}", address);
   func(*ctx, base);
 
   exit_code = static_cast<int>(ctx->r3.u32);
-
-   
 
   Exit(!want_exit_code ? 0 : exit_code);
 }
@@ -703,7 +591,6 @@ void XThread::LeaveCriticalRegion() {
   auto kthread = guest_object<X_KTHREAD>();
   auto apc_disable_count = ++kthread->apc_disable_count;
   if (apc_disable_count == 0) {
-     
 
   }
 }
@@ -721,7 +608,6 @@ void XThread::UnlockApc(bool queue_delivery) {
   kernel::xboxkrnl::xeKeKfReleaseSpinLock(thread_state_->context(), &kthread->apc_lock,
                                           apc_lock_old_irql_);
   if (needs_apc && queue_delivery) {
-     
 
     thread_->QueueUserCallback([]() {});
   }
@@ -740,8 +626,6 @@ void XThread::EnqueueApc(uint32_t normal_routine, uint32_t normal_context, uint3
                                       XAPC::kDummyRundownRoutine, normal_routine,
                                       1  , normal_context);
 
-   
-
   PPCContext* queue_ctx =
       runtime::ThreadState::Get() ? runtime::current_ppc_context() : thread_state_->context();
 
@@ -753,7 +637,6 @@ void XThread::EnqueueApc(uint32_t normal_routine, uint32_t normal_context, uint3
         thread_id_, normal_routine, normal_context, arg1, arg2);
     return;
   }
-   
 
   thread_->QueueUserCallback([]() {});
 }
@@ -832,7 +715,6 @@ void XThread::RundownAPCs() {
   auto kthread = guest_object<X_KTHREAD>();
   auto* ctx = thread_state_->context();
 
-   
   for (int mode = 1; mode >= 0; --mode) {
     auto old_irql = kernel::xboxkrnl::xeKeKfAcquireSpinLock(ctx, &kthread->apc_lock);
     auto& apc_queue = kthread->apc_lists[mode];
@@ -848,7 +730,6 @@ void XThread::RundownAPCs() {
       kernel::xboxkrnl::xeKeKfReleaseSpinLock(ctx, &kthread->apc_lock, old_irql);
 
       if (apc->rundown_routine == XAPC::kDummyRundownRoutine) {
-         
       } else if (apc->rundown_routine) {
         auto* dispatcher = kernel_state_->function_dispatcher();
         if (dispatcher->GetFunction(apc->rundown_routine)) {
@@ -878,7 +759,6 @@ int32_t XThread::QueryPriority() {
 void XThread::SetPriority(int32_t increment) {
   priority_ = increment;
 
-   
   auto kthread = guest_object<X_KTHREAD>();
   kthread->priority = static_cast<uint8_t>(std::clamp(increment, 0, 31));
 
@@ -904,8 +784,6 @@ void XThread::SetAffinity(uint32_t affinity) {
 }
 
 uint8_t XThread::active_cpu() const {
-   
-
 
   if (is_guest_thread()) {
     auto* kthread = memory()->TranslateVirtual<const X_KTHREAD*>(guest_object());
@@ -919,17 +797,14 @@ uint8_t XThread::active_cpu() const {
 }
 
 void XThread::SetActiveCpu(uint8_t cpu_index) {
-   
 
   assert_true(cpu_index < 6);
 
-   
   if (is_guest_thread()) {
     X_KTHREAD& thread_object = *memory()->TranslateVirtual<X_KTHREAD*>(guest_object());
     thread_object.current_cpu = cpu_index;
   }
 
-   
   if (pcr_address_) {
     X_KPCR& pcr = *memory()->TranslateVirtual<X_KPCR*>(pcr_address_);
     pcr.prcb_data.current_cpu = cpu_index;
@@ -940,8 +815,6 @@ void XThread::SetActiveCpu(uint8_t cpu_index) {
       thread_->set_affinity_mask(uint64_t(1) << cpu_index);
     }
   } else {
-     
-
 
     static std::atomic<bool> warned{false};
     if (!warned.exchange(true)) {
@@ -1000,7 +873,6 @@ X_STATUS XThread::Resume(uint32_t* out_suspend_count) {
     suspend_cv_.notify_all();
   }
 
-   
   if (should_resume_host) {
     thread_->Resume(&unused_host_suspend_count);
   }
@@ -1026,7 +898,6 @@ X_STATUS XThread::Suspend(uint32_t* out_suspend_count) {
   }
 
   uint32_t unused_host_suspend_count = 0;
-   
   if (guest_thread->suspend_count == 0) {
     return X_STATUS_SUCCESS;
   }
@@ -1048,13 +919,11 @@ X_STATUS XThread::Delay(uint32_t processor_mode, uint32_t alertable, uint64_t in
   int64_t timeout_ticks = interval;
   uint32_t timeout_ms;
   if (timeout_ticks > 0) {
-     
 
     assert_always();
     timeout_ms = 0;
   } else if (timeout_ticks < 0) {
-     
-    timeout_ms = uint32_t(-timeout_ticks / 10000);   
+    timeout_ms = uint32_t(-timeout_ticks / 10000);
   } else {
     timeout_ms = 0;
   }
@@ -1088,7 +957,7 @@ X_STATUS XThread::Delay(uint32_t processor_mode, uint32_t alertable, uint64_t in
 
 struct ThreadSavedState {
   uint32_t thread_id;
-  bool is_main_thread;   
+  bool is_main_thread;
   bool is_running;
 
   uint32_t apc_head;
@@ -1096,12 +965,11 @@ struct ThreadSavedState {
   uint32_t tls_dynamic_address;
   uint32_t tls_total_size;
   uint32_t pcr_address;
-  uint32_t stack_base;         
-  uint32_t stack_limit;        
-  uint32_t stack_alloc_base;   
-  uint32_t stack_alloc_size;   
+  uint32_t stack_base;
+  uint32_t stack_limit;
+  uint32_t stack_alloc_base;
+  uint32_t stack_alloc_size;
 
-   
   struct {
     uint64_t lr;
     uint64_t ctr;
@@ -1118,12 +986,10 @@ struct ThreadSavedState {
   } context;
 };
 
- 
 static void SaveContext(const PPCContext* ctx, ThreadSavedState& state) {
   state.context.lr = ctx->lr;
   state.context.ctr = ctx->ctr.u64;
 
-   
   state.context.r[0] = ctx->r0.u64;
   state.context.r[1] = ctx->r1.u64;
   state.context.r[2] = ctx->r2.u64;
@@ -1138,10 +1004,8 @@ static void SaveContext(const PPCContext* ctx, ThreadSavedState& state) {
   state.context.r[11] = ctx->r11.u64;
   state.context.r[12] = ctx->r12.u64;
   state.context.r[13] = ctx->r13.u64;
-   
   std::memcpy(&state.context.r[14], &ctx->r14, 18 * sizeof(uint64_t));
 
-   
   state.context.f[0] = ctx->f0.f64;
   state.context.f[1] = ctx->f1.f64;
   state.context.f[2] = ctx->f2.f64;
@@ -1156,10 +1020,8 @@ static void SaveContext(const PPCContext* ctx, ThreadSavedState& state) {
   state.context.f[11] = ctx->f11.f64;
   state.context.f[12] = ctx->f12.f64;
   state.context.f[13] = ctx->f13.f64;
-   
   std::memcpy(&state.context.f[14], &ctx->f14, 18 * sizeof(double));
 
-   
   std::memcpy(&state.context.v[0], &ctx->v0, sizeof(vec128_t));
   std::memcpy(&state.context.v[1], &ctx->v1, sizeof(vec128_t));
   std::memcpy(&state.context.v[2], &ctx->v2, sizeof(vec128_t));
@@ -1174,7 +1036,6 @@ static void SaveContext(const PPCContext* ctx, ThreadSavedState& state) {
   std::memcpy(&state.context.v[11], &ctx->v11, sizeof(vec128_t));
   std::memcpy(&state.context.v[12], &ctx->v12, sizeof(vec128_t));
   std::memcpy(&state.context.v[13], &ctx->v13, sizeof(vec128_t));
-   
   std::memcpy(&state.context.v[14], &ctx->v14, 18 * sizeof(vec128_t));
   std::memcpy(&state.context.v[32], &ctx->v32, sizeof(vec128_t));
   std::memcpy(&state.context.v[33], &ctx->v33, sizeof(vec128_t));
@@ -1208,10 +1069,8 @@ static void SaveContext(const PPCContext* ctx, ThreadSavedState& state) {
   std::memcpy(&state.context.v[61], &ctx->v61, sizeof(vec128_t));
   std::memcpy(&state.context.v[62], &ctx->v62, sizeof(vec128_t));
   std::memcpy(&state.context.v[63], &ctx->v63, sizeof(vec128_t));
-   
   std::memcpy(&state.context.v[64], &ctx->v64, 64 * sizeof(vec128_t));
 
-   
   state.context.cr[0] = ctx->cr0.raw();
   state.context.cr[1] = ctx->cr1.raw();
   state.context.cr[2] = ctx->cr2.raw();
@@ -1221,7 +1080,6 @@ static void SaveContext(const PPCContext* ctx, ThreadSavedState& state) {
   state.context.cr[6] = ctx->cr6.raw();
   state.context.cr[7] = ctx->cr7.raw();
 
-   
   state.context.fpscr = ctx->fpscr.csr;
   state.context.xer_ca = ctx->xer.ca;
   state.context.xer_ov = ctx->xer.ov;
@@ -1229,12 +1087,10 @@ static void SaveContext(const PPCContext* ctx, ThreadSavedState& state) {
   state.context.vscr_sat = ctx->vscr_sat;
 }
 
- 
 static void LoadContext(PPCContext* ctx, const ThreadSavedState& state) {
   ctx->lr = state.context.lr;
   ctx->ctr.u64 = state.context.ctr;
 
-   
   ctx->r0.u64 = state.context.r[0];
   ctx->r1.u64 = state.context.r[1];
   ctx->r2.u64 = state.context.r[2];
@@ -1249,10 +1105,8 @@ static void LoadContext(PPCContext* ctx, const ThreadSavedState& state) {
   ctx->r11.u64 = state.context.r[11];
   ctx->r12.u64 = state.context.r[12];
   ctx->r13.u64 = state.context.r[13];
-   
   std::memcpy(&ctx->r14, &state.context.r[14], 18 * sizeof(uint64_t));
 
-   
   ctx->f0.f64 = state.context.f[0];
   ctx->f1.f64 = state.context.f[1];
   ctx->f2.f64 = state.context.f[2];
@@ -1267,10 +1121,8 @@ static void LoadContext(PPCContext* ctx, const ThreadSavedState& state) {
   ctx->f11.f64 = state.context.f[11];
   ctx->f12.f64 = state.context.f[12];
   ctx->f13.f64 = state.context.f[13];
-   
   std::memcpy(&ctx->f14, &state.context.f[14], 18 * sizeof(double));
 
-   
   std::memcpy(&ctx->v0, &state.context.v[0], sizeof(vec128_t));
   std::memcpy(&ctx->v1, &state.context.v[1], sizeof(vec128_t));
   std::memcpy(&ctx->v2, &state.context.v[2], sizeof(vec128_t));
@@ -1285,7 +1137,6 @@ static void LoadContext(PPCContext* ctx, const ThreadSavedState& state) {
   std::memcpy(&ctx->v11, &state.context.v[11], sizeof(vec128_t));
   std::memcpy(&ctx->v12, &state.context.v[12], sizeof(vec128_t));
   std::memcpy(&ctx->v13, &state.context.v[13], sizeof(vec128_t));
-   
   std::memcpy(&ctx->v14, &state.context.v[14], 18 * sizeof(vec128_t));
   std::memcpy(&ctx->v32, &state.context.v[32], sizeof(vec128_t));
   std::memcpy(&ctx->v33, &state.context.v[33], sizeof(vec128_t));
@@ -1319,10 +1170,8 @@ static void LoadContext(PPCContext* ctx, const ThreadSavedState& state) {
   std::memcpy(&ctx->v61, &state.context.v[61], sizeof(vec128_t));
   std::memcpy(&ctx->v62, &state.context.v[62], sizeof(vec128_t));
   std::memcpy(&ctx->v63, &state.context.v[63], sizeof(vec128_t));
-   
   std::memcpy(&ctx->v64, &state.context.v[64], 64 * sizeof(vec128_t));
 
-   
   ctx->cr0.set_raw(state.context.cr[0]);
   ctx->cr1.set_raw(state.context.cr[1]);
   ctx->cr2.set_raw(state.context.cr[2]);
@@ -1332,7 +1181,6 @@ static void LoadContext(PPCContext* ctx, const ThreadSavedState& state) {
   ctx->cr6.set_raw(state.context.cr[6]);
   ctx->cr7.set_raw(state.context.cr[7]);
 
-   
   ctx->fpscr.csr = state.context.fpscr;
   ctx->xer.ca = state.context.xer_ca;
   ctx->xer.ov = state.context.xer_ov;
@@ -1342,7 +1190,6 @@ static void LoadContext(PPCContext* ctx, const ThreadSavedState& state) {
 
 bool XThread::Save(stream::ByteStream* stream) {
   if (!guest_thread_) {
-     
     return false;
   }
 
@@ -1350,8 +1197,6 @@ bool XThread::Save(stream::ByteStream* stream) {
 
   uint32_t pc = 0;
   if (running_) {
-     
-
 
     REXSYS_WARN("XThread {:08X} serialization not implemented", handle());
     return false;
@@ -1368,7 +1213,7 @@ bool XThread::Save(stream::ByteStream* stream) {
   state.thread_id = thread_id_;
   state.is_main_thread = main_thread_;
   state.is_running = running_;
-  state.apc_head = 0;   
+  state.apc_head = 0;
   state.tls_static_address = tls_static_address_;
   state.tls_dynamic_address = tls_dynamic_address_;
   state.tls_total_size = tls_total_size_;
@@ -1389,7 +1234,6 @@ bool XThread::Save(stream::ByteStream* stream) {
 }
 
 object_ref<XThread> XThread::Restore(KernelState* kernel_state, stream::ByteStream* stream) {
-   
 
   auto thread = new XThread(nullptr);
   thread->kernel_state_ = kernel_state;
@@ -1412,7 +1256,6 @@ object_ref<XThread> XThread::Restore(KernelState* kernel_state, stream::ByteStre
   thread->thread_id_ = state.thread_id;
   thread->main_thread_ = state.is_main_thread;
   thread->running_ = state.is_running;
-   
   thread->tls_static_address_ = state.tls_static_address;
   thread->tls_dynamic_address_ = state.tls_dynamic_address;
   thread->tls_total_size_ = state.tls_total_size;
@@ -1422,10 +1265,8 @@ object_ref<XThread> XThread::Restore(KernelState* kernel_state, stream::ByteStre
   thread->stack_alloc_base_ = state.stack_alloc_base;
   thread->stack_alloc_size_ = state.stack_alloc_size;
 
-   
   kernel_state->RegisterThread(thread);
 
-   
   thread->thread_state_ = std::make_unique<runtime::ThreadState>(
       thread->thread_id_, thread->stack_base_, thread->pcr_address_, kernel_state->memory());
 
@@ -1433,25 +1274,21 @@ object_ref<XThread> XThread::Restore(KernelState* kernel_state, stream::ByteStre
     auto context = thread->thread_state_->context();
     LoadContext(context, state);
 
-     
     thread->RetainHandle();
 
     rex::thread::Thread::CreationParameters params;
-    params.create_suspended = true;   
+    params.create_suspended = true;
     params.stack_size = 16_MiB;
     thread->thread_ = rex::thread::Thread::Create(params, [thread, state]() {
-       
       rex::thread::set_current_thread_id(thread->handle());
       runtime::ThreadState::Bind(thread->thread_state_.get());
 
-       
       thread->thread_->set_name(thread->name());
 
       PROFILE_THREAD_ENTER(thread->name().c_str());
 
       current_xthread_tls_ = thread;
 
-       
       for (auto mutant : thread->pending_mutant_acquires_) {
         uint64_t timeout = 0;
         auto status = mutant->Wait(0, 0, 0, &timeout);
@@ -1459,10 +1296,7 @@ object_ref<XThread> XThread::Restore(KernelState* kernel_state, stream::ByteStre
       }
       thread->pending_mutant_acquires_.clear();
 
-       
       thread->running_ = true;
-
-       
 
       REXSYS_ERROR("Thread restore not implemented");
       (void)state;
@@ -1471,12 +1305,9 @@ object_ref<XThread> XThread::Restore(KernelState* kernel_state, stream::ByteStre
 
       PROFILE_THREAD_EXIT();
 
-       
       thread->ReleaseHandle();
     });
     assert_not_null(thread->thread_);
-
-     
 
   }
 
@@ -1486,20 +1317,17 @@ object_ref<XThread> XThread::Restore(KernelState* kernel_state, stream::ByteStre
 XHostThread::XHostThread(KernelState* kernel_state, uint32_t stack_size, uint32_t creation_flags,
                          std::function<int()> host_fn)
     : XThread(kernel_state, stack_size, 0, 0, 0, creation_flags, false), host_fn_(host_fn) {
-   
 }
 
 void XHostThread::Execute() {
   REXSYS_DEBUG("XThread::Execute thid {} (handle={:08X}, '{}', native={:08X}, <host>)", thread_id_,
                handle(), thread_name_, thread_->system_id());
 
-   
   kernel_state_->OnThreadExecute(this);
 
   int ret = host_fn_();
 
-   
   Exit(ret);
 }
 
-}   
+}

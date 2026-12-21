@@ -24,34 +24,8 @@ namespace rex {
 namespace ui {
 namespace vulkan {
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class LinkedTypeDescriptorSetAllocator {
  public:
-   
 
   explicit LinkedTypeDescriptorSetAllocator(const VulkanDevice* const vulkan_device,
                                             const VkDescriptorPoolSize* const descriptor_sizes,
@@ -101,23 +75,11 @@ class LinkedTypeDescriptorSetAllocator {
   uint32_t descriptor_sets_per_page_;
 
   std::vector<VkDescriptorPool> pages_full_;
-   
-
-
-
-
-
-
-
-
-
-
 
   std::multimap<uint32_t, Page> pages_usable_;
-   
   Page page_usable_latest_ = {};
 };
 
-}   
-}   
-}   
+}
+}
+}

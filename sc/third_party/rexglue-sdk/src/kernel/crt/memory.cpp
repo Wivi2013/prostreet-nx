@@ -13,10 +13,6 @@
 
 namespace rex::kernel::crt {
 
- 
-
-
-
 static void* native_memcpy(void* dst, const void* src, size_t n) {
   return std::memcpy(dst, src, n);
 }
@@ -32,10 +28,6 @@ static void* native_memset(void* dst, int val, size_t n) {
 static void* native_memchr(const void* ptr, int val, size_t n) {
   return const_cast<void*>(std::memchr(ptr, val, n));
 }
-
- 
-
-
 
 static void* native_XMemCpy(void* dst, const void* src, size_t n) {
   return std::memcpy(dst, src, n);
@@ -53,25 +45,21 @@ static void* native_memset_vmx(void* dst, int val, size_t n) {
   return std::memset(dst, val, n);
 }
 
- 
-
-
-
 static int native_memcpy_s(void* dst, size_t dstsz, const void* src, size_t count) {
   if (!dst || !src || count > dstsz)
-    return 22;   
+    return 22;
   std::memcpy(dst, src, count);
   return 0;
 }
 
 static int native_memmove_s(void* dst, size_t dstsz, const void* src, size_t count) {
   if (!dst || !src || count > dstsz)
-    return 22;   
+    return 22;
   std::memmove(dst, src, count);
   return 0;
 }
 
-}   
+}
 
 REX_HOOK(rexcrt_memcpy, rex::kernel::crt::native_memcpy)
 REX_HOOK(rexcrt_memmove, rex::kernel::crt::native_memmove)

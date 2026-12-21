@@ -65,11 +65,8 @@ class VulkanImmediateDrawer : public ImmediateDrawer {
         : ImmediateTexture(width, height), immediate_drawer_(nullptr) {}
     ~VulkanImmediateTexture() override;
 
-     
-
     VulkanImmediateDrawer* immediate_drawer_;
     size_t immediate_drawer_index_;
-     
 
     Resource resource_;
     size_t pending_upload_index_;
@@ -77,7 +74,6 @@ class VulkanImmediateDrawer : public ImmediateDrawer {
   };
 
   struct TextureDescriptorPool {
-     
     static constexpr uint32_t kDescriptorCount = 64;
     VkDescriptorPool pool;
     VkDescriptorSet sets[kDescriptorCount];
@@ -93,13 +89,9 @@ class VulkanImmediateDrawer : public ImmediateDrawer {
 
   bool EnsurePipelinesCreatedForCurrentRenderPass();
 
-   
-
   uint32_t AllocateTextureDescriptor();
   VkDescriptorSet GetTextureDescriptor(uint32_t descriptor_index) const;
   void FreeTextureDescriptor(uint32_t descriptor_index);
-
-   
 
   bool CreateTextureResource(uint32_t width, uint32_t height, ImmediateTextureFilter filter,
                              bool is_repeated, const uint8_t* data,
@@ -111,7 +103,6 @@ class VulkanImmediateDrawer : public ImmediateDrawer {
   const VulkanDevice* vulkan_device_;
   const UISamplers* ui_samplers_;
 
-   
   VkDescriptorSetLayout texture_descriptor_set_layout_;
   std::vector<TextureDescriptorPool*> texture_descriptor_pools_;
   TextureDescriptorPool* texture_descriptor_pool_unallocated_first_ = nullptr;
@@ -120,9 +111,7 @@ class VulkanImmediateDrawer : public ImmediateDrawer {
   VulkanImmediateTexture::Resource white_texture_ = {};
   std::vector<VulkanImmediateTexture*> textures_;
   struct PendingTextureUpload {
-     
     VulkanImmediateTexture* texture;
-     
     VkBuffer buffer;
     VkDeviceMemory buffer_memory;
     VkImage image;
@@ -136,7 +125,6 @@ class VulkanImmediateDrawer : public ImmediateDrawer {
     uint64_t submission_index;
   };
   std::deque<SubmittedTextureUploadBuffer> texture_upload_buffers_submitted_;
-   
   std::vector<std::pair<VulkanImmediateTexture::Resource, uint64_t>> textures_deleted_;
 
   std::unique_ptr<VulkanUploadBufferPool> vertex_buffer_pool_;
@@ -147,10 +135,7 @@ class VulkanImmediateDrawer : public ImmediateDrawer {
   VkPipeline pipeline_triangle_ = VK_NULL_HANDLE;
   VkPipeline pipeline_line_ = VK_NULL_HANDLE;
 
-   
-
   uint64_t last_paint_submission_index_ = 0;
-   
 
   uint64_t last_completed_submission_index_ = 0;
 
@@ -163,6 +148,6 @@ class VulkanImmediateDrawer : public ImmediateDrawer {
   bool batch_has_index_buffer_;
 };
 
-}   
-}   
-}   
+}
+}
+}

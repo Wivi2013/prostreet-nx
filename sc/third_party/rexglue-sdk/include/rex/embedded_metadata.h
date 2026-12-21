@@ -23,12 +23,10 @@ struct EmbeddedMetadataAsset {
   std::span<const std::uint8_t> bytes;
 };
 
- 
-
 bool RegisterEmbeddedMetadataAsset(std::string_view relative_path, const std::uint8_t* data,
                                    std::size_t size);
 
 std::optional<EmbeddedMetadataAsset> FindEmbeddedMetadataAsset(
     const std::filesystem::path& relative_path);
 
-}   
+}

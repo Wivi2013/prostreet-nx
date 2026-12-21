@@ -31,13 +31,13 @@ const show = (node, message = '', tone = '') => {
 const gigabytes = (bytes) => (bytes / 1e9).toFixed(2) + ' GB';
 
 let discEntries;
-let executable;   // { edition, mediaId, bytes } of the player's default.xex (from the ISO or the SD card)
-let titleUpdate;  // tu/ entries extracted from the player's Title Update 2 package
+let executable;
+let titleUpdate;
 let dlcEntries = [];
-let pickedIcon;   // 256x256 JPEG from the player's own image (optional)
+let pickedIcon;
 let release;
 let job;
-let finished;  // how the last transfer ended: { update, toCard, filename }
+let finished;
 
 function setStep(id, state) {
   const step = byId(id);
@@ -52,7 +52,6 @@ function setTask(id, state, note = '') {
   task.querySelector('.note').textContent = note;
 }
 
-// The start tree: one amber light each for source, download and writing; green when everything is written.
 function setLights(count) {
   byId('tree').querySelectorAll('i').forEach((light, index) => light.classList.toggle('lit', index < count));
 }
@@ -111,7 +110,6 @@ function refreshSteps(update) {
 function refresh() {
   const update = updateMode();
   const ready = release && sourceReady(update);
-  // A ZIP update cannot read the SD card: it needs the executable (icon) and the title update here.
   const zipReady = ready && (!update || (executable && titleUpdate));
   refreshSteps(update);
   byId('disc-row').hidden = update;
@@ -277,7 +275,6 @@ iconInput.addEventListener('change', async () => {
   refresh();
 });
 
-// A file dropped beside a target would open in this tab and end a running transfer.
 const dropTargets = [[drop, disc], [byId('xex-drop'), xexInput], [byId('tu-drop'), tuInput],
   [byId('dlc-drop'), dlcInput], [byId('icon-drop'), iconInput]];
 for (const type of ['dragover', 'drop']) {
@@ -336,7 +333,6 @@ async function existing(folder, ...path) {
   }
 }
 
-// An SD update reads the icon from the installed game and keeps an installed title update.
 async function updateSources(folder) {
   let gameExecutable = executable;
   if (!gameExecutable && !pickedIcon) {
@@ -435,7 +431,6 @@ async function downloadFile(name, controller) {
     async close() {
       await flush();
       end({ type: 'end' });
-      // Replacing this iframe can cancel the browser's current download.
     },
     async abort(error) {
       frame.remove();

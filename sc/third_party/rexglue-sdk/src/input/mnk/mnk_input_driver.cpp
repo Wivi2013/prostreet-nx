@@ -62,14 +62,7 @@ namespace rex::input::mnk {
 
 namespace {
 
- 
 constexpr rex::input::DeviceId kMnkDevice = static_cast<rex::input::DeviceId>(0x4D4E4B00);
-
- 
-
-
-
-
 
 constexpr uint8_t kModShift = 1u << 0;
 constexpr uint8_t kModCtrl = 1u << 1;
@@ -85,8 +78,6 @@ uint8_t LiveModifiers(const bool (&key_down)[256]) {
     mods |= kModAlt;
   return mods;
 }
-
- 
 
 uint8_t TakeModifiers(std::string_view& token) {
   uint8_t mods = 0;
@@ -137,7 +128,7 @@ bool TokenPressed(const bool (&key_down)[256], std::string_view token, uint8_t l
 
 std::atomic<bool> mouse_look_active{true};
 
-}   
+}
 
 void SetMouseLookActive(bool active) {
   mouse_look_active.store(active, std::memory_order_relaxed);
@@ -153,7 +144,6 @@ MnkInputDriver::MnkInputDriver(rex::ui::Window* window, size_t window_z_order)
     : InputDriver(window, window_z_order) {}
 
 MnkInputDriver::~MnkInputDriver() {
-   
   DetachFromWindow();
 }
 
@@ -182,7 +172,6 @@ void MnkInputDriver::DetachFromWindow() {
     return;
   }
   window->app_context().CallInUIThreadSynchronous([this, window] {
-     
     {
       std::lock_guard lock(state_mutex_);
       attached_window_ = nullptr;
@@ -220,7 +209,6 @@ static bool IsBindPressed(const bool (&key_down)[256], const std::string& cvar_v
 }
 
 void MnkInputDriver::EnumerateDevices(std::vector<DeviceInfo>& out) {
-   
   if (!IsEnabled()) {
     return;
   }
@@ -258,8 +246,6 @@ X_RESULT MnkInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state) {
   if (!IsEnabled() || id != kMnkDevice) {
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
-
-   
 
   QueueMouseCaptureUpdate(IsEnabled() && REXCVAR_GET(mnk_mouse) && IsMouseLookActive() &&
                           has_focus_ && is_active());
@@ -337,8 +323,6 @@ X_RESULT MnkInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state) {
     rx += static_cast<int32_t>(double(mouse_dx_) * sensitivity * kBaseScale);
     ry += static_cast<int32_t>(double(-mouse_dy_) * sensitivity * kBaseScale);
   }
-   
-
 
   mouse_dx_ = 0.0f;
   mouse_dy_ = 0.0f;
@@ -390,7 +374,6 @@ void MnkInputDriver::EnqueueKeystroke(uint16_t vk_pad, bool down) {
   ks.virtual_key = vk_pad;
   ks.unicode = 0;
   ks.flags = down ? X_INPUT_KEYSTROKE_KEYDOWN : X_INPUT_KEYSTROKE_KEYUP;
-   
   ks.user_index = 0;
   ks.hid_code = 0;
   keystroke_queue_.push(ks);
@@ -407,7 +390,6 @@ void MnkInputDriver::QueueMouseCaptureUpdate(bool should_capture) {
     mouse_capture_update_queued_.store(false, std::memory_order_relaxed);
     return;
   }
-   
   attached_window_->app_context().CallInUIThreadDeferred([this] {
     mouse_capture_update_queued_.store(false, std::memory_order_relaxed);
     ApplyMouseCaptureFromUIThread();
@@ -435,7 +417,6 @@ void MnkInputDriver::ApplyMouseCaptureFromUIThread() {
   if (!relative_mouse_mode_) {
     REXLOG_WARN("Pointer lock unavailable, mouse look falls back to recentering the cursor");
   }
-   
   std::lock_guard lock(state_mutex_);
   mouse_dx_ = 0.0f;
   mouse_dy_ = 0.0f;
@@ -462,7 +443,6 @@ void MnkInputDriver::RecenterCursorFromUIThread(int32_t x, int32_t y) {
   if (width <= 0 || height <= 0) {
     return;
   }
-   
   if (std::abs(x - width / 2) < width / 4 && std::abs(y - height / 2) < height / 4) {
     return;
   }
@@ -542,7 +522,6 @@ void MnkInputDriver::OnMouseMove(rex::ui::MouseEvent& e) {
   {
     std::lock_guard lock(state_mutex_);
     if (relative_mouse_mode_) {
-       
       mouse_dx_ += e.dx();
       mouse_dy_ += e.dy();
     } else {
@@ -552,7 +531,6 @@ void MnkInputDriver::OnMouseMove(rex::ui::MouseEvent& e) {
   }
   prev_mouse_x_ = x;
   prev_mouse_y_ = y;
-   
   if (mouse_captured_ && !relative_mouse_mode_) {
     RecenterCursorFromUIThread(x, y);
   }
@@ -560,7 +538,6 @@ void MnkInputDriver::OnMouseMove(rex::ui::MouseEvent& e) {
 
 void MnkInputDriver::OnLostFocus(rex::ui::UISetupEvent&) {
   has_focus_ = false;
-   
 
   mouse_capture_requested_.store(false, std::memory_order_relaxed);
   {
@@ -578,4 +555,4 @@ void MnkInputDriver::OnGotFocus(rex::ui::UISetupEvent&) {
   has_focus_ = true;
 }
 
-}   
+}

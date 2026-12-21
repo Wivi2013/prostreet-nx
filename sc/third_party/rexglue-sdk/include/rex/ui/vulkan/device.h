@@ -16,9 +16,6 @@
 
 #include <rex/ui/vulkan/instance.h>
 
- 
-
-
 #define REX_UI_VULKAN_ESTADO_DINAMICO3 1
 
 namespace rex {
@@ -43,16 +40,9 @@ class VulkanDevice {
 
   VkPhysicalDevice physical_device() const { return physical_device_; }
 
-   
-
-
-
-
-
   static constexpr uint32_t kHighestUsedApiMinorVersion = VK_MAKE_API_VERSION(0, 1, 3, 0);
 
   struct Properties {
-     
     uint32_t apiVersion = VK_MAKE_API_VERSION(0, 1, 0, 0);
     uint32_t driverVersion = 0;
     uint32_t vendorID = 0;
@@ -117,7 +107,6 @@ class VulkanDevice {
     bool sparseBinding = false;
     bool sparseResidencyBuffer = false;
 
-     
     bool shaderInt64 = false;
     bool shaderSampledImageArrayDynamicIndexing = false;
     bool bufferDeviceAddress = false;
@@ -126,19 +115,11 @@ class VulkanDevice {
     bool descriptorBindingSampledImageUpdateAfterBind = false;
     bool descriptorBindingUpdateUnusedWhilePending = false;
 
-     
-
     bool samplerMirrorClampToEdge = false;
-
-     
 
     bool uniformBufferStandardLayout = false;
 
-     
-
     bool scalarBlockLayout = false;
-
-     
 
     bool constantAlphaColorBlendFactors = false;
     bool imageViewFormatReinterpretation = false;
@@ -147,82 +128,53 @@ class VulkanDevice {
     bool separateStencilMaskRef = false;
     bool shaderSampleRateInterpolationFunctions = false;
 
-     
-
     VkDriverId driverID = VkDriverId(0);
-
-     
 
     bool shaderSignedZeroInfNanPreserveFloat32 = false;
     bool shaderDenormFlushToZeroFloat32 = false;
     bool shaderRoundingModeRTEFloat32 = false;
 
-     
-
     bool fragmentShaderSampleInterlock = false;
     bool fragmentShaderPixelInterlock = false;
 
-     
-
     bool shaderDemoteToHelperInvocation = false;
-
-     
 
     bool dynamicRendering = false;
 
-     
-
     bool nonSeamlessCubeMap = false;
-
-     
 
     bool customBorderColors = false;
     bool customBorderColorWithoutFormat = false;
     uint32_t maxCustomBorderColorSamplers = 0;
 
-     
-
     bool nullDescriptor = false;
-
-     
-
 
     bool extendedDynamicState3ColorBlendEnable = false;
     bool extendedDynamicState3ColorBlendEquation = false;
     bool extendedDynamicState3ColorWriteMask = false;
   };
 
-   
-
-
   const Properties& properties() const { return properties_; }
 
-   
-
-
-
-
   struct Extensions {
-    bool ext_KHR_swapchain = false;                      
-    bool ext_1_1_KHR_dedicated_allocation = false;       
-    bool ext_EXT_shader_stencil_export = false;          
-    bool ext_1_1_KHR_get_memory_requirements2 = false;   
-    bool ext_1_2_KHR_image_format_list = false;          
+    bool ext_KHR_swapchain = false;
+    bool ext_1_1_KHR_dedicated_allocation = false;
+    bool ext_EXT_shader_stencil_export = false;
+    bool ext_1_1_KHR_get_memory_requirements2 = false;
+    bool ext_1_2_KHR_image_format_list = false;
 
-    bool ext_1_1_KHR_sampler_ycbcr_conversion = false;   
-    bool ext_1_1_KHR_bind_memory2 = false;               
-    bool ext_1_2_KHR_spirv_1_4 = false;                  
-    bool ext_EXT_memory_budget = false;                  
+    bool ext_1_1_KHR_sampler_ycbcr_conversion = false;
+    bool ext_1_1_KHR_bind_memory2 = false;
+    bool ext_1_2_KHR_spirv_1_4 = false;
+    bool ext_EXT_memory_budget = false;
 
     bool ext_EXT_custom_border_color = false;
-     
     bool ext_EXT_robustness2 = false;
-     
-    bool ext_1_3_KHR_maintenance4 = false;   
+    bool ext_1_3_KHR_maintenance4 = false;
 
-    bool ext_1_3_KHR_dynamic_rendering = false;   
+    bool ext_1_3_KHR_dynamic_rendering = false;
 
-    bool ext_EXT_extended_dynamic_state3 = false;   
+    bool ext_EXT_extended_dynamic_state3 = false;
   };
 
   const Extensions& extensions() const { return extensions_; }
@@ -234,15 +186,10 @@ class VulkanDevice {
 #define XE_UI_VULKAN_FUNCTION_PROMOTED(extension_name, core_name) \
   PFN_##core_name core_name = nullptr;
 #include <rex/ui/vulkan/functions/device_1_0.inc>
-     
 #include <rex/ui/vulkan/functions/device_khr_swapchain.inc>
-     
 #include <rex/ui/vulkan/functions/device_1_1_khr_get_memory_requirements2.inc>
-     
 #include <rex/ui/vulkan/functions/device_1_1_khr_bind_memory2.inc>
-     
 #include <rex/ui/vulkan/functions/device_1_3_khr_maintenance4.inc>
-     
 #include <rex/ui/vulkan/functions/device_1_3_khr_dynamic_rendering.inc>
 #undef XE_UI_VULKAN_FUNCTION_PROMOTED
 #undef XE_UI_VULKAN_FUNCTION
@@ -266,7 +213,6 @@ class VulkanDevice {
   }
 
   struct Queue {
-     
     std::recursive_mutex mutex;
     VkQueue queue = nullptr;
 
@@ -294,7 +240,6 @@ class VulkanDevice {
 
   const std::vector<QueueFamily>& queue_families() const { return queue_families_; }
   uint32_t queue_family_graphics_compute() const { return queue_family_graphics_compute_; }
-   
 
   uint32_t queue_family_sparse_binding() const { return queue_family_sparse_binding_; }
 
@@ -332,6 +277,6 @@ class VulkanDevice {
   MemoryTypes memory_types_;
 };
 
-}   
-}   
-}   
+}
+}
+}

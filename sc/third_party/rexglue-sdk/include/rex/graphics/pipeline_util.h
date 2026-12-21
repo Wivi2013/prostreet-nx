@@ -12,14 +12,10 @@
 
 namespace rex::graphics::pipeline_util {
 
- 
-
-constexpr uint8_t kPriorityLowest = 0;      
-constexpr uint8_t kPriorityDepthOnly = 1;   
-constexpr uint8_t kPriorityVisibleRT = 2;   
-constexpr uint8_t kPriorityRT0 = 3;         
-
- 
+constexpr uint8_t kPriorityLowest = 0;
+constexpr uint8_t kPriorityDepthOnly = 1;
+constexpr uint8_t kPriorityVisibleRT = 2;
+constexpr uint8_t kPriorityRT0 = 3;
 
 inline uint32_t GetBoundRTMaskFromNormalizedColorMask(uint32_t normalized_color_mask) {
   return (((normalized_color_mask >> 0) & 0xF) ? 1 : 0) |
@@ -28,7 +24,6 @@ inline uint32_t GetBoundRTMaskFromNormalizedColorMask(uint32_t normalized_color_
          (((normalized_color_mask >> 12) & 0xF) ? 8 : 0);
 }
 
- 
 inline uint8_t CalculatePipelinePriority(uint32_t bound_rts, uint32_t shader_writes_color_targets,
                                          bool shader_writes_depth) {
   uint32_t visible_writes = bound_rts & shader_writes_color_targets;
@@ -41,4 +36,4 @@ inline uint8_t CalculatePipelinePriority(uint32_t bound_rts, uint32_t shader_wri
   return kPriorityLowest;
 }
 
-}   
+}

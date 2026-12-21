@@ -48,7 +48,6 @@ void Fiber::SwitchTo(Fiber* target) {
 }
 
 void Fiber::Destroy() {
-   
   if (is_thread_fiber_) {
     ::ConvertFiberToThread();
     tls_current_ = nullptr;
@@ -59,6 +58,6 @@ void Fiber::Destroy() {
   delete this;
 }
 
-}   
+}
 
-#endif   
+#endif

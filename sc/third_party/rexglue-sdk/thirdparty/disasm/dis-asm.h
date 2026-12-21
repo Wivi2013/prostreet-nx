@@ -1,11 +1,3 @@
- 
-
-
-
-
-
-
-
 #ifndef DIS_ASM_H
 #define DIS_ASM_H
 
@@ -22,16 +14,14 @@ extern "C" {
 #if defined __GNUC__
 # if (__GNUC__ < 4) || \
      defined(__GNUC_MINOR__) && (__GNUC__ == 4) && (__GNUC_MINOR__ < 4)
-    
 #  define GCC_ATTR __attribute__((__unused__, format(printf, 1, 2)))
 #  define GCC_FMT_ATTR(n, m) __attribute__((format(printf, n, m)))
 # else
-    
 #  define GCC_ATTR __attribute__((__unused__, format(gnu_printf, 1, 2)))
 #  define GCC_FMT_ATTR(n, m) __attribute__((format(gnu_printf, n, m)))
 # endif
 #else
-#define GCC_ATTR  
+#define GCC_ATTR
 #define GCC_FMT_ATTR(n, m)
 #endif
 
@@ -69,9 +59,9 @@ enum bfd_endian { BFD_ENDIAN_BIG, BFD_ENDIAN_LITTLE, BFD_ENDIAN_UNKNOWN };
 
 enum bfd_architecture
 {
-  bfd_arch_unknown,     
-  bfd_arch_obscure,     
-  bfd_arch_m68k,        
+  bfd_arch_unknown,
+  bfd_arch_obscure,
+  bfd_arch_m68k,
 #define bfd_mach_m68000 1
 #define bfd_mach_m68008 2
 #define bfd_mach_m68010 3
@@ -90,15 +80,8 @@ enum bfd_architecture
 #define bfd_mach_mcf5249   16
 #define bfd_mach_mcf547x   17
 #define bfd_mach_mcf548x   18
-  bfd_arch_vax,         
-  bfd_arch_i960,        
-	  
-
-
-
-
-
-
+  bfd_arch_vax,
+  bfd_arch_i960,
 
 #define bfd_mach_i960_core      1
 #define bfd_mach_i960_ka_sa     2
@@ -109,24 +92,22 @@ enum bfd_architecture
 #define bfd_mach_i960_jx        7
 #define bfd_mach_i960_hx        8
 
-  bfd_arch_a29k,        
-  bfd_arch_sparc,       
+  bfd_arch_a29k,
+  bfd_arch_sparc,
 #define bfd_mach_sparc                 1
- 
 #define bfd_mach_sparc_sparclet        2
 #define bfd_mach_sparc_sparclite       3
 #define bfd_mach_sparc_v8plus          4
-#define bfd_mach_sparc_v8plusa         5  
+#define bfd_mach_sparc_v8plusa         5
 #define bfd_mach_sparc_sparclite_le    6
 #define bfd_mach_sparc_v9              7
-#define bfd_mach_sparc_v9a             8  
-#define bfd_mach_sparc_v8plusb         9  
-#define bfd_mach_sparc_v9b             10  
- 
+#define bfd_mach_sparc_v9a             8
+#define bfd_mach_sparc_v8plusb         9
+#define bfd_mach_sparc_v9b             10
 #define bfd_mach_sparc_v9_p(mach) \
   ((mach) >= bfd_mach_sparc_v8plus && (mach) <= bfd_mach_sparc_v9b \
    && (mach) != bfd_mach_sparc_sparclite_le)
-  bfd_arch_mips,        
+  bfd_arch_mips,
 #define bfd_mach_mips3000              3000
 #define bfd_mach_mips3900              3900
 #define bfd_mach_mips4000              4000
@@ -141,25 +122,25 @@ enum bfd_architecture
 #define bfd_mach_mips8000              8000
 #define bfd_mach_mips10000             10000
 #define bfd_mach_mips16                16
-  bfd_arch_i386,        
+  bfd_arch_i386,
 #define bfd_mach_i386_i386 0
 #define bfd_mach_i386_i8086 1
 #define bfd_mach_i386_i386_intel_syntax 2
 #define bfd_mach_x86_64 3
 #define bfd_mach_x86_64_intel_syntax 4
-  bfd_arch_we32k,       
-  bfd_arch_tahoe,       
-  bfd_arch_i860,        
-  bfd_arch_romp,        
-  bfd_arch_alliant,     
-  bfd_arch_convex,      
-  bfd_arch_m88k,        
-  bfd_arch_pyramid,     
-  bfd_arch_h8300,       
+  bfd_arch_we32k,
+  bfd_arch_tahoe,
+  bfd_arch_i860,
+  bfd_arch_romp,
+  bfd_arch_alliant,
+  bfd_arch_convex,
+  bfd_arch_m88k,
+  bfd_arch_pyramid,
+  bfd_arch_h8300,
 #define bfd_mach_h8300   1
 #define bfd_mach_h8300h  2
 #define bfd_mach_h8300s  3
-  bfd_arch_powerpc,     
+  bfd_arch_powerpc,
 #define bfd_mach_ppc           0
 #define bfd_mach_ppc64         1
 #define bfd_mach_ppc_403       403
@@ -179,18 +160,18 @@ enum bfd_architecture
 #define bfd_mach_ppc_rs64ii    642
 #define bfd_mach_ppc_rs64iii   643
 #define bfd_mach_ppc_7400      7400
-  bfd_arch_rs6000,      
-  bfd_arch_hppa,        
+  bfd_arch_rs6000,
+  bfd_arch_hppa,
 #define bfd_mach_hppa10        10
 #define bfd_mach_hppa11        11
 #define bfd_mach_hppa20        20
 #define bfd_mach_hppa20w       25
-  bfd_arch_d10v,        
-  bfd_arch_z8k,         
+  bfd_arch_d10v,
+  bfd_arch_z8k,
 #define bfd_mach_z8001         1
 #define bfd_mach_z8002         2
-  bfd_arch_h8500,       
-  bfd_arch_sh,          
+  bfd_arch_h8500,
+  bfd_arch_sh,
 #define bfd_mach_sh            1
 #define bfd_mach_sh2        0x20
 #define bfd_mach_sh_dsp     0x2d
@@ -208,12 +189,12 @@ enum bfd_architecture
 #define bfd_mach_sh4a_nofpu 0x4b
 #define bfd_mach_sh4al_dsp  0x4d
 #define bfd_mach_sh5        0x50
-  bfd_arch_alpha,       
+  bfd_arch_alpha,
 #define bfd_mach_alpha 1
 #define bfd_mach_alpha_ev4  0x10
 #define bfd_mach_alpha_ev5  0x20
 #define bfd_mach_alpha_ev6  0x30
-  bfd_arch_arm,         
+  bfd_arch_arm,
 #define bfd_mach_arm_unknown	0
 #define bfd_mach_arm_2		1
 #define bfd_mach_arm_2a		2
@@ -228,23 +209,23 @@ enum bfd_architecture
 #define bfd_mach_arm_ep9312	11
 #define bfd_mach_arm_iWMMXt	12
 #define bfd_mach_arm_iWMMXt2	13
-  bfd_arch_ns32k,       
-  bfd_arch_w65,         
-  bfd_arch_tic30,       
-  bfd_arch_v850,        
+  bfd_arch_ns32k,
+  bfd_arch_w65,
+  bfd_arch_tic30,
+  bfd_arch_v850,
 #define bfd_mach_v850          0
-  bfd_arch_arc,         
+  bfd_arch_arc,
 #define bfd_mach_arc_base 0
-  bfd_arch_m32r,        
-#define bfd_mach_m32r          0   
-  bfd_arch_mn10200,     
-  bfd_arch_mn10300,     
-  bfd_arch_cris,        
+  bfd_arch_m32r,
+#define bfd_mach_m32r          0
+  bfd_arch_mn10200,
+  bfd_arch_mn10300,
+  bfd_arch_cris,
 #define bfd_mach_cris_v0_v10   255
 #define bfd_mach_cris_v32      32
 #define bfd_mach_cris_v10_v32  1032
-  bfd_arch_microblaze,  
-  bfd_arch_ia64,       
+  bfd_arch_microblaze,
+  bfd_arch_ia64,
 #define bfd_mach_ia64_elf64    64
 #define bfd_mach_ia64_elf32    32
   bfd_arch_last
@@ -263,155 +244,80 @@ typedef struct symbol_cache_entry
 } asymbol;
 
 enum dis_insn_type {
-  dis_noninsn,			 
-  dis_nonbranch,		 
-  dis_branch,			 
-  dis_condbranch,		 
-  dis_jsr,			 
-  dis_condjsr,			 
-  dis_dref,			 
-  dis_dref2			 
+  dis_noninsn,
+  dis_nonbranch,
+  dis_branch,
+  dis_condbranch,
+  dis_jsr,
+  dis_condjsr,
+  dis_dref,
+  dis_dref2
 };
-
- 
-
-
-
-
-
-
-
-
 
 typedef struct disassemble_info {
   fprintf_function fprintf_func;
   FILE *stream;
   PTR application_data;
 
-   
-
-
-   
   enum bfd_flavour flavour;
-   
   enum bfd_architecture arch;
-   
   unsigned long mach;
-   
   enum bfd_endian endian;
 
-   
-
-
-
-
   asymbol **symbols;
-   
   int num_symbols;
-
-   
-
 
   unsigned long flags;
 #define INSN_HAS_RELOC	0x80000000
   PTR private_data;
 
-   
-
-
-
-
   int (*read_memory_func)
 	(bfd_vma memaddr, bfd_byte *myaddr, int length,
 		 struct disassemble_info *info);
 
-   
-
-
-
   void (*memory_error_func)
 	(int status, bfd_vma memaddr, struct disassemble_info *info);
 
-   
   void (*print_address_func)
 	(bfd_vma addr, struct disassemble_info *info);
-
-   
-
-
-
-
-
 
   int (* symbol_at_address_func)
 	(bfd_vma addr, struct disassemble_info * info);
 
-   
   const bfd_byte *buffer;
   bfd_vma buffer_vma;
   int buffer_length;
 
-   
-
-
-
   int bytes_per_line;
-
-   
-   
-   
-
 
   int bytes_per_chunk;
   enum bfd_endian display_endian;
 
-   
+  char insn_info_valid;
+  char branch_delay_insns;
 
+  char data_size;
+  enum dis_insn_type insn_type;
+  bfd_vma target;
 
+  bfd_vma target2;
 
-
-
-
-  char insn_info_valid;		 
-  char branch_delay_insns;	 
-
-  char data_size;		 
-  enum dis_insn_type insn_type;	 
-  bfd_vma target;		 
-
-  bfd_vma target2;		 
-
-   
   const char * disassembler_options;
 
 } disassemble_info;
 
 typedef struct powerpc_opcode
 {
-     
     const char* name;
-
-     
 
     unsigned long opcode;
 
-     
-
-
-
     unsigned long mask;
-
-     
-
 
     unsigned long flags;
 
-     
-
-
     unsigned char operands[8];
 
-     
     int id;
 } powerpc_opcode;
 
@@ -422,8 +328,6 @@ typedef struct ppc_insn
     uint32_t operands[8];
     char op_str[160];
 } ppc_insn;
-
- 
 
 typedef int (*disassembler_ftype) (bfd_vma, disassemble_info *);
 
@@ -469,31 +373,16 @@ int print_insn_ia64             (bfd_vma, disassemble_info*);
 int decode_insn_ppc(bfd_vma, disassemble_info*, ppc_insn*);
 
 #if 0
- 
 disassembler_ftype disassembler(bfd *);
 #endif
 
- 
-
-
- 
-
 int buffer_read_memory(bfd_vma, bfd_byte *, int, struct disassemble_info *);
-
- 
 
 void perror_memory(int, bfd_vma, struct disassemble_info *);
 
-
- 
-
-
 void generic_print_address(bfd_vma, struct disassemble_info *);
 
- 
 int generic_symbol_at_address(bfd_vma, struct disassemble_info *);
-
- 
 
 #define INIT_DISASSEMBLE_INFO(INFO, STREAM, FPRINTF_FUNC) \
   (INFO).flavour = bfd_target_unknown_flavour, \
@@ -501,11 +390,6 @@ int generic_symbol_at_address(bfd_vma, struct disassemble_info *);
   (INFO).mach = 0, \
   (INFO).endian = BFD_ENDIAN_UNKNOWN, \
   INIT_DISASSEMBLE_INFO_NO_ARCH(INFO, STREAM, FPRINTF_FUNC)
-
- 
-
-
-
 
 #define INIT_DISASSEMBLE_INFO_NO_ARCH(INFO, STREAM, FPRINTF_FUNC) \
   (INFO).fprintf_func = (FPRINTF_FUNC), \
@@ -534,7 +418,6 @@ int generic_symbol_at_address(bfd_vma, struct disassemble_info *);
 #else
 #define ATTRIBUTE_UNUSED
 #endif
- 
 
 bfd_vma bfd_getl64 (const bfd_byte *addr);
 bfd_vma bfd_getl32 (const bfd_byte *addr);
@@ -547,4 +430,4 @@ typedef bool bfd_boolean;
 }
 #endif
 
-#endif  
+#endif

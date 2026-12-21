@@ -28,7 +28,6 @@
 #endif
 
 #if REX_PLATFORM_SWITCH
- 
 
 #include "../core/threading_switch.h"
 #endif
@@ -36,72 +35,23 @@
 REXCVAR_DEFINE_BOOL(host_present_from_non_ui_thread, true, "UI/Presenter",
                     "Allow presentation from non-UI thread");
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(host_present_ignore_implicit_vsync, true, "UI/Presenter",
                     "Presentar desde el hilo del juego aunque la superficie tenga vsync implicito "
                     "(FIFO). Sin esto, con FIFO se pinta en el hilo de la interfaz y el buzon tira "
                     "la mitad de los fotogramas");
 
 #if REX_PLATFORM_SWITCH
- 
 
 #define REX_PRESENT_HILO_PROPIO_DEFAULT false
 #else
 #define REX_PRESENT_HILO_PROPIO_DEFAULT false
 #endif
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(present_hilo_propio, REX_PRESENT_HILO_PROPIO_DEFAULT, "UI/Presenter",
                     "Presentar en un hilo propio del presentador en vez de dentro del hilo que "
                     "genera la imagen. El hilo del juego solo marca que hay imagen nueva y sigue "
                     "grabando, asi que la GPU no se queda sin trabajo mientras se presenta")
     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
-
- 
-
-
 
 REXCVAR_DEFINE_BOOL(present_hilo_sin_descartes, true, "UI/Presenter",
                     "El hilo que genera la imagen espera a que el presentador coja el fotograma "
@@ -126,25 +76,11 @@ REXCVAR_DEFINE_INT32(present_hilo_espera_media_max_us, 1500, "UI/Presenter",
                      "~38: por encima de eso el hilo propio quita menos de lo que mete. En la 115 "
                      "iban 5,2 ms de media por fotograma (12,07 ms en el 43 % de ellos)");
 
-
 REXCVAR_DEFINE_INT32(present_hilo_gracia_fotogramas, 3000, "UI/Presenter",
                      "Fotogramas de gracia antes de que la rendicion pueda dispararse. Durante el "
                      "arranque y las cargas los tres nucleos estan saturados y el presentador llega "
                      "tarde por motivos que no se repiten en carrera; en la compilacion 114 se rindio "
                      "a los 34 segundos por eso y la carrera entera fue por el camino viejo");
-
- 
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_INT32(present_hilo_prioridad, 0x2C, "UI/Presenter",
                      "Prioridad de Horizon del hilo de presentacion (0x1C-0x3B). 0x2C por defecto "
@@ -370,7 +306,7 @@ void LogTemporalFsrQualityModeInputLimitOnce() {
         "guest output; using guest output size");
   }
 }
-#endif   
+#endif
 
 GuestOutputPaintConfig BuildGuestOutputPaintConfigFromCVar() {
   GuestOutputPaintConfig config;
@@ -393,7 +329,7 @@ GuestOutputPaintConfig BuildGuestOutputPaintConfigFromCVar() {
   return config;
 }
 
-}   
+}
 
 namespace rex {
 namespace ui {
@@ -404,12 +340,8 @@ void Presenter::FatalErrorHostGpuLossCallback([[maybe_unused]] bool is_responsib
 }
 
 Presenter::~Presenter() {
-   
 
   assert_false(is_executing_ui_drawers_);
-
-   
-
 
   ShutdownPaintThread();
 
@@ -422,11 +354,10 @@ Presenter::~Presenter() {
     dxgi_ui_tick_control_condition_.notify_all();
     dxgi_ui_tick_thread_.join();
   }
-#endif   
+#endif
 
   if (window_) {
     Window* old_window = window_;
-     
 
     window_ = nullptr;
     old_window->SetPresenter(nullptr);
@@ -434,25 +365,17 @@ Presenter::~Presenter() {
 }
 
 void Presenter::SetWindowSurfaceFromUIThread(Window* new_window, Surface* new_surface) {
-   
 
   assert_false(is_executing_ui_drawers_);
-
-   
 
   assert_false(new_surface && !new_window);
 
   if (window_ == new_window && (!window_ || surface_ == new_surface)) {
-     
 
     return;
   }
 
-   
   if (surface_) {
-     
-
-
 
     SetPaintModeFromUIThread(PaintMode::kNone);
     DisconnectPaintingFromSurfaceFromUIThread(
@@ -462,25 +385,13 @@ void Presenter::SetWindowSurfaceFromUIThread(Window* new_window, Surface* new_su
   }
 
   if (window_ != new_window) {
-     
-
-
-
-
-
-     
-
 
     if (window_) {
       Window* old_window = window_;
-       
 
       window_ = nullptr;
       old_window->SetPresenter(nullptr);
     }
-
-     
-
 
     window_ = new_window;
   }
@@ -493,7 +404,6 @@ void Presenter::SetWindowSurfaceFromUIThread(Window* new_window, Surface* new_su
                 SurfacePaintConnectionState::kUnconnectedRetryAtStateChange);
     bool request_repaint;
     UpdateSurfacePaintConnectionFromUIThread(&request_repaint, true);
-     
 
     if (request_repaint) {
       RequestPaintOrConnectionRecoveryViaWindow(true);
@@ -502,7 +412,6 @@ void Presenter::SetWindowSurfaceFromUIThread(Window* new_window, Surface* new_su
 }
 
 void Presenter::OnSurfaceMonitorUpdateFromUIThread(bool old_monitor_potentially_disconnected) {
-   
 
   assert_false(is_executing_ui_drawers_);
 
@@ -514,19 +423,12 @@ void Presenter::OnSurfaceMonitorUpdateFromUIThread(bool old_monitor_potentially_
 }
 
 void Presenter::OnSurfaceResizeFromUIThread() {
-   
 
   assert_false(is_executing_ui_drawers_);
 
   if (!surface_) {
     return;
   }
-
-   
-
-
-
-
 
   if (paint_mode_ == PaintMode::kGuestOutputThreadImmediately) {
     SetPaintModeFromUIThread(PaintMode::kUIThreadOnRequest);
@@ -535,42 +437,24 @@ void Presenter::OnSurfaceResizeFromUIThread() {
   bool request_repaint;
   UpdateSurfacePaintConnectionFromUIThread(&request_repaint, true);
 
-   
   if (request_repaint) {
     RequestPaintOrConnectionRecoveryViaWindow(true);
   }
 }
 
 void Presenter::PaintFromUIThread(bool force_paint) {
-   
-
-
-
-
 
   if (!InSurfaceOnMonitorFromUIThread()) {
     return;
   }
-
-   
 
   assert_false(is_in_ui_thread_paint_);
   is_in_ui_thread_paint_ = true;
   request_guest_output_paint_after_current_ui_thread_paint_ = false;
   request_ui_paint_after_current_ui_thread_paint_ = false;
 
-   
-
-
-
-
-
-
-
   bool draw_ui = !ui_drawers_.empty();
   bool do_paint = force_paint || draw_ui;
-   
-
 
   if (ui_thread_paint_requested_.exchange(false, std::memory_order_relaxed)) {
     do_paint = true;
@@ -579,85 +463,47 @@ void Presenter::PaintFromUIThread(bool force_paint) {
   bool request_repaint_at_tick = false;
   bool request_repaint_immediately = false;
   if (do_paint) {
-     
-
-
-
-
-
 
     if (paint_mode_ == PaintMode::kGuestOutputThreadImmediately) {
       SetPaintModeFromUIThread(PaintMode::kUIThreadOnRequest);
     }
-     
 
     if (surface_paint_connection_state_ == SurfacePaintConnectionState::kConnectedOutdated) {
       UpdateSurfacePaintConnectionFromUIThread(nullptr, false);
     }
-     
     if (surface_paint_connection_state_ == SurfacePaintConnectionState::kConnectedPaintable) {
-       
-
-
-
 
       SetPaintModeFromUIThread(PaintMode::kUIThreadOnRequest);
-
-       
-
-
 
       WaitForUITickFromUIThread();
 
       paint_result = PaintAndPresent(draw_ui);
       if (surface_paint_connection_state_ == SurfacePaintConnectionState::kConnectedOutdated) {
-         
-
-
 
         request_repaint_immediately = true;
       }
     }
-     
-
-
 
     if (surface_paint_connection_state_ != SurfacePaintConnectionState::kConnectedPaintable) {
       SetPaintModeFromUIThread(PaintMode::kNone);
     }
   }
 
-   
-
-
-
-
-
-
   if (paint_mode_ != PaintMode::kNone) {
     SetPaintModeFromUIThread(GetDesiredPaintModeFromUIThread(true));
   }
   is_in_ui_thread_paint_ = false;
-
-   
-
 
   if (paint_result == PaintResult::kGpuLostExternally ||
       paint_result == PaintResult::kGpuLostResponsible) {
     if (host_gpu_loss_callback_) {
       host_gpu_loss_callback_(paint_result == PaintResult::kGpuLostResponsible, true);
     }
-     
 
     return;
   }
 
-   
-
-
-
   if (paint_mode_ != PaintMode::kNone) {
-     
 
     if (request_guest_output_paint_after_current_ui_thread_paint_ ||
         (draw_ui && ui_drawers_.empty())) {
@@ -687,14 +533,11 @@ bool Presenter::RefreshGuestOutput(
   if (is_active) {
     if (!RefreshGuestOutputImpl(guest_output_mailbox_writable_, frontbuffer_width,
                                 frontbuffer_height, refresher, writable_properties.is_8bpc)) {
-       
-
 
       return false;
     }
     guest_output_active_last_refresh_ = true;
   } else {
-     
 
     if (!guest_output_active_last_refresh_) {
       return false;
@@ -702,55 +545,24 @@ bool Presenter::RefreshGuestOutput(
     guest_output_active_last_refresh_ = false;
   }
 
-   
-
-
-
-
-
   uint32_t last_acquired_and_ready =
       guest_output_mailbox_acquired_and_ready_.load(std::memory_order_relaxed);
-   
-
-
 
   while (!guest_output_mailbox_acquired_and_ready_.compare_exchange_weak(
       last_acquired_and_ready,
       (last_acquired_and_ready & 3) | (guest_output_mailbox_writable_ << 2),
       std::memory_order_acq_rel, std::memory_order_relaxed)) {}
-   
-
 
   uint32_t last_acquired = last_acquired_and_ready & 3;
   if (last_acquired == guest_output_mailbox_writable_) {
-     
-
-
-
-
-
-
-
 
     guest_output_mailbox_writable_ = (guest_output_mailbox_writable_ + 1) % 3;
   } else {
-     
 
     guest_output_mailbox_writable_ = (3 - last_acquired - guest_output_mailbox_writable_) % 3;
   }
 
-   
   PaintResult paint_result = PaintResult::kNotPresented;
-   
-
-
-
-
-
-
-
-
-
 
   if (paint_thread_activo_.load(std::memory_order_acquire) &&
       paint_mode_fast_.load(std::memory_order_acquire) ==
@@ -760,14 +572,11 @@ bool Presenter::RefreshGuestOutput(
     std::lock_guard<std::mutex> paint_mode_mutex_lock(paint_mode_mutex_);
     switch (paint_mode_) {
       case PaintMode::kNone:
-         
         break;
       case PaintMode::kUIThreadOnRequest:
-         
         RequestPaintOrConnectionRecoveryViaWindow(true);
         break;
       case PaintMode::kGuestOutputThreadImmediately:
-         
         if (surface_paint_connection_state_ == SurfacePaintConnectionState::kConnectedPaintable) {
           paint_result = PaintAndPresent(false);
           if (surface_paint_connection_state_ == SurfacePaintConnectionState::kConnectedOutdated) {
@@ -777,7 +586,6 @@ bool Presenter::RefreshGuestOutput(
         break;
     }
   }
-   
 
   if (host_gpu_loss_callback_) {
     if (paint_result == PaintResult::kGpuLostResponsible) {
@@ -791,8 +599,6 @@ bool Presenter::RefreshGuestOutput(
 }
 
 void Presenter::SetGuestOutputPaintConfigFromUIThread(const GuestOutputPaintConfig& new_config) {
-   
-
 
   bool modified = false;
   bool request_repaint = false;
@@ -839,12 +645,9 @@ void Presenter::SetGuestOutputPaintConfigFromUIThread(const GuestOutputPaintConf
       std::unique_lock<std::mutex> config_lock(guest_output_paint_config_mutex_);
       guest_output_paint_config_ = new_config;
     }
-     
-
 
     if (request_repaint && paint_mode_ != PaintMode::kNone) {
       if (is_in_ui_thread_paint_) {
-         
 
         request_guest_output_paint_after_current_ui_thread_paint_ = true;
       } else {
@@ -856,11 +659,9 @@ void Presenter::SetGuestOutputPaintConfigFromUIThread(const GuestOutputPaintConf
 
 void Presenter::AddUIDrawerFromUIThread(UIDrawer* drawer, size_t z_order) {
   assert_not_null(drawer);
-   
 
   bool drawers_were_empty = ui_drawers_.empty();
   uint64_t drawer_last_draw = UINT64_MAX;
-   
   for (auto it_existing = ui_drawers_.begin(); it_existing != ui_drawers_.end(); ++it_existing) {
     if (it_existing->second.drawer != drawer) {
       continue;
@@ -868,10 +669,8 @@ void Presenter::AddUIDrawerFromUIThread(UIDrawer* drawer, size_t z_order) {
     if (it_existing->first == z_order) {
       return;
     }
-     
 
     drawer_last_draw = it_existing->second.last_draw;
-     
 
     if (is_executing_ui_drawers_ && ui_draw_next_iterator_ == it_existing) {
       ++ui_draw_next_iterator_;
@@ -880,8 +679,6 @@ void Presenter::AddUIDrawerFromUIThread(UIDrawer* drawer, size_t z_order) {
     break;
   }
   auto it_new = ui_drawers_.emplace(z_order, UIDrawerReference(drawer, drawer_last_draw));
-   
-
 
   if (is_executing_ui_drawers_ && z_order >= ui_draw_current_z_order_ &&
       (ui_draw_next_iterator_ == ui_drawers_.end() || z_order < ui_draw_next_iterator_->first)) {
@@ -896,7 +693,6 @@ void Presenter::RemoveUIDrawerFromUIThread(UIDrawer* drawer) {
     if (it_existing->second.drawer != drawer) {
       continue;
     }
-     
 
     if (is_executing_ui_drawers_ && ui_draw_next_iterator_ == it_existing) {
       ++ui_draw_next_iterator_;
@@ -909,18 +705,12 @@ void Presenter::RemoveUIDrawerFromUIThread(UIDrawer* drawer) {
 
 void Presenter::RequestUIPaintFromUIThread() {
   if (is_in_ui_thread_paint_) {
-     
-
-
 
     request_ui_paint_after_current_ui_thread_paint_ = true;
     return;
   }
-   
-
 
   if (!ui_drawers_.empty() && paint_mode_ != PaintMode::kNone) {
-     
 
     window_->RequestPaint();
   }
@@ -932,10 +722,9 @@ bool Presenter::InitializeCommonSurfaceIndependent() {
     guest_output_paint_config_ = BuildGuestOutputPaintConfigFromCVar();
   }
 
-   
 #if REX_PLATFORM_WIN32
   dxgi_ui_tick_thread_ = std::thread(&Presenter::DXGIUITickThread, this);
-#endif   
+#endif
 
   return true;
 }
@@ -944,34 +733,18 @@ std::unique_lock<std::mutex> Presenter::ConsumeGuestOutput(
     uint32_t& mailbox_index_or_max_if_inactive_out, GuestOutputProperties* properties_out,
     GuestOutputPaintConfig* paint_config_out) {
   if (paint_config_out) {
-     
 
     std::unique_lock<std::mutex> config_lock(guest_output_paint_config_mutex_);
     *paint_config_out = guest_output_paint_config_;
   }
 
-   
-
-
-
   std::unique_lock<std::mutex> consumer_lock(guest_output_mailbox_consumer_mutex_);
-   
-
-
-
-
-
-
 
   uint32_t old_acquired_and_ready =
       guest_output_mailbox_acquired_and_ready_.load(std::memory_order_relaxed);
-   
 
   uint32_t desired_acquired_and_ready =
       (old_acquired_and_ready & ~uint32_t(3)) | (old_acquired_and_ready >> 2);
-   
-
-
 
   while (old_acquired_and_ready != desired_acquired_and_ready &&
          !guest_output_mailbox_acquired_and_ready_.compare_exchange_weak(
@@ -981,7 +754,6 @@ std::unique_lock<std::mutex> Presenter::ConsumeGuestOutput(
         (old_acquired_and_ready & ~uint32_t(3)) | (old_acquired_and_ready >> 2);
   }
   uint32_t mailbox_index = desired_acquired_and_ready & 3;
-   
 
   const GuestOutputProperties& properties = guest_output_properties_[mailbox_index];
   mailbox_index_or_max_if_inactive_out = properties.IsActive() ? mailbox_index : UINT32_MAX;
@@ -996,19 +768,13 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
     uint32_t max_rt_width, uint32_t max_rt_height, const GuestOutputPaintConfig& config) const {
   GuestOutputPaintFlow flow = {};
 
-   
-
-
   assert_not_zero(max_rt_width);
   assert_not_zero(max_rt_height);
-
-   
 
   flow.letterbox_clear_rectangle_count = 1;
   flow.letterbox_clear_rectangles[0].width = host_rt_width;
   flow.letterbox_clear_rectangles[0].height = host_rt_height;
 
-   
   if (!properties.IsActive() || !host_rt_width || !host_rt_height ||
       !surface_width_in_paint_connection_ || !surface_height_in_paint_connection_) {
     return flow;
@@ -1016,34 +782,18 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
 
   flow.properties = properties;
 
-   
   auto rescale_unsigned = [](uint32_t value, uint32_t new_scale, uint32_t old_scale) -> uint32_t {
     return uint32_t((uint64_t(value) * new_scale + (old_scale >> 1)) / old_scale);
   };
   auto rescale_signed = [](int32_t value, uint32_t new_scale, uint32_t old_scale) -> int32_t {
-     
-
-
-
-
-
-
-
-
-
 
     return int32_t((int64_t(value) * new_scale + int32_t(old_scale >> 1) * (value < 0 ? -1 : 1)) /
                    old_scale);
   };
 
-   
-
-
   uint32_t output_width, output_height;
   if (uint64_t(surface_width_in_paint_connection_) * properties.display_aspect_ratio_y >
       uint64_t(surface_height_in_paint_connection_) * properties.display_aspect_ratio_x) {
-     
-
 
     uint32_t present_safe_area;
     if (config.GetAllowOverscanCutoff() && REXCVAR_GET(present_safe_area_y) > 0 &&
@@ -1052,14 +802,12 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
     } else {
       present_safe_area = 100;
     }
-     
 
     output_height =
         rescale_unsigned(surface_width_in_paint_connection_, properties.display_aspect_ratio_y,
                          properties.display_aspect_ratio_x);
     bool letterbox = false;
     if (output_height * present_safe_area > surface_height_in_paint_connection_ * 100) {
-       
       output_height = rescale_unsigned(surface_height_in_paint_connection_, 100, present_safe_area);
       letterbox = true;
     }
@@ -1067,19 +815,15 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
       output_width = rescale_unsigned(surface_height_in_paint_connection_ * 100,
                                       properties.display_aspect_ratio_x,
                                       properties.display_aspect_ratio_y * present_safe_area);
-       
 
       flow.output_x = (int32_t(surface_width_in_paint_connection_) - int32_t(output_width)) / 2;
     } else {
       output_width = surface_width_in_paint_connection_;
       flow.output_x = 0;
     }
-     
 
     flow.output_y = (int32_t(surface_height_in_paint_connection_) - int32_t(output_height)) / 2;
   } else {
-     
-
 
     uint32_t present_safe_area;
     if (config.GetAllowOverscanCutoff() && REXCVAR_GET(present_safe_area_x) > 0 &&
@@ -1088,13 +832,11 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
     } else {
       present_safe_area = 100;
     }
-     
     output_width =
         rescale_unsigned(surface_height_in_paint_connection_, properties.display_aspect_ratio_x,
                          properties.display_aspect_ratio_y);
     bool letterbox = false;
     if (output_width * present_safe_area > surface_width_in_paint_connection_ * 100) {
-       
       output_width = rescale_unsigned(surface_width_in_paint_connection_, 100, present_safe_area);
       letterbox = true;
     }
@@ -1102,22 +844,15 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
       output_height = rescale_unsigned(surface_width_in_paint_connection_ * 100,
                                        properties.display_aspect_ratio_y,
                                        properties.display_aspect_ratio_x * present_safe_area);
-       
 
       flow.output_y = (int32_t(surface_height_in_paint_connection_) - int32_t(output_height)) / 2;
     } else {
       output_height = surface_height_in_paint_connection_;
       flow.output_y = 0;
     }
-     
 
     flow.output_x = (int32_t(surface_width_in_paint_connection_) - int32_t(output_width)) / 2;
   }
-
-   
-
-
-
 
   if (host_rt_width != surface_width_in_paint_connection_) {
     flow.output_x =
@@ -1132,14 +867,8 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
         rescale_unsigned(output_height, host_rt_height, surface_height_in_paint_connection_);
   }
 
-   
-
-
   int32_t output_right = flow.output_x + int32_t(output_width);
   int32_t output_bottom = flow.output_y + int32_t(output_height);
-   
-
-
 
   if (flow.output_x >= 0 && flow.output_y >= 0 && flow.output_x <= 1 && flow.output_y <= 1 &&
       output_width < host_rt_width && output_height < host_rt_height) {
@@ -1160,14 +889,6 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
     return flow;
   }
 
-   
-
-
-
-
-
-
-
   uint32_t output_width_clamped = std::min(output_width, max_rt_width);
   uint32_t output_height_clamped = std::min(output_height, max_rt_height);
 
@@ -1176,19 +897,6 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
       config.GetEffect() == GuestOutputPaintConfig::Effect::kFsr ||
       config.GetEffect() == GuestOutputPaintConfig::Effect::kFsr2 ||
       config.GetEffect() == GuestOutputPaintConfig::Effect::kFsr3) {
-     
-
-
-
-
-
-
-
-
-
-
-
-
 
     std::pair<uint32_t, uint32_t> ffx_last_size;
     if (flow.effect_count) {
@@ -1206,9 +914,6 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
         ((ffx_last_size.first < output_width_clamped ||
           ffx_last_size.second < output_height_clamped) ||
          temporal_quality_mode_forced)) {
-       
-
-
 
       if (is_temporal_effect) {
         uint32_t temporal_input_width = ffx_last_size.first;
@@ -1231,8 +936,6 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
               assert_true(flow.effect_count < flow.effects.size());
               flow.effect_output_sizes[flow.effect_count] =
                   std::make_pair(temporal_input_width, temporal_input_height);
-               
-
 
               flow.effects[flow.effect_count++] = GuestOutputPaintEffect::kCasResample;
               ffx_last_size.first = temporal_input_width;
@@ -1243,8 +946,6 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
             LogTemporalFsrQualityModeInputLimitOnce();
           }
         }
-
-         
 
         ffx_last_size.first = output_width_clamped;
         ffx_last_size.second = output_height_clamped;
@@ -1270,11 +971,6 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
       flow.effect_output_sizes[flow.effect_count] = ffx_last_size;
       flow.effects[flow.effect_count++] = GuestOutputPaintEffect::kFsrRcas;
     } else {
-       
-
-
-
-
 
       std::pair<uint32_t, uint32_t> pre_cas_size = ffx_last_size;
       ffx_last_size.first = std::min(ffx_last_size.first * uint32_t(2), output_width);
@@ -1286,19 +982,15 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
                                               : GuestOutputPaintEffect::kCasResample;
     }
   }
-#endif   
+#endif
 
   std::pair<uint32_t, uint32_t>* last_pre_bilinear_effect_size =
       flow.effect_count ? &flow.effect_output_sizes[flow.effect_count - 1] : nullptr;
   if (!last_pre_bilinear_effect_size || last_pre_bilinear_effect_size->first != output_width ||
       last_pre_bilinear_effect_size->second != output_height) {
-     
-
-
 
     if (last_pre_bilinear_effect_size) {
 #if defined(REX_HAS_FIDELITYFX_SDK)
-       
       assert_false(flow.effects[flow.effect_count - 1] == GuestOutputPaintEffect::kFsrRcas &&
                    (last_pre_bilinear_effect_size->first > max_rt_width ||
                     last_pre_bilinear_effect_size->second > max_rt_height));
@@ -1316,13 +1008,10 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
   assert_not_zero(flow.effect_count);
 
   if (config.GetDither()) {
-     
-
 
     GuestOutputPaintEffect& last_effect = flow.effects[flow.effect_count - 1];
     switch (last_effect) {
       case GuestOutputPaintEffect::kBilinear:
-         
         if (!properties.is_8bpc || flow.effect_count > 1 ||
             output_width != properties.frontbuffer_width ||
             output_height != properties.frontbuffer_height) {
@@ -1352,11 +1041,9 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
   assert_true(CanGuestOutputPaintEffectBeFinal(flow.effects[flow.effect_count - 1]));
 #endif
 
-   
   if (flow.effect_count) {
     flow.letterbox_clear_rectangle_count = 0;
     uint32_t letterbox_mid_top = uint32_t(std::max(flow.output_y, int32_t(0)));
-     
     if (letterbox_mid_top) {
       assert_true(flow.letterbox_clear_rectangle_count < flow.letterbox_clear_rectangles.size());
       GuestOutputPaintFlow::ClearRectangle& letterbox_clear_rectangle_top =
@@ -1368,7 +1055,6 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
     }
     uint32_t letterbox_mid_bottom = std::min(uint32_t(output_bottom), host_rt_height);
     uint32_t letterbox_mid_height = letterbox_mid_bottom - letterbox_mid_top;
-     
     if (flow.output_x > 0) {
       assert_true(flow.letterbox_clear_rectangle_count < flow.letterbox_clear_rectangles.size());
       GuestOutputPaintFlow::ClearRectangle& letterbox_clear_rectangle_left =
@@ -1378,7 +1064,6 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
       letterbox_clear_rectangle_left.width = uint32_t(flow.output_x);
       letterbox_clear_rectangle_left.height = letterbox_mid_height;
     }
-     
     if (uint32_t(output_right) < host_rt_width) {
       assert_true(flow.letterbox_clear_rectangle_count < flow.letterbox_clear_rectangles.size());
       GuestOutputPaintFlow::ClearRectangle& letterbox_clear_rectangle_right =
@@ -1388,7 +1073,6 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
       letterbox_clear_rectangle_right.width = host_rt_width - uint32_t(output_right);
       letterbox_clear_rectangle_right.height = letterbox_mid_height;
     }
-     
     if (letterbox_mid_bottom < host_rt_height) {
       assert_true(flow.letterbox_clear_rectangle_count < flow.letterbox_clear_rectangles.size());
       GuestOutputPaintFlow::ClearRectangle& letterbox_clear_rectangle_top =
@@ -1404,22 +1088,14 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
 }
 
 void Presenter::ExecuteUIDrawersFromUIThread(UIDrawContext& ui_draw_context) {
-   
   assert_true(is_in_ui_thread_paint_);
-   
 
   assert_false(is_executing_ui_drawers_);
   ui_draw_next_iterator_ = ui_drawers_.begin();
   is_executing_ui_drawers_ = true;
   while (ui_draw_next_iterator_ != ui_drawers_.end()) {
-     
-
-
-
 
     auto it_current = ui_draw_next_iterator_++;
-     
-
 
     if (it_current->second.last_draw != ui_draw_current_) {
       ui_draw_current_z_order_ = it_current->first;
@@ -1432,19 +1108,16 @@ void Presenter::ExecuteUIDrawersFromUIThread(UIDrawContext& ui_draw_context) {
 }
 
 void Presenter::SetPaintModeFromUIThread(PaintMode new_mode) {
-   
 
   if (paint_mode_ == new_mode) {
     return;
   }
-   
   REXLOG_INFO("Presenter: modo de pintado -> {} (vsync implicito {}, dibujantes de interfaz {})",
               new_mode == PaintMode::kGuestOutputThreadImmediately
                   ? "desde el hilo del juego, presentando en el acto"
                   : (new_mode == PaintMode::kUIThreadOnRequest ? "en el hilo de la interfaz, a peticion"
                                                                : "ninguno"),
               surface_paint_connection_has_implicit_vsync_ ? "si" : "no", ui_drawers_.size());
-   
 
   if (new_mode == PaintMode::kGuestOutputThreadImmediately) {
     StartPaintThreadFromUIThread();
@@ -1452,7 +1125,6 @@ void Presenter::SetPaintModeFromUIThread(PaintMode new_mode) {
   {
     std::lock_guard<std::mutex> lock(paint_mode_mutex_);
     paint_mode_ = new_mode;
-     
     paint_mode_fast_.store(new_mode, std::memory_order_release);
   }
   UpdateUITicksNeededFromUIThread();
@@ -1460,8 +1132,6 @@ void Presenter::SetPaintModeFromUIThread(PaintMode new_mode) {
 
 Presenter::PaintMode Presenter::GetDesiredPaintModeFromUIThread(bool is_paintable) const {
   if (!is_paintable) {
-     
-
 
     return PaintMode::kNone;
   }
@@ -1470,16 +1140,13 @@ Presenter::PaintMode Presenter::GetDesiredPaintModeFromUIThread(bool is_paintabl
   }
   if (surface_paint_connection_has_implicit_vsync_ &&
       !REXCVAR_GET(host_present_ignore_implicit_vsync)) {
-     
 
     return PaintMode::kUIThreadOnRequest;
   }
   if (!ui_drawers_.empty()) {
-     
 
     return PaintMode::kUIThreadOnRequest;
   }
-   
 
   return PaintMode::kGuestOutputThreadImmediately;
 }
@@ -1499,25 +1166,17 @@ void Presenter::UpdateSurfacePaintConnectionFromUIThread(bool* repaint_needed_ou
                                                          bool update_paint_mode_to_desired) {
   assert_not_null(surface_);
 
-   
-
-
   assert_true(paint_mode_ != PaintMode::kGuestOutputThreadImmediately);
 
-   
   if (repaint_needed_out) {
     *repaint_needed_out = false;
   }
-
-   
-
 
   if (surface_paint_connection_state_ !=
       SurfacePaintConnectionState::kUnconnectedSurfaceReportedUnusable) {
     uint32_t surface_width = 0, surface_height = 0;
     bool surface_area_available = surface_->GetSize(surface_width, surface_height);
     if (!surface_area_available) {
-       
 
       DisconnectPaintingFromSurfaceFromUIThread(
           SurfacePaintConnectionState::kUnconnectedRetryAtStateChange);
@@ -1533,9 +1192,7 @@ void Presenter::UpdateSurfacePaintConnectionFromUIThread(bool* repaint_needed_ou
           if (repaint_needed_out) {
             *repaint_needed_out = true;
           }
-           
         case SurfacePaintConnectResult::kSuccessUnchanged:
-           
           surface_paint_connection_was_optimal_at_successful_paint_ = false;
           surface_paint_connection_state_ = SurfacePaintConnectionState::kConnectedPaintable;
           surface_paint_connection_has_implicit_vsync_ = is_vsync_implicit;
@@ -1564,14 +1221,10 @@ void Presenter::UpdateSurfacePaintConnectionFromUIThread(bool* repaint_needed_ou
 }
 
 bool Presenter::RequestPaintOrConnectionRecoveryViaWindow(bool force_ui_thread_paint_tick) {
-   
-
-
 
   assert_not_null(window_);
   assert_not_null(surface_);
   if (ui_thread_paint_requested_.exchange(true, std::memory_order_relaxed)) {
-     
     return false;
   }
   if (force_ui_thread_paint_tick) {
@@ -1582,15 +1235,11 @@ bool Presenter::RequestPaintOrConnectionRecoveryViaWindow(bool force_ui_thread_p
 }
 
 void Presenter::UpdateSurfaceMonitorFromUIThread(bool old_monitor_potentially_disconnected) {
-   
-
-
 
 #if REX_PLATFORM_WIN32
   HMONITOR surface_new_win32_monitor = nullptr;
   if (surface_) {
     HWND hwnd = static_cast<HWND>(window_->GetNativeWindowHandle());
-     
 
     if (hwnd) {
       surface_new_win32_monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONULL);
@@ -1599,7 +1248,6 @@ void Presenter::UpdateSurfaceMonitorFromUIThread(bool old_monitor_potentially_di
   if (old_monitor_potentially_disconnected || surface_win32_monitor_ != surface_new_win32_monitor) {
     surface_win32_monitor_ = surface_new_win32_monitor;
     if (dxgi_ui_tick_factory_ && !dxgi_ui_tick_factory_->IsCurrent()) {
-       
 
       {
         Microsoft::WRL::ComPtr<IDXGIOutput> old_factory_output_to_release;
@@ -1620,9 +1268,6 @@ void Presenter::UpdateSurfaceMonitorFromUIThread(bool old_monitor_potentially_di
       new_dxgi_output =
           GetDXGIOutputForMonitor(dxgi_ui_tick_factory_.Get(), surface_new_win32_monitor);
     }
-     
-
-
 
     bool signal_dxgi_ui_tick_control;
     {
@@ -1636,7 +1281,7 @@ void Presenter::UpdateSurfaceMonitorFromUIThread(bool old_monitor_potentially_di
       dxgi_ui_tick_control_condition_.notify_all();
     }
   }
-#endif   
+#endif
 }
 
 bool Presenter::InSurfaceOnMonitorFromUIThread() const {
@@ -1647,7 +1292,7 @@ bool Presenter::InSurfaceOnMonitorFromUIThread() const {
   return surface_win32_monitor_ != nullptr;
 #else
   return true;
-#endif   
+#endif
 }
 
 Presenter::PaintResult Presenter::PaintAndPresent(bool execute_ui_drawers) {
@@ -1659,8 +1304,6 @@ Presenter::PaintResult Presenter::PaintAndPresent(bool execute_ui_drawers) {
       surface_paint_connection_was_optimal_at_successful_paint_ = true;
       break;
     case PaintResult::kPresentedSuboptimal:
-       
-
 
       if (surface_paint_connection_was_optimal_at_successful_paint_) {
         surface_paint_connection_state_ = SurfacePaintConnectionState::kConnectedOutdated;
@@ -1670,13 +1313,10 @@ Presenter::PaintResult Presenter::PaintAndPresent(bool execute_ui_drawers) {
       surface_paint_connection_state_ = SurfacePaintConnectionState::kConnectedOutdated;
       break;
     default:
-       
       break;
   }
   return result;
 }
-
- 
 
 void Presenter::StartPaintThreadFromUIThread() {
   if (paint_thread_ || !REXCVAR_GET(present_hilo_propio)) {
@@ -1689,7 +1329,6 @@ void Presenter::StartPaintThreadFromUIThread() {
   }
   paint_thread_ = rex::thread::Thread::Create({}, [this]() { PaintThreadMain(); });
   if (!paint_thread_) {
-     
     REXLOG_WARN(
         "Presenter: no se pudo crear el hilo de presentacion; se presenta en el hilo del juego");
     return;
@@ -1706,13 +1345,11 @@ void Presenter::ShutdownPaintThread() {
   if (!paint_thread_) {
     return;
   }
-   
   paint_thread_activo_.store(false, std::memory_order_release);
   {
     std::lock_guard<std::mutex> lock(paint_thread_mutex_);
     paint_thread_shutdown_ = true;
-    paint_thread_libre_.notify_all();   
-
+    paint_thread_libre_.notify_all();
 
     paint_thread_signal_.notify_all();
   }
@@ -1721,23 +1358,6 @@ void Presenter::ShutdownPaintThread() {
   REXLOG_INFO("Presenter: hilo de presentacion parado ({} avisos, {} pintados, {} descartados)",
               paint_thread_avisos_, paint_thread_pintados_, paint_thread_descartados_);
 }
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void Presenter::RequestPaintFromPaintThread() {
   uint64_t avisos, pintados, descartados, esperas, espera_ns;
@@ -1760,44 +1380,9 @@ void Presenter::RequestPaintFromPaintThread() {
                                          std::chrono::steady_clock::now() - t0)
                                          .count());
         paint_thread_espera_ns_ += ns;
-         
-
-
-
-
-
-
-
-
-
-
-
-         
-
-
-
-
-
-
-
-
-
-
 
         paint_thread_ventana_ns_ += ns;
         ++paint_thread_ventana_n_;
-         
-
-
-
-
-
-
-
-
-
-
-
 
         const int32_t gracia = REXCVAR_GET(present_hilo_gracia_fotogramas);
         const int32_t ventana = REXCVAR_GET(present_hilo_ventana);
@@ -1806,7 +1391,6 @@ void Presenter::RequestPaintFromPaintThread() {
           paint_thread_ventana_ns_ = 0;
           paint_thread_ventana_n_ = 0;
         } else if (ventana > 0 && paint_thread_ventana_n_ >= uint64_t(ventana)) {
-           
 
           const double media_us = double(paint_thread_ventana_ns_) / 1000.0 / double(ventana);
           paint_thread_espera_media_us_ = media_us;
@@ -1817,7 +1401,6 @@ void Presenter::RequestPaintFromPaintThread() {
           paint_thread_ventana_n_ = 0;
         }
       }
-       
       if (paint_thread_pending_) {
         ++paint_thread_descartados_;
       }
@@ -1831,7 +1414,6 @@ void Presenter::RequestPaintFromPaintThread() {
     espera_ns = paint_thread_espera_ns_;
     paint_thread_signal_.notify_one();
   }
-   
   if (rendirse && paint_thread_activo_.exchange(false)) {
     REXLOG_WARN(
         "[presentador] el hilo propio no da abasto: el juego lleva esperandole {:.2f} ms de media por "
@@ -1851,12 +1433,8 @@ void Presenter::RequestPaintFromPaintThread() {
 void Presenter::PaintFromPaintThread() {
   PaintResult paint_result = PaintResult::kNotPresented;
   {
-     
 
     std::lock_guard<std::mutex> paint_mode_mutex_lock(paint_mode_mutex_);
-     
-
-
 
     switch (paint_mode_) {
       case PaintMode::kNone:
@@ -1874,7 +1452,6 @@ void Presenter::PaintFromPaintThread() {
         break;
     }
   }
-   
   if (host_gpu_loss_callback_) {
     if (paint_result == PaintResult::kGpuLostResponsible) {
       host_gpu_loss_callback_(true, false);
@@ -1888,11 +1465,6 @@ void Presenter::PaintThreadMain() {
 #if REX_PLATFORM_SWITCH
   const int32_t prioridad = REXCVAR_GET(present_hilo_prioridad);
   if (prioridad >= 0x1C && prioridad <= 0x3B) {
-     
-
-
-
-
 
     const bool ok = RexSwitchSetCurrentThreadPriorityOk(prioridad);
     REXLOG_INFO("[presentador] prioridad de Horizon {:#x}: {}", uint32_t(prioridad),
@@ -1911,11 +1483,9 @@ void Presenter::PaintThreadMain() {
       if (paint_thread_shutdown_) {
         return;
       }
-       
 
       paint_thread_pending_ = false;
       ++paint_thread_pintados_;
-       
 
       paint_thread_libre_.notify_one();
     }
@@ -1925,7 +1495,6 @@ void Presenter::PaintThreadMain() {
 
 void Presenter::HandleUIDrawersChangeFromUIThread(bool drawers_were_empty) {
   if (is_in_ui_thread_paint_) {
-     
 
     if (!ui_drawers_.empty()) {
       request_ui_paint_after_current_ui_thread_paint_ = true;
@@ -1934,28 +1503,15 @@ void Presenter::HandleUIDrawersChangeFromUIThread(bool drawers_were_empty) {
   }
 
   if (paint_mode_ == PaintMode::kNone) {
-     
-
-
 
     return;
   }
 
   if (ui_drawers_.empty() != drawers_were_empty) {
-     
 
     SetPaintModeFromUIThread(GetDesiredPaintModeFromUIThread(true));
-     
     UpdateUITicksNeededFromUIThread();
   }
-
-   
-
-
-
-
-
-
 
   ForceUIThreadPaintTick();
   window_->RequestPaint();
@@ -1987,7 +1543,6 @@ void Presenter::WaitForUITickFromUIThread() {
   std::unique_lock<std::mutex> dxgi_ui_tick_lock(dxgi_ui_tick_mutex_);
   uint64_t last_vblank_before_wait = dxgi_ui_tick_last_vblank_;
   while (true) {
-     
 
     if (dxgi_ui_tick_force_requested_) {
       dxgi_ui_tick_force_requested_ = false;
@@ -1997,7 +1552,6 @@ void Presenter::WaitForUITickFromUIThread() {
       return;
     }
     if (dxgi_ui_tick_last_vblank_ > dxgi_ui_tick_last_draw_) {
-       
 
       dxgi_ui_tick_last_draw_ =
           std::min(last_vblank_before_wait + uint64_t(1), dxgi_ui_tick_last_vblank_);
@@ -2005,14 +1559,14 @@ void Presenter::WaitForUITickFromUIThread() {
     }
     dxgi_ui_tick_signal_condition_.wait(dxgi_ui_tick_lock);
   }
-#endif   
+#endif
 }
 
 void Presenter::ForceUIThreadPaintTick() {
 #if REX_PLATFORM_WIN32
   std::scoped_lock<std::mutex> dxgi_ui_tick_lock(dxgi_ui_tick_mutex_);
   dxgi_ui_tick_force_requested_ = true;
-#endif   
+#endif
 }
 
 #if REX_PLATFORM_WIN32
@@ -2044,8 +1598,6 @@ void Presenter::DXGIUITickThread() {
       dxgi_ui_tick_control_condition_.wait(dxgi_ui_tick_lock);
       continue;
     }
-     
-
 
     bool wait_succeeded;
     {
@@ -2057,14 +1609,13 @@ void Presenter::DXGIUITickThread() {
     if (wait_succeeded) {
       ++dxgi_ui_tick_last_vblank_;
     } else {
-       
 
       dxgi_ui_tick_output_.Reset();
     }
     dxgi_ui_tick_signal_condition_.notify_all();
   }
 }
-#endif   
+#endif
 
-}   
-}   
+}
+}

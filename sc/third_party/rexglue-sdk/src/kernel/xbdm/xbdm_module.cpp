@@ -26,11 +26,6 @@ XbdmModule::XbdmModule(Runtime* emulator, KernelState* kernel_state)
     : KernelModule(kernel_state, "xe:\\xbdm.xex") {
   RegisterExportTable(export_resolver_);
 
-   
-
-
-
-
 }
 
 std::vector<rex::runtime::Export*> xbdm_exports(4096);
@@ -44,7 +39,6 @@ rex::runtime::Export* RegisterExport_xbdm(rex::runtime::Export* export_entry) {
 void XbdmModule::RegisterExportTable(rex::runtime::ExportResolver* export_resolver) {
   assert_not_null(export_resolver);
 
- 
 #include "../export_table_pre.inc"
   static rex::runtime::Export xbdm_export_table[] = {
 #include "export_table.inc"
@@ -62,6 +56,6 @@ void XbdmModule::RegisterExportTable(rex::runtime::ExportResolver* export_resolv
 
 XbdmModule::~XbdmModule() {}
 
-}   
-}   
-}   
+}
+}
+}

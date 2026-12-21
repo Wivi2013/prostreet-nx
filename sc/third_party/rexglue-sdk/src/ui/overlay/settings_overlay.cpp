@@ -25,7 +25,6 @@
 
 namespace rex::ui {
 
- 
 namespace {
 std::mutex& MutexAjustesOcultos() {
   static std::mutex mutex;
@@ -35,7 +34,7 @@ std::set<std::string>& AjustesOcultos() {
   static std::set<std::string> ocultos;
   return ocultos;
 }
-}   
+}
 
 void OcultarAjustesEnMenu(const std::vector<std::string>& nombres) {
   std::lock_guard<std::mutex> cerrojo(MutexAjustesOcultos());
@@ -176,14 +175,12 @@ static rex::ui::VirtualKey ImGuiKeyToVirtualKey(ImGuiKey key) {
 
 void SettingsDialog::OnDraw(ImGuiIO&  ) {
   auto& registry = rex::cvar::GetRegistry();
-   
   std::set<std::string> ocultos;
   {
     std::lock_guard<std::mutex> cerrojo(MutexAjustesOcultos());
     ocultos = AjustesOcultos();
   }
 
-   
   std::set<std::string> category_set;
   for (auto& entry : registry) {
     if (ocultos.count(entry.name)) {
@@ -192,11 +189,9 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
     category_set.insert(entry.category);
   }
 
-   
-
   struct CatNode {
     std::string full_path;
-    std::string label;   
+    std::string label;
     std::map<std::string, CatNode> children;
     bool has_direct_entries = false;
   };
@@ -233,7 +228,6 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
     return;
   }
 
-   
   ImGui::SetNextItemWidth(-1.0f);
   ImGui::InputText("##search", search_buf_, sizeof(search_buf_));
   ImGui::SameLine(0, 0);
@@ -244,12 +238,10 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
   const float panel_width = 160.0f;
   ImGui::BeginChild("##cats", ImVec2(panel_width, -30.0f), true);
 
-   
   std::function<void(const std::map<std::string, CatNode>&, int)> draw_tree;
   draw_tree = [&](const std::map<std::string, CatNode>& nodes, int depth) {
     for (auto& [key, node] : nodes) {
       if (node.children.empty()) {
-         
         bool selected = (selected_category_ == node.full_path);
         if (depth > 0)
           ImGui::Indent(8.0f);
@@ -259,15 +251,12 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
         if (depth > 0)
           ImGui::Unindent(8.0f);
       } else {
-         
         ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_OpenOnArrow;
         if (node.has_direct_entries) {
-           
           if (selected_category_ == node.full_path)
             flags |= ImGuiTreeNodeFlags_Selected;
         }
         bool open = ImGui::TreeNodeEx(node.label.c_str(), flags);
-         
 
         if ((ImGui::IsItemClicked() || ImGui::IsItemActivated()) && node.has_direct_entries) {
           selected_category_ = node.full_path;
@@ -279,7 +268,6 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
       }
     }
   };
-   
   std::string root_label = config_path_.stem().string();
   ImGuiTreeNodeFlags root_flags = ImGuiTreeNodeFlags_DefaultOpen;
   if (selected_category_.empty())
@@ -297,11 +285,9 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
 
   ImGui::SameLine();
 
-   
-
   auto category_matches = [&](const std::string& cat) -> bool {
     if (selected_category_.empty())
-      return true;   
+      return true;
     if (cat == selected_category_)
       return true;
     if (cat.size() > selected_category_.size() &&
@@ -312,27 +298,22 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
     return false;
   };
 
-   
   auto is_keybind_category = [](const std::string& cat) -> bool {
     return cat == "Input/Keybinds" ||
            (cat.size() > 15 && cat.compare(0, 15, "Input/Keybinds/") == 0);
   };
 
-   
-
   ImGui::PushID(selected_category_.c_str());
   ImGui::BeginChild("##cvars", ImVec2(0, -30.0f), false);
   for (auto& entry : registry) {
     if (ocultos.count(entry.name)) {
-      continue;   
+      continue;
     }
-     
     if (!searching) {
       if (!category_matches(entry.category)) {
         continue;
       }
     } else {
-       
       std::string name_lower = entry.name;
       std::string search_lower = search;
       auto to_lower = [](std::string& s) {
@@ -356,18 +337,15 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
 
     std::string current_val = entry.getter();
 
-     
     const char* display_label =
         (!entry.description.empty()) ? entry.description.c_str() : entry.name.c_str();
 
     if (is_keybind_category(entry.category)) {
-       
       bool mnk_disabled =
           (entry.category == "Input/Keybinds/Controller" && !REXCVAR_QUERY(bool, mnk_mode));
       if (mnk_disabled)
         ImGui::BeginDisabled();
 
-       
       ImGui::Text("%-20s", entry.description.c_str());
       ImGui::SameLine(240.0f);
 
@@ -415,7 +393,6 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
         }
       }
 
-       
       if (!current_val.empty()) {
         int conflict_count = 0;
         for (auto& other : registry) {
@@ -434,7 +411,6 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
         }
       }
 
-       
       if (mnk_disabled)
         ImGui::EndDisabled();
       if (read_only)
@@ -442,7 +418,6 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
       ImGui::PopID();
       continue;
     } else {
-       
       ImGui::TextColored(LifecycleColor(entry.lifecycle, imgui_drawer()->style().settings), "%-20s",
                          entry.name.c_str());
       if (ImGui::IsItemHovered()) {
@@ -518,7 +493,6 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
         }
       } else if (entry.type == rex::cvar::FlagType::Double) {
         double v = std::atof(current_val.c_str());
-         
 
         if (ImGui::InputDouble("##v", &v, 0.01, 0.1, "%.4f")) {
           if (entry.constraints.min)
@@ -548,7 +522,6 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
   ImGui::EndChild();
   ImGui::PopID();
 
-   
   ImGui::Separator();
   if (ImGui::Button("Save to config")) {
     rex::cvar::SaveConfig(config_path_);
@@ -559,4 +532,4 @@ void SettingsDialog::OnDraw(ImGuiIO&  ) {
   ImGui::End();
 }
 
-}   
+}

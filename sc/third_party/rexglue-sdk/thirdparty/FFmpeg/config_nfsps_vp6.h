@@ -1,11 +1,3 @@
- 
-
-
-
-
-
-
-
 #undef CONFIG_VP6_DECODER
 #define CONFIG_VP6_DECODER 1
 #undef CONFIG_VP3DSP

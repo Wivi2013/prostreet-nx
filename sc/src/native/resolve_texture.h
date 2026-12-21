@@ -28,8 +28,6 @@ struct ResolvedTextureLayout {
   }
 };
 
- 
-
 class ResolveMirrorComparison {
  public:
   explicit ResolveMirrorComparison(std::span<const uint8_t> expected) : remaining_(expected) {}
@@ -49,4 +47,4 @@ class ResolveMirrorComparison {
   bool equal_ = true;
 };
 
-}   
+}

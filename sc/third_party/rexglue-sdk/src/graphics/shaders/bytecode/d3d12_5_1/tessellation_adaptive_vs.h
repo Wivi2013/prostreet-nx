@@ -1,67 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 vs_5_1
 dcl_globalFlags refactoringAllowed
@@ -76,18 +13,17 @@ if_nz r0.x
   ushr r0.z, v0.x, l(8)
   and r0.xz, r0.xxzx, l(0xff00ff00, 0, 0x00ff00ff, 0)
   iadd r0.x, r0.z, r0.x
-else 
+else
   mov r0.x, v0.x
-endif 
+endif
 if_nz r0.y
   ushr r0.y, r0.x, l(16)
   bfi r0.x, l(16), l(16), r0.x, r0.y
-endif 
+endif
 add r0.x, r0.x, l(1.000000)
 max r0.x, r0.x, CB0[0][0].y
 min o0.x, r0.x, CB0[0][0].z
-ret 
- 
+ret
 #endif
 
 const BYTE tessellation_adaptive_vs[] = {

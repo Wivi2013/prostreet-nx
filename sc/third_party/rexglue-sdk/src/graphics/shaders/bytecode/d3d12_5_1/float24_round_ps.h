@@ -1,40 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
@@ -70,8 +34,7 @@ iadd [precise(z)] r0.z, r0.z, l(0x37800000)
 ishl [precise(y)] r0.y, r0.y, l(3)
 iadd [precise(y)] r0.y, r0.z, r0.y
 movc [precise(x)] oDepth, r0.x, r0.y, l(0)
-ret 
- 
+ret
 #endif
 
 const BYTE float24_round_ps[] = {

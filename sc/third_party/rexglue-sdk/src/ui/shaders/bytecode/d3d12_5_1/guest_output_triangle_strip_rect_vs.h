@@ -1,39 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 vs_5_1
 dcl_globalFlags refactoringAllowed
@@ -47,8 +12,7 @@ and r0.xy, r0.xyxx, l(1, 1, 0, 0)
 utof r0.xy, r0.xyxx
 mad o0.xy, r0.xyxx, CB0[0][0].zwzz, CB0[0][0].xyxx
 mov o0.zw, l(0,0,0,1.000000)
-ret 
- 
+ret
 #endif
 
 const BYTE guest_output_triangle_strip_rect_vs[] = {

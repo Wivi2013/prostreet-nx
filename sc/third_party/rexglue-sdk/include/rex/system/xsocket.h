@@ -40,14 +40,11 @@ struct N_XSOCKADDR {
 struct XSOCKADDR_IN {
   rex::be<uint16_t> sin_family;
 
-   
   rex::be<uint16_t> sin_port;
   rex::be<uint32_t> sin_addr;
-   
   char x_sin_zero[8];
 };
 
- 
 struct N_XSOCKADDR_IN {
   N_XSOCKADDR_IN() {}
   N_XSOCKADDR_IN(const XSOCKADDR_IN* other) { *this = *other; }
@@ -63,7 +60,6 @@ struct N_XSOCKADDR_IN {
   uint16_t sin_family;
   rex::be<uint16_t> sin_port;
   rex::be<uint32_t> sin_addr;
-   
   char x_sin_zero[8];
 };
 
@@ -83,9 +79,6 @@ class XSocket : public XObject {
   enum Protocol {
     X_IPPROTO_TCP = 6,
     X_IPPROTO_UDP = 17,
-
-     
-
 
     X_IPPROTO_VDP = 254,
   };
@@ -116,7 +109,6 @@ class XSocket : public XObject {
   int SendTo(uint8_t* buf, uint32_t buf_len, uint32_t flags, N_XSOCKADDR_IN* to, uint32_t to_len);
 
   struct packet {
-     
     rex::be<uint16_t> src_port;
     rex::be<uint32_t> src_ip;
 
@@ -124,19 +116,18 @@ class XSocket : public XObject {
     uint8_t data[1];
   };
 
-   
   bool QueuePacket(uint32_t src_ip, uint16_t src_port, const uint8_t* buf, size_t len);
 
  private:
   XSocket(KernelState* kernel_state, uint64_t native_handle);
   uint64_t native_handle_ = -1;
 
-  AddressFamily af_;     
-  Type type_;            
-  Protocol proto_;       
-  bool secure_ = true;   
+  AddressFamily af_;
+  Type type_;
+  Protocol proto_;
+  bool secure_ = true;
 
-  bool bound_ = false;   
+  bool bound_ = false;
   uint16_t bound_port_ = 0;
 
   bool broadcast_socket_ = false;
@@ -146,4 +137,4 @@ class XSocket : public XObject {
   std::queue<uint8_t*> incoming_packets_;
 };
 
-}   
+}

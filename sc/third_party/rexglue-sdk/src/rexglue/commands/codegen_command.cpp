@@ -136,7 +136,7 @@ struct CodegenArgs {
   bool ignore_stamp = false;
 };
 
-}   
+}
 
 Result<std::string> DiscoverManifestInCwd() {
   std::error_code ec;
@@ -244,4 +244,4 @@ void RegisterCodegen(CLI::App& parent, const CliContext& ctx, DeferredAction& pe
   });
 }
 
-}   
+}

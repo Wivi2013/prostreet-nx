@@ -26,162 +26,30 @@
 #include <rex/cvar.h>
 #include <rex/logging.h>
 
- 
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_INT32(nfsmw_io_ventana_kb, 256, "Filesystem",
                      "Lectura anticipada por fichero, en KB (0 = apagada). Solo datos de solo lectura.");
-
- 
 
 REXCVAR_DEFINE_INT32(nfsmw_io_ventanas_max, 16, "Filesystem",
                      "Maximo de ficheros con lectura anticipada a la vez.");
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_INT32(nfsmw_io_trozo_mb, 4, "Filesystem",
                      "Parte las lecturas directas grandes en trozos de estos MB (0 = de una sola vez).");
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_INT32(nfsmw_io_cache_mb, 0, "Filesystem",
                      "Cache en RAM de lo ya leido del disco, en MB (0 = apagada). Solo datos de solo "
                      "lectura. El juego relee cada vuelta lo mismo.");
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_INT32(nfsmw_io_rangos_mb, 64, "Filesystem",
                      "Cache de lecturas por rango exacto, tope total en MB (0 = apagada). 64 = la huella "
                      "medida de una carrera (56,6 MB) sin expulsiones; mas no compra nada.");
 
- 
 REXCVAR_DEFINE_INT32(nfsmw_io_rangos_min_kb, 256, "Filesystem",
                      "Solo se cachean las lecturas de estos KB o mas. 256 = el punto donde la simulacion "
                      "deja de ganar (con 128 suben las expulsiones y bajan los aciertos).");
 
- 
 REXCVAR_DEFINE_INT32(nfsmw_io_rangos_min_mb, 0, "Filesystem",
                      "OBSOLETO (build 131): usar nfsmw_io_rangos_min_kb. Si es > 0 manda sobre el de KB.");
 
- 
 REXCVAR_DEFINE_INT32(nfsmw_io_rangos_max_mb, 12, "Filesystem",
                      "Ninguna entrada de la cache de rangos pasa de estos MB.");
 
@@ -194,21 +62,19 @@ std::atomic<uint64_t> g_directas{0};
 std::atomic<uint64_t> g_bytes_ram{0};
 std::atomic<int64_t> g_ventanas_vivas{0};
 
- 
-constexpr size_t kPeticionMaxFraccion = 4;   
+constexpr size_t kPeticionMaxFraccion = 4;
 
- 
 constexpr size_t kBloqueCache = 256 * 1024;
 
 struct BloqueCache {
-  std::vector<uint8_t> datos;   
-  uint64_t uso = 0;             
+  std::vector<uint8_t> datos;
+  uint64_t uso = 0;
 };
 
 std::mutex g_cache_mutex;
-std::unordered_map<uint64_t, BloqueCache> g_cache;    
-std::map<uint64_t, uint64_t> g_cache_lru;             
-std::unordered_map<std::string, uint32_t> g_cache_ids;   
+std::unordered_map<uint64_t, BloqueCache> g_cache;
+std::map<uint64_t, uint64_t> g_cache_lru;
+std::unordered_map<std::string, uint32_t> g_cache_ids;
 uint64_t g_cache_bytes = 0;
 uint64_t g_cache_uso = 0;
 uint64_t g_cache_aciertos = 0;
@@ -217,9 +83,7 @@ uint64_t g_cache_bytes_servidos = 0;
 uint64_t g_cache_bytes_disco = 0;
 uint64_t g_cache_expulsados = 0;
 uint64_t g_cache_informe = 0;
-bool g_cache_sin_memoria = false;   
-
- 
+bool g_cache_sin_memoria = false;
 
 uint32_t IdDeRuta(const std::string& ruta) {
   std::lock_guard lock(g_cache_mutex);
@@ -227,7 +91,6 @@ uint32_t IdDeRuta(const std::string& ruta) {
   return it->second;
 }
 
- 
 void TocarBloque(uint64_t clave, BloqueCache& bloque) {
   if (bloque.uso) {
     g_cache_lru.erase(bloque.uso);
@@ -236,7 +99,6 @@ void TocarBloque(uint64_t clave, BloqueCache& bloque) {
   g_cache_lru[bloque.uso] = clave;
 }
 
- 
 void PodarCache(size_t limite) {
   while (g_cache_bytes > limite && !g_cache_lru.empty()) {
     const auto viejo = g_cache_lru.begin();
@@ -250,11 +112,6 @@ void PodarCache(size_t limite) {
   }
 }
 
- 
-
-
-
-
 bool LeerConCache(FileHandle* fh, uint32_t id, std::span<uint8_t> buffer, size_t byte_offset,
                   size_t* out_bytes_read) {
   const size_t limite = static_cast<size_t>(REXCVAR_GET(nfsmw_io_cache_mb)) * 1024u * 1024u;
@@ -264,7 +121,6 @@ bool LeerConCache(FileHandle* fh, uint32_t id, std::span<uint8_t> buffer, size_t
   }
   const uint64_t primero = byte_offset / kBloqueCache;
   const uint64_t ultimo = (byte_offset + pedido - 1) / kBloqueCache;
-   
   if ((ultimo - primero + 1) * kBloqueCache > limite / 2) {
     return false;
   }
@@ -275,23 +131,15 @@ bool LeerConCache(FileHandle* fh, uint32_t id, std::span<uint8_t> buffer, size_t
     const uint64_t clave = (static_cast<uint64_t>(id) << 32) | b;
     auto it = g_cache.find(clave);
     if (it == g_cache.end()) {
-       
       uint64_t fin = b;
       while (fin < ultimo && !g_cache.count((static_cast<uint64_t>(id) << 32) | (fin + 1))) {
         ++fin;
       }
       const size_t tramo = static_cast<size_t>(fin - b + 1) * kBloqueCache;
       size_t leidos = 0;
-       
-
-
 
       try {
         std::vector<uint8_t> tmp(tramo);
-         
-
-
-
 
         const int32_t trozo_mb = REXCVAR_GET(nfsmw_io_trozo_mb);
         const size_t trozo = trozo_mb > 0 ? static_cast<size_t>(trozo_mb) * 1024u * 1024u : tramo;
@@ -300,12 +148,12 @@ bool LeerConCache(FileHandle* fh, uint32_t id, std::span<uint8_t> buffer, size_t
           const size_t pide = std::min(trozo, tramo - leidos);
           if (!fh->Read(b * kBloqueCache + leidos, tmp.data() + leidos, pide, &n)) {
             if (leidos == 0) {
-              return false;   
+              return false;
             }
             break;
           }
           if (n == 0) {
-            break;   
+            break;
           }
           leidos += n;
         }
@@ -314,7 +162,7 @@ bool LeerConCache(FileHandle* fh, uint32_t id, std::span<uint8_t> buffer, size_t
         for (uint64_t k = b; k <= fin; ++k) {
           const size_t desde = static_cast<size_t>(k - b) * kBloqueCache;
           if (desde >= leidos) {
-            break;   
+            break;
           }
           const size_t n = std::min(kBloqueCache, leidos - desde);
           const uint64_t ck = (static_cast<uint64_t>(id) << 32) | k;
@@ -335,9 +183,9 @@ bool LeerConCache(FileHandle* fh, uint32_t id, std::span<uint8_t> buffer, size_t
         return false;
       }
       PodarCache(limite);
-      it = g_cache.find(clave);   
+      it = g_cache.find(clave);
       if (it == g_cache.end()) {
-        break;   
+        break;
       }
     } else {
       ++g_cache_aciertos;
@@ -345,13 +193,13 @@ bool LeerConCache(FileHandle* fh, uint32_t id, std::span<uint8_t> buffer, size_t
     }
     const size_t dentro = byte_offset + copiados - static_cast<size_t>(b * kBloqueCache);
     if (dentro >= it->second.datos.size()) {
-      break;   
+      break;
     }
     const size_t n = std::min(it->second.datos.size() - dentro, pedido - copiados);
     std::memcpy(buffer.data() + copiados, it->second.datos.data() + dentro, n);
     copiados += n;
     if (it->second.datos.size() < kBloqueCache) {
-      break;   
+      break;
     }
   }
   g_cache_bytes_servidos += copiados;
@@ -371,34 +219,21 @@ bool LeerConCache(FileHandle* fh, uint32_t id, std::span<uint8_t> buffer, size_t
   return true;
 }
 
- 
-
-
-
-
-
-
-
-
-
-
 struct EntradaRango {
-  uint32_t id = 0;                
-  uint64_t desplazamiento = 0;    
-  uint32_t pedido = 0;            
-
+  uint32_t id = 0;
+  uint64_t desplazamiento = 0;
+  uint32_t pedido = 0;
 
   std::shared_ptr<const std::vector<uint8_t>> datos;
-  uint64_t uso = 0;               
+  uint64_t uso = 0;
 };
 
 std::mutex g_rangos_mutex;
 std::vector<EntradaRango> g_rangos;
 uint64_t g_rangos_uso = 0;
 uint64_t g_rangos_bytes = 0;
-bool g_rangos_sin_memoria = false;   
+bool g_rangos_sin_memoria = false;
 
- 
 std::atomic<uint64_t> g_rangos_aciertos{0};
 std::atomic<uint64_t> g_rangos_fallos{0};
 std::atomic<uint64_t> g_rangos_bytes_ram{0};
@@ -406,25 +241,21 @@ std::atomic<uint64_t> g_rangos_bytes_disco{0};
 std::atomic<uint64_t> g_rangos_expulsiones{0};
 std::atomic<uint64_t> g_rangos_entradas{0};
 std::atomic<uint64_t> g_rangos_bytes_vivos{0};
- 
 
-std::atomic<uint64_t> g_rangos_bajo_suelo{0};      
-std::atomic<uint64_t> g_rangos_sobre_techo{0};     
-std::atomic<uint64_t> g_rangos_secuenciales{0};    
+std::atomic<uint64_t> g_rangos_bajo_suelo{0};
+std::atomic<uint64_t> g_rangos_sobre_techo{0};
+std::atomic<uint64_t> g_rangos_secuenciales{0};
 std::atomic<uint64_t> g_rangos_secuenciales_mb{0};
 
- 
 std::unordered_map<uint32_t, uint64_t> g_rangos_ultimo_fin;
 
 int64_t SueloBytes() {
   const int64_t viejo_mb = REXCVAR_GET(nfsmw_io_rangos_min_mb);
   if (viejo_mb > 0) {
-    return viejo_mb * 1024 * 1024;   
+    return viejo_mb * 1024 * 1024;
   }
   return int64_t(REXCVAR_GET(nfsmw_io_rangos_min_kb)) * 1024;
 }
-
- 
 
 bool RangoElegible(size_t pedido) {
   const int64_t tope = int64_t(REXCVAR_GET(nfsmw_io_rangos_mb)) * 1024 * 1024;
@@ -443,32 +274,14 @@ bool RangoElegible(size_t pedido) {
   return true;
 }
 
- 
-
-
-
-
-
-
-
-
-
 constexpr uint64_t kBarridoMinimo = uint64_t(4) << 20;
 
 bool EsBarridoYAnotar(uint32_t id, uint64_t desplazamiento, uint32_t pedido) {
-   
   auto it = g_rangos_ultimo_fin.find(id);
   const bool seguida = it != g_rangos_ultimo_fin.end() && it->second == desplazamiento;
   g_rangos_ultimo_fin[id] = desplazamiento + pedido;
   return seguida && pedido >= kBarridoMinimo;
 }
-
- 
-
-
-
-
-
 
 std::shared_ptr<const std::vector<uint8_t>> BuscarRango(uint32_t id, uint64_t desplazamiento,
                                                         uint32_t pedido) {
@@ -482,13 +295,6 @@ std::shared_ptr<const std::vector<uint8_t>> BuscarRango(uint32_t id, uint64_t de
   return nullptr;
 }
 
- 
-
-
-
-
-
-
 void GuardarRango(uint32_t id, uint64_t desplazamiento, uint32_t pedido, const uint8_t* datos,
                   size_t bytes) {
   if (!bytes) {
@@ -499,7 +305,6 @@ void GuardarRango(uint32_t id, uint64_t desplazamiento, uint32_t pedido, const u
     if (g_rangos_sin_memoria) {
       return;
     }
-     
     if (EsBarridoYAnotar(id, desplazamiento, pedido)) {
       g_rangos_secuenciales.fetch_add(1, std::memory_order_relaxed);
       g_rangos_secuenciales_mb.fetch_add(bytes, std::memory_order_relaxed);
@@ -511,7 +316,6 @@ void GuardarRango(uint32_t id, uint64_t desplazamiento, uint32_t pedido, const u
   try {
     copia = std::make_shared<std::vector<uint8_t>>(datos, datos + bytes);
   } catch (const std::bad_alloc&) {
-     
 
     uint64_t tenia = 0;
     {
@@ -533,7 +337,7 @@ void GuardarRango(uint32_t id, uint64_t desplazamiento, uint32_t pedido, const u
   std::lock_guard lock(g_rangos_mutex);
   for (const auto& e : g_rangos) {
     if (e.id == id && e.desplazamiento == desplazamiento && e.pedido == pedido) {
-      return;   
+      return;
     }
   }
   EntradaRango& nueva = g_rangos.emplace_back();
@@ -543,8 +347,6 @@ void GuardarRango(uint32_t id, uint64_t desplazamiento, uint32_t pedido, const u
   nueva.datos = std::move(copia);
   nueva.uso = ++g_rangos_uso;
   g_rangos_bytes += bytes;
-
-   
 
   while (g_rangos_bytes > tope && g_rangos.size() > 1) {
     size_t viejo = 0;
@@ -560,7 +362,7 @@ void GuardarRango(uint32_t id, uint64_t desplazamiento, uint32_t pedido, const u
   g_rangos_entradas.store(g_rangos.size(), std::memory_order_relaxed);
   g_rangos_bytes_vivos.store(g_rangos_bytes, std::memory_order_relaxed);
 }
-}   
+}
 
 EstadisticasRangos LeerEstadisticasRangos() {
   EstadisticasRangos e;
@@ -599,20 +401,11 @@ EstadisticasVentana LeerEstadisticasVentana() {
 HostPathFile::HostPathFile(uint32_t file_access, HostPathEntry* entry,
                            std::unique_ptr<rex::filesystem::FileHandle> file_handle)
     : File(file_access, entry), file_handle_(std::move(file_handle)) {
-   
 
   const int32_t kb = REXCVAR_GET(nfsmw_io_ventana_kb);
   const bool quiere_escribir =
       (file_access & (FileAccess::kGenericWrite | FileAccess::kFileWriteData |
                       FileAccess::kFileAppendData | FileAccess::kGenericAll)) != 0;
-   
-
-
-
-
-
-
-
 
   if (file_handle_ && entry && entry->is_read_only() && !quiere_escribir &&
       (REXCVAR_GET(nfsmw_io_cache_mb) > 0 || REXCVAR_GET(nfsmw_io_rangos_mb) > 0)) {
@@ -640,9 +433,6 @@ void HostPathFile::Destroy() {
   delete this;
 }
 
- 
-
-
 X_STATUS HostPathFile::Flush() {
   if (!file_handle_) {
     return X_STATUS_SUCCESS;
@@ -661,7 +451,6 @@ bool HostPathFile::RellenarVentana(size_t byte_offset, size_t pedido, std::span<
   ++ventana_rellenos_;
   g_rellenos.fetch_add(1, std::memory_order_relaxed);
   if (!file_handle_->Read(byte_offset, ventana_.data(), ventana_tam_, &leidos)) {
-     
     ventana_bytes_ = 0;
     ventana_activa_ = false;
     ventana_.clear();
@@ -669,18 +458,10 @@ bool HostPathFile::RellenarVentana(size_t byte_offset, size_t pedido, std::span<
     return false;
   }
 
-   
-
   ventana_inicio_ = byte_offset;
   ventana_bytes_ = leidos;
 
   if (leidos < pedido) {
-     
-
-
-
-
-
 
     if (++ventana_cortas_ >= 4) {
       ventana_activa_ = false;
@@ -698,12 +479,6 @@ bool HostPathFile::RellenarVentana(size_t byte_offset, size_t pedido, std::span<
   g_bytes_ram.fetch_add(pedido, std::memory_order_relaxed);
   return true;
 }
-
- 
-
-
-
-
 
 X_STATUS HostPathFile::LeerDirecta(std::span<uint8_t> buffer, size_t byte_offset,
                                    size_t* out_bytes_read) {
@@ -724,7 +499,6 @@ X_STATUS HostPathFile::LeerDirecta(std::span<uint8_t> buffer, size_t byte_offset
     const size_t n = std::min(trozo, pedido - total);
     size_t leidos = 0;
     if (!file_handle_->Read(byte_offset + total, buffer.data() + total, n, &leidos)) {
-       
       if (total == 0) {
         *out_bytes_read = 0;
         return X_STATUS_END_OF_FILE;
@@ -732,7 +506,6 @@ X_STATUS HostPathFile::LeerDirecta(std::span<uint8_t> buffer, size_t byte_offset
       break;
     }
     if (leidos == 0) {
-       
 
       break;
     }
@@ -745,7 +518,6 @@ X_STATUS HostPathFile::LeerDirecta(std::span<uint8_t> buffer, size_t byte_offset
 
 X_STATUS HostPathFile::ReadSync(std::span<uint8_t> buffer, size_t byte_offset,
                                 size_t* out_bytes_read) {
-   
   if (!file_handle_) {
     return X_STATUS_FILE_IS_A_DIRECTORY;
   }
@@ -755,7 +527,6 @@ X_STATUS HostPathFile::ReadSync(std::span<uint8_t> buffer, size_t byte_offset,
 
   const size_t pedido = buffer.size();
   if (ventana_activa_ && pedido && pedido <= ventana_tam_ / kPeticionMaxFraccion) {
-     
     if (ventana_bytes_ && byte_offset >= ventana_inicio_ &&
         byte_offset + pedido <= ventana_inicio_ + ventana_bytes_) {
       std::memcpy(buffer.data(), ventana_.data() + (byte_offset - ventana_inicio_), pedido);
@@ -769,12 +540,6 @@ X_STATUS HostPathFile::ReadSync(std::span<uint8_t> buffer, size_t byte_offset,
     X_STATUS estado = X_STATUS_SUCCESS;
     const bool servida = RellenarVentana(byte_offset, pedido, buffer, out_bytes_read, &estado);
 
-     
-
-
-
-
-
     if (ventana_activa_ && ventana_rellenos_ >= 8 && ventana_aciertos_ < ventana_rellenos_) {
       ventana_activa_ = false;
       ventana_bytes_ = 0;
@@ -785,19 +550,10 @@ X_STATUS HostPathFile::ReadSync(std::span<uint8_t> buffer, size_t byte_offset,
     if (servida) {
       return estado;
     }
-     
   }
-
-   
-
-
-
-
-
 
   const bool rango_elegible = cache_id_ && RangoElegible(pedido);
   if (rango_elegible) {
-     
 
     if (auto datos = BuscarRango(cache_id_, byte_offset, uint32_t(pedido))) {
       const size_t n = std::min(datos->size(), pedido);
@@ -809,8 +565,6 @@ X_STATUS HostPathFile::ReadSync(std::span<uint8_t> buffer, size_t byte_offset,
     }
   }
 
-   
-
   if (cache_id_ && pedido) {
     size_t leidos = 0;
     if (LeerConCache(file_handle_.get(), cache_id_, buffer, byte_offset, &leidos)) {
@@ -821,11 +575,6 @@ X_STATUS HostPathFile::ReadSync(std::span<uint8_t> buffer, size_t byte_offset,
 
   g_directas.fetch_add(1, std::memory_order_relaxed);
   const X_STATUS estado = LeerDirecta(buffer, byte_offset, out_bytes_read);
-
-   
-
-
-
 
   if (rango_elegible && estado == X_STATUS_SUCCESS && *out_bytes_read) {
     g_rangos_fallos.fetch_add(1, std::memory_order_relaxed);
@@ -844,8 +593,6 @@ X_STATUS HostPathFile::WriteSync(std::span<const uint8_t> buffer, size_t byte_of
         (FileAccess::kGenericWrite | FileAccess::kFileWriteData | FileAccess::kFileAppendData))) {
     return X_STATUS_ACCESS_DENIED;
   }
-
-   
 
   ventana_activa_ = false;
   ventana_bytes_ = 0;
@@ -875,4 +622,4 @@ X_STATUS HostPathFile::SetLength(size_t length) {
   }
 }
 
-}   
+}

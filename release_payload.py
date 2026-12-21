@@ -10,7 +10,6 @@ from urllib.parse import urlsplit
 import webbrowser
 from zipfile import ZipFile
 
-
 FILES = {
     "nfsps.nro": "nfsps.nro",
     "nfsps_shaders.nfsp": "shaders/nfsps_shaders.nfsp",
@@ -21,14 +20,12 @@ HEADERS = {
     "nfsps_shaders.nfsp": (0, b"NFSSPV\0\0"),
 }
 
-
 def directory_files(source):
     paths = {}
     for name, relative in FILES.items():
         path = source / relative
         paths[name] = path if path.is_file() else source / name
     return paths
-
 
 def open_files(source, stack):
     if source.is_dir():
@@ -48,7 +45,6 @@ def open_files(source, stack):
         raise ValueError("Release archive is missing " + ", ".join(sorted(missing)))
     return {name: stack.enter_context(archive.open(members[name])) for name in FILES}
 
-
 def verify_header(name, stream):
     offset, magic = HEADERS.get(name, (0, b""))
     head = stream.read(max(1, offset + len(magic)))
@@ -56,13 +52,10 @@ def verify_header(name, stream):
         raise ValueError(f"Invalid header or empty release asset: {name}")
     return head
 
-
 def manifest(version, identity, sizes):
     return (json.dumps({"version": version, "id": identity, "sizes": sizes}) + "\n").encode()
 
-
 def stage(source, version, site):
-    # Copy a three-file allowlist. No disc assets or save files go on the site.
     with ExitStack() as stack:
         streams = open_files(source, stack)
         heads = {name: verify_header(name, stream) for name, stream in streams.items()}
@@ -87,7 +80,6 @@ def stage(source, version, site):
         for name in FILES:
             (temp / name).replace(payload / name)
         (site / "payload.json").write_bytes(manifest(version, identity, sizes))
-
 
 def preview(source, no_open):
     files = directory_files(source)
@@ -132,7 +124,6 @@ def preview(source, no_open):
         except KeyboardInterrupt:
             pass
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
@@ -148,4 +139,3 @@ if __name__ == "__main__":
         stage(args.source, args.version, args.site)
     else:
         preview(args.source, args.no_open)
-

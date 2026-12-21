@@ -16,4 +16,4 @@ int socket_ioctl(SocketHandle handle, uint32_t cmd, uint8_t* arg) {
   return ioctl(static_cast<int>(handle), cmd, arg);
 }
 
-}   
+}

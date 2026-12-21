@@ -34,4 +34,4 @@ void NopAudioSystem::DestroyDriver(AudioDriver* driver) {
   assert_always();
 }
 
-}   
+}

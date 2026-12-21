@@ -1,4 +1,3 @@
- 
 include_guard(GLOBAL)
 
 set(REXGLUE_VULKAN_SDK_VERSION "1.4.357.0")

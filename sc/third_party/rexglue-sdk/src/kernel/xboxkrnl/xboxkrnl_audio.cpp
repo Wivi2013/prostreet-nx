@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <rex/audio/audio_system.h>
@@ -44,9 +43,6 @@ REXCVAR_DEFINE_INT32(audio_volcado_desde_s, 0, "Audio",
 
 namespace {
 
- 
-
-
 struct ClienteVolcado {
   uint64_t saltadas = 0;
   std::vector<float> muestras;
@@ -56,15 +52,10 @@ struct ClienteVolcado {
 std::mutex volcado_mutex;
 std::unordered_map<uint32_t, ClienteVolcado> volcado_clientes;
 
- 
-
-
-
-
 class EscritorVolcados {
  public:
   static void Encolar(std::function<void()> trabajo) {
-    static EscritorVolcados* const escritor = Crear();   
+    static EscritorVolcados* const escritor = Crear();
     if (!escritor) {
       trabajo();
       return;
@@ -103,7 +94,7 @@ class EscritorVolcados {
   std::mutex mutex_;
   std::condition_variable aviso_;
   std::deque<std::function<void()>> cola_;
-  std::thread hilo_;   
+  std::thread hilo_;
 };
 
 void EscribirVolcado(uint32_t cliente, std::vector<float> muestras) {
@@ -122,7 +113,7 @@ void EscribirVolcado(uint32_t cliente, std::vector<float> muestras) {
     u32(36 + bytes);
     fichero.write("WAVEfmt ", 8);
     u32(16);
-    u16(3);   
+    u16(3);
     u16(6);
     u32(48000);
     u32(48000 * 6 * 4);
@@ -172,7 +163,7 @@ void VolcarTrama(uint32_t cliente, const uint8_t* trama) {
   }
 }
 
-}   
+}
 
 namespace rex::kernel::xboxkrnl {
 using namespace rex::system;
@@ -187,14 +178,11 @@ u32 XAudioGetVoiceCategoryVolumeChangeMask_entry(mapped_void driver_ptr, mapped_
 
   rex::thread::Sleep(std::chrono::microseconds(1));
 
-   
-
   *out_ptr = 0;
   return X_ERROR_SUCCESS;
 }
 
 u32 XAudioGetVoiceCategoryVolume_entry(u32 unk, mapped_f32 out_ptr) {
-   
   *out_ptr = 1.0f;
 
   return X_ERROR_SUCCESS;
@@ -251,7 +239,6 @@ u32 XAudioSubmitRenderDriverFrame_entry(mapped_void driver_ptr, mapped_void samp
     submit_krnl_count++;
   }
 
-   
   VolcarTrama(driver_ptr.guest_address() & 0x0000FFFF,
               REX_KERNEL_MEMORY()->TranslateVirtual<const uint8_t*>(samples_ptr.guest_address()));
 
@@ -262,7 +249,7 @@ u32 XAudioSubmitRenderDriverFrame_entry(mapped_void driver_ptr, mapped_void samp
   return X_ERROR_SUCCESS;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__XAudioGetSpeakerConfig, rex::kernel::xboxkrnl::XAudioGetSpeakerConfig_entry)
 REX_EXPORT(__imp__XAudioGetVoiceCategoryVolumeChangeMask,

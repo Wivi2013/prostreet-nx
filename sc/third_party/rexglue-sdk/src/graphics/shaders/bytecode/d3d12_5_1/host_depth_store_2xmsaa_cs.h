@@ -1,39 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -48,8 +13,8 @@ iadd r0.z, r0.z, l(1)
 imul null, r0.z, r0.x, r0.z
 uge r0.z, vThreadID.x, r0.z
 if_nz r0.z
-  ret 
-endif 
+  ret
+endif
 ushr r1.y, CB0[0][0].x, l(10)
 mov r1.x, CB0[0][0].x
 bfi r0.zw, l(0, 0, 10, 10), l(0, 0, 3, 3), r1.xxxy, l(0, 0, 0, 0)
@@ -98,8 +63,7 @@ iadd r1.xy, r1.xyxx, l(7, 0, 0, 0)
 mov r1.zw, l(0,0,0,0)
 ldms r2.w, r1.xyzw, T0[0].yzwx, r0.y
 store_uav_typed U0[0].xyzw, r0.zzzz, r2.xyzw
-ret 
- 
+ret
 #endif
 
 const BYTE host_depth_store_2xmsaa_cs[] = {

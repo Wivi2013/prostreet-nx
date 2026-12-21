@@ -1,23 +1,16 @@
- 
- 
-
 add_library(rexaudio OBJECT
-    
     audio_driver.cpp
     audio_system.cpp
     downmix.cpp
     xma_context.cpp
     xma_decoder.cpp
     xma_register_file.cpp
-     
     nop/nop_audio_system.cpp
 )
 add_library(rex::audio ALIAS rexaudio)
 if(REXGLUE_PLATFORM_SWITCH)
-     
     target_sources(rexaudio PRIVATE switch/switch_audio_system.cpp)
 else()
-     
     target_sources(rexaudio PRIVATE sdl/sdl_audio_system.cpp sdl/sdl_audio_driver.cpp)
 endif()
 

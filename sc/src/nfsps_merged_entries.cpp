@@ -1,16 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
 #include <cstdint>
 
 #include <rex/logging.h>
@@ -19,7 +6,7 @@
 
 namespace {
 constexpr uint32_t kMergedEntries[] = {0x824C32B0};
-}   
+}
 
 namespace nfsps {
 
@@ -41,4 +28,4 @@ void RegisterMergedEntries() {
   }
 }
 
-}   
+}

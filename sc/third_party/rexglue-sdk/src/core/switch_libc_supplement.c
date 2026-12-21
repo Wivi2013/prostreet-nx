@@ -1,18 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -22,27 +7,8 @@
 
 #include <switch.h>
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #define REX_FRANJAS 64
-static Mutex g_franjas[REX_FRANJAS];  
+static Mutex g_franjas[REX_FRANJAS];
 
 static Mutex* Franja(int fd) {
     return &g_franjas[(unsigned)fd % REX_FRANJAS];
@@ -86,15 +52,6 @@ ssize_t pwrite(int fd, const void* buf, size_t nbytes, off_t offset) {
     return r;
 }
 
- 
-
-
-
-
-
-
-
-
 uid_t getuid(void) {
     return 0;
 }
@@ -110,26 +67,9 @@ int getpwuid_r(uid_t uid, struct passwd* pwd, char* buf, size_t buflen, struct p
     return 0;
 }
 
- 
-
-
-
-
 int creat(const char* path, mode_t mode) {
     return open(path, O_WRONLY | O_CREAT | O_TRUNC, mode);
 }
-
- 
-
-
-
-
-
- 
-
-
-
-
 
 void RexSwitchPerfSetThreadName(u32 handle, const char* name);
 
@@ -138,15 +78,6 @@ int pthread_setname_np(pthread_t thread, const char* name) {
         RexSwitchPerfSetThreadName(threadGetCurHandle(), name);
     return 0;
 }
-
- 
-
-
-
-
-
-
-
 
 #include <sys/reent.h>
 
@@ -159,23 +90,16 @@ int _getentropy_r(struct _reent* r, void* buf, size_t len) {
     return 0;
 }
 
- 
-
-
-
-
-
-
 time_t timegm(struct tm* tm) {
     long long year = (long long)tm->tm_year + 1900;
-    long long month = tm->tm_mon;  
+    long long month = tm->tm_mon;
     year += month / 12;
     month %= 12;
     if (month < 0) {
         month += 12;
         year -= 1;
     }
-    const long long m = month + 1;  
+    const long long m = month + 1;
     const long long y = year - (m <= 2);
     const long long era = (y >= 0 ? y : y - 399) / 400;
     const long long yoe = y - era * 400;
@@ -186,21 +110,6 @@ time_t timegm(struct tm* tm) {
                     tm->tm_sec);
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <assert.h>
 #include <stdio.h>
 
@@ -208,8 +117,7 @@ const char* RexSwitchLogDir(void);
 
 void __assert_func(const char* file, int line, const char* func, const char* expr) {
     static _Atomic int dentro = 0;
-    if (dentro++ == 0) {  
-         
+    if (dentro++ == 0) {
         char ruta[FS_MAX_PATH];
         snprintf(ruta, sizeof(ruta), "%srex_assert.log", RexSwitchLogDir());
         FILE* f = fopen(ruta, "a");

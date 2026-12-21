@@ -10,8 +10,6 @@
  * @remarks     Based on XenonRecomp/UnleashedRecomp toml config
  */
 
- 
-
 #include <algorithm>
 #include <map>
 #include <set>
@@ -29,10 +27,8 @@ namespace rex::codegen {
 
 namespace {
 
- 
 constexpr uint32_t kMaxIncludeDepth = 32;
 
- 
 std::optional<uint32_t> ParseHexAddress(const std::string& keyStr) {
   try {
     if (keyStr.starts_with("0x") || keyStr.starts_with("0X")) {
@@ -44,10 +40,6 @@ std::optional<uint32_t> ParseHexAddress(const std::string& keyStr) {
     return std::nullopt;
   }
 }
-
- 
-
-
 
 template <typename T>
 void MergeScalar(T& dst, const T& src, const char* name) {
@@ -65,8 +57,6 @@ void MergeScalar(T& dst, const T& src, const char* name) {
   }
 }
 
- 
-
 void MergeBool(bool& dst, bool src, bool present, const char* name) {
   if (!present)
     return;
@@ -77,14 +67,8 @@ void MergeBool(bool& dst, bool src, bool present, const char* name) {
   dst = src;
 }
 
- 
-
-
-
 void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string& filePath) {
-   
 
-   
   if (auto v = toml["project_name"].value<std::string>()) {
     MergeScalar(cfg.projectName, *v, "project_name");
   }
@@ -98,7 +82,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
     MergeScalar(cfg.templateDir, *v, "template_dir");
   }
 
-   
   auto hasBool = [&](const char* key) -> bool { return toml[key].is_boolean(); };
   MergeBool(cfg.skipLr, toml["skip_lr"].value_or(false), hasBool("skip_lr"), "skip_lr");
   MergeBool(cfg.skipMsr, toml["skip_msr"].value_or(false), hasBool("skip_msr"), "skip_msr");
@@ -120,7 +103,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
     cfg.isDll = toml["is_dll"].value_or(false);
   }
 
-   
   if (auto v = toml["longjmp_address"].value<int64_t>()) {
     uint32_t addr = static_cast<uint32_t>(*v);
     MergeScalar(cfg.longJmpAddress, addr, "longjmp_address");
@@ -130,7 +112,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
     MergeScalar(cfg.setJmpAddress, addr, "setjmp_address");
   }
 
-   
   if (auto* analysisTable = toml["analysis"].as_table()) {
     if (auto v = (*analysisTable)["max_jump_extension"].value<uint32_t>()) {
       MergeScalar(cfg.maxJumpExtension, *v, "analysis.max_jump_extension");
@@ -142,7 +123,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
       MergeScalar(cfg.largeFunctionThreshold, *v, "analysis.large_function_threshold");
     }
 
-     
     if (auto handlers = (*analysisTable)["exception_handler_funcs"].as_array()) {
       for (const auto& elem : *handlers) {
         if (auto val = elem.value<int64_t>()) {
@@ -152,9 +132,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
     }
   }
 
-   
-
-   
   if (auto* rexcrt = toml["rexcrt"].as_table()) {
     size_t added = 0;
     for (const auto& [name, val] : *rexcrt) {
@@ -174,7 +151,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
     }
   }
 
-   
   if (auto functionsTable = toml["functions"].as_table()) {
     size_t added = 0;
     for (auto& [key, value] : *functionsTable) {
@@ -221,9 +197,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
     }
   }
 
-   
-
-   
   if (auto invalidArray = toml["invalid_instructions"].as_array()) {
     for (auto& entry : *invalidArray) {
       auto* table = entry.as_table();
@@ -253,7 +226,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
     }
   }
 
-   
   if (auto switchTableArray = toml["switch_tables"].as_array()) {
     for (auto& entry : *switchTableArray) {
       auto* table = entry.as_table();
@@ -307,7 +279,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
     }
   }
 
-   
   if (auto midAsmHookArray = toml["midasm_hook"].as_array()) {
     for (auto& entry : *midAsmHookArray) {
       auto* table = entry.as_table();
@@ -370,9 +341,6 @@ void ApplyToml(const toml::table& toml, RecompilerConfig& cfg, const std::string
     }
   }
 
-   
-
-   
   if (auto indirectCallArray = toml["indirect_calls"].as_array()) {
     for (auto& entry : *indirectCallArray) {
       if (auto addr = entry.value<int64_t>()) {
@@ -424,7 +392,6 @@ bool LoadRecursive(const std::filesystem::path& filePath, RecompilerConfig& cfg,
 bool ApplyTableWithIncludes(const toml::table& tbl, const std::filesystem::path& base_dir,
                             RecompilerConfig& cfg, std::set<std::string>& visited, uint32_t depth,
                             const std::string& description) {
-   
   if (auto* includesArray = tbl["includes"].as_array()) {
     for (const auto& elem : *includesArray) {
       if (auto includePath = elem.value<std::string>()) {
@@ -444,11 +411,7 @@ bool ApplyTableWithIncludes(const toml::table& tbl, const std::filesystem::path&
   return true;
 }
 
-}   
-
- 
-
-
+}
 
 namespace {
 
@@ -488,7 +451,7 @@ bool FinalizeConfig(RecompilerConfig& cfg) {
   return ok;
 }
 
-}   
+}
 
 bool RecompilerConfig::Load(const std::string_view& configFilePath) {
   std::set<std::string> visited;
@@ -511,7 +474,6 @@ bool RecompilerConfig::LoadFromTable(const toml::table& tbl,
 RecompilerConfig::ValidationResult RecompilerConfig::Validate() const {
   ValidationResult result;
 
-   
   auto checkAlignment = [&](uint32_t addr, const char* name) {
     if (addr != 0 && (addr & 0x3) != 0) {
       result.errors.push_back(fmt::format("{} address 0x{:08X} is not 4-byte aligned", name, addr));
@@ -519,7 +481,6 @@ RecompilerConfig::ValidationResult RecompilerConfig::Validate() const {
     }
   };
 
-   
   checkAlignment(longJmpAddress, "longjmp");
   checkAlignment(setJmpAddress, "setjmp");
 
@@ -531,7 +492,6 @@ RecompilerConfig::ValidationResult RecompilerConfig::Validate() const {
     }
   }
 
-   
   for (const auto& [addr, size] : functions) {
     if (addr & 0x3) {
       result.errors.push_back(fmt::format("Function address 0x{:08X} is not 4-byte aligned", addr));
@@ -539,7 +499,6 @@ RecompilerConfig::ValidationResult RecompilerConfig::Validate() const {
     }
   }
 
-   
   {
     std::map<uint32_t, uint32_t> seen;
     for (const auto& [addr, cfg] : functions) {
@@ -559,7 +518,6 @@ RecompilerConfig::ValidationResult RecompilerConfig::Validate() const {
     }
   }
 
-   
   {
     std::vector<std::pair<uint32_t, uint32_t>> sorted;
     for (const auto& [addr, cfg] : functions) {
@@ -578,8 +536,6 @@ RecompilerConfig::ValidationResult RecompilerConfig::Validate() const {
       }
     }
   }
-
-   
 
   if (!rexcrtFunctions.empty()) {
     auto checkGroup = [&](const char* groupName, std::initializer_list<const char*> required) {
@@ -607,7 +563,6 @@ RecompilerConfig::ValidationResult RecompilerConfig::Validate() const {
     checkGroup("heap", {"RtlAllocateHeap", "RtlFreeHeap", "RtlSizeHeap", "RtlReAllocateHeap"});
   }
 
-   
   if (filePath.empty()) {
     result.warnings.push_back("file_path is empty");
   }
@@ -618,4 +573,4 @@ RecompilerConfig::ValidationResult RecompilerConfig::Validate() const {
   return result;
 }
 
-}   
+}

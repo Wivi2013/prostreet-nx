@@ -32,11 +32,6 @@
 
 namespace rex::ppc {
 
- 
-
-
-
-
 inline std::vector<std::pair<const char*, PPCFunc*>>& GetPPCFuncRegistry() {
   static std::vector<std::pair<const char*, PPCFunc*>> registry;
   return registry;
@@ -56,13 +51,8 @@ struct PPCFuncRegistrar {
     GetPPCFuncRegistry().emplace_back(name, func);
   }
 };
-}   
+}
 
- 
-
-
-
- 
 template <typename R, typename... T>
 constexpr std::tuple<T...> function_args(R (*)(T...)) noexcept {
   return std::tuple<T...>();
@@ -74,10 +64,6 @@ static constexpr decltype(V) constant_v = V;
 template <typename T>
 static constexpr bool is_precise_v = std::is_same_v<T, float> || std::is_same_v<T, double>;
 
- 
-
-
-
 template <typename T>
 concept BigEndianType = is_be_type_v<T>;
 
@@ -87,7 +73,6 @@ concept MappedPtrType = is_mapped_ptr_v<T>;
 template <typename T>
 concept PreciseType = is_precise_v<T>;
 
- 
 template <typename T>
 concept PlainType = !std::is_pointer_v<T> && !BigEndianType<T> && !MappedPtrType<T>;
 
@@ -96,12 +81,7 @@ struct arg_count_t {
   static constexpr size_t value = std::tuple_size_v<decltype(function_args(Func))>;
 };
 
- 
-
-
-
 struct ArgTranslator {
-   
   static constexpr uint64_t GetIntegerArgumentValue(const PPCContext& ctx, uint8_t* base,
                                                     size_t arg) noexcept {
     if (arg <= 7) {
@@ -126,12 +106,10 @@ struct ArgTranslator {
           break;
       }
     }
-     
     return __builtin_bswap32(
         *rex::memory::GuestPtr<uint32_t*>(base, ctx.r1.u32 + 0x54 + ((arg - 8) * 8)));
   }
 
-   
   static double GetPrecisionArgumentValue(const PPCContext& ctx, [[maybe_unused]] uint8_t* base,
                                           size_t arg) noexcept {
     switch (arg) {
@@ -167,7 +145,6 @@ struct ArgTranslator {
     return 0;
   }
 
-   
   static constexpr void SetIntegerArgumentValue(PPCContext& ctx, uint8_t* base, size_t arg,
                                                 uint64_t value) noexcept {
     if (arg <= 7) {
@@ -200,12 +177,10 @@ struct ArgTranslator {
           break;
       }
     }
-     
     *rex::memory::GuestPtr<uint32_t*>(base, ctx.r1.u32 + 0x54 + ((arg - 8) * 8)) =
         __builtin_bswap32(static_cast<uint32_t>(value));
   }
 
-   
   static void SetPrecisionArgumentValue(PPCContext& ctx, [[maybe_unused]] uint8_t* base, size_t arg,
                                         double value) noexcept {
     switch (arg) {
@@ -253,7 +228,6 @@ struct ArgTranslator {
     }
   }
 
-   
   template <BigEndianType T>
   static constexpr T GetValue(PPCContext& ctx, uint8_t* base, size_t idx) noexcept {
     T result;
@@ -261,7 +235,6 @@ struct ArgTranslator {
     return result;
   }
 
-   
   template <MappedPtrType T>
   static T GetValue(PPCContext& ctx, uint8_t* base, size_t idx) noexcept {
     using inner_t = typename mapped_ptr_inner_type<T>::type;
@@ -274,7 +247,6 @@ struct ArgTranslator {
     return T(host_ptr, guest_addr);
   }
 
-   
   template <PlainType T>
   static constexpr T GetValue(PPCContext& ctx, uint8_t* base, size_t idx) noexcept {
     if constexpr (is_precise_v<T>) {
@@ -284,7 +256,6 @@ struct ArgTranslator {
     }
   }
 
-   
   template <typename T>
     requires std::is_pointer_v<T>
   static constexpr T GetValue(PPCContext& ctx, uint8_t* base, size_t idx) noexcept {
@@ -296,7 +267,6 @@ struct ArgTranslator {
     return rex::memory::GuestPtr<T>(base, guest_addr);
   }
 
-   
   template <typename T>
   static constexpr void SetValue(PPCContext& ctx, uint8_t* base, size_t idx, T value) noexcept {
     if constexpr (is_precise_v<T>) {
@@ -313,22 +283,16 @@ struct ArgTranslator {
   }
 };
 
- 
-
-
-
 struct Argument {
-  int type{};      
-  int ordinal{};   
+  int type{};
+  int ordinal{};
 };
 
- 
 template <typename T>
 constexpr bool is_precise_type() {
   return is_precise_v<T>;
 }
 
- 
 template <typename... Args>
 constexpr std::array<Argument, sizeof...(Args)> GatherFunctionArgumentsFromTypes() {
   std::array<Argument, sizeof...(Args)> args{};
@@ -350,7 +314,6 @@ constexpr std::array<Argument, sizeof...(Args)> GatherFunctionArgumentsFromTypes
   return args;
 }
 
- 
 template <typename R, typename... Args>
 constexpr auto GatherFromSignature(R (*)(Args...)) {
   return GatherFunctionArgumentsFromTypes<Args...>();
@@ -365,10 +328,6 @@ template <auto Func, size_t I>
 struct arg_ordinal_t {
   static constexpr size_t value = GatherFunctionArguments<Func>()[I].ordinal;
 };
-
- 
-
-
 
 template <auto Func, int I = 0, typename... TArgs>
   requires(I >= sizeof...(TArgs))
@@ -397,11 +356,6 @@ void _translate_args_to_guest(PPCContext& ctx, uint8_t* base, std::tuple<TArgs..
   _translate_args_to_guest<I + 1>(ctx, base, tpl);
 }
 
- 
-
-
-
-
 template <auto Func>
 __attribute__((noinline)) void HostToGuestFunction(PPCContext& ctx, uint8_t* base) {
   using ret_t = decltype(std::apply(Func, function_args(Func)));
@@ -414,7 +368,6 @@ __attribute__((noinline)) void HostToGuestFunction(PPCContext& ctx, uint8_t* bas
   } else {
     auto v = std::apply(Func, args);
 
-     
     asm volatile("" ::: "memory");
 
     if constexpr (std::is_pointer<ret_t>()) {
@@ -431,11 +384,6 @@ __attribute__((noinline)) void HostToGuestFunction(PPCContext& ctx, uint8_t* bas
     }
   }
 }
-
- 
-
-
-
 
 template <typename T, typename TFunction, typename... TArgs>
 T GuestToHostFunction(const TFunction& func, TArgs&&... argv) {
@@ -463,7 +411,7 @@ T GuestToHostFunction(const TFunction& func, TArgs&&... argv) {
 
   PPCContext newCtx{};
   newCtx.r1 = currentCtx->r1;
-  newCtx.r1.u32 -= 0x70;   
+  newCtx.r1.u32 -= 0x70;
   newCtx.r13 = currentCtx->r13;
   newCtx.fpscr = currentCtx->fpscr;
 
@@ -491,7 +439,6 @@ T GuestToHostFunction(const TFunction& func, TArgs&&... argv) {
   }
 }
 
-}   
+}
 
- 
 constexpr size_t kExLoadedImageNameSize = 255 + 1;

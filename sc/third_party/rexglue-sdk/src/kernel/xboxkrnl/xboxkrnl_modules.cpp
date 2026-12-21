@@ -25,10 +25,6 @@ using namespace rex::system;
 
 u32 XexCheckExecutablePrivilege_entry(u32 privilege) {
   REXKRNL_IMPORT_TRACE("XexCheckExecutablePrivilege", "priv={}", (uint32_t)privilege);
-   
-
-
-   
 
   uint32_t mask = 1 << privilege;
 
@@ -57,7 +53,6 @@ u32 XexGetModuleHandle_entry(mapped_string module_name, mapped_u32 hmodule_ptr) 
     return X_ERROR_NOT_FOUND;
   }
 
-   
   *hmodule_ptr = module->hmodule_ptr();
 
   return X_ERROR_SUCCESS;
@@ -89,9 +84,6 @@ u32 XexLoadImage_entry(mapped_string module_name, u32 module_flags, u32 min_vers
 
   uint32_t hmodule = 0;
   {
-     
-
-
 
     auto lock = rex::thread::global_critical_region::AcquireDirect();
     auto module = REX_KERNEL_STATE()->GetModule(module_name.value());
@@ -106,7 +98,6 @@ u32 XexLoadImage_entry(mapped_string module_name, u32 module_flags, u32 min_vers
   if (!hmodule) {
     auto user_module = REX_KERNEL_STATE()->LoadUserModule(module_name.value());
     if (user_module) {
-       
       auto user_module_raw = user_module.release();
       hmodule = user_module_raw->hmodule_ptr();
       auto lock = rex::thread::global_critical_region::AcquireDirect();
@@ -130,8 +121,6 @@ u32 XexUnloadImage_entry(mapped_void hmodule) {
     return X_STATUS_SUCCESS;
   }
 
-   
-
   bool last_ref;
   {
     auto lock = rex::thread::global_critical_region::AcquireDirect();
@@ -149,7 +138,6 @@ u32 XexUnloadImage_entry(mapped_void hmodule) {
 }
 
 u32 XexGetProcedureAddress_entry(mapped_void hmodule, u32 ordinal, mapped_u32 out_function_ptr) {
-   
   assert_not_zero(ordinal);
 
   uint32_t caller_address = 0;
@@ -200,11 +188,9 @@ u32 XexGetProcedureAddress_entry(mapped_void hmodule, u32 ordinal, mapped_u32 ou
 void ExRegisterTitleTerminateNotification_entry(ppc_ptr_t<X_EX_TITLE_TERMINATE_REGISTRATION> reg,
                                                 u32 create) {
   if (create) {
-     
     REX_KERNEL_STATE()->RegisterTitleTerminateNotification(reg->notification_routine,
                                                            reg->priority);
   } else {
-     
     REX_KERNEL_STATE()->RemoveTitleTerminateNotification(reg->notification_routine);
   }
 }
@@ -214,7 +200,7 @@ u32 XexLoadImageHeaders_entry(mapped_string path, mapped_void headers) {
   return X_STATUS_NOT_IMPLEMENTED;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__XexCheckExecutablePrivilege,
            rex::kernel::xboxkrnl::XexCheckExecutablePrivilege_entry)

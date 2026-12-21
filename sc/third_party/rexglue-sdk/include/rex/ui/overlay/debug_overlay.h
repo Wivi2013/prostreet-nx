@@ -24,8 +24,6 @@ struct FrameStats {
   uint64_t frame_count = 0;
 };
 
- 
-
 bool DebugOverlayAbierto();
 
 class DebugOverlayDialog : public ImGuiDialog {
@@ -36,19 +34,16 @@ class DebugOverlayDialog : public ImGuiDialog {
   ~DebugOverlayDialog();
 
   void SetStatsProvider(FrameStatsProvider provider) { stats_provider_ = std::move(provider); }
-   
   void SetPositionFile(std::filesystem::path path) { position_file_ = std::move(path); }
 
  protected:
   void OnDraw(ImGuiIO& io) override;
 
  private:
-   
   void PositionBeforeBegin(ImGuiIO& io);
   void PositionAfterBegin(ImGuiIO& io);
 
   FrameStatsProvider stats_provider_;
-   
   std::filesystem::path position_file_;
   bool position_loaded_ = false;
   bool position_known_ = false;
@@ -68,4 +63,4 @@ class DebugOverlayDialog : public ImGuiDialog {
 #endif
 };
 
-}   
+}

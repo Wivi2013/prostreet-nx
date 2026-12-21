@@ -34,7 +34,6 @@ class VulkanUploadBufferPool : public GraphicsUploadBufferPool {
 
  private:
   struct VulkanPage : public Page {
-     
     VulkanPage(const VulkanDevice* vulkan_device, VkBuffer buffer, VkDeviceMemory memory,
                void* mapping)
         : vulkan_device_(vulkan_device), buffer_(buffer), memory_(memory), mapping_(mapping) {}
@@ -55,6 +54,6 @@ class VulkanUploadBufferPool : public GraphicsUploadBufferPool {
   VkBufferUsageFlags usage_;
 };
 
-}   
-}   
-}   
+}
+}
+}

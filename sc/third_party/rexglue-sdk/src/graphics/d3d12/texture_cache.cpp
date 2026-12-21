@@ -34,7 +34,6 @@
 
 namespace rex::graphics::d3d12 {
 
- 
 namespace shaders {
 #include "../shaders/bytecode/d3d12_5_1/texture_load_128bpb_cs.h"
 #include "../shaders/bytecode/d3d12_5_1/texture_load_128bpb_scaled_cs.h"
@@ -78,285 +77,213 @@ namespace shaders {
 #include "../shaders/bytecode/d3d12_5_1/texture_load_r5g5b6_b5g6r5_swizzle_rbga_scaled_cs.h"
 #include "../shaders/bytecode/d3d12_5_1/texture_load_r5g6b5_b5g6r5_cs.h"
 #include "../shaders/bytecode/d3d12_5_1/texture_load_r5g6b5_b5g6r5_scaled_cs.h"
-}   
+}
 
 const D3D12TextureCache::HostFormat D3D12TextureCache::host_formats_[64] = {
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_R8_TYPELESS, DXGI_FORMAT_R8_UNORM, kLoadShaderIndex8bpb, DXGI_FORMAT_R8_SNORM,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
 
     {DXGI_FORMAT_B5G5R5A1_UNORM, DXGI_FORMAT_B5G5R5A1_UNORM, kLoadShaderIndexR5G5B5A1ToB5G5R5A1,
      DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {DXGI_FORMAT_B5G6R5_UNORM, DXGI_FORMAT_B5G6R5_UNORM, kLoadShaderIndexR5G6B5ToB5G6R5,
      DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
 
     {DXGI_FORMAT_B5G6R5_UNORM, DXGI_FORMAT_B5G6R5_UNORM,
      kLoadShaderIndexR5G5B6ToB5G6R5WithRBGASwizzle, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, XE_GPU_MAKE_TEXTURE_SWIZZLE(R, B, G, G)},
-     
     {DXGI_FORMAT_R8G8B8A8_TYPELESS, DXGI_FORMAT_R8G8B8A8_UNORM, kLoadShaderIndex32bpb,
      DXGI_FORMAT_R8G8B8A8_SNORM, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_R10G10B10A2_TYPELESS, DXGI_FORMAT_R10G10B10A2_UNORM, kLoadShaderIndex32bpb,
      DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_R8_TYPELESS, DXGI_FORMAT_R8_UNORM, kLoadShaderIndex8bpb, DXGI_FORMAT_R8_SNORM,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_R8G8_TYPELESS, DXGI_FORMAT_R8G8_UNORM, kLoadShaderIndex16bpb,
      DXGI_FORMAT_R8G8_SNORM, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
-
-
-
 
     {DXGI_FORMAT_G8R8_G8B8_UNORM, DXGI_FORMAT_G8R8_G8B8_UNORM, kLoadShaderIndexGBGR8ToGRGB8,
      DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8G8B8A8_UNORM,
      kLoadShaderIndexGBGR8ToRGB8, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
-
-
-
 
     {DXGI_FORMAT_R8G8_B8G8_UNORM, DXGI_FORMAT_R8G8_B8G8_UNORM, kLoadShaderIndexBGRG8ToRGBG8,
      DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8G8B8A8_UNORM,
      kLoadShaderIndexBGRG8ToRGB8, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
 
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {DXGI_FORMAT_B4G4R4A4_UNORM, DXGI_FORMAT_B4G4R4A4_UNORM, kLoadShaderIndexRGBA4ToBGRA4,
      DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_R16G16B16A16_TYPELESS, DXGI_FORMAT_R16G16B16A16_UNORM,
      kLoadShaderIndexR11G11B10ToRGBA16, DXGI_FORMAT_R16G16B16A16_SNORM,
      kLoadShaderIndexR11G11B10ToRGBA16SNorm, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
     {DXGI_FORMAT_R16G16B16A16_TYPELESS, DXGI_FORMAT_R16G16B16A16_UNORM,
      kLoadShaderIndexR10G11B11ToRGBA16, DXGI_FORMAT_R16G16B16A16_SNORM,
      kLoadShaderIndexR10G11B11ToRGBA16SNorm, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
     {DXGI_FORMAT_BC1_UNORM, DXGI_FORMAT_BC1_UNORM, kLoadShaderIndex64bpb, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8G8B8A8_UNORM, kLoadShaderIndexDXT1ToRGBA8,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_BC2_UNORM, DXGI_FORMAT_BC2_UNORM, kLoadShaderIndex128bpb, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8G8B8A8_UNORM, kLoadShaderIndexDXT3ToRGBA8,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_BC3_UNORM, DXGI_FORMAT_BC3_UNORM, kLoadShaderIndex128bpb, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8G8B8A8_UNORM, kLoadShaderIndexDXT5ToRGBA8,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
-
 
     {DXGI_FORMAT_R32_FLOAT, DXGI_FORMAT_R32_FLOAT, kLoadShaderIndexDepthUnorm,
      DXGI_FORMAT_R32_FLOAT, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_R32_FLOAT, DXGI_FORMAT_R32_FLOAT, kLoadShaderIndexDepthFloat,
      DXGI_FORMAT_R32_FLOAT, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_R16_TYPELESS, DXGI_FORMAT_R16_UNORM, kLoadShaderIndex16bpb, DXGI_FORMAT_R16_SNORM,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_R16G16_TYPELESS, DXGI_FORMAT_R16G16_UNORM, kLoadShaderIndex32bpb,
      DXGI_FORMAT_R16G16_SNORM, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_R16G16B16A16_TYPELESS, DXGI_FORMAT_R16G16B16A16_UNORM, kLoadShaderIndex64bpb,
      DXGI_FORMAT_R16G16B16A16_SNORM, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_R16_FLOAT, DXGI_FORMAT_R16_FLOAT, kLoadShaderIndex16bpb, DXGI_FORMAT_R16_FLOAT,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_R16G16_FLOAT, DXGI_FORMAT_R16G16_FLOAT, kLoadShaderIndex32bpb,
      DXGI_FORMAT_R16G16_FLOAT, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_R16G16B16A16_FLOAT, DXGI_FORMAT_R16G16B16A16_FLOAT, kLoadShaderIndex64bpb,
      DXGI_FORMAT_R16G16B16A16_FLOAT, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_R16_FLOAT, DXGI_FORMAT_R16_FLOAT, kLoadShaderIndex16bpb, DXGI_FORMAT_R16_FLOAT,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_R16G16_FLOAT, DXGI_FORMAT_R16G16_FLOAT, kLoadShaderIndex32bpb,
      DXGI_FORMAT_R16G16_FLOAT, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_R16G16B16A16_FLOAT, DXGI_FORMAT_R16G16B16A16_FLOAT, kLoadShaderIndex64bpb,
      DXGI_FORMAT_R16G16B16A16_FLOAT, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_R32_FLOAT, DXGI_FORMAT_R32_FLOAT, kLoadShaderIndex32bpb, DXGI_FORMAT_R32_FLOAT,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_R32G32_FLOAT, DXGI_FORMAT_R32G32_FLOAT, kLoadShaderIndex64bpb,
      DXGI_FORMAT_R32G32_FLOAT, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_R32G32B32A32_FLOAT, DXGI_FORMAT_R32G32B32A32_FLOAT, kLoadShaderIndex128bpb,
      DXGI_FORMAT_R32G32B32A32_FLOAT, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_BC5_UNORM, DXGI_FORMAT_BC5_UNORM, kLoadShaderIndex128bpb, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8G8_UNORM, kLoadShaderIndexDXNToRG8,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_R8G8B8A8_TYPELESS, DXGI_FORMAT_R8G8B8A8_UNORM, kLoadShaderIndex32bpb,
      DXGI_FORMAT_R8G8B8A8_SNORM, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_BC1_UNORM, DXGI_FORMAT_BC1_UNORM, kLoadShaderIndex64bpb, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8G8B8A8_UNORM, kLoadShaderIndexDXT1ToRGBA8,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_BC2_UNORM, DXGI_FORMAT_BC2_UNORM, kLoadShaderIndex128bpb, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8G8B8A8_UNORM, kLoadShaderIndexDXT3ToRGBA8,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_BC3_UNORM, DXGI_FORMAT_BC3_UNORM, kLoadShaderIndex128bpb, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8G8B8A8_UNORM, kLoadShaderIndexDXT5ToRGBA8,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_R10G10B10A2_UNORM, DXGI_FORMAT_R10G10B10A2_UNORM, kLoadShaderIndex32bpb,
      DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
     {DXGI_FORMAT_R16G16B16A16_TYPELESS, DXGI_FORMAT_R16G16B16A16_UNORM,
      kLoadShaderIndexR11G11B10ToRGBA16, DXGI_FORMAT_R16G16B16A16_SNORM,
      kLoadShaderIndexR11G11B10ToRGBA16SNorm, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
     {DXGI_FORMAT_R16G16B16A16_TYPELESS, DXGI_FORMAT_R16G16B16A16_UNORM,
      kLoadShaderIndexR10G11B11ToRGBA16, DXGI_FORMAT_R16G16B16A16_SNORM,
      kLoadShaderIndexR10G11B11ToRGBA16SNorm, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBB},
-     
-
 
     {DXGI_FORMAT_R8_UNORM, DXGI_FORMAT_R8_UNORM, kLoadShaderIndexDXT3A, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_BC4_UNORM, DXGI_FORMAT_BC4_UNORM, kLoadShaderIndex64bpb, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, true, DXGI_FORMAT_R8_UNORM, kLoadShaderIndexDXT5AToR8,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RRRR},
-     
     {DXGI_FORMAT_R8G8_UNORM, DXGI_FORMAT_R8G8_UNORM, kLoadShaderIndexCTX1, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGGG},
-     
     {DXGI_FORMAT_B4G4R4A4_UNORM, DXGI_FORMAT_B4G4R4A4_UNORM, kLoadShaderIndexDXT3AAs1111ToBGRA4,
      DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
      xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA},
-     
 
     {DXGI_FORMAT_UNKNOWN, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown, DXGI_FORMAT_UNKNOWN,
      kLoadShaderIndexUnknown, false, DXGI_FORMAT_UNKNOWN, kLoadShaderIndexUnknown,
@@ -374,11 +301,9 @@ D3D12TextureCache::D3D12TextureCache(const RegisterFile& register_file,
       bindless_resources_used_(bindless_resources_used) {}
 
 D3D12TextureCache::~D3D12TextureCache() {
-   
 
   DestroyAllTextures(true);
 
-   
   for (std::unique_ptr<ScaledResolveVirtualBuffer>& scaled_resolve_buffer_ptr :
        scaled_resolve_2gb_buffers_) {
     scaled_resolve_buffer_ptr.reset();
@@ -392,7 +317,6 @@ bool D3D12TextureCache::Initialize() {
   ID3D12Device* device = provider.GetDevice();
 
   if (IsDrawResolutionScaled()) {
-     
 
     std::memset(scaled_resolve_1gb_buffer_indices_, UINT8_MAX,
                 sizeof(scaled_resolve_1gb_buffer_indices_));
@@ -405,15 +329,12 @@ bool D3D12TextureCache::Initialize() {
   }
   scaled_resolve_heap_count_ = 0;
 
-   
   D3D12_ROOT_PARAMETER root_parameters[3];
-   
   root_parameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
   root_parameters[0].Constants.ShaderRegister = 0;
   root_parameters[0].Constants.RegisterSpace = 0;
   root_parameters[0].Constants.Num32BitValues = sizeof(LoadConstants) / sizeof(uint32_t);
   root_parameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-   
 
   D3D12_DESCRIPTOR_RANGE root_dest_range;
   root_dest_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
@@ -425,7 +346,6 @@ bool D3D12TextureCache::Initialize() {
   root_parameters[1].DescriptorTable.NumDescriptorRanges = 1;
   root_parameters[1].DescriptorTable.pDescriptorRanges = &root_dest_range;
   root_parameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-   
   D3D12_DESCRIPTOR_RANGE root_source_range;
   root_source_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
   root_source_range.NumDescriptors = 1;
@@ -451,7 +371,6 @@ bool D3D12TextureCache::Initialize() {
     return false;
   }
 
-   
   D3D12_SHADER_BYTECODE load_shader_code[kLoadShaderCount] = {};
   load_shader_code[kLoadShaderIndex8bpb] =
       D3D12_SHADER_BYTECODE{shaders::texture_load_8bpb_cs, sizeof(shaders::texture_load_8bpb_cs)};
@@ -557,7 +476,6 @@ bool D3D12TextureCache::Initialize() {
                               sizeof(shaders::texture_load_depth_float_scaled_cs)};
   }
 
-   
   for (size_t i = 0; i < kLoadShaderCount; ++i) {
     const D3D12_SHADER_BYTECODE& current_load_shader_code = load_shader_code[i];
     if (!current_load_shader_code.pShaderBytecode) {
@@ -592,9 +510,6 @@ bool D3D12TextureCache::Initialize() {
   }
 
   srv_descriptor_cache_allocated_ = 0;
-
-   
-
 
   D3D12_DESCRIPTOR_HEAP_DESC null_srv_descriptor_heap_desc;
   null_srv_descriptor_heap_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
@@ -648,7 +563,6 @@ bool D3D12TextureCache::Initialize() {
 void D3D12TextureCache::ClearCache() {
   TextureCache::ClearCache();
 
-   
   srv_descriptor_cache_free_.clear();
   srv_descriptor_cache_allocated_ = 0;
   srv_descriptor_cache_.clear();
@@ -657,7 +571,6 @@ void D3D12TextureCache::ClearCache() {
 void D3D12TextureCache::BeginSubmission(uint64_t new_submission_index) {
   TextureCache::BeginSubmission(new_submission_index);
 
-   
   if (IsDrawResolutionScaled()) {
     size_t scaled_resolve_buffer_count = GetScaledResolveBufferCount();
     for (size_t i = 0; i < scaled_resolve_buffer_count; ++i) {
@@ -678,7 +591,6 @@ void D3D12TextureCache::BeginFrame() {
 }
 
 void D3D12TextureCache::EndFrame() {
-   
   bool unsupported_header_written = false;
   for (uint32_t i = 0; i < 64; ++i) {
     uint32_t unsupported_features = unsupported_format_features_used_[i];
@@ -700,11 +612,9 @@ void D3D12TextureCache::EndFrame() {
 void D3D12TextureCache::RequestTextures(uint32_t used_texture_mask) {
 #if XE_GPU_FINE_GRAINED_DRAW_SCOPES
   SCOPE_profile_cpu_f("gpu");
-#endif   
+#endif
 
   TextureCache::RequestTextures(used_texture_mask);
-
-   
 
   if (REXCVAR_GET(gpu_3d_to_2d_texture)) {
     uint32_t textures_3d = used_texture_mask;
@@ -728,12 +638,6 @@ void D3D12TextureCache::RequestTextures(uint32_t used_texture_mask) {
     }
   }
 
-   
-
-
-
-
-
   uint32_t textures_remaining = used_texture_mask;
   uint32_t index;
   while (rex::bit_scan_forward(textures_remaining, &index)) {
@@ -744,7 +648,6 @@ void D3D12TextureCache::RequestTextures(uint32_t used_texture_mask) {
     }
     D3D12Texture* binding_texture = static_cast<D3D12Texture*>(binding->texture);
     if (binding_texture != nullptr) {
-       
       binding_texture->MarkAsUsed();
       command_processor_.PushTransitionBarrier(
           binding_texture->resource(),
@@ -817,7 +720,6 @@ void D3D12TextureCache::WriteActiveTextureBindfulSRV(
                                host_shader_binding.dimension == xenos::FetchOpDimension::k2D);
     const D3D12TextureBinding& d3d12_binding = d3d12_texture_bindings_[fetch_constant_index];
     if (host_shader_binding.is_signed) {
-       
 
       if (texture_util::IsAnySignSigned(binding->swizzled_signs)) {
         texture = IsSignedVersionSeparateForFormat(binding->key) ? binding->texture_signed
@@ -872,7 +774,7 @@ void D3D12TextureCache::WriteActiveTextureBindfulSRV(
     SCOPE_profile_cpu_i("gpu",
                         "rex::graphics::d3d12::D3D12TextureCache::WriteActiveTextureBindfulSRV->"
                         "CopyDescriptorsSimple");
-#endif   
+#endif
     device->CopyDescriptorsSimple(1, handle, source_handle, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
   }
 }
@@ -966,7 +868,6 @@ D3D12TextureCache::SamplerParameters D3D12TextureCache::GetSamplerParameters(
       mip_filter == xenos::TextureFilter::kPoint || mip_filter == xenos::TextureFilter::kLinear;
   bool mip_base_map = mip_filter == xenos::TextureFilter::kBaseMap;
 
-   
   xenos::AnisoFilter aniso_filter = binding.aniso_filter == xenos::AnisoFilter::kUseFetchConst
                                         ? fetch.aniso_filter
                                         : binding.aniso_filter;
@@ -1013,11 +914,8 @@ void D3D12TextureCache::WriteSampler(SamplerParameters parameters,
         D3D12_TEXTURE_ADDRESS_MODE_MIRROR,
         D3D12_TEXTURE_ADDRESS_MODE_CLAMP,
         D3D12_TEXTURE_ADDRESS_MODE_MIRROR_ONCE,
-       
-
 
         D3D12_TEXTURE_ADDRESS_MODE_CLAMP,
-       
 
         D3D12_TEXTURE_ADDRESS_MODE_MIRROR_ONCE,
         D3D12_TEXTURE_ADDRESS_MODE_BORDER,
@@ -1026,7 +924,6 @@ void D3D12TextureCache::WriteSampler(SamplerParameters parameters,
   desc.AddressU = kAddressModeMap[uint32_t(parameters.clamp_x)];
   desc.AddressV = kAddressModeMap[uint32_t(parameters.clamp_y)];
   desc.AddressW = kAddressModeMap[uint32_t(parameters.clamp_z)];
-   
   desc.MipLODBias = 0.0f;
   desc.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
   switch (parameters.border_color) {
@@ -1058,15 +955,6 @@ void D3D12TextureCache::WriteSampler(SamplerParameters parameters,
   }
   desc.MinLOD = float(parameters.mip_min_level);
   if (parameters.mip_base_map) {
-     
-
-
-
-
-
-
-
-
 
     desc.MaxLOD = desc.MinLOD;
     if (parameters.aniso_filter == xenos::AnisoFilter::kDisabled) {
@@ -1074,7 +962,6 @@ void D3D12TextureCache::WriteSampler(SamplerParameters parameters,
       desc.MaxLOD += 0.25f;
     }
   } else {
-     
     desc.MaxLOD = FLT_MAX;
   }
   ID3D12Device* device = command_processor_.GetD3D12Provider().GetDevice();
@@ -1090,7 +977,6 @@ bool D3D12TextureCache::ClampDrawResolutionScaleToMaxSupported(
     scale_y = 1;
     return !was_clamped;
   }
-   
   was_clamped = false;
   uint32_t virtual_address_bits_per_resource = provider.GetVirtualAddressBitsPerResource();
   while (scale_x > 1 || scale_y > 1) {
@@ -1098,8 +984,6 @@ bool D3D12TextureCache::ClampDrawResolutionScaleToMaxSupported(
     if (uint32_t(64) - rex::lzcnt(highest_scaled_address) <= virtual_address_bits_per_resource) {
       break;
     }
-     
-
 
     was_clamped = true;
     if (scale_x >= scale_y) {
@@ -1121,7 +1005,6 @@ bool D3D12TextureCache::EnsureScaledResolveMemoryCommitted(uint32_t start_unscal
   }
   if (start_unscaled > SharedMemory::kBufferSize ||
       (SharedMemory::kBufferSize - start_unscaled) < length_unscaled) {
-     
     return false;
   }
 
@@ -1136,10 +1019,6 @@ bool D3D12TextureCache::EnsureScaledResolveMemoryCommitted(uint32_t start_unscal
   const ui::d3d12::D3D12Provider& provider = command_processor_.GetD3D12Provider();
   ID3D12Device* device = provider.GetDevice();
 
-   
-
-
-
   std::array<size_t, 2> possible_buffers_first =
       GetPossibleScaledResolveBufferIndices(first_scaled);
   std::array<size_t, 2> possible_buffers_last = GetPossibleScaledResolveBufferIndices(last_scaled);
@@ -1150,14 +1029,12 @@ bool D3D12TextureCache::EnsureScaledResolveMemoryCommitted(uint32_t start_unscal
       continue;
     }
     D3D12_RESOURCE_DESC scaled_resolve_buffer_desc;
-     
     ui::d3d12::util::FillBufferResourceDesc(
         scaled_resolve_buffer_desc,
         std::min(
             uint64_t(1) << 31,
             uint64_t(SharedMemory::kBufferSize) * draw_resolution_scale_area - (uint64_t(i) << 30)),
         D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS);
-     
     constexpr D3D12_RESOURCE_STATES kScaledResolveVirtualBufferInitialState =
         D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
     ID3D12Resource* scaled_resolve_buffer_resource;
@@ -1232,7 +1109,6 @@ bool D3D12TextureCache::MakeScaledResolveRangeCurrent(uint32_t start_unscaled,
 
   if (!length_unscaled || start_unscaled >= SharedMemory::kBufferSize ||
       (SharedMemory::kBufferSize - start_unscaled) < length_unscaled) {
-     
 
     return false;
   }
@@ -1245,7 +1121,6 @@ bool D3D12TextureCache::MakeScaledResolveRangeCurrent(uint32_t start_unscaled,
       ~length_scaled_alignment_bits;
   uint64_t last_scaled = start_scaled + (length_scaled - 1);
 
-   
   std::array<size_t, 2> possible_buffer_indices_first =
       GetPossibleScaledResolveBufferIndices(start_scaled);
   std::array<size_t, 2> possible_buffer_indices_last =
@@ -1274,7 +1149,6 @@ bool D3D12TextureCache::MakeScaledResolveRangeCurrent(uint32_t start_unscaled,
     }
   }
   if (!possible_buffer_indices_common_count) {
-     
 
     return false;
   }
@@ -1282,10 +1156,8 @@ bool D3D12TextureCache::MakeScaledResolveRangeCurrent(uint32_t start_unscaled,
   size_t gigabyte_first = size_t(start_scaled >> 30);
   size_t gigabyte_last = size_t(last_scaled >> 30);
 
-   
   size_t new_buffer_index;
   if (possible_buffer_indices_common_count >= 2) {
-     
     assert_true(gigabyte_first + 1 >= gigabyte_last);
     size_t possible_buffer_indices_already_used[2] = {};
     for (size_t i = gigabyte_first; i <= gigabyte_last; ++i) {
@@ -1299,11 +1171,9 @@ bool D3D12TextureCache::MakeScaledResolveRangeCurrent(uint32_t start_unscaled,
     new_buffer_index = possible_buffer_indices_common[size_t(
         possible_buffer_indices_already_used[1] > possible_buffer_indices_already_used[0])];
   } else {
-     
     new_buffer_index = possible_buffer_indices_common[0];
   }
 
-   
   const ScaledResolveVirtualBuffer* new_buffer =
       scaled_resolve_2gb_buffers_[new_buffer_index].get();
   assert_not_null(new_buffer);
@@ -1319,7 +1189,6 @@ bool D3D12TextureCache::MakeScaledResolveRangeCurrent(uint32_t start_unscaled,
       assert_not_null(gigabyte_current_buffer);
       command_processor_.PushAliasingBarrier(gigabyte_current_buffer->resource(),
                                              new_buffer_resource);
-       
       gigabyte_current_buffer->ClearUAVBarrierPending();
     }
     scaled_resolve_1gb_buffer_indices_[i] = new_buffer_index;
@@ -1381,8 +1250,6 @@ ID3D12Resource* D3D12TextureCache::RequestSwapTexture(D3D12_SHADER_RESOURCE_VIEW
     return nullptr;
   }
   texture->MarkAsUsed();
-   
-
 
   ID3D12Resource* texture_resource = texture->resource();
   command_processor_.PushTransitionBarrier(
@@ -1397,7 +1264,6 @@ ID3D12Resource* D3D12TextureCache::RequestSwapTexture(D3D12_SHADER_RESOURCE_VIEW
   srv_desc_out.Texture2D.MipLevels = 1;
   srv_desc_out.Texture2D.PlaneSlice = 0;
   srv_desc_out.Texture2D.ResourceMinLODClamp = 0.0f;
-   
 
   key = texture->key();
   if (width_unscaled_out) {
@@ -1439,7 +1305,6 @@ bool D3D12TextureCache::IsDecompressionNeeded(xenos::TextureFormat format, uint3
   if (!(width & (format_info->block_width - 1)) && !(height & (format_info->block_height - 1))) {
     return false;
   }
-   
 
   if (format_info->block_width == 4 && format_info->block_height == 4 &&
       command_processor_.GetD3D12Provider().AreUnalignedBlockTexturesSupported()) {
@@ -1471,7 +1336,6 @@ bool D3D12TextureCache::IsScaledResolveSupportedForFormat(TextureKey key) const 
 }
 
 uint32_t D3D12TextureCache::GetHostFormatSwizzle(TextureKey key) const {
-   
 
   alignas(64) static const auto swizzle_cache = []() {
     std::array<uint16_t, 64> arr{};
@@ -1487,7 +1351,6 @@ uint32_t D3D12TextureCache::GetMaxHostTextureWidthHeight(xenos::DataDimension di
   switch (dimension) {
     case xenos::DataDimension::k1D:
     case xenos::DataDimension::k2DOrStacked:
-       
       return D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION;
     case xenos::DataDimension::k3D:
       return D3D12_REQ_TEXTURE3D_U_V_OR_W_DIMENSION;
@@ -1504,7 +1367,6 @@ uint32_t D3D12TextureCache::GetMaxHostTextureDepthOrArraySize(
   switch (dimension) {
     case xenos::DataDimension::k1D:
     case xenos::DataDimension::k2DOrStacked:
-       
       return D3D12_REQ_TEXTURE2D_ARRAY_AXIS_DIMENSION;
     case xenos::DataDimension::k3D:
       return D3D12_REQ_TEXTURE3D_U_V_OR_W_DIMENSION;
@@ -1526,7 +1388,6 @@ std::unique_ptr<TextureCache::Texture> D3D12TextureCache::CreateTexture(TextureK
   if (key.dimension == xenos::DataDimension::k3D) {
     desc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE3D;
   } else {
-     
     desc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
   }
   desc.Alignment = 0;
@@ -1541,12 +1402,10 @@ std::unique_ptr<TextureCache::Texture> D3D12TextureCache::CreateTexture(TextureK
   desc.SampleDesc.Count = 1;
   desc.SampleDesc.Quality = 0;
   desc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
-   
 
   desc.Flags = D3D12_RESOURCE_FLAG_NONE;
   const ui::d3d12::D3D12Provider& provider = command_processor_.GetD3D12Provider();
   ID3D12Device* device = provider.GetDevice();
-   
   D3D12_RESOURCE_STATES resource_state = D3D12_RESOURCE_STATE_COPY_DEST;
   Microsoft::WRL::ComPtr<ID3D12Resource> resource;
   if (FAILED(device->CreateCommittedResource(&ui::d3d12::util::kHeapPropertiesDefault,
@@ -1565,7 +1424,6 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
   DeferredCommandList& command_list = command_processor_.GetDeferredCommandList();
   ID3D12Device* device = command_processor_.GetD3D12Provider().GetDevice();
 
-   
   LoadShaderIndex load_shader = GetLoadShaderIndex(texture_key);
   if (load_shader == kLoadShaderIndexUnknown) {
     return false;
@@ -1579,7 +1437,6 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
   }
   const LoadShaderInfo& load_shader_info = GetLoadShaderInfo(load_shader);
 
-   
   const texture_util::TextureGuestLayout& guest_layout = d3d12_texture.guest_layout();
   xenos::DataDimension dimension = texture_key.dimension;
   bool is_3d = dimension == xenos::DataDimension::k3D;
@@ -1603,26 +1460,17 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
   uint32_t texture_resolution_scale_x = texture_resolution_scaled ? draw_resolution_scale_x() : 1;
   uint32_t texture_resolution_scale_y = texture_resolution_scaled ? draw_resolution_scale_y() : 1;
 
-   
-
-
-
   uint32_t loop_level_first, loop_level_last;
   if (level_packed == 0) {
-     
-
-
 
     loop_level_first = uint32_t(level_first != 0);
     loop_level_last = uint32_t(level_last != 0);
   } else {
-     
 
     loop_level_first = level_stored_first;
     loop_level_last = level_stored_last;
   }
 
-   
   bool host_block_compressed = host_formats_[uint32_t(guest_format)].is_block_compressed &&
                                !IsDecompressionNeeded(guest_format, width, height);
   uint32_t host_block_width = host_block_compressed ? block_width : 1;
@@ -1630,23 +1478,15 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
   uint32_t host_x_blocks_per_thread = UINT32_C(1)
                                       << load_shader_info.guest_x_blocks_per_thread_log2;
   if (!host_block_compressed) {
-     
     host_x_blocks_per_thread *= block_width;
   }
   UINT64 copy_buffer_size = 0;
   D3D12_PLACED_SUBRESOURCE_FOOTPRINT host_slice_layout_base;
   UINT64 host_slice_size_base;
-   
-
 
   D3D12_PLACED_SUBRESOURCE_FOOTPRINT
   host_slice_layouts_mips[xenos::kTextureMaxMips];
   UINT64 host_slice_sizes_mips[xenos::kTextureMaxMips];
-   
-
-
-
-
 
   DXGI_FORMAT host_copy_format = GetDXGIResourceFormat(guest_format, width, height);
   for (uint32_t loop_level = loop_level_first; loop_level <= loop_level_last; ++loop_level) {
@@ -1657,7 +1497,6 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
     level_host_slice_layout.Offset = copy_buffer_size;
     level_host_slice_layout.Footprint.Format = host_copy_format;
     if (level == level_packed) {
-       
 
       const texture_util::TextureGuestLayout::Level& guest_layout_packed =
           is_base ? guest_layout.base : guest_layout.mips[level];
@@ -1695,18 +1534,10 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
     return false;
   }
 
-   
-
-
-
-
-
   uint32_t descriptor_count = 1;
   if (texture_resolution_scaled) {
-     
     descriptor_count += (level_first == 0 && level_last != 0) ? 2 : 1;
   } else {
-     
     if (!bindless_resources_used_) {
       ++descriptor_count;
     }
@@ -1720,7 +1551,6 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
   uint32_t descriptor_write_index = 0;
   command_processor_.SetExternalPipeline(pipeline);
   command_list.D3DSetComputeRootSignature(load_root_signature_.Get());
-   
   assert_true(descriptor_write_index < descriptor_count);
   ui::d3d12::util::DescriptorCpuGpuHandlePair descriptor_dest =
       descriptors_allocated[descriptor_write_index++];
@@ -1729,8 +1559,6 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
       ui::d3d12::util::GetUintPow2DXGIFormat(load_shader_info.dest_bpe_log2),
       uint32_t(copy_buffer_size) >> load_shader_info.dest_bpe_log2);
   command_list.D3DSetComputeRootDescriptorTable(2, descriptor_dest.second);
-   
-
 
   if (!texture_resolution_scaled) {
     D3D12SharedMemory& d3d12_shared_memory = static_cast<D3D12SharedMemory&>(shared_memory());
@@ -1748,21 +1576,14 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
     command_list.D3DSetComputeRootDescriptorTable(1, descriptor_unscaled_source.second);
   }
 
-   
-
   auto& cbuffer_pool = command_processor_.GetConstantBufferPool();
   LoadConstants load_constants;
-   
   assert_true(texture_resolution_scale_x <= 7);
   assert_true(texture_resolution_scale_y <= 7);
   load_constants.is_tiled_3d_endian_scale =
       uint32_t(texture_key.tiled) | (uint32_t(is_3d_tiling) << 1) |
       (uint32_t(texture_key.endianness) << 2) | (texture_resolution_scale_x << 4) |
       (texture_resolution_scale_y << 7);
-
-   
-
-
 
   bool scaled_mips_source_set_up = false;
   uint32_t guest_x_blocks_per_group_log2 = load_shader_info.GetGuestXBlocksPerGroupLog2();
@@ -1771,8 +1592,6 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
     uint32_t level = (level_packed == 0) ? 0 : loop_level;
 
     uint32_t guest_address = (is_base ? texture_key.base_page : texture_key.mip_page) << 12;
-
-     
 
     if (texture_resolution_scaled && (is_base || !scaled_mips_source_set_up)) {
       uint32_t guest_size_unscaled =
@@ -1795,8 +1614,6 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
     }
 
     if (texture_resolution_scaled) {
-       
-
 
       load_constants.guest_offset = 0;
     } else {
@@ -1810,7 +1627,6 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
         is_base ? guest_layout.base : guest_layout.mips[level];
     uint32_t level_guest_pitch = level_guest_layout.row_pitch_bytes;
     if (texture_key.tiled) {
-       
       level_guest_pitch /= bytes_per_block;
       assert_zero(level_guest_pitch & (xenos::kTextureTileWidthHeight - 1));
     }
@@ -1821,8 +1637,6 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
 
     uint32_t level_width, level_height, level_depth;
     if (level == level_packed) {
-       
-
 
       level_width = level_guest_layout.x_extent_blocks * block_width;
       level_height = level_guest_layout.y_extent_blocks * block_height;
@@ -1876,10 +1690,8 @@ bool D3D12TextureCache::LoadTextureDataFromResidentMemoryImpl(Texture& texture, 
     }
   }
 
-   
   d3d12_texture.MarkAsUsed();
 
-   
   ID3D12Resource* texture_resource = d3d12_texture.resource();
   command_processor_.PushTransitionBarrier(
       texture_resource, d3d12_texture.SetResourceState(D3D12_RESOURCE_STATE_COPY_DEST),
@@ -2042,7 +1854,6 @@ uint32_t D3D12TextureCache::FindOrCreateTextureDescriptor(D3D12Texture& texture,
   descriptor_key.host_swizzle = host_swizzle;
   descriptor_key.dimension = uint32_t(dimension);
 
-   
   uint32_t existing_descriptor_index = texture.GetSRVDescriptorIndex(descriptor_key);
   if (existing_descriptor_index != UINT32_MAX) {
     PROFILE_TEXTURE_CACHE_HIT();
@@ -2052,17 +1863,14 @@ uint32_t D3D12TextureCache::FindOrCreateTextureDescriptor(D3D12Texture& texture,
 
   TextureKey texture_key = texture.key();
 
-   
   D3D12_SHADER_RESOURCE_VIEW_DESC desc = {};
 
   if (IsSignedVersionSeparateForFormat(texture_key) &&
       texture_key.signed_separate != uint32_t(is_signed)) {
-     
     return UINT32_MAX;
   }
   xenos::TextureFormat format = texture_key.format;
   if (is_signed) {
-     
 
     desc.Format = host_formats_[uint32_t(format)].dxgi_format_signed;
   } else {
@@ -2137,7 +1945,6 @@ uint32_t D3D12TextureCache::FindOrCreateTextureDescriptor(D3D12Texture& texture,
       descriptor_index = srv_descriptor_cache_free_.back();
       srv_descriptor_cache_free_.pop_back();
     } else {
-       
 
       uint32_t cache_pages_needed =
           (srv_descriptor_cache_allocated_ + kSRVDescriptorCachePageSize) /
@@ -2191,17 +1998,14 @@ D3D12_CPU_DESCRIPTOR_HANDLE D3D12TextureCache::GetTextureDescriptorCPUHandle(
 
 xenos::ClampMode D3D12TextureCache::NormalizeClampMode(xenos::ClampMode clamp_mode) const {
   if (clamp_mode == xenos::ClampMode::kClampToHalfway) {
-     
-
 
     return xenos::ClampMode::kClampToEdge;
   }
   if (clamp_mode == xenos::ClampMode::kMirrorClampToHalfway ||
       clamp_mode == xenos::ClampMode::kMirrorClampToBorder) {
-     
     return xenos::ClampMode::kMirrorClampToEdge;
   }
   return clamp_mode;
 }
 
-}   
+}

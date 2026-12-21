@@ -34,7 +34,6 @@ class Arena {
   T* Alloc() {
     return reinterpret_cast<T*>(Alloc(sizeof(T), alignof(T)));
   }
-   
 
   void Rewind(size_t size);
 
@@ -66,4 +65,4 @@ class Arena {
   Chunk* active_chunk_;
 };
 
-}   
+}

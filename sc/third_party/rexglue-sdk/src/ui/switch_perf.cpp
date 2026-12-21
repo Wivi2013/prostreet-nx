@@ -1,44 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <algorithm>
 #include <atomic>
 #include <cinttypes>
@@ -55,17 +14,11 @@
 
 extern "C" {
 void _start(void);
- 
 const char* RexSwitchLogDir(void);
- 
 void RexSwitchPerfTitleReport(FILE*, double) __attribute__((weak));
- 
-
-
 
 size_t RexGmCommittedBytes(void);
 size_t RexGmMappedBytes(void);
- 
 int RexGmModoProteccion(void);
 Result __real_threadCreate(Thread* t, ThreadFunc entry, void* arg, void* stack_mem,
                            size_t stack_sz, int prio, int cpuid);
@@ -86,27 +39,21 @@ void __real_svcSleepThread(s64 nano);
 namespace {
 
 constexpr size_t kMaxThreads = 160;
-constexpr u64 kSampleIntervalNs = 1000000ULL;   
-constexpr u64 kSegundoNs = 1000000000ULL;       
+constexpr u64 kSampleIntervalNs = 1000000ULL;
+constexpr u64 kSegundoNs = 1000000000ULL;
 
- 
 std::atomic<uint32_t> g_resolucion{(1280u << 16) | 720u};
-constexpr u64 kPassiveIntervalNs = 100000000ULL;   
+constexpr u64 kPassiveIntervalNs = 100000000ULL;
 
 std::string StackFlagPath() {
   return std::string(RexSwitchLogDir()) + "perfil_pilas.flag";
 }
 constexpr u64 kReportSeconds = 10;
- 
-
-
-
 
 constexpr u64 kStartDelayNs = 8000000000ULL;
 constexpr size_t kMaxSamples = 1 << 15;
 constexpr size_t kFrames = 10;
 constexpr unsigned kCounterCount = 33;
- 
 std::string ReportPath() {
   return std::string(RexSwitchLogDir()) + "rex_perfil.log";
 }
@@ -114,7 +61,6 @@ std::string ReportPath() {
 struct Slot {
   std::atomic<u32> handle{0};
   char name[32]{};
-   
   u32 seen = 0;
   u64 last_ticks = 0;
   bool busy = true;
@@ -125,15 +71,10 @@ Slot g_slots[kMaxThreads];
 struct Sample {
   u64 pc;
   u64 lr;
-  u64 frames[kFrames];   
+  u64 frames[kFrames];
   u16 slot;
-  u64 tick;   
+  u64 tick;
 };
-
- 
-
-
-
 
 constexpr size_t kMaxTirones = 256;
 struct VentanaTiron {
@@ -147,26 +88,21 @@ size_t g_sample_count = 0;
 
 std::atomic<u64> g_counters[kCounterCount];
 
- 
-
-
-
-
 enum : unsigned {
-  kFenceConsulta,      
-  kFenceEspera,        
-  kKickoff,            
-  kNvMapCacheada,      
-  kNvMapSinCache,      
-  kReservaDireccion,   
-  kMapeoGpu,           
-  kCacheClean,         
-  kQueueBuffer,        
-  kDequeueBuffer,      
-  kSleep0,             
-  kSleepCeder,         
-  kSleepCorto,         
-  kSleepLargo,         
+  kFenceConsulta,
+  kFenceEspera,
+  kKickoff,
+  kNvMapCacheada,
+  kNvMapSinCache,
+  kReservaDireccion,
+  kMapeoGpu,
+  kCacheClean,
+  kQueueBuffer,
+  kDequeueBuffer,
+  kSleep0,
+  kSleepCeder,
+  kSleepCorto,
+  kSleepLargo,
   kLlamadasCount,
 };
 struct Llamadas {
@@ -186,12 +122,6 @@ inline void Anotar(unsigned id, u64 desde, u64 bytes = 0) {
   }
 }
 
- 
-
-
-
-
-
 struct Mode {
   u32 mask;
   const char* name;
@@ -208,21 +138,6 @@ constexpr Mode kModes[] = {
 };
 constexpr size_t kModeCount = sizeof(kModes) / sizeof(kModes[0]);
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 std::atomic<bool> g_ab_activas{false};
 std::atomic<u32> g_skip_mask{0};
 
@@ -233,12 +148,6 @@ extern "C" void RexSwitchPerfToggleAb(void) {
     g_skip_mask.store(0, std::memory_order_relaxed);
   }
 }
-
- 
-
-
-
-
 
 void LimiteDeMapeo(u64* usado_mb, u64* tope_mb, u64* proceso_mb, u64* total_mb) {
   *usado_mb = *tope_mb = *proceso_mb = *total_mb = 0;
@@ -302,12 +211,7 @@ void PrintAddr(FILE* f, u64 addr) {
   }
 }
 
- 
-
-
-
 bool AfterSvc(u64 pc) {
-   
   if (InText(pc)) {
     const u32 insn = *reinterpret_cast<const u32*>(pc);
     if ((insn & 0xFFE0001Fu) == 0xD4000001u) return true;
@@ -347,7 +251,6 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
     counters_now[i] = g_counters[i].load(std::memory_order_relaxed);
   }
 
-   
   std::vector<size_t> order;
   for (size_t i = 0; i < kMaxThreads; ++i) {
     Slot& s = g_slots[i];
@@ -360,7 +263,7 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
     if (R_FAILED(svcGetInfo(&ticks, InfoType_ThreadTickCount, h, UINT64_MAX))) {
       continue;
     }
-    if (s.seen != h) {   
+    if (s.seen != h) {
       s.seen = h;
       s.last_ticks = ticks;
       s.busy = true;
@@ -369,9 +272,6 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
     }
     s.cpu = double(ticks - s.last_ticks) * 100.0 / double(elapsed_ticks);
     s.last_ticks = ticks;
-     
-
-
 
     s.busy = true;
     order.push_back(i);
@@ -413,12 +313,9 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
                 double(counters_now[20] - counters_last[20]) / seconds,
                 double(counters_now[19] - counters_last[19]) / seconds);
   if (RexSwitchPerfTitleReport) RexSwitchPerfTitleReport(f, seconds);
-   
 
   const auto delta = [&](unsigned id) { return double(counters_now[id] - counters_last[id]); };
   const double frames = delta(0);
-   
-
 
   const u64 pico_audio = g_counters[23].exchange(0, std::memory_order_relaxed);
   std::fprintf(f,
@@ -429,8 +326,6 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
                rex::ui::switch_saltynx::ModoBase(appletGetOperationMode() == AppletOperationMode_Console)
                    ? "sobremesa"
                    : "portatil");
-   
-
 
   {
     const auto reverse = rex::ui::switch_saltynx::EstadoReverse();
@@ -448,8 +343,6 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
                    rex::ui::switch_saltynx::ModoBase(real) ? "sobremesa" : "portatil");
     }
   }
-   
-
 
   {
     static bool iniciado = false;
@@ -481,9 +374,6 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
     for (unsigned i = 0; i < 64; ++i) {
       nucleos += unsigned((mascara_nucleos >> i) & 1);
     }
-     
-
-
 
     static bool ts_iniciado = false;
     static bool hay_ts = false;
@@ -508,7 +398,6 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
                  (unsigned long long)mascara_nucleos, double(grados_soc), double(grados_placa),
                  hay_ts ? "" : " (ts no disponible)");
   }
-   
   {
     static u64 ultimo[kLlamadasCount][3];
     double n[kLlamadasCount], ms[kLlamadasCount], mb[kLlamadasCount];
@@ -562,7 +451,6 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
   std::sort(samples.begin(), samples.end(),
             [](const Sample& a, const Sample& b) { return a.slot < b.slot; });
 
-   
   {
     const u32 nt = std::min<u32>(g_num_tirones.exchange(0), kMaxTirones);
     if (nt && !samples.empty()) {
@@ -630,14 +518,10 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
 
   for (size_t i : order) {
     const Slot& s = g_slots[i];
-     
-
-
 
     const bool activo = s.cpu >= 1.0;
     u64 tid = 0;
     svcGetThreadId(&tid, s.handle.load());
-     
     s32 prioridad = -1;
     s32 preferido = -1;
     u64 mascara = 0;
@@ -684,13 +568,10 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
       std::fputc('\n', f);
     }
 
-     
     std::vector<const Sample*> by_stack;
     for (auto it = lo; it != hi; ++it) {
       by_stack.push_back(&*it);
     }
-     
-
 
     const auto stack_order = [](const Sample* a, const Sample* b) {
       const int c = std::memcmp(a->frames, b->frames, sizeof(a->frames));
@@ -728,17 +609,6 @@ void Report(u64 elapsed_ticks, u64 tick_freq, u64 counters_last[kCounterCount],
   std::fclose(f);
 }
 
- 
-
-
-
-
-
-
-
-
-
-
 struct TicOverlay {
   u64 tic = 0;
   u64 presentados = 0;
@@ -748,14 +618,10 @@ struct TicOverlay {
   void Arrancar(u64 ahora) {
     tic = ahora;
     presentados = g_counters[0].load(std::memory_order_relaxed);
-     
-
 
     const uint32_t res = g_resolucion.load(std::memory_order_relaxed);
     rex::ui::switch_saltynx::Actualizar(0.0, 0.0, res >> 16, res & 0xFFFF, presentados);
   }
-
-   
 
   void Paso(u64 ahora, u64 freq, bool con_relojes) {
     if (ahora - tic < freq) {
@@ -777,20 +643,12 @@ struct TicOverlay {
     const uint32_t res = g_resolucion.load(std::memory_order_relaxed);
     rex::ui::switch_saltynx::Actualizar(fps, cuantos ? suma / double(cuantos) : fps, res >> 16, res & 0xFFFF,
                                         ahora_presentados);
-     
-
 
     if (con_relojes) {
       const bool sobremesa_real = appletGetOperationMode() == AppletOperationMode_Console;
       const bool sobremesa = rex::ui::switch_saltynx::ModoBase(sobremesa_real);
       rex::ui::switch_sysclk::SeguirModo(sobremesa, sobremesa_real);
     }
-     
-
-
-
-
-
 
     RexSwitchApmVigilar();
     presentados = ahora_presentados;
@@ -801,13 +659,6 @@ struct TicOverlay {
 void ProfilerMain(void*) {
   const u64 tick_freq = armGetSystemTickFreq();
 
-   
-
-
-
-
-
-
   TicOverlay overlay;
   const u64 inicio = armGetSystemTick();
   overlay.Arrancar(inicio);
@@ -816,8 +667,6 @@ void ProfilerMain(void*) {
     __real_svcSleepThread(kPassiveIntervalNs);
     overlay.Paso(armGetSystemTick(), tick_freq, false);
   }
-
-   
 
   bool sample_stacks = false;
   if (FILE* flag = std::fopen(StackFlagPath().c_str(), "r")) {
@@ -836,10 +685,6 @@ void ProfilerMain(void*) {
     std::fclose(f);
   }
 
-   
-
-
-   
   u64 report_start = armGetSystemTick();
   Report(1, tick_freq, counters_last, "arranque");
   report_start = armGetSystemTick();
@@ -869,7 +714,6 @@ void ProfilerMain(void*) {
         out.lr = ctx.lr;
         out.slot = static_cast<u16>(idx);
         out.tick = armGetSystemTick();
-         
 
         MemoryInfo smi;
         u32 spi = 0;
@@ -891,7 +735,6 @@ void ProfilerMain(void*) {
     }
 
     const u64 now = armGetSystemTick();
-     
     overlay.Paso(now, tick_freq, true);
     if (now - report_start >= kReportSeconds * tick_freq) {
       Report(now - report_start, tick_freq, counters_last, kModes[mode_index].name);
@@ -899,7 +742,6 @@ void ProfilerMain(void*) {
         mode_index = (mode_index + 1) % kModeCount;
         g_skip_mask.store(kModes[mode_index].mask, std::memory_order_relaxed);
         if (mode_index == 0) {
-           
           g_ab_activas.store(false, std::memory_order_relaxed);
         }
       }
@@ -908,7 +750,6 @@ void ProfilerMain(void*) {
   }
 }
 
- 
 __attribute__((constructor(102))) void StartProfiler() {
   g_base = reinterpret_cast<u64>(&_start);
   MemoryInfo mi;
@@ -919,7 +760,6 @@ __attribute__((constructor(102))) void StartProfiler() {
   }
   Register(envGetMainThreadHandle());
   std::strncpy(g_slots[0].name, "main (interfaz)", sizeof(g_slots[0].name) - 1);
-   
 
   if (R_SUCCEEDED(__real_threadCreate(&g_thread, ProfilerMain, nullptr, nullptr, 0x10000, 0x2A,
                                       -2))) {
@@ -927,7 +767,7 @@ __attribute__((constructor(102))) void StartProfiler() {
   }
 }
 
-}   
+}
 
 extern "C" {
 
@@ -947,7 +787,6 @@ Result __wrap_threadClose(Thread* t) {
   return __real_threadClose(t);
 }
 
- 
 Result __wrap_nvFenceWait(NvFence* f, s32 timeout_us) {
   const u64 desde = armGetSystemTick();
   const Result rc = __real_nvFenceWait(f, timeout_us);
@@ -991,19 +830,6 @@ void __wrap_armDCacheClean(void* addr, size_t size) {
   Anotar(kCacheClean, desde, size);
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
 std::atomic<unsigned> g_intervalo_swap{0};
 
 Result __wrap_nwindowQueueBuffer(NWindow* nw, s32 slot, const NvMultiFence* fence) {
@@ -1031,13 +857,6 @@ void __wrap_svcSleepThread(s64 nano) {
   Anotar(nano == 0 ? kSleep0 : nano < 0 ? kSleepCeder : nano <= 1000000 ? kSleepCorto : kSleepLargo, desde);
 }
 
- 
-
-
-
-
-
- 
 void RexSwitchPerfTiron(u64 inicio, u64 fin) {
   const u32 i = g_num_tirones.fetch_add(1);
   if (i < kMaxTirones) {
@@ -1049,7 +868,6 @@ void RexSwitchPerfResolution(unsigned ancho, unsigned alto) {
   g_resolucion.store(((ancho & 0xFFFF) << 16) | (alto & 0xFFFF), std::memory_order_relaxed);
 }
 
- 
 void RexSwitchPerfIntervaloSwap(unsigned vblanks) {
   g_intervalo_swap.store(vblanks, std::memory_order_relaxed);
 }
@@ -1059,21 +877,11 @@ void RexSwitchPerfCount(unsigned id) {
     g_counters[id].fetch_add(1, std::memory_order_relaxed);
   }
   if (id == 0) {
-     
-
 
     const uint32_t res = g_resolucion.load(std::memory_order_relaxed);
     rex::ui::switch_saltynx::Latir(res >> 16, res & 0xFFFF);
   }
 }
-
- 
-
-
-
-
-
-
 
 void RexSwitchPerfAdd(unsigned id, u64 value) {
   if (id < kCounterCount) {
@@ -1081,7 +889,6 @@ void RexSwitchPerfAdd(unsigned id, u64 value) {
   }
 }
 
- 
 void RexSwitchPerfMax(unsigned id, u64 value) {
   if (id >= kCounterCount) {
     return;
@@ -1090,10 +897,6 @@ void RexSwitchPerfMax(unsigned id, u64 value) {
   while (value > actual && !g_counters[id].compare_exchange_weak(actual, value, std::memory_order_relaxed)) {
   }
 }
-
- 
-
-
 
 bool RexSwitchPerfSkip(unsigned bit) {
   return (g_skip_mask.load(std::memory_order_relaxed) & bit) != 0;
@@ -1113,4 +916,4 @@ void RexSwitchPerfSetThreadName(u32 handle, const char* name) {
   }
 }
 
-}   
+}

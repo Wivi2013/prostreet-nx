@@ -51,17 +51,12 @@ class D3D12Presenter final : public Presenter {
 
   static constexpr DXGI_FORMAT kGuestOutputIntermediateFormat = DXGI_FORMAT_R10G10B10A2_UNORM;
 
-   
   static constexpr DXGI_FORMAT kSwapChainFormat = DXGI_FORMAT_B8G8R8A8_UNORM;
 
-   
   class D3D12GuestOutputRefreshContext final : public GuestOutputRefreshContext {
    public:
     D3D12GuestOutputRefreshContext(bool& is_8bpc_out_ref, ID3D12Resource* resource)
         : GuestOutputRefreshContext(is_8bpc_out_ref), resource_(resource) {}
-
-     
-
 
     ID3D12Resource* resource_uav_capable() const { return resource_.Get(); }
 
@@ -175,11 +170,8 @@ class D3D12Presenter final : public Presenter {
     static constexpr uint32_t kSwapChainBufferCount = 3;
 
     enum RTVIndex : UINT {
-       
 
       kRTVIndexSwapChainBuffer0,
-
-       
 
       kRTVIndexGuestOutputIntermediate0 = kRTVIndexSwapChainBuffer0 + kSwapChainBufferCount,
 
@@ -187,11 +179,8 @@ class D3D12Presenter final : public Presenter {
     };
 
     enum ViewIndex : UINT {
-       
 
       kViewIndexGuestOutput0Srv,
-
-       
 
       kViewIndexGuestOutputIntermediate0Srv = kViewIndexGuestOutput0Srv + kGuestOutputMailboxSize,
 
@@ -199,54 +188,29 @@ class D3D12Presenter final : public Presenter {
     };
 
     void AwaitSwapChainUsageCompletion() {
-       
       present_submission_tracker.AwaitAllSubmissionsCompletion();
-       
-
 
       paint_submission_tracker.AwaitAllSubmissionsCompletion();
     }
 
     void DestroySwapChain();
 
-     
-
-     
     D3D12SubmissionTracker paint_submission_tracker;
-     
     D3D12SubmissionTracker present_submission_tracker;
 
     std::array<Microsoft::WRL::ComPtr<ID3D12CommandAllocator>, kSwapChainBufferCount>
         command_allocators;
     Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> command_list;
 
-     
-
-
-
-
     Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> rtv_heap;
-     
     Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> view_heap;
-
-     
-
-
-
-
-
 
     std::array<std::pair<UINT64, Microsoft::WRL::ComPtr<ID3D12Resource>>, kGuestOutputMailboxSize>
         guest_output_resource_paint_refs;
 
-     
-
-
     std::array<Microsoft::WRL::ComPtr<ID3D12Resource>, kMaxGuestOutputPaintEffects - 1>
         guest_output_intermediate_textures;
     UINT64 guest_output_intermediate_texture_last_usage = 0;
-
-     
 
     uint32_t swap_chain_width = 0;
     uint32_t swap_chain_height = 0;
@@ -275,13 +239,7 @@ class D3D12Presenter final : public Presenter {
 
   const D3D12Provider& provider_;
 
-   
-
-
   bool dxgi_supports_tearing_ = false;
-
-   
-
 
   std::array<Microsoft::WRL::ComPtr<ID3D12RootSignature>, kGuestOutputPaintRootSignatureCount>
       guest_output_paint_root_signatures_;
@@ -290,25 +248,12 @@ class D3D12Presenter final : public Presenter {
   std::array<Microsoft::WRL::ComPtr<ID3D12PipelineState>, size_t(GuestOutputPaintEffect::kCount)>
       guest_output_paint_final_pipelines_;
 
-   
-
-
   std::array<std::pair<UINT64, Microsoft::WRL::ComPtr<ID3D12Resource>>, kGuestOutputMailboxSize>
       guest_output_resources_;
-   
-
-
-
 
   D3D12SubmissionTracker guest_output_resource_refresher_submission_tracker_;
 
-   
-
   D3D12SubmissionTracker ui_submission_tracker_;
-
-   
-
-
 
   PaintContext paint_context_;
 
@@ -322,4 +267,4 @@ class D3D12Presenter final : public Presenter {
 #endif
 };
 
-}   
+}

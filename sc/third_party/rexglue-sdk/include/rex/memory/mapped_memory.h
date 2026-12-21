@@ -32,7 +32,7 @@ class MappedMemory {
   static std::unique_ptr<MappedMemory> OpenForAndroidContentUri(const std::string_view uri,
                                                                 Mode mode, size_t offset = 0,
                                                                 size_t length = 0);
-#endif   
+#endif
 
   MappedMemory() : data_(nullptr), size_(0) {}
   MappedMemory(void* data, size_t size) : data_(data), size_(size) {}
@@ -42,8 +42,6 @@ class MappedMemory {
   MappedMemory& operator=(MappedMemory&& mapped_memory) = delete;
   virtual ~MappedMemory() = default;
 
-   
-
   std::unique_ptr<MappedMemory> Slice(size_t offset, size_t length) {
     return std::unique_ptr<MappedMemory>(new MappedMemory(data() + offset, length));
   }
@@ -51,11 +49,9 @@ class MappedMemory {
   uint8_t* data() const { return reinterpret_cast<uint8_t*>(data_); }
   size_t size() const { return size_; }
 
-   
   virtual void Close(uint64_t truncate_size = 0) { (void)truncate_size; }
   virtual void Flush() {}
 
-   
   virtual bool Remap(size_t offset, size_t length) {
     (void)offset;
     (void)length;
@@ -89,4 +85,4 @@ class ChunkedMappedMemoryWriter {
   bool low_address_space_;
 };
 
-}   
+}

@@ -25,28 +25,19 @@ namespace xam {
 using namespace rex::system;
 using namespace rex::system::xam;
 
- 
-
-
-
-
-
-
-
-
 #define ONE_GB (1024ull * 1024ull * 1024ull)
 
 static const DummyDeviceInfo dummy_hdd_device_info_ = {
     DummyDeviceId::HDD, DeviceType::HDD,
-    20ull * ONE_GB,   
-    3ull * ONE_GB,    
+    20ull * ONE_GB,
+    3ull * ONE_GB,
 
     u"Switch SD",
 };
 static const DummyDeviceInfo dummy_odd_device_info_ = {
     DummyDeviceId::ODD, DeviceType::ODD,
-    7ull * ONE_GB,   
-    0ull * ONE_GB,   
+    7ull * ONE_GB,
+    0ull * ONE_GB,
     u"Dummy ODD",
 };
 static const DummyDeviceInfo* dummy_device_infos_[] = {
@@ -139,7 +130,6 @@ u32 XamContentCreateDeviceEnumerator_entry(u32 content_type, u32 content_flags, 
   }
 
   for (const auto& device_info : dummy_device_infos_) {
-     
     auto device_data = e->AppendItem();
     assert_not_null(device_data);
     if (device_data) {
@@ -156,11 +146,10 @@ u32 XamContentCreateDeviceEnumerator_entry(u32 content_type, u32 content_flags, 
   return X_ERROR_SUCCESS;
 }
 
-}   
-}   
-}   
+}
+}
+}
 
- 
 namespace rex {
 namespace system {
 namespace xam {
@@ -169,9 +158,9 @@ const DummyDeviceInfo* GetDummyDeviceInfo(uint32_t device_id) {
   return rex::kernel::xam::GetDummyDeviceInfo(device_id);
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamContentGetDeviceName, rex::kernel::xam::XamContentGetDeviceName_entry)
 REX_EXPORT(__imp__XamContentGetDeviceState, rex::kernel::xam::XamContentGetDeviceState_entry)

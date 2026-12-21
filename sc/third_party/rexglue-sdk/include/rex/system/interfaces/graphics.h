@@ -16,7 +16,6 @@
 
 #include <rex/system/xtypes.h>
 
- 
 namespace rex::runtime {
 class FunctionDispatcher;
 }
@@ -24,7 +23,7 @@ namespace rex::ui {
 class GraphicsProvider;
 class Presenter;
 class WindowedAppContext;
-}   
+}
 namespace rex::system {
 class KernelState;
 }
@@ -35,29 +34,16 @@ class IGraphicsSystem {
  public:
   virtual ~IGraphicsSystem() = default;
 
-   
-
-
-
-
   virtual X_STATUS SetupPresentation(ui::WindowedAppContext* app_context) = 0;
-
-   
-
 
   virtual X_STATUS SetupGuestGpu(runtime::FunctionDispatcher* function_dispatcher,
                                  KernelState* kernel_state) = 0;
 
   virtual bool has_presentation() const = 0;
 
-   
-
-   
-
   virtual ui::GraphicsProvider* provider() const { return nullptr; }
   virtual ui::Presenter* presenter() const { return nullptr; }
 
-   
   virtual void SetInterruptCallback(uint32_t callback, uint32_t user_data) {
     (void)callback;
     (void)user_data;
@@ -71,7 +57,6 @@ class IGraphicsSystem {
     (void)block_size_log2;
   }
 
-   
   virtual void InitializeShaderStorage(const std::filesystem::path& cache_root, uint32_t title_id,
                                        bool blocking) {
     (void)cache_root;
@@ -79,7 +64,6 @@ class IGraphicsSystem {
     (void)blocking;
   }
 
-   
   X_STATUS Setup(runtime::FunctionDispatcher* function_dispatcher, KernelState* kernel_state,
                  ui::WindowedAppContext* app_context, bool with_presentation) {
     if (with_presentation && !has_presentation()) {
@@ -94,4 +78,4 @@ class IGraphicsSystem {
   virtual void Shutdown() = 0;
 };
 
-}   
+}

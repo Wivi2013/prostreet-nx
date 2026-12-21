@@ -63,18 +63,14 @@ class VulkanPrimitiveProcessor final : public PrimitiveProcessor {
   VkDeviceSize builtin_index_buffer_size_ = 0;
   VkBuffer builtin_index_buffer_ = VK_NULL_HANDLE;
   VkDeviceMemory builtin_index_buffer_memory_ = VK_NULL_HANDLE;
-   
-
 
   VkBuffer builtin_index_buffer_upload_ = VK_NULL_HANDLE;
   VkDeviceMemory builtin_index_buffer_upload_memory_ = VK_NULL_HANDLE;
-   
 
   uint64_t builtin_index_buffer_upload_submission_ = UINT64_MAX;
 
   std::unique_ptr<ui::vulkan::VulkanUploadBufferPool> frame_index_buffer_pool_;
-   
   std::deque<std::pair<VkBuffer, VkDeviceSize>> frame_index_buffers_;
 };
 
-}   
+}

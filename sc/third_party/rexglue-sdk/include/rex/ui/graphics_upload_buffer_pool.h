@@ -20,12 +20,8 @@ namespace ui {
 
 using namespace rex::literals;
 
- 
-
-
 class GraphicsUploadBufferPool {
  public:
-   
 
   static constexpr size_t kDefaultPageSize = 2_MiB;
 
@@ -35,12 +31,9 @@ class GraphicsUploadBufferPool {
   void ChangeSubmissionTimeline();
   void ClearCache();
 
-   
-
   void FlushWrites();
 
  protected:
-   
   struct Page {
     virtual ~Page();
     uint64_t last_submission_index_;
@@ -49,10 +42,7 @@ class GraphicsUploadBufferPool {
 
   GraphicsUploadBufferPool(size_t page_size) : page_size_(page_size) {}
 
-   
-
   Page* Request(uint64_t submission_index, size_t size, size_t alignment, size_t& offset_out);
-   
   Page* RequestPartial(uint64_t submission_index, size_t size, size_t alignment, size_t& offset_out,
                        size_t& size_out);
 
@@ -60,16 +50,10 @@ class GraphicsUploadBufferPool {
 
   virtual void FlushPageWrites(Page* page, size_t offset, size_t size);
 
-   
-
-
   size_t page_size_;
-
-   
 
   Page* writable_first_ = nullptr;
   Page* writable_last_ = nullptr;
-   
 
   Page* submitted_first_ = nullptr;
   Page* submitted_last_ = nullptr;
@@ -78,5 +62,5 @@ class GraphicsUploadBufferPool {
   size_t current_page_flushed_ = 0;
 };
 
-}   
-}   
+}
+}

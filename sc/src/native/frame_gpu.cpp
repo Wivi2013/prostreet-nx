@@ -14,7 +14,6 @@ extern "C" void RexSwitchPerfCount(uint32_t index);
 namespace nfsps::native {
 namespace {
 constexpr VkDeviceSize kUploadBytes=32*1024*1024;
- 
 constexpr VkDeviceSize kKickUploadBytes=8*1024*1024;
 bool Result(VkResult result,const char* operation,std::string& error) {
   if(result==VK_SUCCESS)return true;
@@ -62,7 +61,6 @@ bool FrameGpu::Initialize(std::string& error,bool overlap,bool coalesce_passes) 
   write_timestamp_=reinterpret_cast<PFN_vkCmdWriteTimestamp>(proc(d,"vkCmdWriteTimestamp"));
   query_results_=reinterpret_cast<PFN_vkGetQueryPoolResults>(proc(d,"vkGetQueryPoolResults"));
   {
-     
     const auto& instance=device_->vulkan_instance()->functions();
     VkPhysicalDeviceProperties physical{};
     instance.vkGetPhysicalDeviceProperties(device_->physical_device(),&physical);
@@ -81,7 +79,6 @@ bool FrameGpu::Initialize(std::string& error,bool overlap,bool coalesce_passes) 
     }
   }
   if(!get_address_||!copy_image_||!resolve_image_){error="native required Vulkan device entry points missing";return false;}
-   
   VkBufferCreateInfo buffer{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
   buffer.size=kUploadBytes;buffer.usage=VK_BUFFER_USAGE_VERTEX_BUFFER_BIT|VK_BUFFER_USAGE_INDEX_BUFFER_BIT|
       VK_BUFFER_USAGE_TRANSFER_SRC_BIT|VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT|VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
@@ -139,7 +136,6 @@ bool FrameGpu::InitializeBatch(Batch& batch,std::string& error) {
   if(!Result(f.vkAllocateCommandBuffers(d,&commands,&batch.command),"native command buffer",error))return false;
   VkFenceCreateInfo fence{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
   if(!Result(f.vkCreateFence(d,&fence,nullptr,&batch.fence),"native fence",error))return false;
-   
 
   VkDescriptorPoolSize sizes[]={{VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,3*256*kDrawCapacity},
       {VK_DESCRIPTOR_TYPE_SAMPLER,256*kDrawCapacity},{VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC,3*kDrawCapacity}};
@@ -156,7 +152,6 @@ bool FrameGpu::Begin(std::string& error) {
   if(!Result(f.vkBeginCommandBuffer(batch.command,&begin),"native begin commands",error))return false;
   batch.recording=true;
   if(batches_[1-active_].in_flight) {
-     
 
     VkMemoryBarrier barrier{VK_STRUCTURE_TYPE_MEMORY_BARRIER};
     barrier.srcAccessMask=VK_ACCESS_MEMORY_WRITE_BIT;
@@ -184,7 +179,6 @@ bool FrameGpu::BatchTime(Batch& batch,uint64_t& begin,uint64_t& end) {
   return end>=begin;
 }
 void FrameGpu::AddGpuTime(uint64_t begin,uint64_t end) {
-   
   if(begin<last_gpu_end_)begin=last_gpu_end_;
   if(end>begin)gpu_busy_ticks_+=end-begin;
   if(end>last_gpu_end_)last_gpu_end_=end;
@@ -196,7 +190,6 @@ bool FrameGpu::Upload(std::span<const uint8_t> bytes,FrameBufferSlice& slice,std
   auto& batch=Active();
   const auto alignment=UploadAlignment();
   const auto offset=(batch.upload_used+alignment-1)&~(alignment-1);
-   
 
   const VkDeviceSize limit=batch.upload_limit?batch.upload_limit:kUploadBytes;
   if(offset>limit||bytes.size()>limit-offset) {
@@ -294,7 +287,6 @@ bool FrameGpu::Retire(Batch& batch,bool wait,std::string& error) {
   return Recycle(batch,error);
 }
 bool FrameGpu::KickIfUseful(std::string& error) {
-   
 
   bool kicked=false;
   return Kick(error,24,false,kicked);
@@ -305,7 +297,6 @@ bool FrameGpu::Kick(std::string& error,uint32_t min_draws,bool wait_for_previous
   auto& next=batches_[1-active_];
   if(!overlap_enabled_||!batch.recording||batch.draws<min_draws)return true;
   if(next.in_flight) {
-     
     if(!pipelined_)return true;
     const auto& f=device_->functions();
     const VkResult status=f.vkGetFenceStatus(device_->device(),next.fence);
@@ -315,7 +306,6 @@ bool FrameGpu::Kick(std::string& error,uint32_t min_draws,bool wait_for_previous
     if(!Retire(next,status==VK_NOT_READY,error))return false;
     if(status==VK_NOT_READY){++wait_counts_[0];wait_time_[0]+=std::chrono::steady_clock::now()-wait_start;}
   }
-   
 
   const auto alignment=std::max(UploadAlignment(),device_->properties().nonCoherentAtomSize);
   const VkDeviceSize end=std::min(kUploadBytes,(batch.upload_used+alignment-1)&~(alignment-1));
@@ -344,7 +334,6 @@ bool FrameGpu::Finish(std::string& error) {
   }
   if(count) {
     const auto& f=device_->functions();const auto d=device_->device();
-     
     const auto wait_start=std::chrono::steady_clock::now();
     if(!Result(f.vkWaitForFences(d,count,fences.data(),VK_TRUE,10'000'000'000ull),"native submission wait",error))return false;
     ++wait_counts_[2];wait_time_[2]+=std::chrono::steady_clock::now()-wait_start;
@@ -424,7 +413,6 @@ bool FrameGpu::UploadImage(FrameImage& image,std::span<const uint8_t> bytes,
   Transition(image,VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);return true;
 }
 VkSampler FrameGpu::Sampler(const VkSamplerCreateInfo& info,std::string& error) {
-   
 
   std::string key;Key(key,info.magFilter);Key(key,info.minFilter);Key(key,info.mipmapMode);
   Key(key,info.addressModeU);Key(key,info.addressModeV);Key(key,info.addressModeW);
@@ -454,7 +442,6 @@ VkRenderPass FrameGpu::Pass(std::span<FrameImage* const> colors,FrameImage* dept
     a.initialLayout=a.finalLayout=layout;
   };
   for(size_t i=0;i<colors.size();++i) {
-     
     if(colors[i])add(*colors[i],color_refs[i],VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
     else color_refs[i]={VK_ATTACHMENT_UNUSED,VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
   }
@@ -462,7 +449,6 @@ VkRenderPass FrameGpu::Pass(std::span<FrameImage* const> colors,FrameImage* dept
   VkSubpassDescription subpass{};subpass.pipelineBindPoint=VK_PIPELINE_BIND_POINT_GRAPHICS;
   subpass.colorAttachmentCount=uint32_t(colors.size());subpass.pColorAttachments=color_refs;
   if(depth)subpass.pDepthStencilAttachment=&depth_ref;
-   
   VkSubpassDependency dependencies[2]{};
   dependencies[0]={VK_SUBPASS_EXTERNAL,0,VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,VK_PIPELINE_STAGE_ALL_GRAPHICS_BIT,
       VK_ACCESS_MEMORY_WRITE_BIT,VK_ACCESS_COLOR_ATTACHMENT_READ_BIT|VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT|
@@ -720,7 +706,6 @@ bool FrameGpu::Copy(FrameImage& source,FrameImage& destination,uint32_t x,uint32
     resolve.srcOffset=region.srcOffset;resolve.dstOffset=region.dstOffset;resolve.extent=region.extent;
     resolve_image_(Active().command,source.image,source.layout,destination.image,destination.layout,1,&resolve);
   } else {
-     
 
     std::array<VkImageCopy, 3> regions{};
     uint32_t count=0;
@@ -803,8 +788,6 @@ bool FrameGpu::QueueReadback(FrameImage& image,VkRect2D rectangle,FrameReadbackS
 }
 bool FrameGpu::CompleteReadbacks(std::string& error) {
   if(pipelined_&&overlap_enabled_&&readback_used_&&!Active().readback_recorded) {
-     
-
 
     auto& older=batches_[1-active_];
     const auto wait_start=std::chrono::steady_clock::now();
@@ -858,7 +841,6 @@ bool FrameGpu::ResolveDepthSampleZero(FrameImage& source,VkRect2D rectangle,Fram
   auto& resolved=depth_resolve_image_;
   const uint32_t target_width=uint32_t(x)+width,target_height=uint32_t(y)+height;
   if(resolved.width<target_width||resolved.height<target_height) {
-     
 
     if(resolved.image&&!Finish(error))return false;
     DestroyImage(resolved);
@@ -876,7 +858,6 @@ bool FrameGpu::ResolveDepthSampleZero(FrameImage& source,VkRect2D rectangle,Fram
   VkRenderingInfo render{VK_STRUCTURE_TYPE_RENDERING_INFO};
   render.renderArea=rectangle;render.layerCount=1;
   render.pDepthAttachment=&attachment;render.pStencilAttachment=&attachment;
-   
   f.vkCmdBeginRendering(Active().command,&render);
   f.vkCmdEndRendering(Active().command);
   out=&resolved;
@@ -929,7 +910,7 @@ void FrameGpu::DestroyBatch(Batch& batch) {
 void FrameGpu::Shutdown() {
   if(!device_)return;
   std::string error;
-  if(!Finish(error))return;  
+  if(!Finish(error))return;
   for(auto& batch:batches_)DestroyBatch(batch);
   if(timestamps_)device_->functions().vkDestroyQueryPool(device_->device(),timestamps_,nullptr);
   timestamps_=VK_NULL_HANDLE;

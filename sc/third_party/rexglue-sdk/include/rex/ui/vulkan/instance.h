@@ -33,55 +33,41 @@ class VulkanInstance {
 
   ~VulkanInstance();
 
-   
   RenderDocAPI* renderdoc_api() const { return renderdoc_api_.get(); }
 
   struct Functions {
-     
     PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr = nullptr;
     PFN_vkDestroyInstance vkDestroyInstance = nullptr;
 
-     
     PFN_vkCreateInstance vkCreateInstance = nullptr;
     PFN_vkEnumerateInstanceExtensionProperties vkEnumerateInstanceExtensionProperties = nullptr;
     PFN_vkEnumerateInstanceLayerProperties vkEnumerateInstanceLayerProperties = nullptr;
-     
     PFN_vkEnumerateInstanceVersion vkEnumerateInstanceVersion = nullptr;
 
-     
 #define XE_UI_VULKAN_FUNCTION(name) PFN_##name name = nullptr;
 #define XE_UI_VULKAN_FUNCTION_PROMOTED(extension_name, core_name) \
   PFN_##core_name core_name = nullptr;
 #include <rex/ui/vulkan/functions/instance_1_0.inc>
-     
 #include <rex/ui/vulkan/functions/instance_khr_surface.inc>
-     
 #ifdef VK_USE_PLATFORM_XCB_KHR
 #include <rex/ui/vulkan/functions/instance_khr_xcb_surface.inc>
 #endif
-     
 #ifdef VK_USE_PLATFORM_WAYLAND_KHR
 #include <rex/ui/vulkan/functions/instance_khr_wayland_surface.inc>
 #endif
-     
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
 #include <rex/ui/vulkan/functions/instance_khr_android_surface.inc>
 #endif
-     
 #ifdef VK_USE_PLATFORM_WIN32_KHR
 #include <rex/ui/vulkan/functions/instance_khr_win32_surface.inc>
 #endif
-     
 #ifdef VK_USE_PLATFORM_METAL_EXT
 #include <rex/ui/vulkan/functions/instance_ext_metal_surface.inc>
 #endif
-     
 #ifdef VK_USE_PLATFORM_VI_NN
 #include <rex/ui/vulkan/functions/instance_nn_vi_surface.inc>
 #endif
-     
 #include <rex/ui/vulkan/functions/instance_1_1_khr_get_physical_device_properties2.inc>
-     
 #include <rex/ui/vulkan/functions/instance_ext_debug_utils.inc>
 #undef XE_UI_VULKAN_FUNCTION_PROMOTED
 #undef XE_UI_VULKAN_FUNCTION
@@ -91,31 +77,29 @@ class VulkanInstance {
 
   uint32_t api_version() const { return api_version_; }
 
-   
-
   struct Extensions {
-    bool ext_KHR_surface = false;   
+    bool ext_KHR_surface = false;
 #ifdef VK_USE_PLATFORM_XCB_KHR
-    bool ext_KHR_xcb_surface = false;   
+    bool ext_KHR_xcb_surface = false;
 #endif
 #ifdef VK_USE_PLATFORM_WAYLAND_KHR
-    bool ext_KHR_wayland_surface = false;   
+    bool ext_KHR_wayland_surface = false;
 #endif
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
-    bool ext_KHR_android_surface = false;   
+    bool ext_KHR_android_surface = false;
 #endif
 #ifdef VK_USE_PLATFORM_WIN32_KHR
-    bool ext_KHR_win32_surface = false;   
+    bool ext_KHR_win32_surface = false;
 #endif
 #ifdef VK_USE_PLATFORM_VI_NN
-    bool ext_NN_vi_surface = false;   
+    bool ext_NN_vi_surface = false;
 #endif
 #ifdef VK_USE_PLATFORM_METAL_EXT
-    bool ext_EXT_metal_surface = false;   
+    bool ext_EXT_metal_surface = false;
 #endif
-    bool ext_1_1_KHR_get_physical_device_properties2 = false;   
-    bool ext_EXT_debug_utils = false;                           
-    bool ext_KHR_portability_enumeration = false;               
+    bool ext_1_1_KHR_get_physical_device_properties2 = false;
+    bool ext_EXT_debug_utils = false;
+    bool ext_KHR_portability_enumeration = false;
   };
 
   const Extensions& extensions() const { return extensions_; }
@@ -147,6 +131,6 @@ class VulkanInstance {
   VkDebugUtilsMessengerEXT debug_utils_messenger_ = VK_NULL_HANDLE;
 };
 
-}   
-}   
-}   
+}
+}
+}

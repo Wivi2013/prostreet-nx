@@ -98,17 +98,6 @@ rex::cvar::FlagRegistrar RegisterStickOption(const char* name, const char* descr
   });
 }
 
-
-
-
-
-
-
-
-
-
-
-
 const auto g_stick_deadzone_flag = RegisterStickOption("input_left_stick_deadzone",
     "Left stick: fraction of the travel ignored around the centre, so a resting stick "
     "sends 0. Needed with an anti dead zone (0.05-0.08); 0 = none",
@@ -135,9 +124,8 @@ bool SwitchButtonLayoutByPosition() {
 }
 
 namespace rex::ui {
- 
 bool DebugOverlayAbierto();
-}   
+}
 
 namespace rex::input::nx {
 
@@ -148,9 +136,7 @@ constexpr uint8_t kTriggerThreshold = 0x1F;
 constexpr uint32_t kRepeatDelayMs = 400;
 constexpr uint32_t kRepeatRateMs = 100;
 
- 
-
-constexpr uint64_t kDeviceIdTag = 0x4E5800;   
+constexpr uint64_t kDeviceIdTag = 0x4E5800;
 
 enum class RumbleActivity { Idle, Held, Engaged };
 
@@ -181,15 +167,12 @@ struct ButtonMapping {
   uint16_t xinput;
 };
 
- 
 constexpr std::array<ButtonMapping, 4> kFrontalesPorLetra = {{
     {HidNpadButton_A, X_INPUT_GAMEPAD_A},
     {HidNpadButton_B, X_INPUT_GAMEPAD_B},
     {HidNpadButton_X, X_INPUT_GAMEPAD_X},
     {HidNpadButton_Y, X_INPUT_GAMEPAD_Y},
 }};
-
- 
 
 constexpr std::array<ButtonMapping, 4> kFrontalesPorPosicion = {{
     {HidNpadButton_B, X_INPUT_GAMEPAD_A},
@@ -198,7 +181,6 @@ constexpr std::array<ButtonMapping, 4> kFrontalesPorPosicion = {{
     {HidNpadButton_X, X_INPUT_GAMEPAD_Y},
 }};
 
- 
 constexpr std::array<ButtonMapping, 10> kButtonMappings = {{
     {HidNpadButton_Up, X_INPUT_GAMEPAD_DPAD_UP},
     {HidNpadButton_Down, X_INPUT_GAMEPAD_DPAD_DOWN},
@@ -212,10 +194,7 @@ constexpr std::array<ButtonMapping, 10> kButtonMappings = {{
     {HidNpadButton_StickR, X_INPUT_GAMEPAD_RIGHT_THUMB},
 }};
 
- 
-
 constexpr std::array<rex::ui::VirtualKey, 34> kVkLookup = {
-     
     rex::ui::VirtualKey::kXInputPadDpadUp,
     rex::ui::VirtualKey::kXInputPadDpadDown,
     rex::ui::VirtualKey::kXInputPadDpadLeft,
@@ -226,16 +205,14 @@ constexpr std::array<rex::ui::VirtualKey, 34> kVkLookup = {
     rex::ui::VirtualKey::kXInputPadRThumbPress,
     rex::ui::VirtualKey::kXInputPadLShoulder,
     rex::ui::VirtualKey::kXInputPadRShoulder,
-    rex::ui::VirtualKey::kNone,  
-    rex::ui::VirtualKey::kNone,  
+    rex::ui::VirtualKey::kNone,
+    rex::ui::VirtualKey::kNone,
     rex::ui::VirtualKey::kXInputPadA,
     rex::ui::VirtualKey::kXInputPadB,
     rex::ui::VirtualKey::kXInputPadX,
     rex::ui::VirtualKey::kXInputPadY,
-     
     rex::ui::VirtualKey::kXInputPadLTrigger,
     rex::ui::VirtualKey::kXInputPadRTrigger,
-     
     rex::ui::VirtualKey::kXInputPadLThumbUp,
     rex::ui::VirtualKey::kXInputPadLThumbDown,
     rex::ui::VirtualKey::kXInputPadLThumbRight,
@@ -244,7 +221,6 @@ constexpr std::array<rex::ui::VirtualKey, 34> kVkLookup = {
     rex::ui::VirtualKey::kXInputPadLThumbUpRight,
     rex::ui::VirtualKey::kXInputPadLThumbDownRight,
     rex::ui::VirtualKey::kXInputPadLThumbDownLeft,
-     
     rex::ui::VirtualKey::kXInputPadRThumbUp,
     rex::ui::VirtualKey::kXInputPadRThumbDown,
     rex::ui::VirtualKey::kXInputPadRThumbRight,
@@ -256,9 +232,9 @@ constexpr std::array<rex::ui::VirtualKey, 34> kVkLookup = {
 };
 
 enum class RepeatState {
-  kIdle,        
-  kWaiting,     
-  kRepeating,   
+  kIdle,
+  kWaiting,
+  kRepeating,
 };
 
 int16_t ClampStickAxis(s32 value) {
@@ -283,8 +259,6 @@ bool IsIdentity(const StickResponse& r) {
   return r.deadzone <= 0.0 && r.anti_deadzone <= 0.0 && r.outer_deadzone <= 0.0 && r.curve == 1.0;
 }
 
- 
-
 int16_t ShapeStickAxis(int16_t value, const StickResponse& r) {
   const double magnitude = std::abs(static_cast<double>(value)) / 32767.0;
   if (magnitude <= r.deadzone) {
@@ -296,8 +270,6 @@ int16_t ShapeStickAxis(int16_t value, const StickResponse& r) {
   const auto shaped = static_cast<int16_t>(std::lround(output * 32767.0));
   return value < 0 ? static_cast<int16_t>(-shaped) : shaped;
 }
-
- 
 
 uint64_t AnalogToKeyfield(const X_INPUT_GAMEPAD& gamepad) {
   uint64_t f = 0;
@@ -339,7 +311,7 @@ uint64_t AnalogToKeyfield(const X_INPUT_GAMEPAD& gamepad) {
   return f;
 }
 
-}   
+}
 
 struct SwitchInputDriver::Slot {
   HidNpadIdType npad_id = HidNpadIdType_No1;
@@ -351,37 +323,23 @@ struct SwitchInputDriver::Slot {
   bool state_changed = false;
   bool is_active = true;
 
-   
-
-
-
   uint64_t menu_shortcuts = 0;
   uint64_t suppressed_quick_settings_buttons = 0;
 
-   
   uint64_t key_buttons = 0;
   RepeatState repeat_state = RepeatState::kIdle;
   uint8_t repeat_index = 0;
   uint32_t repeat_time = 0;
-
-   
 
   RumbleInput external_rumble_input;
   RumbleInput handheld_rumble_input;
   bool tracking_both_rumble_inputs = false;
   HidNpadIdType rumble_target = HidNpadIdType_No1;
 
-
-
   HidNpadIdType vibration_npad_id = HidNpadIdType_No1;
   uint32_t vibration_style = 0;
   int vibration_count = 0;
   std::array<HidVibrationDeviceHandle, 2> vibration_handles{};
-   
-
-
-
-
 
   bool vibration_sent = false;
   uint16_t vibration_left = 0;
@@ -403,7 +361,6 @@ SwitchInputDriver::~SwitchInputDriver() {
   if (!initialized_) {
     return;
   }
-   
 
   std::lock_guard<std::mutex> lock(mutex_);
   for (auto& slot : slots_) {
@@ -419,8 +376,6 @@ SwitchInputDriver::~SwitchInputDriver() {
 }
 
 X_STATUS SwitchInputDriver::Setup() {
-   
-
 
   Result rc = hidInitialize();
   if (R_FAILED(rc)) {
@@ -548,10 +503,8 @@ void SwitchInputDriver::Poll(size_t index, PollMode mode) {
     }
   }
   gamepad.buttons = buttons;
-   
   gamepad.left_trigger = (held & HidNpadButton_ZL) ? 0xFF : 0;
   gamepad.right_trigger = (held & HidNpadButton_ZR) ? 0xFF : 0;
-   
   const HidAnalogStickState left = padGetStickPos(&slot.pad, 0);
   const HidAnalogStickState right = padGetStickPos(&slot.pad, 1);
   int16_t left_x = ClampStickAxis(left.x);
@@ -564,14 +517,9 @@ void SwitchInputDriver::Poll(size_t index, PollMode mode) {
   gamepad.thumb_ly = left_y;
   gamepad.thumb_rx = ClampStickAxis(right.x);
   gamepad.thumb_ry = ClampStickAxis(right.y);
-   
-
-
-
 
   constexpr uint64_t kMoverOverlay = HidNpadButton_L | HidNpadButton_R;
   if ((held & kMoverOverlay) == kMoverOverlay && rex::ui::DebugOverlayAbierto()) {
-     
     gamepad.buttons = static_cast<uint16_t>(
         buttons & ~(X_INPUT_GAMEPAD_LEFT_SHOULDER | X_INPUT_GAMEPAD_RIGHT_SHOULDER));
     gamepad.thumb_rx = static_cast<int16_t>(0);
@@ -584,28 +532,8 @@ void SwitchInputDriver::Poll(size_t index, PollMode mode) {
   }
 }
 
-
- 
 extern "C" void RexSwitchPerfToggleAb(void);
 extern "C" void RexSwitchCaptureFrame(void) __attribute__((weak));
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void SwitchInputDriver::DispatchMenuShortcuts(Slot& slot, uint64_t held) {
   struct Atajo {
@@ -626,11 +554,6 @@ void SwitchInputDriver::DispatchMenuShortcuts(Slot& slot, uint64_t held) {
     const bool ahora = modificador && (held & kAtajos[i].boton) != 0;
     const bool antes = (slot.menu_shortcuts & bit) != 0;
     if (ahora && !antes) {
-       
-
-
-
-
 
       const rex::ui::VirtualKey vk = kAtajos[i].tecla;
       auto pulsar = [vk] {
@@ -645,11 +568,6 @@ void SwitchInputDriver::DispatchMenuShortcuts(Slot& slot, uint64_t held) {
     }
     slot.menu_shortcuts = ahora ? (slot.menu_shortcuts | bit) : (slot.menu_shortcuts & ~bit);
   }
-
-   
-
-
-
 
   const uint64_t kBitAb = uint64_t(1) << 8;
   const bool ab_ahora = modificador && (held & HidNpadButton_ZL) != 0;
@@ -719,9 +637,6 @@ X_RESULT SwitchInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
-   
-
-
   const bool is_active = this->is_active();
   if (is_active != slot->is_active || (is_active && slot->state_changed)) {
     slot->state.packet_number = uint32_t(slot->state.packet_number) + 1;
@@ -730,7 +645,6 @@ X_RESULT SwitchInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state
   }
   std::memcpy(out_state, &slot->state, sizeof(*out_state));
   if (!is_active) {
-     
     std::memset(&out_state->gamepad, 0, sizeof(out_state->gamepad));
   }
   return X_ERROR_SUCCESS;
@@ -748,8 +662,8 @@ X_RESULT SwitchInputDriver::GetDeviceCapabilities(DeviceId id, uint32_t flags,
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
   std::memset(out_caps, 0, sizeof(*out_caps));
-  out_caps->type = 0x01;       
-  out_caps->sub_type = 0x01;   
+  out_caps->type = 0x01;
+  out_caps->sub_type = 0x01;
   const bool handheld = slot->npad_id == HidNpadIdType_No1 && slot->pad.active_handheld;
   out_caps->flags = handheld ? 0 : X_INPUT_CAPS_WIRELESS;
   out_caps->gamepad.buttons = 0xF3FF;
@@ -914,14 +828,12 @@ X_RESULT SwitchInputDriver::ApplyVibration(Slot& slot, uint16_t left, uint16_t r
       style = HidNpadStyleTag_NpadJoyRight;
       count = 1;
     } else {
-       
       return X_ERROR_SUCCESS;
     }
   }
 
   if (!slot.vibration_count || slot.vibration_npad_id != npad_id ||
       slot.vibration_style != style) {
-
 
     if (slot.vibration_count && slot.vibration_npad_id != npad_id &&
         (slot.vibration_left || slot.vibration_right)) {
@@ -950,8 +862,6 @@ X_RESULT SwitchInputDriver::SendVibration(Slot& slot, uint16_t left, uint16_t ri
       slot.vibration_intensity == intensity) {
     return X_ERROR_SUCCESS;
   }
-
-   
 
   const float scale = static_cast<float>(intensity) / 100.0f;
   HidVibrationValue value{};
@@ -984,16 +894,12 @@ X_RESULT SwitchInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
 
-   
-
-
   const bool is_active = this->is_active();
   const uint64_t curr_butts =
       is_active ? (static_cast<uint64_t>(static_cast<uint16_t>(slot->state.gamepad.buttons)) |
                    AnalogToKeyfield(slot->state.gamepad))
                 : uint64_t(0);
 
-   
   const auto guest_now = static_cast<uint32_t>(rex::chrono::Clock::QueryGuestUptimeMillis());
   if (slot->repeat_state == RepeatState::kWaiting &&
       (slot->repeat_time + kRepeatDelayMs < guest_now)) {
@@ -1005,7 +911,6 @@ X_RESULT SwitchInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
     rex::ui::VirtualKey vk = kVkLookup.at(slot->repeat_index);
     out_keystroke->virtual_key = uint16_t(vk);
     out_keystroke->unicode = 0;
-     
     out_keystroke->user_index = 0;
     out_keystroke->hid_code = 0;
     out_keystroke->flags = X_INPUT_KEYSTROKE_KEYDOWN | X_INPUT_KEYSTROKE_REPEAT;
@@ -1016,9 +921,6 @@ X_RESULT SwitchInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
   if (!butts_changed) {
     return X_ERROR_EMPTY;
   }
-
-   
-
 
   for (auto [clear_pass, pass] = std::tuple{true, 0}; pass < 2; clear_pass = false, pass++) {
     for (uint8_t i = 0; i < uint8_t(std::size(kVkLookup)); i++) {
@@ -1056,4 +958,4 @@ X_RESULT SwitchInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
   return X_ERROR_EMPTY;
 }
 
-}   
+}

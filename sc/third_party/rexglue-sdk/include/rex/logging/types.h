@@ -22,26 +22,15 @@
 
 namespace rex {
 
- 
-
-
-
-
-
-
 struct LogCategoryId {
   uint16_t id;
   constexpr explicit LogCategoryId(uint16_t id) : id(id) {}
   constexpr bool operator==(const LogCategoryId&) const = default;
 };
 
- 
-
-
-
 struct LogCategoryEntry {
-  std::string name;                        
-  std::shared_ptr<spdlog::logger> logger;  
+  std::string name;
+  std::shared_ptr<spdlog::logger> logger;
   std::optional<LogCategoryId> parent;
   bool has_explicit_level = false;
 };
@@ -54,73 +43,24 @@ inline constexpr auto kDefaultLogLevel = spdlog::level::debug;
 inline constexpr auto kVerboseLogLevel = spdlog::level::trace;
 #endif
 
- 
-
-
-
-
-
-
 struct LogConfig {
-   
   spdlog::level::level_enum default_level = spdlog::level::info;
-
-   
-
 
   bool log_to_console = false;
 
-   
   const char* log_file = nullptr;
 
-   
   std::string console_pattern = "[%^%l%$] [%n] [t%t] %v";
 
-   
   std::string file_pattern = "[%Y-%m-%d %H:%M:%S.%e] [%l] [%n] [t%t] %v";
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   spdlog::level::level_enum flush_level = spdlog::level::warn;
 
-   
-
-
-
-
   std::map<std::string, spdlog::level::level_enum> category_levels;
-
-   
-
-
 
   std::vector<spdlog::sink_ptr> extra_sinks;
 
-   
-
-
-
   std::map<std::string, std::vector<spdlog::sink_ptr>> category_sinks;
-
-   
-
-
-
 
   bool category_sinks_exclusive = false;
 
@@ -128,4 +68,4 @@ struct LogConfig {
   std::string log_dir;
 };
 
-}   
+}

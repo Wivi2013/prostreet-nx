@@ -80,127 +80,45 @@ REXCVAR_DEFINE_INT32(resolution_scale, 1, "GPU",
 REXCVAR_DEFINE_BOOL(pre_mask_resolve_l2_block, true, "GPU",
                     "Pre-mask scaled resolve L2 blocks to the write range before iterating");
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace rex::graphics {
 
 const TextureCache::LoadShaderInfo TextureCache::load_shader_info_[kLoadShaderCount] = {
-     
     {3, 4, 1, 4},
-     
     {4, 4, 2, 4},
-     
     {4, 4, 4, 3},
-     
     {4, 4, 8, 2},
-     
     {4, 4, 16, 1},
-     
     {4, 4, 2, 4},
-     
     {4, 4, 2, 4},
-     
     {4, 4, 4, 4},
-     
     {4, 4, 2, 4},
-     
     {4, 4, 2, 4},
-     
     {4, 4, 2, 4},
-     
     {4, 4, 4, 4},
-     
     {4, 4, 4, 3},
-     
     {4, 4, 8, 3},
-     
     {4, 4, 4, 3},
-     
     {4, 4, 8, 3},
-     
     {4, 4, 8, 3},
-     
     {4, 4, 8, 3},
-     
     {4, 4, 8, 3},
-     
     {4, 4, 8, 3},
-     
     {4, 4, 2, 4},
-     
     {4, 4, 2, 4},
-     
     {4, 4, 4, 3},
-     
     {4, 4, 4, 3},
-     
     {4, 4, 8, 2},
-     
     {4, 4, 8, 2},
-     
     {4, 4, 4, 2},
-     
     {4, 4, 4, 1},
-     
     {4, 4, 4, 1},
-     
     {4, 4, 2, 1},
-     
     {4, 4, 1, 2},
-     
     {4, 4, 2, 2},
-     
     {4, 4, 2, 2},
-     
     {4, 4, 1, 2},
-     
     {4, 4, 2, 2},
-     
     {4, 4, 4, 3},
-     
     {4, 4, 4, 3},
 };
 
@@ -254,10 +172,7 @@ void TextureCache::ClearCache() {
 }
 
 void TextureCache::CompletedSubmissionUpdated(uint64_t completed_submission_index) {
-   
   uint64_t current_time = rex::chrono::Clock::QueryHostUptimeMillis();
-   
-
 
   uint32_t limit_scaled_resolve_add_mb =
       REXCVAR_GET(texture_cache_memory_limit_render_to_texture) *
@@ -284,20 +199,14 @@ void TextureCache::CompletedSubmissionUpdated(uint64_t completed_submission_inde
     }
     if (!destroyed_any) {
       destroyed_any = true;
-       
-
-
-
 
       ResetTextureBindings();
     }
-     
     auto found_texture_it = textures_.find(texture->key());
     assert_true(found_texture_it != textures_.end());
     if (found_texture_it != textures_.end()) {
       assert_true(found_texture_it->second.get() == texture);
       textures_.erase(found_texture_it);
-       
     }
   }
   if (destroyed_any) {
@@ -312,8 +221,6 @@ void TextureCache::BeginSubmission(uint64_t new_submission_index) {
 }
 
 void TextureCache::BeginFrame() {
-   
-
 
   ResetTextureBindings();
 }
@@ -344,8 +251,6 @@ void TextureCache::MarkRangeAsResolved(uint32_t start_unscaled, uint32_t length_
     }
   }
 
-   
-
   shared_memory().RangeWrittenByGpu(start_unscaled, length_unscaled);
 }
 
@@ -355,7 +260,6 @@ uint32_t TextureCache::GuestToHostSwizzle(uint32_t guest_swizzle, uint32_t host_
     uint32_t guest_swizzle_component = (guest_swizzle >> (3 * i)) & 0b111;
     uint32_t host_swizzle_component;
     if (guest_swizzle_component >= xenos::XE_GPU_TEXTURE_SWIZZLE_0) {
-       
 
       host_swizzle_component = guest_swizzle_component & 0b101;
     } else {
@@ -421,9 +325,6 @@ bool TextureCache::CommitPreparedTextureLoad(const PendingTextureLoad& pending_l
   Texture& texture = *pending_load.texture;
   TextureKey texture_key = texture.key();
   if (texture_key.scaled_resolve) {
-     
-
-
 
     if (pending_load.load_base && !EnsureScaledResolveMemoryCommitted(
                                       texture_key.base_page << 12, texture.GetGuestBaseSize(), 4)) {
@@ -440,10 +341,6 @@ bool TextureCache::CommitPreparedTextureLoad(const PendingTextureLoad& pending_l
     return false;
   }
 
-   
-
-
-
   texture.MakeUpToDateAndWatch(global_critical_region_.Acquire());
   texture.LogAction("Loaded");
 
@@ -454,13 +351,10 @@ void TextureCache::RequestTextures(uint32_t used_texture_mask) {
   const auto& regs = register_file();
 
   if (texture_became_outdated_.exchange(false, std::memory_order_acquire)) {
-     
-
 
     ResetTextureBindings();
   }
 
-   
   uint32_t bindings_changed = 0;
   std::vector<PendingTextureLoad> pending_texture_loads;
   std::vector<PendingSharedMemoryRange> pending_shared_memory_ranges;
@@ -505,9 +399,6 @@ void TextureCache::RequestTextures(uint32_t used_texture_mask) {
     uint32_t old_host_swizzle = binding.host_swizzle;
     binding.host_swizzle = GuestToHostSwizzle(fetch.swizzle, GetHostFormatSwizzle(binding.key));
 
-     
-
-
     bool key_changed = binding.key != old_key;
     bool any_sign_was_not_signed = texture_util::IsAnySignNotSigned(old_swizzled_signs);
     bool any_sign_was_signed = texture_util::IsAnySignSigned(old_swizzled_signs);
@@ -520,11 +411,6 @@ void TextureCache::RequestTextures(uint32_t used_texture_mask) {
     }
     bool load_unsigned_data = false, load_signed_data = false;
     if (IsSignedVersionSeparateForFormat(binding.key)) {
-       
-
-
-
-
 
       if (any_sign_is_not_signed) {
         if (key_changed || !any_sign_was_not_signed) {
@@ -545,7 +431,6 @@ void TextureCache::RequestTextures(uint32_t used_texture_mask) {
         binding.texture_signed = nullptr;
       }
     } else {
-       
 
       if (key_changed) {
         binding.texture = FindOrCreateTexture(binding.key);
@@ -631,11 +516,6 @@ void TextureCache::Texture::LogAction(const char* action) const {
       key_.mip_page << 12, GetGuestMipsSize());
 }
 
- 
-
-
-
-
 TextureCache::Texture::Texture(TextureCache& texture_cache, const TextureKey& key, bool track_usage)
     : texture_cache_(texture_cache),
       key_(key),
@@ -654,7 +534,6 @@ TextureCache::Texture::Texture(TextureCache& texture_cache, const TextureKey& ke
     texture_cache.texture_used_last_ = this;
   }
 
-   
   base_outdated_ = guest_layout().base.level_data_extent_bytes != 0;
   mips_outdated_ = guest_layout().mips_total_extent_bytes != 0;
   outdated_mask_.store(
@@ -710,14 +589,12 @@ void TextureCache::Texture::MarkAsUsed() {
     return;
   }
   assert_true(last_usage_submission_index_ <= texture_cache_.current_submission_index_);
-   
   if (last_usage_submission_index_ >= texture_cache_.current_submission_index_) {
     return;
   }
   last_usage_submission_index_ = texture_cache_.current_submission_index_;
   last_usage_time_ = texture_cache_.current_submission_time_;
   if (used_next_ == nullptr) {
-     
     return;
   }
   if (used_previous_ != nullptr) {
@@ -762,7 +639,6 @@ void TextureCache::DestroyAllTextures(bool from_destructor) {
 }
 
 TextureCache::Texture* TextureCache::FindOrCreateTexture(TextureKey key) {
-   
   if (IsDrawResolutionScaled() && key.tiled && IsScaledResolveSupportedForFormat(key)) {
     texture_util::TextureGuestLayout scaled_resolve_guest_layout = key.GetGuestLayout();
     if ((scaled_resolve_guest_layout.base.level_data_extent_bytes &&
@@ -829,8 +705,6 @@ TextureCache::Texture* TextureCache::FindOrCreateTexture(TextureKey key) {
   };
   uint32_t host_width, host_height, host_depth_or_array_size;
   get_host_extent(host_width, host_height, host_depth_or_array_size);
-   
-
 
   uint32_t max_host_width_height = GetMaxHostTextureWidthHeight(key.dimension);
   uint32_t max_host_depth_or_array_size = GetMaxHostTextureDepthOrArraySize(key.dimension);
@@ -856,15 +730,11 @@ TextureCache::Texture* TextureCache::FindOrCreateTexture(TextureKey key) {
     get_host_extent(host_width, host_height, host_depth_or_array_size);
   }
 
-   
-
-
   auto found_texture_it = textures_.find(key);
   if (found_texture_it != textures_.end()) {
     return found_texture_it->second.get();
   }
 
-   
   Texture* texture;
   {
     std::unique_ptr<Texture> new_texture = CreateTexture(key);
@@ -901,7 +771,6 @@ bool TextureCache::LoadTextureData(Texture& texture) {
 
 void TextureCache::BindingInfoFromFetchConstant(const xenos::xe_gpu_texture_fetch_t& fetch,
                                                 TextureKey& key_out, uint8_t* swizzled_signs_out) {
-   
   key_out.MakeInvalid();
   if (swizzled_signs_out != nullptr) {
     *swizzled_signs_out = uint8_t(xenos::TextureSign::kUnsigned) * uint8_t(0b01010101);
@@ -935,12 +804,10 @@ void TextureCache::BindingInfoFromFetchConstant(const xenos::xe_gpu_texture_fetc
                                                  &depth_or_array_size_minus_1, &base_page,
                                                  &mip_page, nullptr, &mip_max_level);
   if (base_page == 0 && mip_page == 0) {
-     
     return;
   }
   if (fetch.dimension == xenos::DataDimension::k1D) {
     bool is_invalid_1d = false;
-     
     if (width_minus_1 >= xenos::kTexture2DCubeMaxWidthHeight) {
       REXGPU_ERROR(
           "1D texture is too wide ({}) - ignoring! Report the game to Xenia "
@@ -1025,10 +892,6 @@ bool TextureCache::IsRangeScaledResolved(uint32_t start_unscaled, uint32_t lengt
     return false;
   }
 
-   
-
-
-
   uint32_t page_first = start_unscaled >> 12;
   uint32_t page_last = (start_unscaled + length_unscaled - 1) >> 12;
   uint32_t block_first = page_first >> 5;
@@ -1076,10 +939,8 @@ void TextureCache::ScaledResolveGlobalWatchCallback(
     uint32_t address_last, bool invalidated_by_gpu) {
   assert_true(IsDrawResolutionScaled());
   if (invalidated_by_gpu) {
-     
     return;
   }
-   
 
   uint32_t resolve_page_first = address_first >> 12;
   uint32_t resolve_page_last = address_last >> 12;
@@ -1090,7 +951,6 @@ void TextureCache::ScaledResolveGlobalWatchCallback(
   for (uint32_t i = resolve_l2_block_first; i <= resolve_l2_block_last; ++i) {
     uint64_t resolve_l2_block = scaled_resolve_pages_l2_[i];
     if (REXCVAR_GET(pre_mask_resolve_l2_block)) {
-       
       if (i == resolve_l2_block_first) {
         resolve_l2_block &= ~((UINT64_C(1) << (resolve_block_first & 63)) - 1);
       }
@@ -1117,4 +977,4 @@ void TextureCache::ScaledResolveGlobalWatchCallback(
   }
 }
 
-}   
+}

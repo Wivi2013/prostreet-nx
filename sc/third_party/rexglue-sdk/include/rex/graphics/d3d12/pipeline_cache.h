@@ -54,10 +54,6 @@ class PipelineCache {
 
   bool Initialize();
   void Shutdown();
-   
-
-
-
 
   void InitializeShaderStorage(const std::filesystem::path& cache_root, uint32_t title_id,
                                bool blocking);
@@ -68,10 +64,7 @@ class PipelineCache {
 
   D3D12Shader* LoadShader(xenos::ShaderType shader_type, const uint32_t* host_address,
                           uint32_t dword_count);
-   
   void AnalyzeShaderUcode(Shader& shader) { shader.AnalyzeUcode(ucode_disasm_buffer_); }
-
-   
 
   DxbcShaderTranslator::Modification GetCurrentVertexShaderModification(
       const Shader& shader, Shader::HostVertexShaderType host_vertex_shader_type,
@@ -79,8 +72,6 @@ class PipelineCache {
   DxbcShaderTranslator::Modification GetCurrentPixelShaderModification(
       const Shader& shader, uint32_t interpolator_mask, uint32_t param_gen_pos,
       reg::RB_DEPTHCONTROL normalized_depth_control) const;
-
-   
 
   bool ConfigurePipeline(D3D12Shader::D3D12Translation* vertex_shader,
                          D3D12Shader::D3D12Translation* pixel_shader,
@@ -90,8 +81,6 @@ class PipelineCache {
                          uint32_t bound_depth_and_color_render_target_bits,
                          const uint32_t* bound_depth_and_color_render_targets_formats,
                          void** pipeline_handle_out, ID3D12RootSignature** root_signature_out);
-
-   
 
   ID3D12PipelineState* GetD3D12PipelineByHandle(void* handle) const {
     return reinterpret_cast<const Pipeline*>(handle)->state.load(std::memory_order_acquire);
@@ -106,9 +95,6 @@ class PipelineCache {
 
     static constexpr uint32_t kVersion = 0x20201219;
   });
-
-   
-
 
   enum class PipelineStripCutIndex : uint32_t {
     kNone,
@@ -147,7 +133,6 @@ class PipelineCache {
     kNone,
     kFront,
     kBack,
-     
     kDisableRasterization,
   };
 
@@ -167,55 +152,52 @@ class PipelineCache {
     kSrcAlphaSat,
   };
 
-   
   REXPACKEDSTRUCT(PipelineRenderTarget, {
-    uint32_t used : 1;                           
-    xenos::ColorRenderTargetFormat format : 4;   
-    PipelineBlendFactor src_blend : 4;           
-    PipelineBlendFactor dest_blend : 4;          
-    xenos::BlendOp blend_op : 3;                 
-    PipelineBlendFactor src_blend_alpha : 4;     
-    PipelineBlendFactor dest_blend_alpha : 4;    
-    xenos::BlendOp blend_op_alpha : 3;           
-    uint32_t write_mask : 4;                     
+    uint32_t used : 1;
+    xenos::ColorRenderTargetFormat format : 4;
+    PipelineBlendFactor src_blend : 4;
+    PipelineBlendFactor dest_blend : 4;
+    xenos::BlendOp blend_op : 3;
+    PipelineBlendFactor src_blend_alpha : 4;
+    PipelineBlendFactor dest_blend_alpha : 4;
+    xenos::BlendOp blend_op_alpha : 3;
+    uint32_t write_mask : 4;
   });
 
   REXPACKEDSTRUCT(PipelineDescription, {
     uint64_t vertex_shader_hash;
     uint64_t vertex_shader_modification;
-     
     uint64_t pixel_shader_hash;
     uint64_t pixel_shader_modification;
 
     int32_t depth_bias;
     float depth_bias_slope_scaled;
 
-    PipelineStripCutIndex strip_cut_index : 2;   
+    PipelineStripCutIndex strip_cut_index : 2;
 
+    uint32_t primitive_topology_type_or_tessellation_mode : 2;
 
-    uint32_t primitive_topology_type_or_tessellation_mode : 2;   
+    PipelineGeometryShader geometry_shader : 2;
+    uint32_t fill_mode_wireframe : 1;
+    PipelineCullMode cull_mode : 2;
+    uint32_t front_counter_clockwise : 1;
+    uint32_t depth_clip : 1;
+    xenos::MsaaSamples host_msaa_samples : 2;
+    xenos::DepthRenderTargetFormat depth_format : 1;
+    xenos::CompareFunction depth_func : 3;
+    uint32_t depth_write : 1;
+    uint32_t stencil_enable : 1;
+    uint32_t stencil_read_mask : 8;
 
-    PipelineGeometryShader geometry_shader : 2;        
-    uint32_t fill_mode_wireframe : 1;                  
-    PipelineCullMode cull_mode : 2;                    
-    uint32_t front_counter_clockwise : 1;              
-    uint32_t depth_clip : 1;                           
-    xenos::MsaaSamples host_msaa_samples : 2;          
-    xenos::DepthRenderTargetFormat depth_format : 1;   
-    xenos::CompareFunction depth_func : 3;             
-    uint32_t depth_write : 1;                          
-    uint32_t stencil_enable : 1;                       
-    uint32_t stencil_read_mask : 8;                    
-
-    uint32_t stencil_write_mask : 8;                    
-    xenos::StencilOp stencil_front_fail_op : 3;         
-    xenos::StencilOp stencil_front_depth_fail_op : 3;   
-    xenos::StencilOp stencil_front_pass_op : 3;         
-    xenos::CompareFunction stencil_front_func : 3;      
-    xenos::StencilOp stencil_back_fail_op : 3;          
-    xenos::StencilOp stencil_back_depth_fail_op : 3;    
-    xenos::StencilOp stencil_back_pass_op : 3;          
-    xenos::CompareFunction stencil_back_func : 3;       
+    uint32_t stencil_write_mask : 8;
+    xenos::StencilOp stencil_front_fail_op : 3;
+    xenos::StencilOp stencil_front_depth_fail_op : 3;
+    xenos::StencilOp stencil_front_pass_op : 3;
+    xenos::CompareFunction stencil_front_func : 3;
+    xenos::StencilOp stencil_back_fail_op : 3;
+    xenos::StencilOp stencil_back_depth_fail_op : 3;
+    xenos::StencilOp stencil_back_pass_op : 3;
+    xenos::CompareFunction stencil_back_func : 3;
 
     PipelineRenderTarget render_targets[xenos::kMaxColorRenderTargets];
 
@@ -247,7 +229,6 @@ class PipelineCache {
       uint32_t has_vertex_kill_and : 1;
       uint32_t has_point_size : 1;
       uint32_t has_point_coordinates : 1;
-       
       uint32_t point_ps_ucp_mode : 2;
     };
 
@@ -265,15 +246,11 @@ class PipelineCache {
   D3D12Shader* LoadShader(xenos::ShaderType shader_type, const uint32_t* host_address,
                           uint32_t dword_count, uint64_t data_hash);
 
-   
   bool TranslateAnalyzedShader(DxbcShaderTranslator& translator,
                                D3D12Shader::D3D12Translation& translation,
                                IDxbcConverter* dxbc_converter = nullptr,
                                IDxcUtils* dxc_utils = nullptr,
                                IDxcCompiler* dxc_compiler = nullptr);
-
-   
-
 
   bool GetCurrentStateDescription(
       D3D12Shader::D3D12Translation* vertex_shader, D3D12Shader::D3D12Translation* pixel_shader,
@@ -299,19 +276,14 @@ class PipelineCache {
   const D3D12RenderTargetCache& render_target_cache_;
   bool bindless_resources_used_;
 
-   
   string::StringBuffer ucode_disasm_buffer_;
-   
   std::unique_ptr<DxbcShaderTranslator> shader_translator_;
   std::mutex translation_request_lock_;
-
-   
 
   IDxbcConverter* dxbc_converter_ = nullptr;
   IDxcUtils* dxc_utils_ = nullptr;
   IDxcCompiler* dxc_compiler_ = nullptr;
 
-   
   std::unordered_map<uint64_t, D3D12Shader*, rex::IdentityHasher<uint64_t>> shaders_;
 
   struct LayoutUID {
@@ -320,30 +292,21 @@ class PipelineCache {
     size_t vector_span_length;
   };
   std::mutex layouts_mutex_;
-   
   std::vector<D3D12Shader::TextureBinding> texture_binding_layouts_;
-   
-
 
   std::unordered_multimap<uint64_t, LayoutUID, rex::IdentityHasher<uint64_t>>
       texture_binding_layout_map_;
-   
 
   std::vector<uint32_t> bindless_sampler_layouts_;
-   
   std::unordered_multimap<uint64_t, LayoutUID, rex::IdentityHasher<uint64_t>>
       bindless_sampler_layout_map_;
 
-   
   std::unordered_map<GeometryShaderKey, std::vector<uint32_t>, GeometryShaderKey::Hasher>
       geometry_shaders_;
-
-   
 
   std::vector<uint8_t> depth_only_pixel_shader_;
 
   struct Pipeline {
-     
     std::atomic<ID3D12PipelineState*> state{nullptr};
     std::atomic<ID3D12RootSignature*> root_signature{nullptr};
     PipelineRuntimeDescription description;
@@ -358,34 +321,24 @@ class PipelineCache {
       return priority_a < priority_b;
     }
   };
-   
   std::unordered_multimap<uint64_t, Pipeline*, rex::IdentityHasher<uint64_t>> pipelines_;
-
-   
-
 
   Pipeline* current_pipeline_ = nullptr;
 
-   
   std::filesystem::path shader_storage_cache_root_;
   uint32_t shader_storage_title_id_ = 0;
 
-   
   FILE* shader_storage_file_ = nullptr;
-   
 
   uint32_t shader_storage_index_ = 0;
   bool shader_storage_file_flush_needed_ = false;
 
-   
   FILE* pipeline_storage_file_ = nullptr;
   bool pipeline_storage_file_flush_needed_ = false;
 
-   
   void StorageWriteThread();
   std::mutex storage_write_request_lock_;
   std::condition_variable storage_write_request_cond_;
-   
 
   std::deque<const Shader*> storage_write_shader_queue_;
   std::deque<PipelineStoredDescription> storage_write_pipeline_queue_;
@@ -394,31 +347,22 @@ class PipelineCache {
   bool storage_write_thread_shutdown_ = false;
   std::unique_ptr<rex::thread::Thread> storage_write_thread_;
 
-   
   void CreationThread(size_t thread_index);
   void CreateQueuedPipelinesOnProcessorThread();
   std::mutex creation_request_lock_;
   std::condition_variable creation_request_cond_;
-   
 
   std::priority_queue<Pipeline*, std::vector<Pipeline*>, PipelineCreationPriorityComparator>
       creation_queue_;
-   
-
 
   size_t creation_threads_busy_ = 0;
-   
-
 
   std::unique_ptr<rex::thread::Event> creation_completion_event_;
-   
 
   bool creation_completion_set_event_ = false;
-   
-
 
   size_t creation_threads_shutdown_from_ = SIZE_MAX;
   std::vector<std::unique_ptr<rex::thread::Thread>> creation_threads_;
 };
 
-}   
+}

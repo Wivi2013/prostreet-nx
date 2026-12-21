@@ -27,8 +27,6 @@ class SDLWindowedAppContext final : public WindowedAppContext {
   SDLWindowedAppContext() = default;
   ~SDLWindowedAppContext() override;
 
-   
-
   bool Initialize();
 
   void NotifyUILoopOfPendingFunctions() override;
@@ -36,11 +34,8 @@ class SDLWindowedAppContext final : public WindowedAppContext {
 
   int RunMainMessageLoop();
 
-   
-
   uint32_t paint_event_type() const { return paint_event_type_; }
 
-   
   void RegisterWindow(SDL_WindowID id, WindowSDL* window) { windows_.emplace(id, window); }
   void UnregisterWindow(SDL_WindowID id) { windows_.erase(id); }
 
@@ -61,4 +56,4 @@ class SDLWindowedAppContext final : public WindowedAppContext {
   bool event_watch_registered_ = false;
 };
 
-}   
+}

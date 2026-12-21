@@ -1,12 +1,4 @@
 #pragma once
- 
-
-
-
-
-
-
-
 
 #include <string>
 
@@ -19,7 +11,7 @@ inline bool InformeInfoHabilitado() {
 }
 
 void InformeDiferido(std::string linea);
-}   
+}
 
 #define NFSMW_INFORME_DIFERIDO(...)                                       \
   do {                                                                   \

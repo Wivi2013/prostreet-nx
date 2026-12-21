@@ -1,4 +1,3 @@
- 
 cmake_minimum_required(VERSION 3.25)
 
 if(APPLE)
@@ -12,19 +11,13 @@ project(ReXGlue
     LANGUAGES ${REXGLUE_LANGUAGES}
     DESCRIPTION "Xbox 360 Recompilation SDK"
 )
- 
- 
 
- 
- 
- 
 option(REXGLUE_BUILD_TESTS       "Build PPC instruction and unit tests" OFF)
 option(REXGLUE_ENABLE_SANITIZERS "Enable UndefinedBehaviorSanitizer" OFF)
 option(REXGLUE_ENABLE_FIDELITYFX "Enable optional AMD FidelityFX integration (experimental)" OFF)
 option(REXGLUE_ENABLE_TRACY                "Enable Tracy profiler integration" ON)
 option(REXGLUE_ENABLE_PERF_COUNTERS        "Enable lightweight perf counter registry and overlay" ON)
 option(REXGLUE_PLATFORM_SWITCH             "Build for Nintendo Switch (devkitA64 + libnx; set by the toolchain file)" OFF)
- 
 if(REXGLUE_ENABLE_TRACY)
     add_compile_definitions($<$<NOT:$<CONFIG:Release>>:REXGLUE_ENABLE_PROFILING>)
 endif()
@@ -32,9 +25,6 @@ if(REXGLUE_ENABLE_PERF_COUNTERS)
     add_compile_definitions($<$<NOT:$<CONFIG:Release>>:REXGLUE_ENABLE_PERF_COUNTERS>)
 endif()
 
- 
- 
- 
 if(WIN32)
     option(REXGLUE_USE_D3D12  "Enable D3D12 graphics backend" ON)
     option(REXGLUE_USE_VULKAN "Enable Vulkan graphics backend" OFF)
@@ -53,10 +43,8 @@ if (REXGLUE_ENABLE_FIDELITYFX AND
         "REXGLUE_ENABLE_FIDELITYFX requires at least one graphics backend")
 endif()
 
- 
 set(REXGLUE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 
- 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/rexglue_helpers.cmake)
@@ -65,8 +53,6 @@ if(REXGLUE_PLATFORM_SWITCH)
 endif()
 
 if(UNIX AND NOT APPLE)
-     
-     
     set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
     list(APPEND CMAKE_INSTALL_RPATH
         "$ORIGIN"
@@ -74,8 +60,6 @@ if(UNIX AND NOT APPLE)
     )
     set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 elseif(APPLE)
-     
-     
     list(APPEND CMAKE_INSTALL_RPATH
         "@loader_path"
         "@loader_path/../${CMAKE_INSTALL_LIBDIR}"
@@ -83,9 +67,6 @@ elseif(APPLE)
     set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 endif()
 
- 
- 
- 
 if(REXGLUE_PLATFORM_SWITCH)
     if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         message(FATAL_ERROR "The Nintendo Switch build uses devkitA64's GCC (switch-devkitA64.cmake toolchain)")
@@ -104,20 +85,16 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
     endif()
 endif()
 
- 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "ReXGlue only supports 64‑bit architectures (x86_64 or ARM64)")
 endif()
 
- 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_DEBUG_POSTFIX d)
 set(CMAKE_RELWITHDEBINFO_POSTFIX rd)
 
- 
- 
 function(rex_config_postfix target)
     set_target_properties(${target} PROPERTIES
         DEBUG_POSTFIX "${CMAKE_DEBUG_POSTFIX}"
@@ -125,24 +102,16 @@ function(rex_config_postfix target)
 endfunction()
 
 if(NOT WIN32)
-     
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64" AND NOT APPLE)
-         
-         
-         
         add_compile_options(-mcmodel=large)
     else()
         add_compile_options(-mcmodel=small)
     endif()
-     
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
 
- 
 add_compile_options(
     -fno-strict-aliasing
-     
-     
     $<IF:$<CXX_COMPILER_ID:GNU>,-ffp-contract=off,-ffp-model=strict>
     $<$<CONFIG:DEBUG>:-g>
     $<$<CONFIG:DEBUG>:-O0>
@@ -151,7 +120,6 @@ add_compile_options(
     -fno-char8_t
 )
 
- 
 set(REX_TARGET_PROCESSOR "${CMAKE_SYSTEM_PROCESSOR}")
 if(APPLE AND CMAKE_OSX_ARCHITECTURES)
     list(LENGTH CMAKE_OSX_ARCHITECTURES REX_OSX_ARCH_COUNT)
@@ -162,10 +130,7 @@ if(APPLE AND CMAKE_OSX_ARCHITECTURES)
 endif()
 
 if(REXGLUE_PLATFORM_SWITCH)
-     
-     
     set(REX_PLATFORM "switch-arm64")
-     
     include_directories(BEFORE SYSTEM ${CMAKE_CURRENT_SOURCE_DIR}/switch_compat)
 elseif(WIN32)
     if(REX_TARGET_PROCESSOR MATCHES "AMD64|x86_64")
@@ -198,7 +163,6 @@ else()
     message(FATAL_ERROR "Unsupported platform. ReXGlue supports Windows, Linux, and macOS only.")
 endif()
 
- 
 add_compile_definitions(REXGLUE_BUILD_CONFIG="$<CONFIG>")
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/rex_pch.cmake)
@@ -208,10 +172,8 @@ rex_resolve_version(REXGLUE_FULL_VERSION
     FLOOR_MAJOR ${PROJECT_VERSION_MAJOR}
     FLOOR_MINOR ${PROJECT_VERSION_MINOR})
 
- 
 string(REGEX REPLACE "-.*$" "" REXGLUE_NUMERIC_VERSION "${REXGLUE_FULL_VERSION}")
 
- 
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?(\\.([0-9]+))?" _ "${REXGLUE_NUMERIC_VERSION}")
 set(REXGLUE_DERIVED_MAJOR "${CMAKE_MATCH_1}")
 set(REXGLUE_DERIVED_MINOR "${CMAKE_MATCH_2}")
@@ -231,8 +193,6 @@ set(REXGLUE_FLOOR_VERSION
 
 rex_version_channel(REXGLUE_VERSION_CHANNEL VERSION "${REXGLUE_FULL_VERSION}")
 
- 
- 
 string(TIMESTAMP REXGLUE_BUILD_TIMESTAMP "%Y%m%d_%H%M")
 configure_file(
     ${CMAKE_CURRENT_SOURCE_DIR}/include/rex/version.h.in
@@ -240,16 +200,13 @@ configure_file(
     @ONLY
 )
 
- 
 set(REXGLUE_ARTIFACT_ROOT "${REXGLUE_ROOT}/out" CACHE PATH "Directory for per-platform SDK build outputs")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${REXGLUE_ARTIFACT_ROOT}/${REX_PLATFORM}")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${REXGLUE_ARTIFACT_ROOT}/${REX_PLATFORM}")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${REXGLUE_ARTIFACT_ROOT}/${REX_PLATFORM}")
 
- 
 if(REXGLUE_ENABLE_SANITIZERS)
     message(STATUS "Enabling UndefinedBehaviorSanitizer (UBSan only - ASan conflicts with custom memory mapping)")
-     
     add_compile_options(-fsanitize=undefined -fno-omit-frame-pointer -g)
     add_link_options(-fsanitize=undefined)
 endif()
@@ -259,10 +216,8 @@ if(REXGLUE_BUILD_TESTS)
     list(APPEND CMAKE_MODULE_PATH "${REXGLUE_ROOT}/thirdparty/catch2/extras")
 endif()
 
- 
 add_subdirectory(thirdparty)
 
- 
 add_compile_options(
     -Wall
     -Wextra
@@ -279,13 +234,10 @@ add_subdirectory(src/graphics)
 add_subdirectory(src/system)
 add_subdirectory(src/kernel)
 if(NOT REXGLUE_PLATFORM_SWITCH)
-     
-     
     add_subdirectory(src/codegen)
     add_subdirectory(src/rexglue)
 endif()
 
- 
 if(REXGLUE_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
@@ -293,7 +245,6 @@ endif()
 
 include(cmake/rexglue_link_audit.cmake)
 
- 
 message(STATUS "===========================================")
 message(STATUS "ReXGlue Configuration Summary:")
 message(STATUS "  Version: ${REXGLUE_FULL_VERSION} (${REXGLUE_VERSION_CHANNEL})")
@@ -308,13 +259,10 @@ message(STATUS "  Tracy: ${REXGLUE_ENABLE_TRACY}")
 message(STATUS "  Perf Counters: ${REXGLUE_ENABLE_PERF_COUNTERS}")
 message(STATUS "===========================================")
 
- 
 if(PROJECT_IS_TOP_LEVEL)
     include(cmake/rexglue_devenv.cmake)
     include(cmake/rexglue_install.cmake)
 else()
-     
-     
     set(REXGLUE_SHARE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/ui" PARENT_SCOPE)
     set(REXGLUE_SHARE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/ui")
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/rexglue_helpers.cmake)

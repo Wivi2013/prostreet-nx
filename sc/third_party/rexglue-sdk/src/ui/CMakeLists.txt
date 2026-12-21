@@ -1,6 +1,3 @@
- 
-
- 
 set(REXUI_CORE_SOURCES
     graphics_upload_buffer_pool.cpp
     graphics_util.cpp
@@ -20,7 +17,6 @@ set(REXUI_CORE_SOURCES
     windowed_app_context_sdl.cpp
 )
 if(REXGLUE_PLATFORM_SWITCH)
-     
     list(REMOVE_ITEM REXUI_CORE_SOURCES
         sdl_virtual_key.cpp
         window_sdl.cpp
@@ -30,7 +26,6 @@ if(REXGLUE_PLATFORM_SWITCH)
         windowed_app_context_switch.cpp)
 endif()
 
- 
 set(REXUI_OVERLAY_SOURCES
     overlay/achievement_icon_cache.cpp
     overlay/achievement_toast.cpp
@@ -41,7 +36,6 @@ set(REXUI_OVERLAY_SOURCES
     overlay/settings_overlay.cpp
 )
 
- 
 set(REXUI_VULKAN_SOURCES
     vulkan/linked_type_descriptor_set_allocator.cpp
     vulkan/vulkan_moltenvk.cpp
@@ -59,7 +53,6 @@ set(REXUI_VULKAN_SOURCES
     vulkan/vulkan_util.cpp
 )
 
- 
 if(REXGLUE_USE_D3D12)
     set(REXUI_D3D12_SOURCES
         d3d12/d3d12_cpu_descriptor_pool.cpp
@@ -73,9 +66,7 @@ if(REXGLUE_USE_D3D12)
     )
 endif()
 
- 
 if(REXGLUE_PLATFORM_SWITCH)
-     
     set(REXUI_PLATFORM_SOURCES)
 elseif(WIN32)
     set(REXUI_PLATFORM_SOURCES
@@ -91,7 +82,6 @@ else()
     )
 endif()
 
- 
 set(REXUI_SOURCES
     ${REXUI_CORE_SOURCES}
     ${REXUI_OVERLAY_SOURCES}
@@ -116,9 +106,9 @@ target_include_directories(rexui PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 target_include_directories(rexui PRIVATE
-    ${PROJECT_BINARY_DIR}/include   
-    ${REXGLUE_ROOT}/src   
-    ${REXGLUE_ROOT}/thirdparty/stb   
+    ${PROJECT_BINARY_DIR}/include
+    ${REXGLUE_ROOT}/src
+    ${REXGLUE_ROOT}/thirdparty/stb
 )
 
 target_link_libraries(rexui PUBLIC
@@ -160,12 +150,9 @@ if(REXGLUE_USE_VULKAN)
     )
 endif()
 
- 
 if(UNIX AND NOT APPLE)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(X11_XCB REQUIRED x11-xcb)
-     
-     
     pkg_check_modules(WAYLAND REQUIRED wayland-client)
 
     target_include_directories(rexui PUBLIC
@@ -184,8 +171,6 @@ if(WIN32)
     target_link_libraries(rexui PUBLIC dxgi dxguid)
 endif()
 
- 
 if(REXGLUE_USE_D3D12)
     target_link_libraries(rexui PUBLIC dxc-headers)
 endif()
-

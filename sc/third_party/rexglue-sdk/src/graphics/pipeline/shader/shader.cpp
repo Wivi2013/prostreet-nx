@@ -29,7 +29,6 @@ Shader::Shader(xenos::ShaderType shader_type, uint64_t ucode_data_hash,
                const uint32_t* ucode_dwords, size_t ucode_dword_count,
                std::endian ucode_source_endian)
     : shader_type_(shader_type), ucode_data_hash_(ucode_data_hash) {
-   
   ucode_data_.resize(ucode_dword_count);
   if (std::endian::native != ucode_source_endian) {
     memory::copy_and_swap(ucode_data_.data(), ucode_dwords, ucode_dword_count);
@@ -59,7 +58,6 @@ std::pair<std::filesystem::path, std::filesystem::path> Shader::Translation::Dum
   }
 
   std::filesystem::path path = base_path;
-   
   std::filesystem::path target_path = base_path;
   if (!target_path.empty()) {
     target_path = std::filesystem::absolute(target_path);
@@ -121,7 +119,6 @@ void Shader::DestroyTranslation(uint64_t modification) {
 
 std::pair<std::filesystem::path, std::filesystem::path> Shader::DumpUcode(
     const std::filesystem::path& base_path) const {
-   
   std::filesystem::path target_path = base_path;
   if (!target_path.empty()) {
     target_path = std::filesystem::absolute(target_path);
@@ -154,8 +151,7 @@ std::pair<std::filesystem::path, std::filesystem::path> Shader::DumpUcode(
 }
 
 Shader::Translation* Shader::CreateTranslationInstance(uint64_t modification) {
-   
   return new Translation(*this, modification);
 }
 
-}   
+}

@@ -17,21 +17,15 @@
 
 namespace rex::input {
 
- 
 constexpr int32_t kThumbDeadzone = 7849;
 constexpr uint8_t kTriggerThreshold = 30;
-
- 
 
 void MergeInto(X_INPUT_STATE& dst, const X_INPUT_STATE& src);
 
 bool IsNeutral(const X_INPUT_GAMEPAD& gamepad);
 
- 
-
 class ActiveDeviceTracker {
  public:
-   
 
   void Observe(uint32_t user_index, DeviceId id, const X_INPUT_GAMEPAD& gamepad);
 
@@ -39,8 +33,7 @@ class ActiveDeviceTracker {
   void Forget(DeviceId id);
 
  private:
-   
   std::array<DeviceId, kMaxGuestUsers> active_ = {};
 };
 
-}   
+}

@@ -74,7 +74,6 @@ bool CreateEmptyFile(const std::filesystem::path& path) {
 }
 
 FILE* OpenFile(const std::filesystem::path& path, const std::string_view mode) {
-   
   const auto wmode = rex::string::to_utf16(mode);
   FILE* file = nullptr;
   if (_wfopen_s(&file, path.c_str(), reinterpret_cast<const wchar_t*>(wmode.c_str())) != 0) {
@@ -92,7 +91,6 @@ int64_t Tell(FILE* file) {
 }
 
 bool TruncateStdioFile(FILE* file, uint64_t length) {
-   
   if (fflush(file)) {
     return false;
   }
@@ -201,12 +199,10 @@ std::unique_ptr<FileHandle> FileHandle::OpenExisting(const std::filesystem::path
   if (allow_share_delete) {
     share_mode |= FILE_SHARE_DELETE;
   }
-   
   DWORD creation_disposition = OPEN_EXISTING;
   HANDLE handle = CreateFileW(path.c_str(), open_access, share_mode, nullptr, creation_disposition,
                               FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS, nullptr);
   if (handle == INVALID_HANDLE_VALUE) {
-     
     return nullptr;
   }
   return std::make_unique<Win32FileHandle>(path, handle);
@@ -267,5 +263,5 @@ std::vector<FileInfo> ListFiles(const std::filesystem::path& path) {
   return result;
 }
 
-}   
-}   
+}
+}

@@ -7,11 +7,6 @@
  ******************************************************************************
  */
 
- 
-
-
- 
-
 XE_EXPORT(xbdm,     0x00000001, DmAllocatePool,                                             kFunction),
 XE_EXPORT(xbdm,     0x00000002, DmAllocatePoolWithTag,                                      kFunction),
 XE_EXPORT(xbdm,     0x00000003, DmCloseCounters,                                            kFunction),

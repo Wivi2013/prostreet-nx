@@ -8,7 +8,7 @@
 
 namespace nfsps::native {
 struct NativeShader {
-  uint32_t stage = 0;  
+  uint32_t stage = 0;
   uint64_t container_hash = 0, program_hash = 0, spirv_hash = 0;
   uint32_t container_offset = 0, container_bytes = 0;
   uint32_t program_offset = 0, program_bytes = 0;
@@ -18,8 +18,6 @@ struct NativeShader {
 };
 struct NativeShaderPair { uint64_t vertex, pixel; };
 struct NativeVertexInput { uint32_t location, components; bool integer, signed_value; };
-
- 
 
 class ShaderLibrary {
  public:

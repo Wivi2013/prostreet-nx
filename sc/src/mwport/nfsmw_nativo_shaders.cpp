@@ -1,7 +1,3 @@
- 
-
-
-
 #include "nfsmw_nativo_shaders.h"
 
 #include "nfsmw_shader_library.h"
@@ -16,12 +12,6 @@
 #include <tuple>
 #include <unordered_map>
 
- 
-
-
-
-
-
 #if defined(XXH_IMPLEM_13a8737387)
 #error "xxhash.h ya se ha incluido con su implementacion antes de este punto: XXH_FORCE_MEMORY_ACCESS 0 llegaria tarde"
 #endif
@@ -32,10 +22,6 @@
 
 namespace nfsmw::nativo {
 namespace {
-
- 
-
-
 
 constexpr uint32_t kFetchConserva[3] = {0x0007FFFF, 0x80000FFF, 0x80000000};
 
@@ -58,17 +44,10 @@ struct Contenedor {
   uint16_t U16(size_t p) const { return uint16_t(uint32_t(o[p]) << 8 | o[p + 1]); }
 };
 
- 
 bool NombreEs(const Contenedor& c, size_t posicion, const char* nombre) {
   const size_t n = std::strlen(nombre);
   return c.Hay(posicion, n + 1) && std::memcmp(c.o.data() + posicion, nombre, n) == 0 && c.o[posicion + n] == 0;
 }
-
- 
-
-
-
-
 
 const char* Leer(const nfsmw::native::Shader& shader, EntradaShader& e) {
   const Contenedor c{shader.original};
@@ -109,7 +88,6 @@ const char* Leer(const nfsmw::native::Shader& shader, EntradaShader& e) {
   }
 #endif
   if (e.vertices) {
-     
 
     const uint32_t previos = c.U32(cabecera + 24);
     const uint32_t cantidad = c.U32(cabecera + 28);
@@ -140,7 +118,6 @@ const char* Leer(const nfsmw::native::Shader& shader, EntradaShader& e) {
     e.salidas = c.U32(cabecera + 28);
   }
 
-   
   if (!tabla || !c.Hay(tabla + 4, 28)) return "sin tabla de constantes";
   const size_t base = size_t(tabla) + 4;
   const uint32_t constantes = c.U32(base + 12);
@@ -148,13 +125,11 @@ const char* Leer(const nfsmw::native::Shader& shader, EntradaShader& e) {
   if (constantes > 1024 || !c.Hay(base + info, size_t(constantes) * 20)) {
     return "tabla de constantes fuera del contenedor";
   }
-   
-
 
   uint32_t registros_float = 0;
   for (uint32_t i = 0; i < constantes; ++i) {
     const size_t p = base + info + size_t(i) * 20;
-    if (c.U16(p + 4) == 2) {   
+    if (c.U16(p + 4) == 2) {
       const uint32_t indice = c.U16(p + 6);
       const uint32_t cuantos = c.U16(p + 8);
       #if defined(NFSPS_MWPORT)
@@ -168,12 +143,11 @@ const char* Leer(const nfsmw::native::Shader& shader, EntradaShader& e) {
   e.constantes_bytes = std::min<uint32_t>(std::max<uint32_t>(registros_float, 1), 256) * 16;
   for (uint32_t i = 0; i < constantes; ++i) {
     const size_t p = base + info + size_t(i) * 20;
-    if (c.U16(p + 4) != 3) continue;   
+    if (c.U16(p + 4) != 3) continue;
     SamplerShader sampler;
     sampler.registro = c.U16(p + 6);
     const uint32_t tipo = c.U32(p + 12);
     sampler.tipo = c.Hay(base + tipo, 4) ? c.U16(base + tipo + 2) : 0;
-     
 
     sampler.mapa_sombras = NombreEs(c, base + size_t(c.U32(p)), "SHADOWMAP_SAMPLER");
     e.samplers.push_back(sampler);
@@ -196,13 +170,12 @@ struct HashClaveCruda {
   }
 };
 
-}   
+}
 
 struct ShadersNativos::Datos {
   nfsmw::native::BibliotecaShaders biblioteca;
   std::vector<EntradaShader> entradas;
   std::unordered_map<const nfsmw::native::Shader*, uint32_t> por_shader;
-   
   std::map<std::pair<bool, uint32_t>, std::vector<uint32_t>> candidatos;
   std::unordered_map<ClaveCruda, const EntradaShader*, HashClaveCruda> cache;
   std::vector<uint32_t> temporal;
@@ -239,8 +212,6 @@ bool FetchCoherentes(const EntradaShader& vs, std::span<const uint32_t> parchead
   return true;
 }
 
- 
-
 constexpr uint32_t kMarcaSombraMinimo = 0x5E3B1A84u;
 static bool TieneMarcaSombraMinimo(const std::vector<uint32_t>& spirv) {
   if (spirv.size() < 5 || spirv[0] != 0x07230203u) {
@@ -259,7 +230,6 @@ static bool TieneMarcaSombraMinimo(const std::vector<uint32_t>& spirv) {
   return false;
 }
 
- 
 static bool LeeIndiceVertice(const std::vector<uint32_t>& spirv) {
   if (spirv.size() < 5 || spirv[0] != 0x07230203u) {
     return false;
@@ -269,7 +239,6 @@ static bool LeeIndiceVertice(const std::vector<uint32_t>& spirv) {
     if (!palabras || i + palabras > spirv.size()) {
       return false;
     }
-     
     if ((spirv[i] & 0xFFFF) == 71 && palabras == 4 && spirv[i + 2] == 11 && spirv[i + 3] == 42) {
       return true;
     }
@@ -278,7 +247,6 @@ static bool LeeIndiceVertice(const std::vector<uint32_t>& spirv) {
   return false;
 }
 
- 
 static bool EscribeProfundidad(const std::vector<uint32_t>& spirv) {
   if (spirv.size() < 5 || spirv[0] != 0x07230203u) {
     return false;
@@ -295,8 +263,6 @@ static bool EscribeProfundidad(const std::vector<uint32_t>& spirv) {
   }
   return false;
 }
-
- 
 
 static uint32_t ContarKills(const std::vector<uint32_t>& spirv) {
   if (spirv.size() < 5 || spirv[0] != 0x07230203u) {
@@ -328,7 +294,7 @@ bool ShadersNativos::Cargar(const std::filesystem::path& archivo) {
   }
   const auto& shaders = d.biblioteca.shaders();
   uint32_t con_kill = 0, sin_kill = 0;
-  uint32_t con_mapa_sombras = 0, con_minimo = 0;   
+  uint32_t con_mapa_sombras = 0, con_minimo = 0;
   d.entradas.clear();
   d.entradas.reserve(shaders.size());
   uint32_t vertex = 0, pixel = 0;
@@ -347,10 +313,9 @@ bool ShadersNativos::Cargar(const std::filesystem::path& archivo) {
       }
     } else {
       e.kills = ContarKills(shaders[i].spirv);
-      e.descarta = e.kills != 1;                 
+      e.descarta = e.kills != 1;
       e.escribe_profundidad = EscribeProfundidad(shaders[i].spirv);
       (e.descarta ? con_kill : sin_kill) += 1;
-       
       e.sombra_minimo = TieneMarcaSombraMinimo(shaders[i].spirv);
       for (const SamplerShader& s : e.samplers) {
         if (s.mapa_sombras) {
@@ -436,7 +401,6 @@ const EntradaShader* ShadersNativos::Identificar(bool vertices,
     }
   }
 
-   
   const bool avisar = d.avisos < kMaxAvisos && !vertices;
   if (elegido) {
     ++d.estadisticas.identificados;
@@ -444,7 +408,6 @@ const EntradaShader* ShadersNativos::Identificar(bool vertices,
       ++d.estadisticas.ambiguos;
     }
     if (avisar && vertices) {
-       
       ++d.avisos;
       std::string detalle;
       for (const ElementoVertice& elemento : elegido->elementos) {
@@ -468,7 +431,6 @@ const EntradaShader* ShadersNativos::Identificar(bool vertices,
                   "({} contenedores de ese tipo y longitud)",
                   vertices ? "vertex" : "pixel", microcodigo.size(), clave.huella,
                   c != d.candidatos.end() ? c->second.size() : 0);
-       
 
       for (size_t k = 0; c != d.candidatos.end() && k < c->second.size() && k < 2; ++k) {
         const EntradaShader& e = d.entradas[c->second[k]];
@@ -522,7 +484,6 @@ const EntradaShader* ShadersNativos::IdentificarContenedor(
   return it != d.por_shader.end() ? &d.entradas[it->second] : nullptr;
 }
 
- 
 const EntradaShader* ShadersNativos::PorNumero(uint32_t numero) const {
   const Datos& d = *datos_;
   if (!d.cargada) {
@@ -541,4 +502,4 @@ EstadisticasShaders ShadersNativos::Estadisticas() const {
   return datos_->estadisticas;
 }
 
-}   
+}

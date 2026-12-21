@@ -44,274 +44,125 @@ You should have received a copy of the GNU General Public License
 along with this file; see the file COPYING.  If not,
 see <http://www.gnu.org/licenses/>.  */
 
- 
-
- 
-
-
 extern const struct powerpc_opcode powerpc_opcodes[];
 extern const int powerpc_num_opcodes;
 
- 
-
- 
 #define PPC_OPCODE_PPC			 1
 
- 
 #define PPC_OPCODE_POWER		 2
 
- 
 #define PPC_OPCODE_POWER2		 4
 
- 
 #define PPC_OPCODE_32			 8
 
- 
 #define PPC_OPCODE_64		      0x10
-
- 
-
 
 #define PPC_OPCODE_601		      0x20
 
-    
-
 #define PPC_OPCODE_COMMON	      0x40
-
-       
 
 #define PPC_OPCODE_ANY		      0x80
 
-          
 #define PPC_OPCODE_64_BRIDGE	     0x100
 
- 
 #define PPC_OPCODE_ALTIVEC	     0x200
 
- 
 #define PPC_OPCODE_VMX_128	  0x1000000
 
- 
 #define PPC_OPCODE_403		     0x400
 
- 
 #define PPC_OPCODE_BOOKE	     0x800
 
- 
 #define PPC_OPCODE_BOOKE64	    0x1000
 
- 
 #define PPC_OPCODE_440		    0x2000
 
- 
 #define PPC_OPCODE_POWER4	    0x4000
 
- 
 #define PPC_OPCODE_NOPOWER4	    0x8000
 
- 
 #define PPC_OPCODE_CLASSIC	   0x10000
 
- 
 #define PPC_OPCODE_SPE		   0x20000
 
- 
 #define PPC_OPCODE_ISEL		   0x40000
 
- 
 #define PPC_OPCODE_EFS		   0x80000
 
- 
 #define PPC_OPCODE_BRLOCK	  0x100000
 
- 
 #define PPC_OPCODE_PMR		  0x200000
 
- 
 #define PPC_OPCODE_CACHELCK	  0x400000
 
- 
 #define PPC_OPCODE_RFMCI	  0x800000
 
- 
 #define PPC_OPCODE_POWER5	 0x1000000
 
- 
 #define PPC_OPCODE_E300          0x2000000
 
- 
 #define PPC_OPCODE_POWER6	 0x4000000
 
- 
 #define PPC_OPCODE_CELL		 0x8000000
-
- 
 
 struct powerpc_operand
 {
-     
     unsigned int bitm;
 
-     
-
-
     int shift;
-
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     unsigned long (*insert)
         (unsigned long instruction, long op, int dialect, const char** errmsg);
 
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     long (*extract) (unsigned long instruction, int dialect, int* invalid);
 
-     
     unsigned long flags;
 };
-
- 
-
 
 extern const struct powerpc_operand powerpc_operands[];
 extern const unsigned int num_powerpc_operands;
 
- 
-
- 
 #define PPC_OPERAND_SIGNED (0x1)
-
- 
-
-
 
 #define PPC_OPERAND_SIGNOPT (0x2)
 
-    
-
-
-
-
-
 #define PPC_OPERAND_FAKE (0x4)
-
-       
-
-
-
 
 #define PPC_OPERAND_PARENS (0x8)
 
-          
-
-
-
-
-
-
 #define PPC_OPERAND_CR (0x10)
-
-             
 
 #define PPC_OPERAND_GPR (0x20)
 
-                
 #define PPC_OPERAND_GPR_0 (0x40)
-
- 
 
 #define PPC_OPERAND_FPR (0x80)
 
-    
-
 #define PPC_OPERAND_RELATIVE (0x100)
-
-       
 
 #define PPC_OPERAND_ABSOLUTE (0x200)
 
-          
-
-
-
-
-
 #define PPC_OPERAND_OPTIONAL (0x400)
-
-             
-
-
-
-
 
 #define PPC_OPERAND_NEXT (0x800)
 
-                
-
-
-
-
 #define PPC_OPERAND_NEGATIVE (0x1000)
-
-                   
 
 #define PPC_OPERAND_VR (0x2000)
 
-                      
 #define PPC_OPERAND_DS (0x4000)
 
- 
 #define PPC_OPERAND_DQ (0x8000)
 
- 
 #define PPC_OPERAND_PLUS1 (0x10000)
-
- 
-
-
 
 struct powerpc_macro
 {
-     
     const char* name;
 
-     
     unsigned int operands;
 
-     
-
-
     unsigned long flags;
-
-     
-
 
     const char* format;
 };
@@ -339,19 +190,6 @@ extern const int powerpc_num_macros;
    You should have received a copy of the GNU General Public License
    along with this file; see the file COPYING.
    If not, see <http://www.gnu.org/licenses/>.  */
-
-    
-
-
-
-
-
-
-
-
-
-
-       
 
 static unsigned long insert_bat(unsigned long, long, int, const char**);
 static long extract_bat(unsigned long, int, int*);
@@ -397,106 +235,65 @@ static long extract_vb128(unsigned long, int, int*);
 static unsigned long insert_vperm(unsigned long, long, int, const char**);
 static long extract_vperm(unsigned long, int, int*);
 
- 
-
-
-
-
-
-
-
-
-
-
 const struct powerpc_operand powerpc_operands[] =
 {
-     
 
   #define UNUSED 0
     { 0, 0, NULL, NULL, 0 },
 
-     
   #define BA UNUSED + 1
-     
   #define BI BA
   #define BI_MASK (0x1f << 16)
     { 0x1f, 16, NULL, NULL, PPC_OPERAND_CR },
 
-     
-
   #define BAT BA + 1
     { 0x1f, 16, insert_bat, extract_bat, PPC_OPERAND_FAKE },
 
-     
   #define BB BAT + 1
   #define BB_MASK (0x1f << 11)
     { 0x1f, 11, NULL, NULL, PPC_OPERAND_CR },
 
-     
-
   #define BBA BB + 1
     { 0x1f, 11, insert_bba, extract_bba, PPC_OPERAND_FAKE },
-
-     
 
   #define BD BBA + 1
     { 0xfffc, 0, NULL, NULL, PPC_OPERAND_RELATIVE | PPC_OPERAND_SIGNED },
 
-     
-
   #define BDA BD + 1
     { 0xfffc, 0, NULL, NULL, PPC_OPERAND_ABSOLUTE | PPC_OPERAND_SIGNED },
-
-     
 
   #define BDM BDA + 1
     { 0xfffc, 0, insert_bdm, extract_bdm,
         PPC_OPERAND_RELATIVE | PPC_OPERAND_SIGNED },
 
-         
-
       #define BDMA BDM + 1
         { 0xfffc, 0, insert_bdm, extract_bdm,
             PPC_OPERAND_ABSOLUTE | PPC_OPERAND_SIGNED },
-
-             
 
           #define BDP BDMA + 1
             { 0xfffc, 0, insert_bdp, extract_bdp,
                 PPC_OPERAND_RELATIVE | PPC_OPERAND_SIGNED },
 
-                 
-
               #define BDPA BDP + 1
                 { 0xfffc, 0, insert_bdp, extract_bdp,
                     PPC_OPERAND_ABSOLUTE | PPC_OPERAND_SIGNED },
 
-                     
                   #define BF BDPA + 1
-                     
                   #define CRFD BF
                     { 0x7, 23, NULL, NULL, PPC_OPERAND_CR },
 
-                     
                   #define BFF BF + 1
                     { 0x7, 23, NULL, NULL, 0 },
-
-                     
 
                   #define OBF BFF + 1
                     { 0x7, 23, NULL, NULL, PPC_OPERAND_CR | PPC_OPERAND_OPTIONAL },
 
-                     
                   #define BFA OBF + 1
                     { 0x7, 18, NULL, NULL, PPC_OPERAND_CR },
-
-                     
 
                   #define BO BFA + 1
                   #define BO_MASK (0x1f << 21)
                     { 0x1f, 21, insert_bo, extract_bo, 0 },
-
-                     
 
                   #define BOE BO + 1
                     { 0x1e, 21, insert_boe, extract_boe, 0 },
@@ -504,312 +301,215 @@ const struct powerpc_operand powerpc_operands[] =
                   #define BH BOE + 1
                     { 0x3, 11, NULL, NULL, PPC_OPERAND_OPTIONAL },
 
-                     
                   #define BT BH + 1
                     { 0x1f, 21, NULL, NULL, PPC_OPERAND_CR },
-
-                     
-
-
 
                   #define CR BT + 1
                     { 0x7, 18, NULL, NULL, PPC_OPERAND_CR | PPC_OPERAND_OPTIONAL },
 
-                     
                   #define CRB CR + 1
-                     
                   #define MB CRB
                   #define MB_MASK (0x1f << 6)
                     { 0x1f, 6, NULL, NULL, 0 },
 
-                     
                   #define CRFS CRB + 1
                     { 0x7, 0, NULL, NULL, PPC_OPERAND_CR },
 
-                     
                   #define CT CRFS + 1
-                     
                   #define MO CT
                     { 0x1f, 21, NULL, NULL, PPC_OPERAND_OPTIONAL },
-
-                     
-
 
                   #define D CT + 1
                     { 0xffff, 0, NULL, NULL, PPC_OPERAND_PARENS | PPC_OPERAND_SIGNED },
 
-                     
-
                   #define DE D + 1
                     { 0xfff, 4, NULL, NULL, PPC_OPERAND_PARENS | PPC_OPERAND_SIGNED },
-
-                     
 
                   #define DES DE + 1
                     { 0x3ffc, 2, NULL, NULL, PPC_OPERAND_PARENS | PPC_OPERAND_SIGNED },
 
-                     
-
                   #define DQ DES + 1
                     { 0xfff0, 0, NULL, NULL,
                       PPC_OPERAND_PARENS | PPC_OPERAND_SIGNED | PPC_OPERAND_DQ },
-
-                       
 
                     #undef DS
                     #define DS DQ + 1
                       { 0xfffc, 0, NULL, NULL,
                         PPC_OPERAND_PARENS | PPC_OPERAND_SIGNED | PPC_OPERAND_DS },
 
-                         
                       #define E DS + 1
                         { 0x1, 15, NULL, NULL, 0 },
 
-                         
                       #define FL1 E + 1
-                         
                       #define U FL1
                         { 0xf, 12, NULL, NULL, 0 },
 
-                         
                       #define FL2 FL1 + 1
                         { 0x7, 2, NULL, NULL, 0 },
 
-                         
                       #define FLM FL2 + 1
                         { 0xff, 17, NULL, NULL, 0 },
 
-                         
                       #define FRA FLM + 1
                       #define FRA_MASK (0x1f << 16)
                         { 0x1f, 16, NULL, NULL, PPC_OPERAND_FPR },
 
-                         
                       #define FRB FRA + 1
                       #define FRB_MASK (0x1f << 11)
                         { 0x1f, 11, NULL, NULL, PPC_OPERAND_FPR },
 
-                         
                       #define FRC FRB + 1
                       #define FRC_MASK (0x1f << 6)
                         { 0x1f, 6, NULL, NULL, PPC_OPERAND_FPR },
-
-                         
 
                       #define FRS FRC + 1
                       #define FRT FRS
                         { 0x1f, 21, NULL, NULL, PPC_OPERAND_FPR },
 
-                         
                       #define FXM FRS + 1
                         { 0xff, 12, insert_fxm, extract_fxm, 0 },
 
-                         
                       #define FXM4 FXM + 1
                         { 0xff, 12, insert_fxm, extract_fxm, PPC_OPERAND_OPTIONAL },
 
-                         
                       #define L FXM4 + 1
                         { 0x1, 21, NULL, NULL, PPC_OPERAND_OPTIONAL },
 
-                         
                       #define SVC_LEV L + 1
                         { 0x7f, 5, NULL, NULL, 0 },
 
-                         
                       #define LEV SVC_LEV + 1
                         { 0x7f, 5, NULL, NULL, PPC_OPERAND_OPTIONAL },
-
-                         
 
                       #define LI LEV + 1
                         { 0x3fffffc, 0, NULL, NULL, PPC_OPERAND_RELATIVE | PPC_OPERAND_SIGNED },
 
-                         
-
                       #define LIA LI + 1
                         { 0x3fffffc, 0, NULL, NULL, PPC_OPERAND_ABSOLUTE | PPC_OPERAND_SIGNED },
 
-                         
                       #define LS LIA + 1
                         { 0x3, 21, NULL, NULL, PPC_OPERAND_OPTIONAL },
 
-                         
                       #define ME LS + 1
                       #define ME_MASK (0x1f << 1)
                         { 0x1f, 1, NULL, NULL, 0 },
 
-                         
-
-
-
                       #define MBE ME + 1
                         { 0x1f, 6, NULL, NULL, PPC_OPERAND_OPTIONAL | PPC_OPERAND_NEXT },
                         { -1, 0, insert_mbe, extract_mbe, 0 },
-
-                         
 
                       #define MB6 MBE + 2
                       #define ME6 MB6
                       #define MB6_MASK (0x3f << 5)
                         { 0x3f, 5, insert_mb6, extract_mb6, 0 },
 
-                         
-
                       #define NB MB6 + 1
                         { 0x1f, 11, NULL, extract_nb, PPC_OPERAND_PLUS1 },
-
-                         
 
                       #define NSI NB + 1
                         { 0xffff, 0, insert_nsi, extract_nsi,
                             PPC_OPERAND_NEGATIVE | PPC_OPERAND_SIGNED },
 
-                             
                           #define RA NSI + 1
                           #define RA_MASK (0x1f << 16)
                             { 0x1f, 16, NULL, NULL, PPC_OPERAND_GPR },
 
-                             
                           #define RA0 RA + 1
                             { 0x1f, 16, NULL, NULL, PPC_OPERAND_GPR_0 },
-
-                             
 
                           #define RAQ RA0 + 1
                             { 0x1f, 16, insert_raq, NULL, PPC_OPERAND_GPR_0 },
 
-                             
-
-
                           #define RAL RAQ + 1
                             { 0x1f, 16, insert_ral, NULL, PPC_OPERAND_GPR_0 },
-
-                             
 
                           #define RAM RAL + 1
                             { 0x1f, 16, insert_ram, NULL, PPC_OPERAND_GPR_0 },
 
-                             
-
-
                           #define RAS RAM + 1
                             { 0x1f, 16, insert_ras, NULL, PPC_OPERAND_GPR_0 },
 
-                             
                           #define RAOPT RAS + 1
                             { 0x1f, 16, NULL, NULL, PPC_OPERAND_GPR | PPC_OPERAND_OPTIONAL },
 
-                             
                           #define RB RAOPT + 1
                           #define RB_MASK (0x1f << 11)
                             { 0x1f, 11, NULL, NULL, PPC_OPERAND_GPR },
 
-                             
-
-
                           #define RBS RB + 1
                             { 0x1f, 11, insert_rbs, extract_rbs, PPC_OPERAND_FAKE },
-
-                             
-
 
                           #define RS RBS + 1
                           #define RT RS
                           #define RT_MASK (0x1f << 21)
                             { 0x1f, 21, NULL, NULL, PPC_OPERAND_GPR },
 
-                             
-
                           #define RSQ RS + 1
                           #define RTQ RSQ
                             { 0x1e, 21, NULL, NULL, PPC_OPERAND_GPR_0 },
 
-                             
                           #define RSO RSQ + 1
                           #define RTO RSO
                             { 0x1f, 21, NULL, NULL, PPC_OPERAND_GPR | PPC_OPERAND_OPTIONAL },
 
-                             
                           #define SH RSO + 1
                           #define SH_MASK (0x1f << 11)
-                             
                           #define EVUIMM SH
                             { 0x1f, 11, NULL, NULL, 0 },
 
-                             
                           #define SH6 SH + 1
                           #define SH6_MASK ((0x1f << 11) | (1 << 1))
                             { 0x3f, -1, insert_sh6, extract_sh6, 0 },
 
-                             
                           #define SHO SH6 + 1
                             { 0x1f, 11, NULL, NULL, PPC_OPERAND_OPTIONAL },
 
-                             
                           #define SI SHO + 1
                             { 0xffff, 0, NULL, NULL, PPC_OPERAND_SIGNED },
 
-                             
-
                           #define SISIGNOPT SI + 1
                             { 0xffff, 0, NULL, NULL, PPC_OPERAND_SIGNED | PPC_OPERAND_SIGNOPT },
-
-                             
 
                           #define SPR SISIGNOPT + 1
                           #define PMR SPR
                           #define SPR_MASK (0x3ff << 11)
                             { 0x3ff, 11, insert_spr, extract_spr, 0 },
 
-                             
                           #define SPRBAT SPR + 1
                           #define SPRBAT_MASK (0x3 << 17)
                             { 0x3, 17, NULL, NULL, 0 },
 
-                             
                           #define SPRG SPRBAT + 1
                             { 0x1f, 16, insert_sprg, extract_sprg, 0 },
 
-                             
                           #define SR SPRG + 1
                             { 0xf, 16, NULL, NULL, 0 },
 
-                             
                           #define STRM SR + 1
                             { 0x3, 21, NULL, NULL, 0 },
 
-                             
                           #define SV STRM + 1
                             { 0x3fff, 2, NULL, NULL, 0 },
-
-                             
 
                           #define TBR SV + 1
                             { 0x3ff, 11, insert_tbr, extract_tbr, PPC_OPERAND_OPTIONAL },
 
-                             
                           #define TO TBR + 1
                           #define TO_MASK (0x1f << 21)
                             { 0x1f, 21, NULL, NULL, 0 },
 
-                             
                           #define UI TO + 1
                             { 0xffff, 0, NULL, NULL, 0 },
 
-                             
                           #define VA UI + 1
                             { 0x1f, 16, NULL, NULL, PPC_OPERAND_VR },
 
-                             
                           #define VB VA + 1
                             { 0x1f, 11, NULL, NULL, PPC_OPERAND_VR },
 
-                             
                           #define VC VB + 1
                             { 0x1f, 6, NULL, NULL, PPC_OPERAND_VR },
 
-                             
                           #define VD VC + 1
                           #define VS VD
                             { 0x1f, 21, NULL, NULL, PPC_OPERAND_VR },
@@ -818,66 +518,47 @@ const struct powerpc_operand powerpc_operands[] =
                            #define VS128 VD128
                            #define VD128_MASK (0x1f << 21)
                            { 7, 0, insert_vds128, extract_vds128, PPC_OPERAND_VR },
-                          
-                             
                           #define VA128 VD128 + 1
                            #define VA128_MASK (0x1f << 21)
                            { 7, 0, insert_va128, extract_va128, PPC_OPERAND_VR },
-                          
-                             
                           #define VB128 VA128 + 1
                            #define VB128_MASK (0x1f << 21)
                            { 7, 0, insert_vb128, extract_vb128, PPC_OPERAND_VR },
-                          
-                             
                           #define VC128 VB128 + 1
                            #define VC128_MASK (0x1f << 21)
                            { 7, 6, NULL, NULL, PPC_OPERAND_VR },
-                          
-                             
                           #define VPERM128 VC128 + 1
                            #define VPERM_MASK (0x1f << 21)
                            { 8, 0, insert_vperm, extract_vperm, 0 },
-                          
                           #define VD3D0 VPERM128 + 1
                            { 7, 18, NULL, NULL, 0 },
-                          
                           #define VD3D1 VD3D0 + 1
                            { 3, 16, NULL, NULL, 0 },
-                          
                           #define VD3D2 VD3D1 + 1
                            { 3, 6, NULL, NULL, 0 },
 
-                             
                           #define SIMM VD3D2 + 1
                             { 0x1f, 16, NULL, NULL, PPC_OPERAND_SIGNED},
 
-                             
                           #define UIMM SIMM + 1
                           #define TE UIMM
                             { 0x1f, 16, NULL, NULL, 0 },
 
-                             
                           #define SHB UIMM + 1
                             { 0xf, 6, NULL, NULL, 0 },
 
-                             
                           #define EVUIMM_2 SHB + 1
                             { 0x3e, 10, NULL, NULL, PPC_OPERAND_PARENS },
 
-                             
                           #define EVUIMM_4 EVUIMM_2 + 1
                             { 0x7c, 9, NULL, NULL, PPC_OPERAND_PARENS },
 
-                             
                           #define EVUIMM_8 EVUIMM_4 + 1
                             { 0xf8, 8, NULL, NULL, PPC_OPERAND_PARENS },
 
-                             
                           #define WS EVUIMM_8 + 1
                             { 0x7, 11, NULL, NULL, 0 },
 
-                             
                           #define A_L WS + 1
                           #define W A_L
                             { 0x1, 16, NULL, NULL, PPC_OPERAND_OPTIONAL },
@@ -894,32 +575,20 @@ const struct powerpc_operand powerpc_operands[] =
                           #define S SP + 1
                             { 0x1, 20, NULL, NULL, 0 },
 
-                             
                           #define SH16 S + 1
-                             
                           #define DCM SH16
                           #define DGM DCM
                             { 0x3f, 10, NULL, NULL, 0 },
 
-                             
                           #define EH SH16 + 1
                             { 0x1, 0, NULL, NULL, PPC_OPERAND_OPTIONAL },
 
-                             
                           #define XFL_L EH + 1
                             { 0x1, 25, NULL, NULL, PPC_OPERAND_OPTIONAL},
 };
 
 const unsigned int num_powerpc_operands = (sizeof(powerpc_operands)
     / sizeof(powerpc_operands[0]));
-
- 
-
- 
-
-
-
-
 
 static unsigned long
 insert_bat(unsigned long insn,
@@ -940,12 +609,6 @@ extract_bat(unsigned long insn,
     return 0;
 }
 
- 
-
-
-
-
-
 static unsigned long
 insert_bba(unsigned long insn,
     long value ATTRIBUTE_UNUSED,
@@ -964,23 +627,6 @@ extract_bba(unsigned long insn,
         *invalid = 1;
     return 0;
 }
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 static unsigned long
 insert_bdm(unsigned long insn,
@@ -1023,10 +669,6 @@ extract_bdm(unsigned long insn,
     return ((insn & 0xfffc) ^ 0x8000) - 0x8000;
 }
 
- 
-
-
-
 static unsigned long
 insert_bdp(unsigned long insn,
     long value,
@@ -1068,21 +710,12 @@ extract_bdp(unsigned long insn,
     return ((insn & 0xfffc) ^ 0x8000) - 0x8000;
 }
 
- 
-
 static int
 valid_bo(long value, int dialect, int extract)
 {
     if ((dialect & PPC_OPCODE_POWER4) == 0)
     {
         int valid;
-         
-
-
-
-
-
-
 
         switch (value & 0x14)
         {
@@ -1100,24 +733,11 @@ valid_bo(long value, int dialect, int extract)
             valid = value == 0x14;
             break;
         }
-         
         if (valid
             || (dialect & PPC_OPCODE_ANY) == 0
             || !extract)
             return valid;
     }
-
-     
-
-
-
-
-
-
-
-
-
-
 
     if ((value & 0x14) == 0)
         return (value & 0x1) == 0;
@@ -1126,9 +746,6 @@ valid_bo(long value, int dialect, int extract)
     else
         return 1;
 }
-
- 
-
 
 static unsigned long
 insert_bo(unsigned long insn,
@@ -1153,10 +770,6 @@ extract_bo(unsigned long insn,
         *invalid = 1;
     return value;
 }
-
- 
-
-
 
 static unsigned long
 insert_boe(unsigned long insn,
@@ -1185,15 +798,12 @@ extract_boe(unsigned long insn,
     return value & 0x1e;
 }
 
- 
-
 static unsigned long
 insert_fxm(unsigned long insn,
     long value,
     int dialect,
     const char** errmsg)
 {
-     
 
     if ((insn & (1 << 20)) != 0)
     {
@@ -1204,17 +814,8 @@ insert_fxm(unsigned long insn,
         }
     }
 
-     
-
-
-
     else if (value == 0)
         ;
-
-     
-
-
-
 
     else if ((value & -value) == value
         && ((dialect & PPC_OPCODE_POWER4) != 0
@@ -1222,7 +823,6 @@ insert_fxm(unsigned long insn,
                 && (insn & (0x3ff << 1)) == 19 << 1)))
         insn |= 1 << 20;
 
-     
     else if ((insn & (0x3ff << 1)) == 19 << 1)
     {
         *errmsg = _("ignoring invalid mfcr mask");
@@ -1239,15 +839,12 @@ extract_fxm(unsigned long insn,
 {
     long mask = (insn >> 12) & 0xff;
 
-     
     if ((insn & (1 << 20)) != 0)
     {
-         
         if (mask == 0 || (mask & -mask) != mask)
             *invalid = 1;
     }
 
-     
     else if ((insn & (0x3ff << 1)) == 19 << 1)
     {
         if (mask != 0)
@@ -1256,11 +853,6 @@ extract_fxm(unsigned long insn,
 
     return mask;
 }
-
- 
-
-
-
 
 static unsigned long
 insert_mbe(unsigned long insn,
@@ -1286,10 +878,6 @@ insert_mbe(unsigned long insn,
     else
         last = 0;
     count = 0;
-
-     
-     
-     
 
     for (mx = 0, mask = 1L << 31; mx < 32; ++mx, mask >>= 1)
     {
@@ -1336,7 +924,7 @@ extract_mbe(unsigned long insn,
     }
     else if (mb == me + 1)
         ret = ~0;
-    else  
+    else
     {
         ret = ~0;
         for (i = me + 1; i < mb; i++)
@@ -1344,9 +932,6 @@ extract_mbe(unsigned long insn,
     }
     return ret;
 }
-
- 
-
 
 static unsigned long
 insert_mb6(unsigned long insn,
@@ -1365,9 +950,6 @@ extract_mb6(unsigned long insn,
     return ((insn >> 6) & 0x1f) | (insn & 0x20);
 }
 
- 
-
-
 static long
 extract_nb(unsigned long insn,
     int dialect ATTRIBUTE_UNUSED,
@@ -1380,11 +962,6 @@ extract_nb(unsigned long insn,
         ret = 32;
     return ret;
 }
-
- 
-
-
-
 
 static unsigned long
 insert_nsi(unsigned long insn,
@@ -1404,10 +981,6 @@ extract_nsi(unsigned long insn,
     return -(((insn & 0xffff) ^ 0x8000) - 0x8000);
 }
 
- 
-
-
-
 static unsigned long
 insert_ral(unsigned long insn,
     long value,
@@ -1420,9 +993,6 @@ insert_ral(unsigned long insn,
     return insn | ((value & 0x1f) << 16);
 }
 
- 
-
-
 static unsigned long
 insert_ram(unsigned long insn,
     long value,
@@ -1433,9 +1003,6 @@ insert_ram(unsigned long insn,
         *errmsg = _("index register in load range");
     return insn | ((value & 0x1f) << 16);
 }
-
- 
-
 
 static unsigned long
 insert_raq(unsigned long insn,
@@ -1450,10 +1017,6 @@ insert_raq(unsigned long insn,
     return insn | ((value & 0x1f) << 16);
 }
 
- 
-
-
-
 static unsigned long
 insert_ras(unsigned long insn,
     long value,
@@ -1464,12 +1027,6 @@ insert_ras(unsigned long insn,
         *errmsg = _("invalid register operand when updating");
     return insn | ((value & 0x1f) << 16);
 }
-
- 
-
-
-
-
 
 static unsigned long
 insert_rbs(unsigned long insn,
@@ -1490,8 +1047,6 @@ extract_rbs(unsigned long insn,
     return 0;
 }
 
- 
-
 static unsigned long
 insert_sh6(unsigned long insn,
     long value,
@@ -1508,9 +1063,6 @@ extract_sh6(unsigned long insn,
 {
     return ((insn >> 11) & 0x1f) | ((insn << 4) & 0x20);
 }
-
- 
-
 
 static unsigned long
 insert_spr(unsigned long insn,
@@ -1529,23 +1081,17 @@ extract_spr(unsigned long insn,
     return ((insn >> 16) & 0x1f) | ((insn >> 6) & 0x3e0);
 }
 
- 
-
 static unsigned long
 insert_sprg(unsigned long insn,
     long value,
     int dialect,
     const char** errmsg)
 {
-     
-
 
     if (value > 7
         || (value > 3
             && (dialect & (PPC_OPCODE_BOOKE | PPC_OPCODE_403)) == 0))
         *errmsg = _("invalid sprg number");
-
-     
 
     if (value <= 3 || (insn & 0x100) != 0)
         value |= 0x10;
@@ -1560,8 +1106,6 @@ extract_sprg(unsigned long insn,
 {
     unsigned long val = (insn >> 16) & 0x1f;
 
-     
-
     if (val <= 3
         || (val < 0x10 && (insn & 0x100) != 0)
         || (val - 0x10 > 3
@@ -1569,14 +1113,6 @@ extract_sprg(unsigned long insn,
         *invalid = 1;
     return val & 7;
 }
-
- 
-
-
-
-
-
-
 
 #define TB (268)
 
@@ -1604,8 +1140,6 @@ extract_tbr(unsigned long insn,
     return ret;
 }
 
- 
-
 static unsigned long
 insert_vds128 (unsigned long insn,
        long value,
@@ -1624,15 +1158,13 @@ extract_vds128 (unsigned long insn,
   return ((insn << 3) & 0x60) | ((insn >> 21) & 0x1f);
 }
 
- 
-
 static unsigned long
 insert_va128 (unsigned long insn,
        long value,
        int dialect ATTRIBUTE_UNUSED,
        const char **errmsg ATTRIBUTE_UNUSED)
 {
-  return insn | ((value & 0x40) << 4) | (value & 0x20) 
+  return insn | ((value & 0x40) << 4) | (value & 0x20)
     | ((value & 0x1f) << 16);
 }
 
@@ -1643,8 +1175,6 @@ extract_va128 (unsigned long insn,
 {
   return ((insn >> 4) & 0x40) | (insn & 0x20) | ((insn >> 16) & 0x1f);
 }
-
- 
 
 static unsigned long
 insert_vb128 (unsigned long insn,
@@ -1663,8 +1193,6 @@ extract_vb128 (unsigned long insn,
   return ((insn << 5) & 0x60) | ((insn >> 11) & 0x1f);
 }
 
- 
-
 static unsigned long
 insert_vperm (unsigned long insn,
        long value,
@@ -1682,51 +1210,31 @@ extract_vperm (unsigned long insn,
   return ((insn >> 1) & 0xe0) | ((insn >> 16) & 0x1f);
 }
 
-
- 
-
- 
 #define OP(x) ((((unsigned long)(x)) & 0x3f) << 26)
 #define OP_MASK OP (0x3f)
-
- 
-
 
 #define OPTO(x,to) (OP (x) | ((((unsigned long)(to)) & 0x1f) << 21))
 #define OPTO_MASK (OP_MASK | TO_MASK)
 
-    
-
-
 #define OPL(x,l) (OP (x) | ((((unsigned long)(l)) & 1) << 21))
 #define OPL_MASK OPL (0x3f,1)
 
-       
 #define A(op, xop, rc) (OP (op) | ((((unsigned long)(xop)) & 0x1f) << 1) | (((unsigned long)(rc)) & 1))
 #define A_MASK A (0x3f, 0x1f, 1)
 
- 
 #define AFRB_MASK (A_MASK | FRB_MASK)
 
- 
 #define AFRC_MASK (A_MASK | FRC_MASK)
 
- 
 #define AFRAFRC_MASK (A_MASK | FRA_MASK | FRC_MASK)
 
- 
 #define AFRALFRC_MASK (AFRAFRC_MASK & ~((unsigned long) 1 << 16))
 
- 
 #define B(op, aa, lk) (OP (op) | ((((unsigned long)(aa)) & 1) << 1) | ((lk) & 1))
 #define B_MASK B (0x3f, 1, 1)
 
- 
 #define BBO(op, bo, aa, lk) (B ((op), (aa), (lk)) | ((((unsigned long)(bo)) & 0x1f) << 21))
 #define BBO_MASK BBO (0x3f, 0x1f, 1, 1)
-
- 
-
 
 #define Y_MASK   (((unsigned long) 1) << 21)
 #define AT1_MASK (((unsigned long) 3) << 21)
@@ -1734,118 +1242,84 @@ extract_vperm (unsigned long insn,
 #define BBOY_MASK  (BBO_MASK &~ Y_MASK)
 #define BBOAT_MASK (BBO_MASK &~ AT1_MASK)
 
-    
-
 #define BBOCB(op, bo, cb, aa, lk) \
   (BBO ((op), (bo), (aa), (lk)) | ((((unsigned long)(cb)) & 0x3) << 16))
 #define BBOCB_MASK BBOCB (0x3f, 0x1f, 0x3, 1, 1)
 
-       
 #define BBOYCB_MASK (BBOCB_MASK &~ Y_MASK)
 #define BBOATCB_MASK (BBOCB_MASK &~ AT1_MASK)
 #define BBOAT2CB_MASK (BBOCB_MASK &~ AT2_MASK)
 
- 
 #define BBOYBI_MASK (BBOYCB_MASK | BI_MASK)
 #define BBOATBI_MASK (BBOAT2CB_MASK | BI_MASK)
 
- 
 #define CTX(op, xop)   (OP (op) | (((unsigned long)(xop)) & 0x7))
 #define CTX_MASK CTX(0x3f, 0x7)
 
- 
 #define UCTX(op, xop)  (OP (op) | (((unsigned long)(xop)) & 0x1f))
 #define UCTX_MASK UCTX(0x3f, 0x1f)
 
- 
 #define DRA_MASK (OP_MASK | RA_MASK)
 
- 
 #define DSO(op, xop) (OP (op) | ((xop) & 0x3))
 #define DS_MASK DSO (0x3f, 3)
 
- 
 #define DEO(op, xop) (OP (op) | ((xop) & 0xf))
 #define DE_MASK DEO (0x3e, 0xf)
 
- 
 #define EVSEL(op, xop) (OP (op) | (((unsigned long)(xop)) & 0xff) << 3)
 #define EVSEL_MASK EVSEL(0x3f, 0xff)
 
- 
 #define M(op, rc) (OP (op) | ((rc) & 1))
 #define M_MASK M (0x3f, 1)
 
- 
 #define MME(op, me, rc) (M ((op), (rc)) | ((((unsigned long)(me)) & 0x1f) << 1))
 
- 
 #define MMBME_MASK (M_MASK | MB_MASK | ME_MASK)
 
- 
 #define MSHME_MASK (M_MASK | SH_MASK | ME_MASK)
 
- 
 #define MD(op, xop, rc) (OP (op) | ((((unsigned long)(xop)) & 0x7) << 2) | ((rc) & 1))
 #define MD_MASK MD (0x3f, 0x7, 1)
 
- 
 #define MDMB_MASK (MD_MASK | MB6_MASK)
 
- 
 #define MDSH_MASK (MD_MASK | SH6_MASK)
 
- 
 #define MDS(op, xop, rc) (OP (op) | ((((unsigned long)(xop)) & 0xf) << 1) | ((rc) & 1))
 #define MDS_MASK MDS (0x3f, 0xf, 1)
 
- 
 #define MDSMB_MASK (MDS_MASK | MB6_MASK)
 
- 
 #define SC(op, sa, lk) (OP (op) | ((((unsigned long)(sa)) & 1) << 1) | ((lk) & 1))
 #define SC_MASK (OP_MASK | (((unsigned long)0x3ff) << 16) | (((unsigned long)1) << 1) | 1)
 
- 
 #define VX(op, xop) (OP (op) | (((unsigned long)(xop)) & 0x7ff))
 
- 
 #define VX_MASK	VX(0x3f, 0x7ff)
 
- 
 #define VXA(op, xop) (OP (op) | (((unsigned long)(xop)) & 0x03f))
 
- 
 #define VXA_MASK VXA(0x3f, 0x3f)
 
- 
 #define VXR(op, xop, rc) (OP (op) | (((rc) & 1) << 10) | (((unsigned long)(xop)) & 0x3ff))
 
- 
 #define VXR_MASK VXR(0x3f, 0x3ff, 1)
 
- 
 #define VX128(op, xop) (OP(op) | (((unsigned long)(xop)) & 0x3d0))
 
- 
 #define VX128_MASK	VX(0x3f, 0x3d0)
 
- 
 #define VX128_1(op, xop) (OP(op) | (((unsigned long)(xop)) & 0x7f3))
 
- 
 #define VX128_1_MASK	VX(0x3f, 0x7f3)
 
- 
 #define VX128_2(op, xop) (OP(op) | (((unsigned long)(xop)) & 0x210))
 
- 
 #define VX128_2_MASK	VX(0x3f, 0x210)
 
- 
 #define VX128_3(op, xop) (OP(op) | (((unsigned long)(xop)) & 0x7f0))
 
- 
 #define VX128_3_MASK	VX(0x3f, 0x7f0)
 
 #define VX128_P(op, xop) (OP(op) | (((unsigned long)(xop)) & 0x630))
@@ -1857,171 +1331,119 @@ extract_vperm (unsigned long insn,
 #define VX128_5(op, xop) (OP(op) | (((unsigned long)(xop)) & 0x10))
 #define VX128_5_MASK	VX(0x3f, 0x10)
 
- 
 #define X(op, xop) (OP (op) | ((((unsigned long)(xop)) & 0x3ff) << 1))
 
- 
 #define Z(op, xop) (OP (op) | ((((unsigned long)(xop)) & 0x1ff) << 1))
 
- 
 #define XRC(op, xop, rc) (X ((op), (xop)) | ((rc) & 1))
 
- 
 #define ZRC(op, xop, rc) (Z ((op), (xop)) | ((rc) & 1))
 
- 
 #define X_MASK XRC (0x3f, 0x3ff, 1)
 
- 
 #define Z_MASK ZRC (0x3f, 0x1ff, 1)
 #define Z2_MASK ZRC (0x3f, 0xff, 1)
 
- 
 #define XRA_MASK (X_MASK | RA_MASK)
 
- 
 #define XWRA_MASK (XRA_MASK & ~((unsigned long) 1 << 16))
 
- 
 #define XRB_MASK (X_MASK | RB_MASK)
 
- 
 #define XRT_MASK (X_MASK | RT_MASK)
 
- 
 #define XLRT_MASK (XRT_MASK & ~((unsigned long) 0x3 << 21))
 
- 
 #define XRARB_MASK (X_MASK | RA_MASK | RB_MASK)
 
- 
 #define XRLARB_MASK (XRARB_MASK & ~((unsigned long) 1 << 16))
 
- 
 #define XRTRA_MASK (X_MASK | RT_MASK | RA_MASK)
 
- 
 #define XRTLRA_MASK (XRTRA_MASK & ~((unsigned long) 1 << 21))
 
- 
 #define XOPL(op, xop, l) (X ((op), (xop)) | ((((unsigned long)(l)) & 1) << 21))
 
- 
 #define XCMP_MASK (X_MASK | (((unsigned long)1) << 22))
-
- 
 
 #define XCMPL_MASK (XCMP_MASK | (((unsigned long)1) << 21))
 
-    
 #define XTO(op, xop, to) (X ((op), (xop)) | ((((unsigned long)(to)) & 0x1f) << 21))
 #define XTO_MASK (X_MASK | TO_MASK)
 
- 
 #define XTLB(op, xop, sh) (X ((op), (xop)) | ((((unsigned long)(sh)) & 0x1f) << 11))
 #define XTLB_MASK (X_MASK | SH_MASK)
 
- 
 #define XSYNC(op, xop, l) (X ((op), (xop)) | ((((unsigned long)(l)) & 3) << 21))
 
- 
 #define XSYNC_MASK (0xff9fffff)
 
- 
 #define XEH_MASK (X_MASK & ~((unsigned long )1))
 
- 
 #define XDSS(op, xop, a) (X ((op), (xop)) | ((((unsigned long)(a)) & 1) << 25))
 #define XDSS_MASK XDSS(0x3f, 0x3ff, 1)
 
- 
 #define XFL(op, xop, rc) (OP (op) | ((((unsigned long)(xop)) & 0x3ff) << 1) | (((unsigned long)(rc)) & 1))
 #define XFL_MASK XFL (0x3f, 0x3ff, 1)
 
- 
 #define XISEL(op, xop)  (OP (op) | ((((unsigned long)(xop)) & 0x1f) << 1))
 #define XISEL_MASK      XISEL(0x3f, 0x1f)
 
- 
 #define XL(op, xop) (OP (op) | ((((unsigned long)(xop)) & 0x3ff) << 1))
 
- 
 #define XLLK(op, xop, lk) (XL ((op), (xop)) | ((lk) & 1))
 
- 
 #define XL_MASK XLLK (0x3f, 0x3ff, 1)
 
- 
 #define XLO(op, bo, xop, lk) \
   (XLLK ((op), (xop), (lk)) | ((((unsigned long)(bo)) & 0x1f) << 21))
 #define XLO_MASK (XL_MASK | BO_MASK)
 
- 
-
 #define XLYLK(op, xop, y, lk) (XLLK ((op), (xop), (lk)) | ((((unsigned long)(y)) & 1) << 21))
 #define XLYLK_MASK (XL_MASK | Y_MASK)
-
-    
 
 #define XLOCB(op, bo, cb, xop, lk) \
   (XLO ((op), (bo), (xop), (lk)) | ((((unsigned long)(cb)) & 3) << 16))
 #define XLOCB_MASK XLOCB (0x3f, 0x1f, 0x3, 0x3ff, 1)
 
-       
 #define XLBB_MASK (XL_MASK | BB_MASK)
 #define XLYBB_MASK (XLYLK_MASK | BB_MASK)
 #define XLBOCBBB_MASK (XLOCB_MASK | BB_MASK)
 
- 
 #define XLBH_MASK (XL_MASK | (0x1c << 11))
 
- 
 #define XLBOBB_MASK (XL_MASK | BO_MASK | BB_MASK)
 
- 
 #define XLBOBIBB_MASK (XL_MASK | BO_MASK | BI_MASK | BB_MASK)
 
- 
 #define XO(op, xop, oe, rc) \
   (OP (op) | ((((unsigned long)(xop)) & 0x1ff) << 1) | ((((unsigned long)(oe)) & 1) << 10) | (((unsigned long)(rc)) & 1))
 #define XO_MASK XO (0x3f, 0x1ff, 1, 1)
 
- 
 #define XORB_MASK (XO_MASK | RB_MASK)
 
- 
 #define XS(op, xop, rc) (OP (op) | ((((unsigned long)(xop)) & 0x1ff) << 2) | (((unsigned long)(rc)) & 1))
 #define XS_MASK XS (0x3f, 0x1ff, 1)
 
- 
 #define XFXFXM_MASK (X_MASK | (1 << 11) | (1 << 20))
 
- 
 #define XFXM(op, xop, fxm, p4) \
   (X ((op), (xop)) | ((((unsigned long)(fxm)) & 0xff) << 12) \
    | ((unsigned long)(p4) << 20))
 
- 
 #define XSPR(op, xop, spr) \
   (X ((op), (xop)) | ((((unsigned long)(spr)) & 0x1f) << 16) | ((((unsigned long)(spr)) & 0x3e0) << 6))
 #define XSPR_MASK (X_MASK | SPR_MASK)
 
- 
-
 #define XSPRBAT_MASK (XSPR_MASK &~ SPRBAT_MASK)
-
-    
 
 #define XSPRG_MASK (XSPR_MASK & ~(0x1f << 16))
 
-       
 #define XE_MASK (0xffff7fff)
 
- 
 #define XUC(op, xop)  (OP (op) | (((unsigned long)(xop)) & 0x1f))
 #define XUC_MASK      XUC(0x3f, 0x1f)
 
- 
 #define BODNZF	(0x0)
 #define BODNZFP	(0x1)
 #define BODZF	(0x2)
@@ -2051,14 +1473,11 @@ extract_vperm (unsigned long insn,
 
 #define BOU	(0x14)
 
- 
-
 #define CBLT	(0)
 #define CBGT	(1)
 #define CBEQ	(2)
 #define CBSO	(3)
 
-    
 #define TOLGT	(0x1)
 #define TOLLT	(0x2)
 #define TOEQ	(0x4)
@@ -2074,8 +1493,6 @@ extract_vperm (unsigned long insn,
 #define TONG	(0x14)
 #define TONE	(0x18)
 #define TOU	(0x1f)
-
- 
 
 #undef	PPC
 #define PPC     PPC_OPCODE_PPC
@@ -2116,24 +1533,6 @@ extract_vperm (unsigned long insn,
 #define PPCCHLK	PPC_OPCODE_CACHELCK
 #define PPCCHLK64	PPC_OPCODE_CACHELCK | PPC_OPCODE_BOOKE64
 #define PPCRFMCI	PPC_OPCODE_RFMCI
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 const struct powerpc_opcode powerpc_opcodes[] = {
 { "attn",    X(0,256), X_MASK,		POWER4,		{ 0 }, PPC_INST_ATTN },
@@ -2234,9 +1633,6 @@ const struct powerpc_opcode powerpc_opcodes[] = {
 { "maclhwuo.",	XO(4,396,1,1), XO_MASK,	PPC405 | PPC440,	{ RT, RA, RB }, PPC_INST_MACLHWUO },
 { "mulchw",	XRC(4,168,0),  X_MASK,	PPC405 | PPC440,	{ RT, RA, RB }, PPC_INST_MULCHW },
 { "mulchw.",	XRC(4,168,1),  X_MASK,	PPC405 | PPC440,	{ RT, RA, RB }, PPC_INST_MULCHW },
- 
-
-
 
 { "mulhhwu",	XRC(4,8,0),    X_MASK,	PPC405 | PPC440,	{ RT, RA, RB }, PPC_INST_MULHHWU },
 { "mulhhwu.",	XRC(4,8,1),    X_MASK,	PPC405 | PPC440,	{ RT, RA, RB }, PPC_INST_MULHHWU },
@@ -2271,9 +1667,6 @@ const struct powerpc_opcode powerpc_opcodes[] = {
 { "mfvscr",  VX(4, 1540), VX_MASK,	PPCVEC,		{ VD }, PPC_INST_MFVSCR },
 { "mtvscr",  VX(4, 1604), VX_MASK,	PPCVEC,		{ VB }, PPC_INST_MTVSCR },
 
- 
- 
-
 { "efscfd",   VX(4, 719), VX_MASK,	PPCEFS,		{ RS, RB }, PPC_INST_EFSCFD },
 { "efdabs",   VX(4, 740), VX_MASK,	PPCEFS,		{ RS, RA }, PPC_INST_EFDABS },
 { "efdnabs",  VX(4, 741), VX_MASK,	PPCEFS,		{ RS, RA }, PPC_INST_EFDNABS },
@@ -2303,7 +1696,6 @@ const struct powerpc_opcode powerpc_opcodes[] = {
 { "efdctsf",  VX(4, 759), VX_MASK,	PPCEFS,		{ RS, RB }, PPC_INST_EFDCTSF },
 { "efdctuf",  VX(4, 758), VX_MASK,	PPCEFS,		{ RS, RB }, PPC_INST_EFDCTUF },
 { "efdcfs",   VX(4, 751), VX_MASK,	PPCEFS,		{ RS, RB }, PPC_INST_EFDCFS },
- 
 
 { "vaddcuw", VX(4,  384), VX_MASK,	PPCVEC,		{ VD, VA, VB }, PPC_INST_VADDCUW },
 { "vaddfp",  VX(4,   10), VX_MASK, 	PPCVEC,		{ VD, VA, VB }, PPC_INST_VADDFP },
@@ -2543,8 +1935,6 @@ const struct powerpc_opcode powerpc_opcodes[] = {
 { "vmrglw128", VX128(6, 832), VX128_MASK, PPCVEC128, { VD128, VA128, VB128 }, PPC_INST_VMRGLW128 },
 { "vupkhsb128", VX128(6, 896), VX128_MASK, PPCVEC128, { VD128, VB128, VA128 }, PPC_INST_VUPKHSB128 },
 { "vupklsb128", VX128(6, 960), VX128_MASK, PPCVEC128, { VD128, VB128, VA128 }, PPC_INST_VUPKLSB128 },
- 
-
 
 { "evaddw",    VX(4, 512), VX_MASK,	PPCSPE,		{ RS, RA, RB }, PPC_INST_EVADDW },
 { "evaddiw",   VX(4, 514), VX_MASK,	PPCSPE,		{ RS, RB, UIMM }, PPC_INST_EVADDIW },
@@ -4824,7 +4214,6 @@ const struct powerpc_opcode powerpc_opcodes[] = {
 { "stvx",    X(31, 231), X_MASK,	PPCVEC,		{ VS, RA, RB }, PPC_INST_STVX },
 { "stvxl",   X(31, 487), X_MASK,	PPCVEC,		{ VS, RA, RB }, PPC_INST_STVXL },
 
- 
 { "lvlx",    X(31, 519), X_MASK,	CELL | PPCVEC128,		{ VD, RA0, RB }, PPC_INST_LVLX },
 { "lvlxl",   X(31, 775), X_MASK,	CELL | PPCVEC128,		{ VD, RA0, RB }, PPC_INST_LVLXL },
 { "lvrx",    X(31, 551), X_MASK,	CELL | PPCVEC128,		{ VD, RA0, RB }, PPC_INST_LVRX },
@@ -5230,23 +4619,8 @@ const struct powerpc_opcode powerpc_opcodes[] = {
 
 };
 
- 
-
-
 const int powerpc_num_opcodes =
 sizeof(powerpc_opcodes) / sizeof(powerpc_opcodes[0]);
-
- 
-
- 
-
-
-
-
-
-
-
-
 
 const struct powerpc_macro powerpc_macros[] = {
 { "extldi",  4,   PPC64,	"rldicr %0,%1,%3,(%2)-1" },
@@ -5293,19 +4667,8 @@ const struct powerpc_macro powerpc_macros[] = {
 const int powerpc_num_macros =
 sizeof(powerpc_macros) / sizeof(powerpc_macros[0]);
 
-
- 
-
-
-
-
-
 static int print_insn_powerpc(bfd_vma, struct disassemble_info*, int, int);
 static int decode_insn_powerpc(bfd_vma memaddr, disassemble_info* info, int bigendian, int dialect, ppc_insn* oinsn);
-
- 
-
-
 
 static int
 powerpc_dialect(struct disassemble_info* info)
@@ -5378,15 +4741,12 @@ int decode_insn_ppc(bfd_vma memaddr, disassemble_info* info, ppc_insn* oinsn)
     return decode_insn_powerpc(memaddr, info, 1, dialect, oinsn);
 }
 
- 
 int
 print_insn_ppc(bfd_vma memaddr, struct disassemble_info* info)
 {
     int dialect = (char*)info->private_data - (char*)0;
     return print_insn_powerpc(memaddr, info, 1, dialect);
 }
-
- 
 
 int
 print_insn_big_powerpc(bfd_vma memaddr, struct disassemble_info* info)
@@ -5395,8 +4755,6 @@ print_insn_big_powerpc(bfd_vma memaddr, struct disassemble_info* info)
     return print_insn_powerpc(memaddr, info, 1, dialect);
 }
 
- 
-
 int
 print_insn_little_powerpc(bfd_vma memaddr, struct disassemble_info* info)
 {
@@ -5404,15 +4762,11 @@ print_insn_little_powerpc(bfd_vma memaddr, struct disassemble_info* info)
     return print_insn_powerpc(memaddr, info, 0, dialect);
 }
 
- 
-
 int
 print_insn_rs6000(bfd_vma memaddr, struct disassemble_info* info)
 {
     return print_insn_powerpc(memaddr, info, 1, PPC_OPCODE_POWER);
 }
-
- 
 
 static long
 operand_value_powerpc(const struct powerpc_operand* operand,
@@ -5420,7 +4774,6 @@ operand_value_powerpc(const struct powerpc_operand* operand,
 {
     long value;
     int invalid;
-     
     if (operand->extract)
         value = (*operand->extract) (insn, dialect, &invalid);
     else
@@ -5428,10 +4781,8 @@ operand_value_powerpc(const struct powerpc_operand* operand,
         value = (insn >> operand->shift) & operand->bitm;
         if ((operand->flags & PPC_OPERAND_SIGNED) != 0)
         {
-             
 
             unsigned long top = operand->bitm;
-             
 
             top |= (top & -top) - 1;
             top &= ~(top >> 1);
@@ -5441,8 +4792,6 @@ operand_value_powerpc(const struct powerpc_operand* operand,
 
     return value;
 }
-
- 
 
 static int
 skip_optional_operands(const unsigned char* opindex,
@@ -5461,8 +4810,6 @@ skip_optional_operands(const unsigned char* opindex,
 
     return 1;
 }
-
- 
 
 static int
 print_insn_powerpc(bfd_vma memaddr,
@@ -5492,10 +4839,7 @@ print_insn_powerpc(bfd_vma memaddr,
     else
         insn = bfd_getl32(buffer);
 
-     
     op = PPC_OP(insn);
-
-     
 
     opcode_end = powerpc_opcodes + powerpc_num_opcodes;
 again:
@@ -5519,9 +4863,6 @@ again:
             || (opcode->flags & dialect) == 0)
             continue;
 
-         
-
-
         invalid = 0;
         for (opindex = opcode->operands; *opindex != 0; opindex++)
         {
@@ -5532,13 +4873,11 @@ again:
         if (invalid)
             continue;
 
-         
         if (opcode->operands[0] != 0)
             (*info->fprintf_func) (info->stream, "%-7s ", opcode->name);
         else
             (*info->fprintf_func) (info->stream, "%s", opcode->name);
 
-         
         need_comma = 0;
         need_paren = 0;
         skip_optional = -1;
@@ -5548,13 +4887,8 @@ again:
 
             operand = powerpc_operands + *opindex;
 
-             
-
-
             if ((operand->flags & PPC_OPERAND_FAKE) != 0)
                 continue;
-
-             
 
             if ((operand->flags & PPC_OPERAND_OPTIONAL) != 0)
             {
@@ -5573,7 +4907,6 @@ again:
                 need_comma = 0;
             }
 
-             
             if ((operand->flags & PPC_OPERAND_GPR) != 0
                 || ((operand->flags & PPC_OPERAND_GPR_0) != 0 && value != 0))
                 (*info->fprintf_func) (info->stream, "r%ld", value);
@@ -5621,7 +4954,6 @@ again:
             }
         }
 
-         
         return 4;
     }
 
@@ -5631,7 +4963,6 @@ again:
         goto again;
     }
 
-     
     (*info->fprintf_func) (info->stream, ".long 0x%lx", insn);
 
     return 4;
@@ -5666,10 +4997,7 @@ static int decode_insn_powerpc(bfd_vma memaddr, disassemble_info* info, int bige
     oinsn->instruction = insn;
     memset(oinsn->operands, 0, sizeof(oinsn->operands));
 
-     
     op = PPC_OP(insn);
-
-     
 
     opcode_end = powerpc_opcodes + powerpc_num_opcodes;
 again:
@@ -5694,9 +5022,6 @@ again:
             || (opcode->flags & dialect) == 0)
             continue;
 
-         
-
-
         invalid = 0;
         for (opindex = opcode->operands; *opindex != 0; opindex++)
         {
@@ -5707,10 +5032,8 @@ again:
         if (invalid)
             continue;
 
-         
         oinsn->opcode = opcode;
 
-         
         need_comma = 0;
         need_paren = 0;
         skip_optional = -1;
@@ -5721,13 +5044,8 @@ again:
 
             operand = powerpc_operands + *opindex;
 
-             
-
-
             if ((operand->flags & PPC_OPERAND_FAKE) != 0)
                 continue;
-
-             
 
             if ((operand->flags & PPC_OPERAND_OPTIONAL) != 0)
             {
@@ -5756,7 +5074,6 @@ again:
                 need_comma = 0;
             }
 
-             
             if ((operand->flags & PPC_OPERAND_GPR) != 0
                 || ((operand->flags & PPC_OPERAND_GPR_0) != 0 && value != 0))
                 stream = stream + sprintf(stream, "r%ld", value);
@@ -5804,7 +5121,6 @@ again:
             }
         }
 
-         
         return 4;
     }
 
@@ -5814,7 +5130,6 @@ again:
         goto again;
     }
 
-     
     stream = stream + sprintf(stream, ".long 0x%lx", insn);
     oinsn->opcode = 0;
 

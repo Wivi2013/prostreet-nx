@@ -49,7 +49,6 @@ int RunWindowedApp(int argc, char** argv) {
     }
 
 #if REX_PLATFORM_WIN32
-     
     if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) {
       return EXIT_FAILURE;
     }
@@ -57,7 +56,6 @@ int RunWindowedApp(int argc, char** argv) {
 
     std::unique_ptr<rex::ui::WindowedApp> app = rex::ui::GetWindowedAppCreator()(app_context);
 
-     
     const auto& option_names = app->GetPositionalOptions();
     std::map<std::string, std::string> parsed;
     size_t count = std::min(remaining.size(), option_names.size());
@@ -79,7 +77,6 @@ int RunWindowedApp(int argc, char** argv) {
 }
 
 #if REX_PLATFORM_WIN32
- 
 std::vector<std::string> WideArgsToUtf8(int argc, wchar_t** wargv) {
   std::vector<std::string> args;
   args.reserve(static_cast<size_t>(argc));
@@ -100,7 +97,7 @@ std::vector<std::string> WideArgsToUtf8(int argc, wchar_t** wargv) {
 }
 #endif
 
-}   
+}
 
 #if REX_PLATFORM_WIN32
 

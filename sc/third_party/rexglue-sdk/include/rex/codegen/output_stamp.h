@@ -24,20 +24,14 @@ inline constexpr std::string_view kStampFileName = "codegen.stamp";
 inline constexpr std::string_view kBuildStampFileName = "codegen.build.stamp";
 inline constexpr std::string_view kDepfileName = "codegen.d";
 
- 
 struct OutputStamp {
   std::string fingerprint;
-  std::vector<std::string> outputs;   
+  std::vector<std::string> outputs;
 
-   
   static std::optional<OutputStamp> Load(const std::filesystem::path& path);
 
   std::string Serialize() const;
 };
-
- 
-
-
 
 std::string ComputeInputFingerprint(std::span<const std::filesystem::path> inputFiles,
                                     std::string_view sdkVersion,
@@ -46,9 +40,7 @@ std::string ComputeInputFingerprint(std::span<const std::filesystem::path> input
 bool OutputsAreUpToDate(const OutputStamp& stamp, std::string_view fingerprint,
                         const std::filesystem::path& outputDir);
 
- 
-
 bool WriteDepfile(const std::filesystem::path& path, const std::filesystem::path& target,
                   std::span<const std::filesystem::path> inputs);
 
-}   
+}

@@ -24,7 +24,7 @@
 
 namespace rex::stream {
 class ByteStream;
-}   
+}
 
 namespace rex::audio {
 
@@ -32,10 +32,6 @@ constexpr memory::fourcc_t kAudioSaveSignature = memory::make_fourcc("XAUD");
 
 class AudioDriver;
 class XmaDecoder;
-
- 
-
-
 
 using GanchoAntesDeTrama = void (*)(size_t client_index);
 void SetGanchoAntesDeTrama(GanchoAntesDeTrama gancho);
@@ -96,7 +92,6 @@ class AudioSystem : public system::IAudioSystem {
   int FindFreeClient();
 
   std::unique_ptr<rex::thread::Semaphore> client_semaphores_[kMaximumClientCount];
-   
   std::unique_ptr<rex::thread::Event> shutdown_event_;
   rex::thread::WaitHandle* wait_handles_[kMaximumClientCount + 1];
 
@@ -105,4 +100,4 @@ class AudioSystem : public system::IAudioSystem {
   std::unique_ptr<rex::thread::Event> resume_event_;
 };
 
-}   
+}

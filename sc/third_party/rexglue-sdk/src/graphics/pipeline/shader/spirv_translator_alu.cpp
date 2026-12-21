@@ -42,7 +42,6 @@ void SpirvShaderTranslator::KillPixel(spv::Id condition,
                                       uint8_t memexport_eM_potentially_written_before) {
   SpirvBuilder::IfBuilder kill_if(condition, spv::SelectionControlMaskNone, *builder_);
   {
-     
 
     ExportToMemory(memexport_eM_potentially_written_before);
     if (var_main_kill_pixel_ != spv::NoResult) {
@@ -58,23 +57,10 @@ void SpirvShaderTranslator::KillPixel(spv::Id condition,
 void SpirvShaderTranslator::ProcessAluInstruction(const ParsedAluInstruction& instr,
                                                   uint8_t memexport_eM_potentially_written_before) {
   if (instr.IsNop()) {
-     
     return;
   }
 
   UpdateInstructionPredication(instr.is_predicated, instr.predicate_condition);
-
-   
-
-
-
-
-
-
-
-
-
-   
 
   bool predicate_written_vector = false;
   spv::Id vector_result = ProcessVectorAluOperation(instr, memexport_eM_potentially_written_before,
@@ -87,7 +73,6 @@ void SpirvShaderTranslator::ProcessAluInstruction(const ParsedAluInstruction& in
     EnsureBuildPointAvailable();
     builder_->createStore(scalar_result, var_main_previous_scalar_);
   } else {
-     
 
     if (instr.scalar_result.GetUsedWriteMask()) {
       EnsureBuildPointAvailable();
@@ -117,8 +102,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
   }
   uint32_t used_result_component_count = rex::bit_count(used_result_components);
 
-   
-
   uint32_t operand_count;
   if (instr.vector_opcode == ucode::AluVectorOpcode::kCube) {
     operand_count = 1;
@@ -133,42 +116,39 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
                             ? type_float_vectors_[used_result_component_count - 1]
                             : spv::NoType;
 
-   
-
   EnsureBuildPointAvailable();
 
-   
   static const unsigned int kOps[] = {
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFOrdLessThan),           
-      static_cast<unsigned int>(spv::OpFOrdEqual),              
-      static_cast<unsigned int>(spv::OpFOrdGreaterThan),        
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFUnordNotEqual),         
-      static_cast<unsigned int>(GLSLstd450Fract),               
-      static_cast<unsigned int>(GLSLstd450Trunc),               
-      static_cast<unsigned int>(GLSLstd450Floor),               
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpFOrdEqual),              
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFOrdGreaterThan),        
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpFOrdEqual),              
-      static_cast<unsigned int>(spv::OpFUnordNotEqual),         
-      static_cast<unsigned int>(spv::OpFOrdGreaterThan),        
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFOrdEqual),              
-      static_cast<unsigned int>(spv::OpFOrdGreaterThan),        
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFUnordNotEqual),         
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFOrdLessThan),
+      static_cast<unsigned int>(spv::OpFOrdEqual),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThan),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFUnordNotEqual),
+      static_cast<unsigned int>(GLSLstd450Fract),
+      static_cast<unsigned int>(GLSLstd450Trunc),
+      static_cast<unsigned int>(GLSLstd450Floor),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpFOrdEqual),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThan),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpFOrdEqual),
+      static_cast<unsigned int>(spv::OpFUnordNotEqual),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThan),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFOrdEqual),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThan),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFUnordNotEqual),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
   };
 
   switch (instr.vector_opcode) {
@@ -193,12 +173,10 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
           used_result_components &
           ~instr.vector_operands[0].GetIdenticalComponents(instr.vector_operands[1]);
       if (multiplicands_different) {
-         
         spv::Id different_operands[2] = {multiplicands[0], multiplicands[1]};
         spv::Id different_result = result;
         uint32_t different_count = rex::bit_count(multiplicands_different);
         spv::Id different_type = type_float_vectors_[different_count - 1];
-         
         if (multiplicands_different != used_result_components) {
           uint_vector_temp_.clear();
           uint32_t components_remaining = used_result_components;
@@ -227,7 +205,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
                                                                 uint_vector_temp_[0]);
           }
         }
-         
 
         for (uint32_t i = 0; i < 2; ++i) {
           different_operands[i] =
@@ -238,11 +215,9 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
             builder_->createBinBuiltinCall(different_type, ext_inst_glsl_std_450_, GLSLstd450NMin,
                                            different_operands[0], different_operands[1]),
             const_float_vectors_0_[different_count - 1]);
-         
         different_result =
             builder_->createTriOp(spv::OpSelect, different_type, different_zero,
                                   const_float_vectors_0_[different_count - 1], different_result);
-         
         if (multiplicands_different != used_result_components) {
           if (different_count > 1) {
             std::unique_ptr<spv::Instruction> shuffle_op = std::make_unique<spv::Instruction>(
@@ -270,7 +245,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
         }
       }
       if (instr.vector_opcode == ucode::AluVectorOpcode::kMad) {
-         
 
         result = builder_->createNoContractionBinOp(
             spv::OpFAdd, result_type, result,
@@ -289,7 +263,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
                                used_result_components | (is_maxa ? 0b1000 : 0b0000));
       spv::Id maxa_operand_0_w = spv::NoResult;
       if (is_maxa) {
-         
         int operand_0_num_components = builder_->getNumComponents(operand_0);
         if (operand_0_num_components > 1) {
           maxa_operand_0_w = builder_->createCompositeExtract(
@@ -311,24 +284,16 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
             var_main_address_register_);
       }
       if (!used_result_components) {
-         
         return spv::NoResult;
       }
-       
       uint32_t identical =
           instr.vector_operands[0].GetIdenticalComponents(instr.vector_operands[1]) &
           used_result_components;
       spv::Id operand_0_per_component;
       if (is_maxa && !(used_result_components & 0b1000) &&
           (identical == used_result_components || !identical)) {
-         
-
-
-
-
 
         if (used_result_component_count > 1) {
-           
           uint_vector_temp_.clear();
           for (unsigned int i = 0; i < used_result_component_count; ++i) {
             uint_vector_temp_.push_back(i);
@@ -337,15 +302,12 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
               spv::NoPrecision, type_float_vectors_[used_result_component_count - 1], operand_0,
               uint_vector_temp_);
         } else {
-           
           operand_0_per_component = builder_->createCompositeExtract(operand_0, type_float_, 0);
         }
       } else {
         operand_0_per_component = operand_0;
       }
       if (identical == used_result_components) {
-         
-
 
         assert_true(builder_->getNumComponents(operand_0_per_component) ==
                     used_result_component_count);
@@ -353,11 +315,9 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
       }
       spv::Id operand_1 = GetOperandComponents(operand_storage[1], instr.vector_operands[1],
                                                used_result_components);
-       
 
       spv::Op op = spv::Op(kOps[size_t(instr.vector_opcode)]);
       if (!identical) {
-         
 
         assert_true(builder_->getNumComponents(operand_0_per_component) ==
                     used_result_component_count);
@@ -367,14 +327,10 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
                                   operand_0_per_component, operand_1),
             operand_0_per_component, operand_1);
       }
-       
       assert_true(used_result_component_count > 1);
       id_vector_temp_.clear();
       uint32_t components_remaining = used_result_components;
       for (uint32_t i = 0; i < used_result_component_count; ++i) {
-         
-
-
 
         spv::Id result_component =
             ((used_result_components & 0b1000) && i + 1 >= used_result_component_count &&
@@ -437,8 +393,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
     case ucode::AluVectorOpcode::kDp4:
     case ucode::AluVectorOpcode::kDp3:
     case ucode::AluVectorOpcode::kDp2Add: {
-       
-
 
       uint32_t component_count;
       if (instr.vector_opcode == ucode::AluVectorOpcode::kDp2Add) {
@@ -465,7 +419,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
         spv::Id product = builder_->createNoContractionBinOp(
             spv::OpFMul, type_float_, operand_components[0], operand_components[1]);
         if (different & (1 << i)) {
-           
           product = ZeroIfAnyOperandIsZero(
               product, GetAbsoluteOperand(operand_components[0], instr.vector_operands[0]),
               GetAbsoluteOperand(operand_components[1], instr.vector_operands[1]));
@@ -485,12 +438,9 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
     }
 
     case ucode::AluVectorOpcode::kCube: {
-       
-
 
       spv::Id operand_vector =
           GetOperandComponents(operand_storage[0], instr.vector_operands[0], 0b1101);
-       
       spv::Id operand[3];
       for (unsigned int i = 0; i < 3; ++i) {
         operand[i] = builder_->createCompositeExtract(operand_vector, type_float_, (i + 1) % 3);
@@ -520,7 +470,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
 
       spv::Id ma_z_result[4] = {}, ma_yx_result[4] = {};
 
-       
       SpirvBuilder::IfBuilder ma_z_if(
           builder_->createBinOp(spv::OpLogicalAnd, type_bool_,
                                 builder_->createBinOp(spv::OpFOrdGreaterThanEqual, type_bool_,
@@ -529,21 +478,17 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
                                                       operand_abs[2], operand_abs[1])),
           spv::SelectionControlMaskNone, *builder_);
       {
-         
 
         ma_z_result[0] = operand_neg[1];
-         
         ma_z_result[2] = operand[2];
         if (used_result_components & 0b1010) {
           spv::Id z_is_neg =
               builder_->createBinOp(spv::OpFOrdLessThan, type_bool_, operand[2], const_float_0_);
           if (used_result_components & 0b0010) {
-             
             ma_z_result[1] = builder_->createTriOp(spv::OpSelect, type_float_, z_is_neg,
                                                    operand_neg[0], operand[0]);
           }
           if (used_result_components & 0b1000) {
-             
             ma_z_result[3] = builder_->createTriOp(spv::OpSelect, type_float_, z_is_neg,
                                                    builder_->makeFloatConstant(5.0f),
                                                    builder_->makeFloatConstant(4.0f));
@@ -554,26 +499,20 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
       {
         spv::Id ma_y_result[4] = {}, ma_x_result[4] = {};
 
-         
-
         SpirvBuilder::IfBuilder ma_y_if(
             builder_->createBinOp(spv::OpFOrdGreaterThanEqual, type_bool_, operand_abs[1],
                                   operand_abs[0]),
             spv::SelectionControlMaskNone, *builder_);
         {
-           
 
           ma_y_result[1] = operand[0];
-           
           ma_y_result[2] = operand[1];
           if (used_result_components & 0b1001) {
             spv::Id y_is_neg =
                 builder_->createBinOp(spv::OpFOrdLessThan, type_bool_, operand[1], const_float_0_);
             if (used_result_components & 0b0001) {
-               
               ma_y_result[0] = builder_->createTriOp(spv::OpSelect, type_float_, y_is_neg,
                                                      operand_neg[2], operand[2]);
-               
               ma_y_result[3] = builder_->createTriOp(spv::OpSelect, type_float_, y_is_neg,
                                                      builder_->makeFloatConstant(3.0f),
                                                      builder_->makeFloatConstant(2.0f));
@@ -582,29 +521,23 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
         }
         ma_y_if.makeBeginElse();
         {
-           
 
           ma_x_result[0] = operand_neg[1];
-           
           ma_x_result[2] = operand[0];
           if (used_result_components & 0b1010) {
             spv::Id x_is_neg =
                 builder_->createBinOp(spv::OpFOrdLessThan, type_bool_, operand[0], const_float_0_);
             if (used_result_components & 0b0010) {
-               
               ma_x_result[1] = builder_->createTriOp(spv::OpSelect, type_float_, x_is_neg,
                                                      operand[2], operand_neg[2]);
             }
             if (used_result_components & 0b1000) {
-               
               ma_x_result[3] = builder_->createTriOp(spv::OpSelect, type_float_, x_is_neg,
                                                      const_float_1_, const_float_0_);
             }
           }
         }
         ma_y_if.makeEndIf();
-
-         
 
         for (uint32_t i = 0; i < 4; ++i) {
           if (!(used_result_components & (1 << i))) {
@@ -615,7 +548,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
       }
       ma_z_if.makeEndIf();
 
-       
       id_vector_temp_.clear();
       for (uint32_t i = 0; i < 4; ++i) {
         if (!(used_result_components & (1 << i))) {
@@ -625,13 +557,11 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
       }
       assert_true(id_vector_temp_.size() == used_result_component_count);
       if (used_result_components & 0b0100) {
-         
         spv::Id& ma2 = id_vector_temp_[rex::bit_count(used_result_components & ((1 << 2) - 1))];
         ma2 = builder_->createNoContractionBinOp(spv::OpFMul, type_float_,
                                                  builder_->makeFloatConstant(2.0f), ma2);
       }
       if (used_result_component_count == 1) {
-         
         return id_vector_temp_[0];
       }
       return builder_->createCompositeConstruct(
@@ -639,10 +569,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
     }
 
     case ucode::AluVectorOpcode::kMax4: {
-       
-
-
-
 
       uint32_t components_remaining = 0b0000;
       for (uint32_t i = 0; i < 4; ++i) {
@@ -671,7 +597,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
     case ucode::AluVectorOpcode::kSetpNePush:
     case ucode::AluVectorOpcode::kSetpGtPush:
     case ucode::AluVectorOpcode::kSetpGePush: {
-       
       spv::Id operands[2];
       spv::Id operands_w[2];
       for (uint32_t i = 0; i < 2; ++i) {
@@ -684,7 +609,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
         }
       }
       spv::Op op = spv::Op(kOps[size_t(instr.vector_opcode)]);
-       
       builder_->createStore(
           builder_->createBinOp(
               spv::OpLogicalAnd, type_bool_,
@@ -695,8 +619,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
       if (!used_result_components) {
         return spv::NoResult;
       }
-       
-
 
       spv::Id operands_x[2];
       for (uint32_t i = 0; i < 2; ++i) {
@@ -731,20 +653,15 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
     case ucode::AluVectorOpcode::kDst: {
       spv::Id operands[2] = {};
       if (used_result_components & 0b0110) {
-         
-
 
         operands[0] = GetOperandComponents(operand_storage[0], instr.vector_operands[0],
                                            used_result_components & 0b0110);
       }
       if (used_result_components & 0b1010) {
-         
-
 
         operands[1] = GetOperandComponents(operand_storage[1], instr.vector_operands[1],
                                            used_result_components & 0b1010);
       }
-       
       spv::Id result_y = spv::NoResult;
       if (used_result_components & 0b0010) {
         spv::Id operands_y[2];
@@ -757,7 +674,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
         result_y = builder_->createNoContractionBinOp(spv::OpFMul, type_float_, operands_y[0],
                                                       operands_y[1]);
         if (!(instr.vector_operands[0].GetIdenticalComponents(instr.vector_operands[1]) & 0b0010)) {
-           
           result_y = ZeroIfAnyOperandIsZero(
               result_y, GetAbsoluteOperand(operands_y[0], instr.vector_operands[0]),
               GetAbsoluteOperand(operands_y[1], instr.vector_operands[1]));
@@ -765,22 +681,18 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
       }
       id_vector_temp_.clear();
       if (used_result_components & 0b0001) {
-         
         id_vector_temp_.push_back(const_float_1_);
       }
       if (used_result_components & 0b0010) {
-         
         id_vector_temp_.push_back(result_y);
       }
       if (used_result_components & 0b0100) {
-         
         id_vector_temp_.push_back(
             (used_result_components & 0b0010)
                 ? builder_->createCompositeExtract(operands[0], type_float_, 1)
                 : operands[0]);
       }
       if (used_result_components & 0b1000) {
-         
         id_vector_temp_.push_back(
             (used_result_components & 0b0010)
                 ? builder_->createCompositeExtract(operands[1], type_float_, 1)
@@ -788,7 +700,6 @@ spv::Id SpirvShaderTranslator::ProcessVectorAluOperation(
       }
       assert_true(id_vector_temp_.size() == used_result_component_count);
       if (used_result_component_count == 1) {
-         
         return id_vector_temp_[0];
       }
       return builder_->createCompositeConstruct(
@@ -811,63 +722,60 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
     operand_storage[i] = LoadOperandStorage(instr.scalar_operands[i]);
   }
 
-   
-
   EnsureBuildPointAvailable();
 
-   
   static const unsigned int kOps[] = {
-      static_cast<unsigned int>(spv::OpFAdd),                   
-      static_cast<unsigned int>(spv::OpFAdd),                   
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFOrdLessThan),           
-      static_cast<unsigned int>(spv::OpFOrdEqual),              
-      static_cast<unsigned int>(spv::OpFOrdGreaterThan),        
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFUnordNotEqual),         
-      static_cast<unsigned int>(GLSLstd450Fract),               
-      static_cast<unsigned int>(GLSLstd450Trunc),               
-      static_cast<unsigned int>(GLSLstd450Floor),               
-      static_cast<unsigned int>(GLSLstd450Exp2),                
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(GLSLstd450Log2),                
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(GLSLstd450InverseSqrt),         
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFSub),                   
-      static_cast<unsigned int>(spv::OpFSub),                   
-      static_cast<unsigned int>(spv::OpFOrdEqual),              
-      static_cast<unsigned int>(spv::OpFUnordNotEqual),         
-      static_cast<unsigned int>(spv::OpFOrdGreaterThan),        
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpFOrdEqual),              
-      static_cast<unsigned int>(spv::OpFOrdGreaterThan),        
-      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),   
-      static_cast<unsigned int>(spv::OpFUnordNotEqual),         
-      static_cast<unsigned int>(spv::OpFOrdEqual),              
-      static_cast<unsigned int>(GLSLstd450Sqrt),                
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpNop),                    
-      static_cast<unsigned int>(spv::OpFAdd),                   
-      static_cast<unsigned int>(spv::OpFAdd),                   
-      static_cast<unsigned int>(spv::OpFSub),                   
-      static_cast<unsigned int>(spv::OpFSub),                   
-      static_cast<unsigned int>(GLSLstd450Sin),                 
-      static_cast<unsigned int>(GLSLstd450Cos),                 
-      static_cast<unsigned int>(spv::OpNop),                    
+      static_cast<unsigned int>(spv::OpFAdd),
+      static_cast<unsigned int>(spv::OpFAdd),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFOrdLessThan),
+      static_cast<unsigned int>(spv::OpFOrdEqual),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThan),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFUnordNotEqual),
+      static_cast<unsigned int>(GLSLstd450Fract),
+      static_cast<unsigned int>(GLSLstd450Trunc),
+      static_cast<unsigned int>(GLSLstd450Floor),
+      static_cast<unsigned int>(GLSLstd450Exp2),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(GLSLstd450Log2),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(GLSLstd450InverseSqrt),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFSub),
+      static_cast<unsigned int>(spv::OpFSub),
+      static_cast<unsigned int>(spv::OpFOrdEqual),
+      static_cast<unsigned int>(spv::OpFUnordNotEqual),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThan),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpFOrdEqual),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThan),
+      static_cast<unsigned int>(spv::OpFOrdGreaterThanEqual),
+      static_cast<unsigned int>(spv::OpFUnordNotEqual),
+      static_cast<unsigned int>(spv::OpFOrdEqual),
+      static_cast<unsigned int>(GLSLstd450Sqrt),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpNop),
+      static_cast<unsigned int>(spv::OpFAdd),
+      static_cast<unsigned int>(spv::OpFAdd),
+      static_cast<unsigned int>(spv::OpFSub),
+      static_cast<unsigned int>(spv::OpFSub),
+      static_cast<unsigned int>(GLSLstd450Sin),
+      static_cast<unsigned int>(GLSLstd450Cos),
+      static_cast<unsigned int>(spv::OpNop),
   };
 
   switch (instr.scalar_opcode) {
@@ -890,7 +798,6 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
       GetOperandScalarXY(operand_storage[0], instr.scalar_operands[0], a, b);
       spv::Id result = builder_->createNoContractionBinOp(spv::OpFMul, type_float_, a, b);
       if (a != b) {
-         
         result = ZeroIfAnyOperandIsZero(result, GetAbsoluteOperand(a, instr.scalar_operands[0]),
                                         GetAbsoluteOperand(b, instr.scalar_operands[0]));
       }
@@ -900,21 +807,16 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
       spv::Id a = GetOperandComponents(operand_storage[0], instr.scalar_operands[0], 0b0001);
       spv::Id ps = builder_->createLoad(var_main_previous_scalar_, spv::NoPrecision);
       spv::Id result = builder_->createNoContractionBinOp(spv::OpFMul, type_float_, a, ps);
-       
       return ZeroIfAnyOperandIsZero(result, GetAbsoluteOperand(a, instr.scalar_operands[0]),
                                     builder_->createUnaryBuiltinCall(
                                         type_float_, ext_inst_glsl_std_450_, GLSLstd450FAbs, ps));
     }
     case ucode::AluScalarOpcode::kMulsPrev2: {
-       
-
 
       spv::Id ps = builder_->createLoad(var_main_previous_scalar_, spv::NoPrecision);
-       
       spv::Id const_float_max_neg = builder_->makeFloatConstant(-FLT_MAX);
       spv::Id condition =
           builder_->createBinOp(spv::OpFUnordNotEqual, type_bool_, ps, const_float_max_neg);
-       
 
       spv::Id ps_abs =
           builder_->createUnaryBuiltinCall(type_float_, ext_inst_glsl_std_450_, GLSLstd450FAbs, ps);
@@ -924,7 +826,6 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
           builder_->createBinOp(spv::OpLogicalAnd, type_bool_, condition,
                                 builder_->createBinOp(spv::OpFOrdGreaterThanEqual, type_bool_,
                                                       ps_abs_neg, const_float_max_neg));
-       
       spv::Id b = GetOperandComponents(operand_storage[0], instr.scalar_operands[0], 0b0010);
       spv::Id b_abs_neg = b;
       if (!instr.scalar_operands[0].is_absolute_value) {
@@ -938,7 +839,6 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
           builder_->createBinOp(spv::OpLogicalAnd, type_bool_, condition,
                                 builder_->createBinOp(spv::OpFOrdGreaterThanEqual, type_bool_,
                                                       b_abs_neg, const_float_max_neg));
-       
 
       condition = builder_->createBinOp(
           spv::OpLogicalAnd, type_bool_, condition,
@@ -946,18 +846,15 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
       SpirvBuilder::IfBuilder multiply_if(condition, spv::SelectionControlMaskNone, *builder_);
       spv::Id product;
       {
-         
         spv::Id a =
             instr.scalar_operands[0].GetComponent(0) != instr.scalar_operands[0].GetComponent(1)
                 ? GetOperandComponents(operand_storage[0], instr.scalar_operands[0], 0b0001)
                 : b;
         product = builder_->createNoContractionBinOp(spv::OpFMul, type_float_, a, ps);
-         
         product = ZeroIfAnyOperandIsZero(product, GetAbsoluteOperand(a, instr.scalar_operands[0]),
                                          ps_abs);
       }
       multiply_if.makeEndIf();
-       
       return multiply_if.createMergePhi(product, const_float_max_neg);
     }
 
@@ -969,7 +866,6 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
       GetOperandScalarXY(operand_storage[0], instr.scalar_operands[0], a, b);
       if (instr.scalar_opcode == ucode::AluScalarOpcode::kMaxAs ||
           instr.scalar_opcode == ucode::AluScalarOpcode::kMaxAsf) {
-         
 
         spv::Id maxa_address;
         if (instr.scalar_opcode == ucode::AluScalarOpcode::kMaxAs) {
@@ -989,10 +885,8 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
             var_main_address_register_);
       }
       if (a == b) {
-         
         return a;
       }
-       
 
       return builder_->createTriOp(
           spv::OpSelect, type_float_,
@@ -1054,7 +948,6 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
                                      builder_->createBinOp(spv::OpFOrdEqual, type_bool_, result,
                                                            builder_->makeFloatConstant(INFINITY)),
                                      const_float_0_, result);
-       
 
       result = builder_->createTriOp(spv::OpSelect, type_uint_,
                                      builder_->createBinOp(spv::OpFOrdEqual, type_bool_, result,
@@ -1089,7 +982,6 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
                                      builder_->createBinOp(spv::OpFOrdEqual, type_bool_, result,
                                                            builder_->makeFloatConstant(INFINITY)),
                                      const_float_0_, result);
-       
 
       result = builder_->createTriOp(spv::OpSelect, type_uint_,
                                      builder_->createBinOp(spv::OpFOrdEqual, type_bool_, result,
@@ -1170,7 +1062,6 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
       spv::Id result =
           builder_->createNoContractionBinOp(spv::OpFMul, type_float_, operand_0, operand_1);
       if (!(instr.scalar_operands[0].GetIdenticalComponents(instr.scalar_operands[1]) & 0b0001)) {
-         
         result =
             ZeroIfAnyOperandIsZero(result, GetAbsoluteOperand(operand_0, instr.scalar_operands[0]),
                                    GetAbsoluteOperand(operand_1, instr.scalar_operands[1]));
@@ -1188,7 +1079,6 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
     }
 
     case ucode::AluScalarOpcode::kRetainPrev:
-       
 
       return spv::NoResult;
   }
@@ -1198,4 +1088,4 @@ spv::Id SpirvShaderTranslator::ProcessScalarAluOperation(
   return spv::NoResult;
 }
 
-}   
+}

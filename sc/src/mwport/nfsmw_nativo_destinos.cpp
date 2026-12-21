@@ -1,34 +1,7 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include "nfsmw_nativo_destinos.h"
 #include "nfsmw_esperas_tiron.h"
-#include "nfsmw_nativo_shaders.h"   
-#include "nfsmw_reflejo_demanda.h"   
+#include "nfsmw_nativo_shaders.h"
+#include "nfsmw_reflejo_demanda.h"
 
 #include "nfsmw_ajustes_graficos.h"
 
@@ -46,9 +19,7 @@
 #include <chrono>
 
 #if REX_PLATFORM_SWITCH
- 
 extern "C" void RexSwitchPerfCount(unsigned id);
- 
 extern "C" void RexSwitchPerfTiron(uint64_t inicio, uint64_t fin);
 #endif
 #include <cmath>
@@ -73,72 +44,12 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_resolver_sin_copia, true, "NFSMW",
                     "de los 7,41 de copias): al resolver un destino entero a una textura del mismo "
                     "tamano y formato, intercambia las imagenes en vez de copiar los pixeles. La imagen no cambia; si "
                     "el juego vuelve a dibujar en ese destino sin borrarlo antes, se restaura la copia");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_intercambiar_color, false, "NFSMW",
                     "Renderizador nativo (20/09): al resolver el destino de color entero a una textura del "
                     "mismo tamano, intercambiar las imagenes en vez de copiar 1280x720 pixeles. Son 4 copias "
                     "por fotograma, el 78 % del trafico de copias. La imagen no cambia; si el juego dibuja "
                     "encima sin borrar, se restaura");
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_STRING(nfsps_nativo_alto_destinos_color, "", "NFSMW",
                       "ProStreet: alto de los destinos de color por pitch, \"1280:720,640:360,320:184,160:96\" = tan "
@@ -149,229 +60,33 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_intercambiar_sin_borrado, true, "NFSMW",
                     "borra el destino. Se lleva por delante la copia de 1600x1600 del segundo mapa de sombras "
                     "(2,4 ms reales). Si el juego dibuja encima sin borrar, se restaura: peor caso, lo mismo "
                     "que ahora. Vigila 'restauraciones' en el log: tiene que quedarse en 0");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_resolver_contenido_valido, true, "NFSMW",
                     "Renderizador nativo (26/09, build 193): antes de resolver un destino de profundidad cuyo contenido "
                     "se fue en un intercambio, traerlo de vuelta. Arregla el parpadeo de las sombras del menu (el "
                     "escenario muestreaba el mapa del fotograma anterior). false = como la 192");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_restaurar_area_util, true, "NFSMW",
                     "Renderizador nativo (20/09 noche): al traer de vuelta el contenido de un destino "
                     "intercambiado, copiar solo las filas que el juego resuelve de verdad en vez de la imagen "
                     "entera. Los destinos se crean con alto = max(720, pitch) (la escena es 1280x1280 para "
                     "dibujar 1280x720), y lo de debajo del area util no se dibuja ni se lee nunca");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_restaurar_por_intercambio, false, "NFSMW",
                     "Renderizador nativo (20/09 noche; APAGADO el 25/09): traer de vuelta el contenido de "
                     "un destino intercambiado volviendo a intercambiar las imagenes en vez de copiarlas. NO "
                     "ENCENDER: deja prestada la textura[1] del mapa de sombras, la que muestrea el coche, y "
                     "el coche deja de recibir sombras. Vigila 'prestadas leidas' en el log: tiene que ser 0");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_profundidad_perezosa, true, "NFSMW",
                     "Renderizador nativo (25/09, build 184): la profundidad que el juego resuelve para la composicion "
                     "final solo se copia si un dibujo la muestrea de verdad (sin el desenfoque, ninguno). La imagen no "
                     "cambia; ~0,35 ms de GPU por fotograma. Se comprueba sola. false = copiar siempre, como antes");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_frontal_perezoso, true, "NFSMW",
                     "Renderizador nativo (25/09, build 184): el Swap pinta el frontal desde su destino de render (o una "
                     "imagen retenida) en vez de copiarlo antes a la textura: 0,59 Mpixeles menos por fotograma. Misma "
                     "imagen; con FXAA se copia como siempre. Se comprueba sola. false = copiar siempre, como antes");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_sombra_minimo, true, "NFSMW",
                     "Renderizador nativo (25/09, build 184): el mapa de sombras del mundo ya no se restaura copiando "
@@ -382,66 +97,24 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_sombra_minimo_alternar_s, 0, "NFSMW",
                      "Renderizador nativo (25/09, build 184, prueba): con N > 0 y la guardia ya aplicando, alterna cada N "
                      "segundos el minimo (tramos pares) y la copia de siempre (impares), para medir la ganancia neta en la "
                      "consola con 'C2: GPU por Swap'. 0 = sin alternar");
- 
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_saltar_borrados_repetidos, true, "NFSMW",
                     "Renderizador nativo (20/09 noche): saltarse un borrado cuando el destino ya esta borrado "
                     "con ese mismo valor y no se ha dibujado nada desde entonces. No cambia ni un pixel; "
                     "'borrados saltados' en el informe C2 dice cuantos se ahorran");
- 
-
-
-
-
-
-
-
-
-
- 
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_diag_borrados, false, "NFSMW",
                     "Renderizador nativo (25/09, build 184, diagnostico): por destino, area borrada frente a la que se "
                     "usa hasta el borrado siguiente (pases, resolves, restauraciones e intercambios). Una linea cada "
                     "20 s ('C2 borrados por destino'). No cambia la imagen");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_borrar_area_util, false, "NFSMW",
                     "Renderizador nativo (25/09, build 184): los borrados de color borran solo las filas que se usan de "
                     "verdad; el resto se borra antes de que algo lo use. Misma imagen. Necesita "
                     "nfsmw_nativo_diag_borrados. false = la imagen entera, como antes");
 REXCVAR_DECLARE(bool, nfsps_nativo_diag_entrega_anillo);
- 
 
 REXCVAR_DECLARE(int32_t, nfsmw_nativo_estadisticas_por_dibujo_s);
- 
 REXCVAR_DECLARE(bool, nfsmw_nativo_pcf_barato);
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_estadisticas_pipeline, false, "NFSMW",
                     "Renderizador nativo (17/09, build 156): cuenta fragmentos sombreados, invocaciones de "
@@ -454,57 +127,13 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_diag_borrado, false, "NFSMW",
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_diag_resueltas, false, "NFSMW",
                     "Renderizador nativo: presentar en mosaico las texturas resueltas de cada "
                     "fotograma, en el orden de sus copias (solo pruebas)");
- 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_diag_lectores_s, 0, "NFSMW",
                      "Renderizador nativo (25/09, build 184): cada estos segundos se miran dos fotogramas enteros y se "
                      "escribe, por textura resuelta, que pixel shaders leen cada escritura antes de la siguiente "
                      "(lineas C2 lectores); lo que sale como SOBRA se vigila despues en todos los fotogramas. Solo "
                      "mide. 0 = apagado")
     .range(0, 3600);
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_compuesta_perezosa, false, "NFSMW",
                     "Renderizador nativo (25/09, build 184): la copia 1 a 1 de la escena compuesta a su textura "
@@ -519,94 +148,12 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_invalidar_texturas_cada_copia, false, "NFSMW",
                     "Renderizador nativo: tirar las caches de texturas en cada copia (lo de antes de la build 127). "
                     "Desde la 127 solo se tiran cuando una textura resuelta se crea, se rehace, se prepara o cambia "
                     "su orden de canales");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_ranuras_trabajo, 3, "NFSMW",
                      "Renderizador nativo: ranuras de trabajo (2 a 4). Con mas, la CPU va mas fotogramas por "
                      "delante de la GPU y se para menos; cada una cuesta 64 MB. 2 = como la compilacion 80")
     .range(2, 4)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
-
- 
-
-
-
-
-
-
- 
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_zcull, true, "NFSMW",
                     "Descarte jerarquico de profundidad (ZCULL): quita TRANSFER_DST a las "
@@ -616,34 +163,12 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_salida_sin_espera, true, "NFSMW",
                     "Renderizador nativo: pinta la salida de cada Swap rotando 3 ranuras en vez de una, para no "
                     "esperar a que la GPU termine la salida anterior (en la consola el anillo esperaba ahi 17 ms "
                     "por Swap, casi un vsync). No cambia la imagen; false vuelve al comportamiento de antes");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsps_nativo_diag_hueco, true, "NFSMW",
                     "Diagnostico (ProStreet): reparte el hueco entre trabajos de la GPU (fin del trabajo -> "
                     "salida, salida, salida -> siguiente trabajo, cabecera del trabajo) con marcas de tiempo. "
                     "Solo mide. Se lee al arrancar")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
- 
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_marcas_precisas, true, "NFSMW",
                     "Renderizador nativo (medida): marcas de tiempo de GPU entre categorias con BOTTOM_OF_PIPE (se "
@@ -655,21 +180,12 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_marcas_precisas_alternar_s, 0, "NFSMW",
 REXCVAR_DEFINE_INT32(nfsmw_nativo_lecturas_cada, 1, "NFSMW",
                      "Renderizador nativo: de cada destino se lee y escribe en la memoria del invitado "
                      "una de cada N copias pequenas (1 = todas); el juego las usa para su exposicion");
- 
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_rampa_gamma, true, "NFSMW",
                     "Renderizador nativo: aplica en la salida la rampa de gamma que carga el juego, como la pantalla "
                     "de la Xbox 360 (sin ella, los medios tonos y las sombras salen mas oscuros). false: la imagen tal "
                     "cual, como antes de la build 137")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsps_nativo_rampa_texel, true, "NFSMW",
                     "Renderizador nativo (ProStreet): la pasada de salida lee la rampa de gamma con la unidad de "
@@ -683,22 +199,19 @@ REXCVAR_DEFINE_BOOL(nfsps_nativo_sincronizar_z_humo, true, "NFSMW",
 REXCVAR_DEFINE_BOOL(nfsps_nativo_sincronizar_resolves_humo, true, "NFSMW",
                     "ProStreet: sincroniza las copias de color y distorsion de la pasada de humo de 320x180");
 
- 
 namespace nfsmw::guardia30 {
 void Latir(double ms);
 void Informe();
-}   
+}
 
 namespace nfsmw::nativo {
 namespace shaders {
- 
 
 #include "vulkan_spirv/guest_output_bilinear_ps.h"
 #include "vulkan_spirv/guest_output_triangle_strip_rect_vs.h"
- 
 
 #include "shaders/nfsmw_salida_rampa_gamma_ps.h"
-}   
+}
 
 namespace {
 
@@ -719,7 +232,6 @@ using FnBorrarProfundidad = void(VKAPI_PTR*)(VkCommandBuffer, VkImage, VkImageLa
 using FnBlit = void(VKAPI_PTR*)(VkCommandBuffer, VkImage, VkImageLayout, VkImage, VkImageLayout,
                                 uint32_t, const VkImageBlit*, VkFilter);
 
- 
 int32_t Fijo16p8(float valor) {
   if (!(std::abs(valor) >= 1.0f / 512.0f)) {
     return 0;
@@ -728,7 +240,6 @@ int32_t Fijo16p8(float valor) {
   return int32_t(std::lround(escalado));
 }
 
- 
 int32_t DesplazamientoMosaico2D(int32_t x, int32_t y, uint32_t pitch, uint32_t log2_bytes) {
   pitch = (pitch + 31) & ~uint32_t(31);
   const int32_t macro = ((x >> 5) + (y >> 5) * int32_t(pitch >> 5)) << (log2_bytes + 7);
@@ -737,9 +248,6 @@ int32_t DesplazamientoMosaico2D(int32_t x, int32_t y, uint32_t pitch, uint32_t l
   return ((offset & ~0x1FF) << 3) + ((y & 16) << 7) + ((offset & 0x1C0) << 2) +
          (((((y & 8) >> 2) + (x >> 3)) & 3) << 6) + (offset & 0x3F);
 }
-
- 
-
 
 const std::array<uint16_t, 1024>& TablaMosaico2DTexel4() {
   static const std::array<uint16_t, 1024> tabla = [] {
@@ -758,8 +266,6 @@ int32_t ExtenderSigno15(uint32_t valor) {
   return int32_t(valor << 17) >> 17;
 }
 
- 
-
 VkClearColorValue ColorDiagnostico(uint32_t base, uint32_t formato, uint32_t pitch) {
   uint32_t h = base * 2654435761u ^ pitch * 2246822519u ^ formato * 3266489917u;
   h ^= h >> 15;
@@ -773,51 +279,39 @@ VkClearColorValue ColorDiagnostico(uint32_t base, uint32_t formato, uint32_t pit
   return color;
 }
 
-using Imagen = ImagenNativa;   
+using Imagen = ImagenNativa;
 
 struct Resuelta {
   Imagen imagen;
   uint32_t formato_guest = 0;
   bool intercambio_rb = false;
-   
-
 
   uint64_t lecturas = 0;
 };
 
- 
 struct DestinoLectura {
   uint32_t base = 0;
   uint32_t ancho = 0;
   uint32_t alto = 0;
-  uint64_t copias = 0;     
-  uint64_t saltadas = 0;   
+  uint64_t copias = 0;
+  uint64_t saltadas = 0;
 };
-
- 
-
 
 struct CopiaDestino {
   uint32_t ancho = 0;
   uint32_t alto = 0;
   uint64_t copias = 0;
-  uint64_t con_dibujos = 0;   
+  uint64_t con_dibujos = 0;
   uint64_t dibujos = 0;
   uint64_t pixeles = 0;
 };
 
- 
-
-
-
 struct EstadoDestino {
-  bool borrado_limpio = false;     
-  uint64_t valor_borrado = 0;      
-  uint64_t dibujos_al_borrar = 0;  
-  uint32_t alto_usado = 0;         
+  bool borrado_limpio = false;
+  uint64_t valor_borrado = 0;
+  uint64_t dibujos_al_borrar = 0;
+  uint32_t alto_usado = 0;
 };
-
- 
 
 struct Lectura {
   VkBuffer bufer = VK_NULL_HANDLE;
@@ -828,43 +322,35 @@ struct Lectura {
 };
 struct LecturaPendiente {
   Lectura* lectura;
-  uint32_t base;           
-  int32_t x0;              
+  uint32_t base;
+  int32_t x0;
   int32_t y0;
   uint32_t ancho;
   uint32_t alto;
-  uint32_t pitch;          
+  uint32_t pitch;
   uint32_t alto_destino;
-  uint32_t info;           
+  uint32_t info;
 
   uint32_t etapa_humo = 0;
   uint64_t swap_humo = 0;
 };
 
- 
 constexpr uint32_t kRanurasSalida = 3;
- 
 constexpr uint32_t kMarcasPorRanura = 128;
-constexpr uint32_t kHuecoSalida = 4;   
+constexpr uint32_t kHuecoSalida = 4;
 constexpr uint8_t kGpuFin = 0xFF;
- 
 constexpr uint32_t kOclusionesPorRanura = 32;
- 
 
 constexpr uint32_t kVisibilidadPorRanura = 16;
 constexpr uint8_t kVisibilidadAgua = 0;
 constexpr uint8_t kVisibilidadTestigo = 1;
- 
 constexpr uint32_t kEstadisticasPorRanura = 64;
-constexpr uint32_t kContadoresEstadistica = 3;   
+constexpr uint32_t kContadoresEstadistica = 3;
 
 constexpr uint32_t kEstadisticasDibujoPorRanura = 2048;
 constexpr uint32_t kEtiquetasShader = 512;
- 
 constexpr uint32_t kCubetasCopia = 4;
 constexpr uint32_t kPixelesCubeta[kCubetasCopia] = {64 * 64, 320 * 320, 1024 * 1024, 0xFFFFFFFFu};
-
- 
 
 struct RanuraTrabajo {
   VkCommandPool pool_trabajo = VK_NULL_HANDLE;
@@ -873,34 +359,25 @@ struct RanuraTrabajo {
   VkCommandBuffer subida = VK_NULL_HANDLE;
   VkFence fence = VK_NULL_HANDLE;
   bool pendiente = false;
-  uint64_t orden = 0;                         
-
-
-
+  uint64_t orden = 0;
 
   std::chrono::steady_clock::time_point enviado{};
-  std::vector<LecturaPendiente> lecturas;   
-  std::vector<uint8_t> categorias;   
-  bool marcas_precisas = false;       
-
+  std::vector<LecturaPendiente> lecturas;
+  std::vector<uint8_t> categorias;
+  bool marcas_precisas = false;
 
   std::vector<std::pair<uint32_t, uint64_t>> oclusiones;
-   
   std::vector<std::pair<uint32_t, uint8_t>> estadisticas;
-   
   std::vector<std::pair<uint32_t, uint16_t>> estadisticas_dibujo;
-   
   std::vector<std::pair<uint32_t, uint8_t>> visibilidad;
 };
 
- 
-
 struct ConsultaOclusionJuego {
-  uint32_t base = 0;               
-  uint64_t muestras = 0;           
-  uint32_t tramos_pendientes = 0;   
-  bool terminada = false;          
-  bool fallida = false;            
+  uint32_t base = 0;
+  uint64_t muestras = 0;
+  uint32_t tramos_pendientes = 0;
+  bool terminada = false;
+  bool fallida = false;
 };
 
 class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
@@ -914,7 +391,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
 
   ~DestinosVulkan() override {
     EsperarGpu();
-    dibujos_.reset();   
+    dibujos_.reset();
     for (auto& [clave, imagen] : profundidades_) {
       Destruir(imagen);
     }
@@ -925,7 +402,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       Destruir(resuelta.imagen);
     }
     Destruir(mosaico_);
-    for (ImagenFrontal& repuesto : frontales_imagenes_) {   
+    for (ImagenFrontal& repuesto : frontales_imagenes_) {
       Destruir(repuesto.imagen);
     }
     lecturas_pendientes_.clear();
@@ -979,7 +456,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   }
 
   bool Inicializar() {
-     
     copiar_imagen_ = reinterpret_cast<FnCopiarImagen>(
         dispositivo_->vulkan_instance()->functions().vkGetDeviceProcAddr(device_,
                                                                           "vkCmdCopyImage"));
@@ -993,11 +469,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     blit_ = reinterpret_cast<FnBlit>(
         dispositivo_->vulkan_instance()->functions().vkGetDeviceProcAddr(device_,
                                                                           "vkCmdBlitImage"));
-     
     const VkFormatFeatureFlags kUsosProfundidad =
         VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT |
         VK_FORMAT_FEATURE_TRANSFER_SRC_BIT | VK_FORMAT_FEATURE_TRANSFER_DST_BIT;
-     
 
     const VkFormatFeatureFlags kUsosEscalado =
         VK_FORMAT_FEATURE_BLIT_SRC_BIT | VK_FORMAT_FEATURE_BLIT_DST_BIT;
@@ -1031,7 +505,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         REXLOG_INFO("[nativo] C2: el driver no escala profundidad: el mapa de sombras se queda a su tamano");
       }
     }
-     
 
     VkCommandPoolCreateInfo info_pool{};
     info_pool.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
@@ -1086,7 +559,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     inicio_marcas_ = std::chrono::steady_clock::now();
     REXLOG_INFO("[nativo] C2: marcas de GPU precisas (nfsmw_nativo_marcas_precisas) = {}; alternar cada {} s",
                 marcas_precisas_ ? "SI" : "no", alternar_marcas_s_);
-     
     {
       const auto& ifn = dispositivo_->vulkan_instance()->functions();
       uint32_t familias = 0;
@@ -1111,7 +583,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
           consultas_ = VK_NULL_HANDLE;
         }
         periodo_marca_ns_ = fisico.limits.timestampPeriod;
-         
         if (consultas_ != VK_NULL_HANDLE && REXCVAR_GET(nfsps_nativo_diag_hueco)) {
           VkQueryPoolCreateInfo info_hueco = info_consultas;
           info_hueco.queryCount = kHuecoSalida + 2 * kRanurasSalida;
@@ -1125,7 +596,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       REXLOG_INFO("[nativo] C2: tiempo de GPU por Swap {}",
                   consultas_ != VK_NULL_HANDLE ? "medido con marcas de tiempo"
                                                : "no disponible (la cola no tiene marcas)");
-       
       VkQueryPoolCreateInfo info_oclusiones{};
       info_oclusiones.sType = VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO;
       info_oclusiones.queryType = VK_QUERY_TYPE_OCCLUSION;
@@ -1138,7 +608,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       REXLOG_INFO("[nativo] C2: consultas de oclusion del host {} ({})",
                   oclusiones_ != VK_NULL_HANDLE ? "disponibles" : "no disponibles: cuenta fingida",
                   oclusion_precisa_ ? "precisas" : "sin precision: cuentan si hubo alguna muestra");
-       
       if (nfsmw::reflejo_demanda::MedirVisibilidad() && leer_consultas_) {
         VkQueryPoolCreateInfo info_visibilidad{};
         info_visibilidad.sType = VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO;
@@ -1151,7 +620,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                     visibilidad_ != VK_NULL_HANDLE ? "consultas disponibles"
                                                    : "SIN consultas: el reflejo se decide por lecturas (como la 191)");
       }
-       
 
       if (dispositivo_->properties().pipelineStatisticsQuery && leer_consultas_) {
         VkQueryPoolCreateInfo info_estadisticas{};
@@ -1198,8 +666,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return false;
     }
 
-     
-
     VkDescriptorSetLayoutBinding enlaces[4]{};
     enlaces[0].binding = 0;
     enlaces[0].descriptorType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
@@ -1229,10 +695,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     VkPushConstantRange rangos[2]{};
     rangos[0].stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
     rangos[0].offset = 0;
-    rangos[0].size = 16;   
+    rangos[0].size = 16;
     rangos[1].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
     rangos[1].offset = 16;
-    rangos[1].size = 16;   
+    rangos[1].size = 16;
     VkPipelineLayoutCreateInfo info_pipeline_layout{};
     info_pipeline_layout.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
     info_pipeline_layout.setLayoutCount = 1;
@@ -1266,7 +732,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         return false;
       }
     }
-     
 
     rampa_gamma_ = REXCVAR_GET(nfsmw_nativo_rampa_gamma);
     rampa_texel_ = rampa_gamma_ && REXCVAR_GET(nfsps_nativo_rampa_texel);
@@ -1274,7 +739,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       RampaSalida& rampa = rampas_salida_[i];
       uint32_t tipo = 0;
       void* mapeado = nullptr;
-       
 
       if (!rex::ui::vulkan::util::CreateDedicatedAllocationBuffer(
               dispositivo_, kOffsetTablaTexel + kBytesTablaTexel,
@@ -1296,7 +760,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       escritura.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
       escritura.pBufferInfo = &info_bufer;
       dfn_.vkUpdateDescriptorSets(device_, 1, &escritura, 0, nullptr);
-       
 
       VkBufferViewCreateInfo info_vista{};
       info_vista.sType = VK_STRUCTURE_TYPE_BUFFER_VIEW_CREATE_INFO;
@@ -1320,7 +783,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       dfn_.vkUpdateDescriptorSets(device_, 1, &escritura_texel, 0, nullptr);
     }
     if (!rampa_gamma_) {
-       
       rampa_texel_ = false;
       for (RampaSalida& rampa : rampas_salida_) {
         if (rampa.vista != VK_NULL_HANDLE) dfn_.vkDestroyBufferView(device_, rampa.vista, nullptr);
@@ -1378,7 +840,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (pipeline_ == VK_NULL_HANDLE) {
       return false;
     }
-     
 
     if (rampa_gamma_ && (PipelineRampa(0) == VK_NULL_HANDLE || PipelineRampa(1) == VK_NULL_HANDLE)) {
       return false;
@@ -1387,12 +848,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                 rampa_gamma_ ? "SI" : "no");
     REXLOG_INFO("[nativo] C2: rampa de gamma leida con la unidad de texturas (nfsps_nativo_rampa_texel) = {}",
                 rampa_texel_ ? "SI (bufer de texels A2B10G10R10)" : "no (UBO)");
-     
     dibujos_ = DibujosVulkan::Crear(dispositivo_, memoria_, this);
     return true;
   }
 
-   
   VkPipeline CrearPipelineSalida(VkShaderModule fs, const VkSpecializationInfo* especial) {
     VkPipelineShaderStageCreateInfo etapas[2]{};
     etapas[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
@@ -1456,9 +915,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return pipeline;
   }
 
-   
-
-
   VkPipeline PipelineRampa(uint32_t indice) {
     VkPipeline& pipeline = pipelines_rampa_[indice];
     if (pipeline == VK_NULL_HANDLE && !pipelines_rampa_fallidos_[indice]) {
@@ -1485,20 +941,19 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   }
 
   bool Copiar(const RegistrosCopia& reg) override {
-     
 
     const uint64_t dibujados = dibujos_ ? dibujos_->Dibujados() : 0;
     const uint64_t dibujos_antes = dibujados - dibujados_ultima_copia_;
     dibujados_ultima_copia_ = dibujados;
     if (dibujos_) {
-      dibujos_->TerminarPase();   
+      dibujos_->TerminarPase();
 
       if (invalidar_cada_copia_) {
         dibujos_->InvalidarTexturas();
       }
     }
     if (Grabar()) {
-      MarcarGpu(kGpuCopias);   
+      MarcarGpu(kGpuCopias);
     }
     const uint32_t control = reg.rb_copy_control;
     const uint32_t origen = control & 0x7;
@@ -1512,8 +967,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       REXLOG_INFO("[nativo] C2: destino con MSAA: se usa con 1 muestra");
     }
     if (origen >= xenos::kMaxColorRenderTargets) {
-       
-
 
       const bool borrara = ((control >> 9) & 0x1) && borrar_profundidad_;
       if (copiar) {
@@ -1535,13 +988,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return false;
     }
 
-     
     Imagen* destino_render = ObtenerDestino(info_color & 0xFFF, formato_color, pitch);
     if (!destino_render) {
       return false;
     }
-     
-
 
     AnotarAreaUtil(*destino_render, y1);
     AnotarUsoBorrado(*destino_render, uint32_t(std::max(x1, 0)), uint32_t(std::max(y1, 0)));
@@ -1561,7 +1011,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       } else {
         const uint32_t pitch_destino = reg.rb_copy_dest_pitch & 0x3FFF;
         const uint32_t alto_destino = (reg.rb_copy_dest_pitch >> 16) & 0x3FFF;
-         
         const uint32_t base_x = uint32_t(x0) & ~uint32_t(31);
         const uint32_t base_y = uint32_t(y0) & ~uint32_t(31);
         const uint32_t base =
@@ -1574,12 +1023,12 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         base_resuelta = base & 0x1FFFFFFF;
         if (resuelta) {
           AnotarCopia(base & 0x1FFFFFFF, pitch_destino, alto_destino, dibujos_antes);
-          if (compuesta_hay_ || compuesta_caducada_ != 0) {   
+          if (compuesta_hay_ || compuesta_caducada_ != 0) {
             CompuestaAntesDeEscribirTextura(base & 0x1FFFFFFF, x0 == 0 && y0 == 0 &&
                                                                    uint32_t(x1 - x0) >= resuelta->imagen.ancho &&
                                                                    uint32_t(y1 - y0) >= resuelta->imagen.alto);
           }
-          if (diag_ventana_ || !diag_vigiladas_.empty()) {   
+          if (diag_ventana_ || !diag_vigiladas_.empty()) {
             DiagEscritura(base & 0x1FFFFFFF, info_color & 0xFFF, pitch, x0, y0, uint32_t(x1 - x0), uint32_t(y1 - y0),
                           resuelta->imagen.ancho, resuelta->imagen.alto, dibujos_antes, false);
           }
@@ -1599,7 +1048,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     Preparar(*destino_render);
     if (resuelta) {
       Preparar(resuelta->imagen);
-       
       const uint32_t pedido_ancho =
           std::min(uint32_t(x1 - x0), destino_render->ancho - uint32_t(x0));
       const uint32_t pedido_alto = std::min(uint32_t(y1 - y0), destino_render->alto - uint32_t(y0));
@@ -1607,12 +1055,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       const uint32_t cabe_alto = resuelta->imagen.alto > dy ? resuelta->imagen.alto - dy : 0;
       const uint32_t ancho = std::min(pedido_ancho, cabe_ancho);
       const uint32_t alto = std::min(pedido_alto, cabe_alto);
-       
-
-
-
-
-
 
       const bool encoger = blit_ != nullptr && cabe_ancho && cabe_alto &&
                            destino_render->formato == kFormatoColor &&
@@ -1622,7 +1064,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       if (destino_humo) {
         ++copias_humo_vistas_;
       }
-       
 
       sincronizar_humo = destino_humo && !encoger && ancho == 320 && alto == 180 &&
                         x0 == 0 && y0 == 0 && dx == 0 && dy == 0 &&
@@ -1634,7 +1075,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                     base_resuelta, pedido_ancho, pedido_alto, ancho, alto, sincronizar_humo ? "SI" : "no");
       }
       if (encoger && uint32_t(x0) < destino_render->ancho && uint32_t(y0) < destino_render->alto) {
-         
 
         ResolverFrontalAnterior(base_resuelta, dx == 0 && dy == 0 && cabe_ancho == resuelta->imagen.ancho &&
                                                    cabe_alto == resuelta->imagen.alto);
@@ -1654,21 +1094,15 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                       pedido_ancho, pedido_alto, cabe_ancho, cabe_alto);
         }
         AnotarCopia(cabe_ancho, cabe_alto);
-         
 
         ResueltaEscrita(base_resuelta, uint64_t(pedido_ancho) * pedido_alto);
         LeerResuelta(reg, *resuelta, x0, y0, dx, dy, cabe_ancho, cabe_alto);
       } else if (ancho && alto && uint32_t(x0) < destino_render->ancho &&
                  uint32_t(y0) < destino_render->alto && dx < resuelta->imagen.ancho &&
                  dy < resuelta->imagen.alto) {
-         
-
-
-
 
         const bool entero_color = x0 == 0 && y0 == 0 && dx == 0 && dy == 0 &&
                                   ancho == destino_render->ancho && alto == destino_render->alto;
-         
 
         if (x0 == 0 && y0 == 0 && dx == 0 && dy == 0 && ancho == resuelta->imagen.ancho &&
             alto == resuelta->imagen.alto) {
@@ -1681,14 +1115,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                         "(pitch {}): las filas de debajo no existen", y1, destino_render->alto, pitch);
           }
         }
-         
-
-
-
 
         if (!sincronizar_humo && entero_color && borrar_color && ResolverSinCopia() &&
             REXCVAR_GET(nfsmw_nativo_intercambiar_color)) {
-           
           if (IntercambiarConResuelta(*destino_render, *resuelta, reg.rb_copy_dest_base & 0x1FFFFFFF)) {
             ++intercambios_color_;
             LeerResuelta(reg, *resuelta, x0, y0, dx, dy, ancho, alto);
@@ -1701,8 +1130,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         copia.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
         copia.dstOffset = {int32_t(dx), int32_t(dy), 0};
         copia.extent = {ancho, alto, 1};
-         
-
 
         ResolverFrontalAnterior(base_resuelta,
                                 dx == 0 && dy == 0 && ancho == resuelta->imagen.ancho && alto == resuelta->imagen.alto);
@@ -1732,19 +1159,11 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (borrar_color) {
       const uint64_t valor_crudo =
           uint64_t(reg.rb_color_clear) | (uint64_t(reg.rb_color_clear_lo) << 32);
-       
-
-
-
-
-
-
-
 
       if (compuesta_hay_ && compuesta_.origen == ((info_color & 0xFFF) | (pitch << 12))) {
-        CompuestaAntesDeEscribirOrigen();   
+        CompuestaAntesDeEscribirOrigen();
       }
-      if (!diag_vigiladas_.empty()) {   
+      if (!diag_vigiladas_.empty()) {
         DiagOrigenEscrito((info_color & 0xFFF) | (pitch << 12));
       }
       destino_render->contenido_invalido = false;
@@ -1753,10 +1172,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       if (BorradoRedundante(*destino_render, valor_estado)) {
         ++borrados_saltados_;
       } else {
-         
 
         RotarFrontalAntesDeBorrar(*destino_render);
-        MarcarGpu(kGpuBorrados);   
+        MarcarGpu(kGpuBorrados);
         VkClearColorValue color{};
         if (REXCVAR_GET(nfsmw_nativo_diag_borrado)) {
           color = ColorDiagnostico(info_color & 0xFFF, formato_color, pitch);
@@ -1765,7 +1183,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
             color.float32[j] = float((valor_crudo >> (j * 8)) & 0xFF) * (1.0f / 255.0f);
           }
         }
-         
         if (!BorrarColorAreaUtil(*destino_render, color)) {
           dfn_.vkCmdClearColorImage(comandos_trabajo_, destino_render->imagen,
                                     VK_IMAGE_LAYOUT_GENERAL, &color, 1, &kRangoColor);
@@ -1791,29 +1208,22 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return;
     }
     Preparar(*profundidad);
-    AntesDeEscribirProfundidad(*profundidad);   
-    SombraMinimoAntesDeBorrar(*profundidad);    
-    profundidad->contenido_invalido = false;   
+    AntesDeEscribirProfundidad(*profundidad);
+    SombraMinimoAntesDeBorrar(*profundidad);
+    profundidad->contenido_invalido = false;
     const VkClearDepthStencilValue valor{float(reg.rb_depth_clear >> 8) / 16777215.0f,
                                          reg.rb_depth_clear & 0xFF};
-     
-
 
     if (profundidad->admite_destino_de_copia &&
         BorradoRedundante(*profundidad, uint64_t(reg.rb_depth_clear))) {
       ++borrados_saltados_profundidad_;
       return;
     }
-    MarcarGpu(kGpuBorrados);   
+    MarcarGpu(kGpuBorrados);
     ++borrados_profundidad_;
-     
     AnotarBorradoDiag(*profundidad, info & 0xFFF, (info >> 16) & 0x1, pitch, true,
                       !profundidad->admite_destino_de_copia);
-     
     if (!profundidad->admite_destino_de_copia && dibujos_) {
-       
-
-
 
       if (!dibujos_->BorrarProfundidadEnPase(comandos_trabajo_, *profundidad, valor.depth,
                                              valor.stencil)) {
@@ -1829,12 +1239,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                         &kRangoProfundidad);
   }
 
-   
-
-
-
-
-
   void CopiarProfundidad(const RegistrosCopia& reg, uint32_t pitch, bool borrara) {
     const uint32_t info_destino = reg.rb_copy_dest_info;
     if ((info_destino >> 3) & 0x1) {
@@ -1846,7 +1250,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return;
     }
     const uint32_t info = reg.rb_depth_info;
-    ++copias_profundidad_;   
+    ++copias_profundidad_;
     Imagen* profundidad = ObtenerProfundidad(info & 0xFFF, (info >> 16) & 0x1, pitch);
     if (!profundidad) {
       return;
@@ -1860,18 +1264,13 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         uint32_t(DesplazamientoMosaico2D(int32_t(base_x), int32_t(base_y), pitch_destino, 2));
     const uint32_t dx = uint32_t(x0) - base_x;
     const uint32_t dy = uint32_t(y0) - base_y;
-    const uint32_t formato_textura = ((info >> 16) & 0x1) ? 23 : 22;   
-
-
-
-
+    const uint32_t formato_textura = ((info >> 16) & 0x1) ? 23 : 22;
 
     uint32_t ancho_resuelta = pitch_destino, alto_resuelta = alto_destino;
     if (profundidad->ancho_guest && profundidad->ancho_guest != profundidad->ancho) {
       ancho_resuelta = uint32_t(uint64_t(pitch_destino) * profundidad->ancho / profundidad->ancho_guest);
       alto_resuelta = uint32_t(uint64_t(alto_destino) * profundidad->alto / profundidad->alto_guest);
     }
-     
 
     if (!pendientes_.empty() && pendientes_.count(base & 0x1FFFFFFF)) {
       GrabarCopiaPendiente(base & 0x1FFFFFFF);
@@ -1882,18 +1281,16 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (!resuelta || !Grabar()) {
       return;
     }
-     
 
     AnotarCopia(base & 0x1FFFFFFF, ancho_resuelta, alto_resuelta, 0);
-    if (diag_ventana_ || !diag_vigiladas_.empty()) {   
+    if (diag_ventana_ || !diag_vigiladas_.empty()) {
       DiagEscritura(base & 0x1FFFFFFF, info & 0xFFF, pitch, x0, y0, uint32_t(x1 - x0), uint32_t(y1 - y0),
                     resuelta->imagen.ancho, resuelta->imagen.alto, 0, true);
     }
     Preparar(*profundidad);
     Preparar(resuelta->imagen);
-    AnotarAreaUtil(*profundidad, y1);   
+    AnotarAreaUtil(*profundidad, y1);
     AnotarUsoBorrado(*profundidad, uint32_t(std::max(x1, 0)), uint32_t(std::max(y1, 0)));
-     
 
     const uint32_t ancho_guest = profundidad->ancho_guest ? profundidad->ancho_guest : profundidad->ancho;
     const uint32_t alto_guest = profundidad->alto_guest ? profundidad->alto_guest : profundidad->alto;
@@ -1907,18 +1304,15 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         dy >= resuelta->imagen.alto) {
       return;
     }
-     
-
 
     if (profundidad->contenido_invalido) {
       if (REXCVAR_GET(nfsmw_nativo_resolver_contenido_valido)) {
         RestaurarContenido(*profundidad, true);
       } else {
-        ++resolver_contenido_viejo_;   
+        ++resolver_contenido_viejo_;
       }
     }
     if (escalado) {
-       
 
       const auto aX = [&](int32_t v) {
         return int32_t(int64_t(v) * profundidad->ancho / ancho_guest);
@@ -1949,12 +1343,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       ResueltaEscrita(base & 0x1FFFFFFF, uint64_t(ancho_img) * alto_img);
       return;
     }
-     
 
-    if (ResolverSinCopia()) {   
+    if (ResolverSinCopia()) {
       const bool entero = x0 == 0 && y0 == 0 && dx == 0 && dy == 0 &&
                           ancho == profundidad->ancho && alto == profundidad->alto;
-       
       const bool puede = entero && (borrara || REXCVAR_GET(nfsmw_nativo_intercambiar_sin_borrado));
       if (puede) {
         if (IntercambiarConResuelta(*profundidad, *resuelta, base & 0x1FFFFFFF)) {
@@ -1964,15 +1356,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
           SombraMinimoTrasIntercambio(*profundidad, base & 0x1FFFFFFF, borrara);
           return;
         }
-        ++sin_intercambio_[2];   
+        ++sin_intercambio_[2];
       } else {
-         
 
-
-
-
-
-        ++sin_intercambio_[entero ? 0 : 1];   
+        ++sin_intercambio_[entero ? 0 : 1];
         if (avisos_sin_intercambio_ < 8) {
           ++avisos_sin_intercambio_;
           REXLOG_INFO("[nativo] C2 sin intercambio: {}x{} de {}x{} en ({},{})->({},{}), borra {} (base {:03X})",
@@ -1987,10 +1374,8 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     copia.dstSubresource = {VK_IMAGE_ASPECT_DEPTH_BIT, 0, 0, 1};
     copia.dstOffset = {int32_t(dx), int32_t(dy), 0};
     copia.extent = {ancho, alto, 1};
-     
 
-
-    SombraMinimoCopiaDesde(*profundidad);   
+    SombraMinimoCopiaDesde(*profundidad);
     if (AplazarCopiaProfundidad(base & 0x1FFFFFFF, *profundidad, *resuelta, copia)) {
       return;
     }
@@ -2004,12 +1389,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     rampa_juego_ = rampa;
     RecalcularRampa();
   }
-
-   
-
-
-
-
 
   void RecalcularRampa() {
     const nfsmw::ajustes::Posproceso& p = posproceso_;
@@ -2046,25 +1425,21 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
 
   bool Presentar(rex::ui::Presenter* presentador, const TexturaSwap& swap, uint32_t ancho,
                  uint32_t alto) override {
-    nfsmw::reflejo_demanda::AnotarSwap();   
-
-
+    nfsmw::reflejo_demanda::AnotarSwap();
 
     AbrirVentanaDiagnostico();
 #if REX_PLATFORM_SWITCH
-    RexSwitchPerfCount(0);   
+    RexSwitchPerfCount(0);
 #endif
-     
     {
       const auto ahora = std::chrono::steady_clock::now();
       if (ultimo_swap_ != std::chrono::steady_clock::time_point{}) {
         const double ms = std::chrono::duration<double, std::milli>(ahora - ultimo_swap_).count();
 #if REX_PLATFORM_SWITCH
-         
 
         if (ms > 45.0) {
           uint64_t fin;
-          asm volatile("mrs %0, cntpct_el0" : "=r"(fin));   
+          asm volatile("mrs %0, cntpct_el0" : "=r"(fin));
           const uint64_t largo = uint64_t((ms + 33.3) * 19200.0);
           RexSwitchPerfTiron(fin > largo ? fin - largo : 0, fin);
         }
@@ -2081,59 +1456,20 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                                 : ms < 150.0 ? 9
                                              : 10;
         ++cubetas_swap_[cubeta];
-         
         if (ms > peor_swap_ms_) {
           peor_swap_ms_ = ms;
         }
-        nfsmw::guardia30::Latir(ms);   
-         
-
-
-
-
-
-
-
-
-
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-         
-
-
-
-
-
-
+        nfsmw::guardia30::Latir(ms);
 
         if (ms > 60.0 && avisos_tiron_ < 1000) {
           ++avisos_tiron_;
-           
           const double gpu_ms = double(gpu_ns_ - tiron_gpu_ns_) / 1e6 * 1.627;
-           
           NFSMW_INFORME_ANILLO(
               "[tiron] fotograma de {:.1f} ms (GPU {:.1f} reales, grabar {:.1f}): {} copias, "
               "{} borrados, {} intercambios, {} restauraciones, {} esperas a la GPU",
               ms, gpu_ms, double(ns_grabar_ - tiron_ns_grabar_) / 1e6, copias_ - tiron_copias_,
               borrados_ - tiron_borrados_, intercambios_ - tiron_resolves_,
               restauraciones_ - tiron_restaura_, esperas_gpu_ - tiron_esperas_);
-           
-
-
 
           namespace e = nfsmw::esperas;
           const auto delta = [&](e::Tipo t) {
@@ -2156,15 +1492,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
               double(ns_espera_salida_ - tiron_ns_espera_salida_) / 1e6,
               double(e::g_bytes_huella.load(std::memory_order_relaxed) - tiron_bytes_huella_) / 1048576.0,
               e::g_huellas_aplazadas.load(std::memory_order_relaxed) - tiron_huellas_aplazadas_);
-           
           const auto dif = [](const std::atomic<uint64_t>& a, uint64_t antes) {
             return a.load(std::memory_order_relaxed) - antes;
           };
-           
-
-
-
-
 
           NFSMW_INFORME_ANILLO("[tiron] anillo: {} dibujos, trabajando {:.1f} ms, texturas {:.1f} ms ({} subidas, {:.1f} MB; "
                       "{} creadas; huellas {:.1f} + {:.1f} ms); esperando al hilo de copias de vertices {:.1f} ms "
@@ -2186,18 +1516,12 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                       double(dif(e::g_ns_crear_texturas, tiron_ns_crear_texturas_)) / 1e6,
                       dif(e::g_texturas_enlazadas_hilo, tiron_texturas_enlazadas_hilo_),
                       double(dif(e::g_ns_esperando_enlaces, tiron_ns_esperando_enlaces_)) / 1e6,
-                       
                       dif(e::g_texturas_huella_hilo, tiron_texturas_huella_hilo_),
                       double(dif(e::g_ns_huella_hilo, tiron_ns_huella_hilo_)) / 1e6,
                       double(dif(e::g_ns_huella_instantanea, tiron_ns_huella_instantanea_)) / 1e6,
                       dif(e::g_texturas_huella_anillo, tiron_texturas_huella_anillo_),
                       double(dif(e::g_ns_huella_anillo, tiron_ns_huella_anillo_)) / 1e6,
                       double(dif(e::g_ns_esperando_huellas, tiron_ns_esperando_huellas_)) / 1e6);
-           
-
-
-
-
 
           NFSMW_INFORME_ANILLO("[tiron] juego: el ejecutor sin ordenes {:.1f} ms ({}) | el preparador: llenando la "
                                "lista {:.1f} ms ({}), de ello TreeCull {:.1f} ms ({}); fuera de la lista {:.1f} ms ({})",
@@ -2235,15 +1559,13 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         tiron_ns_huella_datos_ = nfsmw::esperas::g_ns_huella_datos.load(std::memory_order_relaxed);
         tiron_bytes_huella_ = nfsmw::esperas::g_bytes_huella.load(std::memory_order_relaxed);
         tiron_huellas_aplazadas_ = nfsmw::esperas::g_huellas_aplazadas.load(std::memory_order_relaxed);
-        tiron_ns_esperando_copias_ = nfsmw::esperas::g_ns_esperando_copias.load(std::memory_order_relaxed);   
+        tiron_ns_esperando_copias_ = nfsmw::esperas::g_ns_esperando_copias.load(std::memory_order_relaxed);
         tiron_esperas_copias_ = nfsmw::esperas::g_esperas_copias.load(std::memory_order_relaxed);
-        tiron_ns_ayudando_copias_ = nfsmw::esperas::g_ns_ayudando_copias.load(std::memory_order_relaxed);   
+        tiron_ns_ayudando_copias_ = nfsmw::esperas::g_ns_ayudando_copias.load(std::memory_order_relaxed);
         tiron_copias_ayudadas_ = nfsmw::esperas::g_copias_ayudadas.load(std::memory_order_relaxed);
-         
         tiron_ns_crear_texturas_ = nfsmw::esperas::g_ns_crear_texturas.load(std::memory_order_relaxed);
         tiron_texturas_enlazadas_hilo_ = nfsmw::esperas::g_texturas_enlazadas_hilo.load(std::memory_order_relaxed);
         tiron_ns_esperando_enlaces_ = nfsmw::esperas::g_ns_esperando_enlaces.load(std::memory_order_relaxed);
-         
         tiron_texturas_huella_hilo_ = nfsmw::esperas::g_texturas_huella_hilo.load(std::memory_order_relaxed);
         tiron_ns_huella_hilo_ = nfsmw::esperas::g_ns_huella_hilo.load(std::memory_order_relaxed);
         tiron_ns_huella_instantanea_ = nfsmw::esperas::g_ns_huella_instantanea.load(std::memory_order_relaxed);
@@ -2262,18 +1584,16 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       ultimo_swap_ = ahora;
     }
     const uint32_t base = (swap.dword[1] & 0xFFFFF000) & 0x1FFFFFFF;
-    DiagLectoresAlPresentar(base);   
-
+    DiagLectoresAlPresentar(base);
 
     Imagen* const origen_frontal = FrontalAlPresentar(base, ancho, alto);
     const bool mosaico =
         presentador && REXCVAR_GET(nfsmw_nativo_diag_resueltas) && ComponerMosaico(base);
     if (dibujos_) {
-      dibujos_->AlPresentar();   
+      dibujos_->AlPresentar();
     }
     humo_captura_ = false;
     humo_etapa_ = 0;
-     
     if (!presentador || !EnviarTrabajo(false)) {
       return false;
     }
@@ -2300,7 +1620,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     const uint32_t w = std::min(ancho ? ancho : resuelta.imagen.ancho, resuelta.imagen.ancho);
     const uint32_t h = std::min(alto ? alto : resuelta.imagen.alto, resuelta.imagen.alto);
     bool pintado = false;
-     
 
     const auto antes_refresco = std::chrono::steady_clock::now();
     auto entrada_llamada = antes_refresco;
@@ -2313,7 +1632,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
           auto& contexto =
               static_cast<VulkanPresenter::VulkanGuestOutputRefreshContext&>(base_contexto);
           pintado = PintarSalida(contexto, origen_frontal ? *origen_frontal : resuelta.imagen, w, h,
-                                 origen_frontal != nullptr);   
+                                 origen_frontal != nullptr);
           salida_llamada = std::chrono::steady_clock::now();
           return pintado;
         });
@@ -2328,9 +1647,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     return pintado;
   }
-
-   
-
 
   bool CompuestaAplicable(uint32_t direccion, uint32_t origen) {
     if (compuesta_apagada_ || !REXCVAR_GET(nfsmw_nativo_compuesta_perezosa)) {
@@ -2355,7 +1671,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return false;
   }
 
-   
   bool AplazarCompuesta(uint32_t direccion, Imagen& destino, const Resuelta& resuelta, const VkImageCopy& copia,
                         uint32_t origen) {
     if (compuesta_hay_ || REXCVAR_GET(nfsmw_nativo_diag_resueltas) || REXCVAR_GET(nfsmw_nativo_intercambiar_color)) {
@@ -2366,7 +1681,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         destino.formato != kFormatoColor || resuelta.imagen.formato != kFormatoColor) {
       return false;
     }
-     
     const int32_t texels_lectura = REXCVAR_GET(nfsmw_nativo_leer_resueltas_texels);
     if (uint64_t(copia.extent.width) * copia.extent.height <= uint64_t(std::max<int32_t>(texels_lectura, 0))) {
       return false;
@@ -2381,12 +1695,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     compuesta_.textura_vk = resuelta.imagen.imagen;
     compuesta_.copia = copia;
     compuesta_hay_ = true;
-    ResueltaEscrita(direccion);   
+    ResueltaEscrita(direccion);
     ++compuesta_aplazadas_;
     return true;
   }
-
-   
 
   void GrabarCompuesta() {
     if (!compuesta_hay_) {
@@ -2403,7 +1715,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return;
     }
     if (dibujos_) {
-      dibujos_->TerminarPase();   
+      dibujos_->TerminarPase();
     }
     MarcarGpu(kGpuCopias);
     copiar_imagen_(comandos_trabajo_, p.origen_vk, VK_IMAGE_LAYOUT_GENERAL, p.textura_vk, VK_IMAGE_LAYOUT_GENERAL, 1,
@@ -2412,9 +1724,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     AnotarCopia(p.copia.extent.width, p.copia.extent.height);
     ResueltaEscrita(p.direccion, uint64_t(p.copia.extent.width) * p.copia.extent.height);
   }
-
-   
-
 
   void CompuestaAntesDeEscribirOrigen() {
     if (!compuesta_hay_) {
@@ -2431,12 +1740,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     ++compuesta_tiradas_origen_;
   }
 
-   
-
-
   void CompuestaAntesDeDibujar(const PeticionDibujo& p) {
     if (!p.ps || !p.registros) {
-      return;   
+      return;
     }
     const uint32_t* r = p.registros;
     for (const SamplerShader& s : p.ps->samplers) {
@@ -2464,9 +1770,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
-
-
   void CompuestaAntesDeEscribirTextura(uint32_t direccion, bool entera) {
     if (compuesta_hay_ && compuesta_.direccion == direccion) {
       if (entera) {
@@ -2479,20 +1782,19 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
     }
     if (entera && compuesta_caducada_ == direccion) {
-      compuesta_caducada_ = 0;   
+      compuesta_caducada_ = 0;
     }
   }
 
-   
   void CompuestaAlDestruir(const Imagen& imagen) {
     if (!compuesta_hay_ || imagen.imagen == VK_NULL_HANDLE) {
       return;
     }
     if (imagen.imagen == compuesta_.origen_vk) {
-      compuesta_hay_ = false;   
+      compuesta_hay_ = false;
       compuesta_caducada_ = compuesta_.direccion;
     } else if (imagen.imagen == compuesta_.textura_vk) {
-      compuesta_hay_ = false;   
+      compuesta_hay_ = false;
     }
   }
 
@@ -2507,7 +1809,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                  direccion, motivo);
   }
 
-   
   void CompuestaInforme() {
     if (!compuesta_aplazadas_ && !compuesta_diferencias_) {
       return;
@@ -2527,9 +1828,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     compuesta_presentados_previos_ = presentados_;
   }
 
-   
-
-
   void DiagLectoresAlPresentar(uint32_t frontal) {
     if (diag_ventana_) {
       if (resueltas_.count(frontal)) {
@@ -2544,7 +1842,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     const int32_t cada = REXCVAR_GET(nfsmw_nativo_diag_lectores_s);
     if (cada <= 0) {
-      diag_vigiladas_.clear();   
+      diag_vigiladas_.clear();
       return;
     }
     const auto ahora = std::chrono::steady_clock::now();
@@ -2557,14 +1855,13 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     diag_escrituras_.clear();
   }
 
-   
   void DiagEscritura(uint32_t direccion, uint32_t origen, uint32_t pitch, int32_t x0, int32_t y0,
                      uint32_t pedido_ancho, uint32_t pedido_alto, uint32_t ancho, uint32_t alto, uint64_t dibujos,
                      bool profundidad) {
     const uint32_t de = (origen & 0xFFF) | (pitch << 12);
     for (VigiladaDiag& v : diag_vigiladas_) {
       if (v.direccion == direccion) {
-        v.pendiente = de == v.origen;   
+        v.pendiente = de == v.origen;
         v.origen_escrito = false;
         v.escrituras += v.pendiente ? 1 : 0;
       }
@@ -2594,11 +1891,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     lista.push_back(std::move(e));
   }
 
-   
   void DiagLectura(uint32_t direccion, uint32_t ps, uint32_t registro, uint32_t destino) {
     std::vector<EscrituraDiag>& lista = diag_escrituras_[direccion];
     if (lista.empty()) {
-      lista.emplace_back();   
+      lista.emplace_back();
     }
     EscrituraDiag& e = lista.back();
     for (LectorDiag& l : e.lectores) {
@@ -2613,9 +1909,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     e.lectores.push_back(LectorDiag{ps, registro, destino, 1});
   }
-
-   
-
 
   void DiagLecturasDibujo(const PeticionDibujo& p) {
     if (!p.ps || !p.registros) {
@@ -2639,7 +1932,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
           VigilarLectura(base, p.ps->numero);
         }
       } else if (dimension == uint32_t(xenos::DataDimension::kCube)) {
-         
 
         const uint32_t alto = ((f[2] >> 13) & 0x1FFF) + 1;
         const uint32_t pitch = std::max<uint32_t>(((f[0] >> 22) & 0x1FF) << 5, 1);
@@ -2653,10 +1945,8 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         }
       }
     }
-    DiagOrigenEscritoPorDibujo(r);   
+    DiagOrigenEscritoPorDibujo(r);
   }
-
-   
 
   void DiagVigilar(const PeticionDibujo& p) {
     if (!p.ps || !p.registros) {
@@ -2675,9 +1965,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     DiagOrigenEscritoPorDibujo(r);
   }
-
-   
-
 
   void VigilarLectura(uint32_t direccion, uint32_t ps) {
     for (VigiladaDiag& v : diag_vigiladas_) {
@@ -2702,8 +1989,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
-
   void DiagOrigenEscrito(uint32_t destino) {
     for (VigiladaDiag& v : diag_vigiladas_) {
       if (v.pendiente && !v.origen_escrito && v.origen == destino) {
@@ -2711,8 +1996,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
     }
   }
-
-   
 
   static bool DibujoEscribeEn(const uint32_t* r, uint32_t destino) {
     const uint32_t mascara = r[kDiagRegColorMask];
@@ -2733,7 +2016,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   void DiagLectoresInforme() {
     ++diag_ventanas_;
     std::vector<uint32_t> direcciones;
@@ -2750,7 +2032,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       const auto r = resueltas_.find(direccion);
       const uint32_t ancho = r != resueltas_.end() ? r->second.imagen.ancho : 0;
       const uint32_t alto = r != resueltas_.end() ? r->second.imagen.alto : 0;
-       
 
       const bool cpu = ancho && uint64_t(ancho) * alto <= texels_cpu;
       std::string linea;
@@ -2803,7 +2084,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
       uint64_t& previa = diag_firmas_[direccion];
       if (previa == firma && diag_ventanas_ > 3) {
-        ++iguales;   
+        ++iguales;
         continue;
       }
       previa = firma;
@@ -2834,10 +2115,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                              : std::string(),
                          sobran.empty() ? std::string(" ninguna") : sobran,
                          vigiladas.empty() ? std::string(" ninguna") : vigiladas);
-    CompuestaInforme();   
+    CompuestaInforme();
   }
 
-   
   void AnadirVigilada(uint32_t direccion, uint32_t origen) {
     for (const VigiladaDiag& v : diag_vigiladas_) {
       if (v.direccion == direccion && v.origen == origen) {
@@ -2852,8 +2132,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
-
   void AbrirVentanaDiagnostico() {
     const int32_t cada = REXCVAR_GET(nfsmw_nativo_estadisticas_por_dibujo_s);
     if (cada <= 0) {
@@ -2862,7 +2140,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     const auto ahora = std::chrono::steady_clock::now();
     if (ventana_diagnostico_) {
-      ventana_diagnostico_ = false;   
+      ventana_diagnostico_ = false;
       return;
     }
     if (std::chrono::duration_cast<std::chrono::seconds>(ahora - ultima_ventana_).count() >= cada) {
@@ -2880,7 +2158,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     rechazos = rechazos_;
   }
 
-   
   uint64_t CopiasProfundidad() const override { return copias_profundidad_; }
   uint64_t BorradosProfundidad() const override { return borrados_profundidad_; }
 
@@ -2911,11 +2188,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     coste[5] = ns_escribir_lecturas_;
   }
 
-   
   uint64_t esperas_gpu_ = 0;
   uint64_t ns_esperas_gpu_ = 0;
-  uint64_t trabajos_gpu_ = 0;      
-  uint64_t ns_trabajo_gpu_ = 0;    
+  uint64_t trabajos_gpu_ = 0;
+  uint64_t ns_trabajo_gpu_ = 0;
 
   uint64_t grabaciones_ = 0;
   uint64_t ns_grabar_ = 0;
@@ -2960,16 +2236,16 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                             double& peor_ms) const override {
     cubetas = cubetas_swap_;
     peor_ms = peor_swap_ms_;
-    peor_swap_ms_ = 0.0;   
+    peor_swap_ms_ = 0.0;
     solapes = solapes_gpu_;
   }
 
   bool Dibujar(const PeticionDibujo& peticion) override {
     if (compuesta_hay_ || compuesta_caducada_ != 0) {
-      CompuestaAntesDeDibujar(peticion);   
+      CompuestaAntesDeDibujar(peticion);
     }
     if (diag_ventana_) {
-      DiagLecturasDibujo(peticion);   
+      DiagLecturasDibujo(peticion);
     } else if (!diag_vigiladas_.empty()) {
       DiagVigilar(peticion);
     }
@@ -2986,11 +2262,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-  size_t CopiasPendientes() const override {   
+  size_t CopiasPendientes() const override {
     return dibujos_ ? dibujos_->CopiasPendientes() : 0;
   }
-
-   
 
   VkCommandBuffer ComandosTrabajo() override {
     return Grabar() ? comandos_trabajo_ : VK_NULL_HANDLE;
@@ -3020,9 +2294,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return nullptr;
     }
     Preparar(*imagen);
-    AntesDeEscribirColor(*imagen);   
-
-
+    AntesDeEscribirColor(*imagen);
 
     RestaurarContenido(*imagen);
     return imagen;
@@ -3034,8 +2306,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return nullptr;
     }
     Preparar(*imagen);
-    AntesDeEscribirProfundidad(*imagen);   
-
+    AntesDeEscribirProfundidad(*imagen);
 
     RestaurarContenido(*imagen);
     return imagen;
@@ -3043,9 +2314,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
 
   const ImagenNativa* TexturaResuelta(uint32_t direccion) override {
     const auto it = resueltas_.find(direccion);
-     
-
-
 
     if (!prestadas_.empty() && prestadas_.count(direccion)) {
       ++prestadas_leidas_;
@@ -3053,25 +2321,19 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (it == resueltas_.end()) {
       return nullptr;
     }
-     
-
-
 
     ++it->second.lecturas;
     if (direccion == nfsmw::reflejo_demanda::kDireccion) {
-      nfsmw::reflejo_demanda::AnotarLectura();   
+      nfsmw::reflejo_demanda::AnotarLectura();
     }
-     
 
     if (it->second.imagen.formato == formato_profundidad_) {
       AnotarLecturaProfundidad(direccion);
     } else if (!frontales_presentados_.empty() && frontales_presentados_.count(direccion)) {
-      AnotarLecturaFrontal(direccion);   
+      AnotarLecturaFrontal(direccion);
     }
     return it->second.imagen.preparada ? &it->second.imagen : nullptr;
   }
-
-   
 
   void CapturarHumo(uint64_t fotograma) override {
     humo_captura_ = true;
@@ -3079,8 +2341,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   }
 
   void LecturasDeProfundidadMuertas(bool muertas) override { lecturas_profundidad_muertas_ = muertas; }
-
-   
 
   bool PaseDeCochesSombra(const ImagenNativa* profundidad, bool solo_profundidad) override {
     if (!profundidad || profundidad != sm_destino_ciclo_ || sm_estado_ != kSmCoches) {
@@ -3092,8 +2352,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return true;
   }
 
-   
-
   void DibujoDeCochesSombra(bool exacto, uint32_t control_z) override {
     ++sm_dibujos_coches_;
     if (!exacto) {
@@ -3102,18 +2360,12 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
-
   uint32_t DireccionSombraCoches() const override {
     return (sm_virtual_ || (sm_encendido_ && sm_fase_ != kSmApagada)) ? sm_coches_ : 0;
   }
 
-   
-
-
   const ImagenNativa* CompaneraSombraCoches(bool capaz, uint32_t ps) override {
     if (sm_virtual_) {
-       
       const auto it = resueltas_.find(sm_mundo_);
       const bool mundo = it != resueltas_.end() && it->second.imagen.preparada;
       if (!sm_virtual_valida_ || !capaz || !mundo) {
@@ -3129,7 +2381,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       ++sm_lecturas_minimo_;
       return &it->second.imagen;
     }
-     
 
     if (sm_estado_ != kSmLibre) {
       ++sm_lecturas_a_destiempo_;
@@ -3148,44 +2399,39 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       ++sm_lecturas_normales_;
       return nullptr;
     }
-     
     ++sm_lecturas_si_misma_;
     return &it->second.imagen;
   }
 
-   
   struct UsoBorrado {
-    uint32_t base = 0;              
+    uint32_t base = 0;
     uint32_t formato = 0;
     uint32_t pitch = 0;
     bool profundidad = false;
-    bool en_pase = false;           
-    bool abierto = false;           
-    uint32_t usado_ancho = 0;       
+    bool en_pase = false;
+    bool abierto = false;
+    uint32_t usado_ancho = 0;
     uint32_t usado_alto = 0;
-    uint32_t max_ancho = 0;         
+    uint32_t max_ancho = 0;
     uint32_t max_alto = 0;
-    uint64_t ciclos = 0;            
-    uint64_t borrados = 0;          
+    uint64_t ciclos = 0;
+    uint64_t borrados = 0;
     uint64_t pixeles_borrados = 0;
-    uint64_t pixeles_usados = 0;    
+    uint64_t pixeles_usados = 0;
 
     bool banda = false;
     uint32_t banda_desde = 0;
     VkImage banda_imagen = VK_NULL_HANDLE;
     VkClearColorValue banda_color{};
     uint32_t bandas_completadas = 0;
-    bool area_util_apagada = false;   
+    bool area_util_apagada = false;
   };
 
-   
   void AnotarAreaDePase(const ImagenNativa* imagen, uint32_t ancho, uint32_t alto) override {
     if (imagen) {
       AnotarUsoBorrado(*imagen, ancho, alto);
     }
   }
-
-   
 
   void AnotarBorradoDiag(const Imagen& imagen, uint32_t base, uint32_t formato, uint32_t pitch, bool profundidad,
                          bool en_pase) {
@@ -3209,10 +2455,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     u.abierto = true;
   }
 
-   
-
   void AnotarUsoBorrado(const Imagen& imagen, uint32_t ancho, uint32_t alto) {
-     
 
     if (uso_borrados_.empty() || (!diag_borrados_ && !bandas_pendientes_)) {
       return;
@@ -3224,22 +2467,18 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     UsoBorrado& u = it->second;
     ancho = std::min(ancho, imagen.ancho);
     alto = std::min(alto, imagen.alto);
-     
-
 
     if (u.banda && (u.banda_imagen != imagen.imagen || alto >= u.banda_desde)) {
       CompletarBanda(imagen, u);
     }
     if (!diag_borrados_) {
-      return;   
+      return;
     }
     u.usado_ancho = std::max(u.usado_ancho, ancho);
     u.usado_alto = std::max(u.usado_alto, alto);
     u.max_ancho = std::max(u.max_ancho, ancho);
     u.max_alto = std::max(u.max_alto, alto);
   }
-
-   
 
   bool BorrarColorAreaUtil(Imagen& destino, const VkClearColorValue& color) {
     if (!borrar_area_util_ || !diag_borrados_ || !dibujos_ || destino.formato != kFormatoColor) {
@@ -3253,7 +2492,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (u.area_util_apagada || u.ciclos < kAreaUtilCiclos || u.max_alto == 0) {
       return false;
     }
-     
 
     const uint32_t alto = std::min(destino.alto, (u.max_alto + 64u) & ~63u);
     if (alto >= destino.alto) {
@@ -3274,7 +2512,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return true;
   }
 
-   
   void QuitarBanda(const Imagen& destino) {
     if (uso_borrados_.empty()) {
       return;
@@ -3288,8 +2525,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
-
   void CompletarBanda(const Imagen& imagen, UsoBorrado& u) {
     u.banda = false;
     if (bandas_pendientes_) {
@@ -3298,7 +2533,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     ++u.bandas_completadas;
     ++area_util_completadas_;
     if (u.bandas_completadas >= 3) {
-      u.area_util_apagada = true;   
+      u.area_util_apagada = true;
     }
     const bool misma_imagen = u.banda_imagen == imagen.imagen;
     const uint32_t alto_banda = imagen.alto > u.banda_desde ? imagen.alto - u.banda_desde : 0;
@@ -3308,7 +2543,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                                              VkRect2D{{0, int32_t(u.banda_desde)}, {imagen.ancho, alto_banda}})))) {
       return;
     }
-     
     ++area_util_fallos_;
     if (!area_util_global_apagada_) {
       area_util_global_apagada_ = true;
@@ -3318,8 +2552,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                    imagen.ancho, imagen.alto, u.banda_desde, misma_imagen ? "fallo el pase" : "la imagen cambio");
     }
   }
-
-   
 
   void InformeBorrados() {
     diag_borrados_ = REXCVAR_GET(nfsmw_nativo_diag_borrados);
@@ -3341,7 +2573,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         const UsoBorrado* uso;
         uint32_t ancho;
         uint32_t alto;
-        double borrado;   
+        double borrado;
         double usado;
       };
       std::vector<Fila> filas;
@@ -3351,7 +2583,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
           continue;
         }
         const double borrado = double(u.pixeles_borrados) / 1e6 / double(fotogramas);
-         
         const double usado = std::min(borrado, double(u.pixeles_usados) / 1e6 / double(fotogramas));
         filas.push_back({&u, imagen->ancho, imagen->alto, borrado, usado});
         total_borrado += borrado;
@@ -3373,7 +2604,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                            fotogramas, total_borrado, total_usado, total_borrado - total_usado,
                            (total_borrado - total_usado) * 0.075, lista);
     }
-    if (area_util_borrados_ || area_util_fallos_) {   
+    if (area_util_borrados_ || area_util_fallos_) {
       const double mp =
           double(area_util_pixeles_ - area_util_pixeles_previos_) / 1e6 / double(std::max<uint64_t>(fotogramas, 1));
       NFSMW_INFORME_ANILLO("[nativo] C2 borrar area util (build 184): {} borrados de color recortados desde el arranque; "
@@ -3390,7 +2621,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   void AnotarLecturaProfundidad(uint32_t direccion) {
     if (lecturas_profundidad_muertas_) {
       ultima_lectura_muerta_[direccion] = presentados_;
@@ -3420,7 +2650,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   }
 
   void GrabarResolveProfundidad(uint32_t direccion, VkImage origen, VkImage destino, const VkImageCopy& copia) {
-     
 
     const bool humo = direccion == 0x08590000 && copia.extent.width == 1280 && copia.extent.height == 720 &&
                       copia.srcOffset.x == 0 && copia.srcOffset.y == 0 &&
@@ -3444,7 +2673,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                  VK_ACCESS_TRANSFER_READ_BIT),
           acceso(destino, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_TRANSFER_WRITE_BIT),
       };
-       
       dfn_.vkCmdPipelineBarrier(comandos_trabajo_, pruebas_z | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
                                    VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
                                VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 2, barreras);
@@ -3453,7 +2681,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (humo) {
       const VkImageMemoryBarrier barrera =
           acceso(destino, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT);
-       
       dfn_.vkCmdPipelineBarrier(comandos_trabajo_, VK_PIPELINE_STAGE_TRANSFER_BIT,
                                pruebas_z | VK_PIPELINE_STAGE_TRANSFER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
                                    VK_PIPELINE_STAGE_VERTEX_SHADER_BIT, 0, 0, nullptr, 0, nullptr, 1, &barrera);
@@ -3464,7 +2691,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   void GrabarCopiaPendiente(uint32_t direccion) {
     const auto p = pendientes_.find(direccion);
     if (p == pendientes_.end()) {
@@ -3475,11 +2701,11 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     const auto r = resueltas_.find(direccion);
     if (r == resueltas_.end() || r->second.imagen.imagen != pendiente.destino_vk || !pendiente.origen ||
         pendiente.origen->imagen != pendiente.origen_vk || !copiar_imagen_ || !Grabar()) {
-      caducadas_.insert(direccion);   
+      caducadas_.insert(direccion);
       return;
     }
     if (dibujos_) {
-      dibujos_->TerminarPase();   
+      dibujos_->TerminarPase();
     }
     MarcarGpu(kGpuCopias);
     GrabarResolveProfundidad(direccion, pendiente.origen_vk, pendiente.destino_vk, pendiente.copia);
@@ -3487,8 +2713,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     AnotarCopia(pendiente.copia.extent.width, pendiente.copia.extent.height);
     ResueltaEscrita(direccion, uint64_t(pendiente.copia.extent.width) * pendiente.copia.extent.height);
   }
-
-   
 
   void AntesDeEscribirProfundidad(const Imagen& imagen) {
     if (pendientes_.empty() || imagen.imagen == VK_NULL_HANDLE) {
@@ -3500,11 +2724,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         continue;
       }
       const uint32_t direccion = it->first;
-       
-
 
       if (!it->second.leida_muerta) {
-        ++it;   
+        ++it;
         GrabarCopiaPendiente(direccion);
         ++perezosa_copiadas_escritura_;
       } else {
@@ -3516,7 +2738,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   bool AplazarCopiaProfundidad(uint32_t direccion, const Imagen& origen, const Resuelta& resuelta,
                                const VkImageCopy& copia) {
     if (perezosa_apagada_ || !REXCVAR_GET(nfsmw_nativo_profundidad_perezosa)) {
@@ -3524,11 +2745,11 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     const auto muerta = ultima_lectura_muerta_.find(direccion);
     if (muerta == ultima_lectura_muerta_.end() || presentados_ - muerta->second > kPerezosaFotogramas) {
-      return false;   
+      return false;
     }
     const auto viva = ultima_lectura_viva_.find(direccion);
     if (viva != ultima_lectura_viva_.end() && presentados_ - viva->second <= kPerezosaFotogramas) {
-      return false;   
+      return false;
     }
     CopiaPendiente& pendiente = pendientes_[direccion];
     pendiente.origen = &origen;
@@ -3537,25 +2758,22 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     pendiente.copia = copia;
     pendiente.fotograma = presentados_;
     pendiente.leida_muerta = false;
-    ResueltaEscrita(direccion);   
+    ResueltaEscrita(direccion);
     ++perezosa_aplazadas_;
     return true;
   }
 
-   
   struct FrontalPendiente {
-    Imagen* destino = nullptr;            
-    VkImage origen_vk = VK_NULL_HANDLE;   
-    int32_t retenida = -1;                
+    Imagen* destino = nullptr;
+    VkImage origen_vk = VK_NULL_HANDLE;
+    int32_t retenida = -1;
     VkImage textura_vk = VK_NULL_HANDLE;
     VkImageCopy copia{};
   };
   struct ImagenFrontal {
-    Imagen imagen;               
-    uint32_t retenida_por = 0;   
+    Imagen imagen;
+    uint32_t retenida_por = 0;
   };
-
-   
 
   bool EsFrontalSoloDelSwap(uint32_t direccion) const {
     const auto presentado = frontales_presentados_.find(direccion);
@@ -3566,14 +2784,12 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return leido == frontales_leidos_.end() || presentados_ - leido->second > kFrontalFotogramas;
   }
 
-   
   void LiberarRetenida(const FrontalPendiente& pendiente) {
     if (pendiente.retenida >= 0 && size_t(pendiente.retenida) < frontales_imagenes_.size()) {
       frontales_imagenes_[size_t(pendiente.retenida)].retenida_por = 0;
     }
   }
 
-   
   Imagen* OrigenFrontal(const FrontalPendiente& pendiente) {
     Imagen* origen = nullptr;
     if (pendiente.retenida >= 0) {
@@ -3586,7 +2802,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return origen && origen->imagen == pendiente.origen_vk && origen->preparada ? origen : nullptr;
   }
 
-   
   void GrabarCopiaFrontal(uint32_t direccion) {
     const auto p = frontales_pendientes_.find(direccion);
     if (p == frontales_pendientes_.end()) {
@@ -3599,11 +2814,11 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (r == resueltas_.end() || r->second.imagen.imagen != pendiente.textura_vk || !origen || !copiar_imagen_ ||
         !Grabar()) {
       LiberarRetenida(pendiente);
-      frontales_caducados_.insert(direccion);   
+      frontales_caducados_.insert(direccion);
       return;
     }
     if (dibujos_) {
-      dibujos_->TerminarPase();   
+      dibujos_->TerminarPase();
     }
     MarcarGpu(kGpuCopias);
     copiar_imagen_(comandos_trabajo_, pendiente.origen_vk, VK_IMAGE_LAYOUT_GENERAL, pendiente.textura_vk,
@@ -3615,11 +2830,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     LiberarRetenida(pendiente);
   }
 
-   
-
   void ResolverFrontalAnterior(uint32_t direccion, bool entera) {
     if (entera && !frontales_caducados_.empty()) {
-      frontales_caducados_.erase(direccion);   
+      frontales_caducados_.erase(direccion);
     }
     if (frontales_pendientes_.empty()) {
       return;
@@ -3639,8 +2852,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     ++frontal_sustituidas_;
   }
 
-   
-
   bool AplazarCopiaFrontal(uint32_t direccion, Imagen& destino, const Resuelta& resuelta, const VkImageCopy& copia) {
     if (frontal_apagado_ || !REXCVAR_GET(nfsmw_nativo_frontal_perezoso) || REXCVAR_GET(nfsmw_nativo_diag_resueltas)) {
       return false;
@@ -3650,7 +2861,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         destino.formato != kFormatoColor || resuelta.imagen.formato != kFormatoColor) {
       return false;
     }
-     
     const int32_t texels_lectura = REXCVAR_GET(nfsmw_nativo_leer_resueltas_texels);
     if (uint64_t(copia.extent.width) * copia.extent.height <= uint64_t(std::max<int32_t>(texels_lectura, 0))) {
       return false;
@@ -3664,13 +2874,11 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     pendiente.retenida = -1;
     pendiente.textura_vk = resuelta.imagen.imagen;
     pendiente.copia = copia;
-    ResueltaEscrita(direccion);   
+    ResueltaEscrita(direccion);
     frontales_caducados_.erase(direccion);
     ++frontal_aplazadas_;
     return true;
   }
-
-   
 
   void AntesDeEscribirColor(const Imagen& destino) {
     if (frontales_pendientes_.empty() || destino.imagen == VK_NULL_HANDLE) {
@@ -3682,15 +2890,11 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         continue;
       }
       const uint32_t direccion = it->first;
-      ++it;   
+      ++it;
       GrabarCopiaFrontal(direccion);
       ++frontal_copiadas_escritura_;
     }
   }
-
-   
-
-
 
   void RotarFrontalAntesDeBorrar(Imagen& destino) {
     if (frontales_pendientes_.empty() || destino.imagen == VK_NULL_HANDLE) {
@@ -3720,7 +2924,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
       if (libre < 0 && frontales_imagenes_.size() < kFrontalImagenesMax) {
         ImagenFrontal nueva;
-         
         if (Crear(nueva.imagen, destino.ancho, destino.alto,
                   VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
                       VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
@@ -3735,7 +2938,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     if (libre < 0) {
       ++frontal_sin_repuesto_;
-      AntesDeEscribirColor(destino);   
+      AntesDeEscribirColor(destino);
       return;
     }
     Imagen& repuesto = frontales_imagenes_[size_t(libre)].imagen;
@@ -3744,14 +2947,13 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     std::swap(destino.vista, repuesto.vista);
     std::swap(destino.preparada, repuesto.preparada);
     frontales_imagenes_[size_t(libre)].retenida_por = base;
-    frontales_pendientes_[base].retenida = libre;   
+    frontales_pendientes_[base].retenida = libre;
     if (dibujos_) {
       dibujos_->InvalidarImagenes(destino.imagen, repuesto.imagen);
     }
     ++frontal_rotaciones_;
   }
 
-   
   void AnotarLecturaFrontal(uint32_t direccion) {
     frontales_leidos_[direccion] = presentados_;
     if (!frontales_pendientes_.empty() && frontales_pendientes_.count(direccion)) {
@@ -3769,10 +2971,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
-
-
-
   Imagen* FrontalAlPresentar(uint32_t direccion, uint32_t ancho, uint32_t alto) {
     frontales_presentados_[direccion] = presentados_;
     if (!frontales_caducados_.empty() && frontales_caducados_.erase(direccion)) {
@@ -3788,9 +2986,8 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return nullptr;
     }
     if (REXCVAR_GET(nfsmw_nativo_diag_resueltas)) {
-       
       while (!frontales_pendientes_.empty()) {
-        GrabarCopiaFrontal(frontales_pendientes_.begin()->first);   
+        GrabarCopiaFrontal(frontales_pendientes_.begin()->first);
         ++frontal_copiadas_swap_;
       }
       return nullptr;
@@ -3805,7 +3002,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                  r->second.imagen.preparada && rampa_gamma_ && !nfsmw::ajustes::AntialiasingFxaa() &&
                  !frontal_apagado_;
     if (puede) {
-       
 
       const Imagen& textura = r->second.imagen;
       const uint32_t w = std::min(ancho ? ancho : textura.ancho, textura.ancho);
@@ -3826,11 +3022,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return origen;
   }
 
-   
-
   bool EnviarYEsperar() override { return EnviarTrabajo(false) && Grabar(); }
-
-   
 
   bool EsperarGpuDelTodo() override {
     EsperarGpu();
@@ -3844,7 +3036,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     RanuraTrabajo& ranura = ranuras_[ranura_];
     if (ranura.categorias.size() + 1 >= kMarcasPorRanura ||
         (!ranura.categorias.empty() && ranura.categorias.back() == categoria)) {
-      return;   
+      return;
     }
     escribir_marca_(comandos_trabajo_,
                     ranura.marcas_precisas ? VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT : VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
@@ -3852,7 +3044,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     ranura.categorias.push_back(uint8_t(categoria));
   }
 
-   
   void EmpezarOclusion(uint32_t base) override {
     if (oclusion_abierta_ != 0) {
       uint64_t descartadas = 0;
@@ -3862,7 +3053,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return;
     }
     if (oclusiones_juego_.size() >= 256) {
-      oclusiones_juego_.clear();   
+      oclusiones_juego_.clear();
     }
     oclusion_abierta_ = siguiente_oclusion_++;
     oclusiones_juego_[oclusion_abierta_].base = base;
@@ -3879,7 +3070,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       if (it != oclusiones_juego_.end()) {
         it->second.terminada = true;
         if (it->second.tramos_pendientes == 0) {
-          PublicarOclusion(it);   
+          PublicarOclusion(it);
         }
       }
     }
@@ -3924,9 +3115,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
-
-
   uint32_t EmpezarConsultaVisibilidad(bool testigo) override {
     if (visibilidad_ == VK_NULL_HANDLE || !grabando_) {
       return UINT32_MAX;
@@ -3948,9 +3136,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   uint32_t EmpezarEstadisticas(uint32_t categoria) override {
-     
 
     if (estadisticas_ == VK_NULL_HANDLE || !grabando_ ||
         !REXCVAR_GET(nfsmw_nativo_estadisticas_pipeline) ||
@@ -3979,7 +3165,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   uint32_t EmpezarEstadisticasDibujo(uint32_t etiqueta, uint32_t categoria) override {
     if (estadisticas_dibujo_ == VK_NULL_HANDLE || !grabando_ || !ventana_diagnostico_) {
       return UINT32_MAX;
@@ -4016,7 +3201,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return false;
   }
 
-   
   bool Rectangulo(const RegistrosCopia& reg, uint32_t pitch, int32_t& x0, int32_t& y0,
                   int32_t& x1, int32_t& y1) {
     const uint32_t tipo = reg.fetch_vertices[0] & 0x3;
@@ -4042,18 +3226,17 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
 
     const int32_t desplazamiento_x = ExtenderSigno15(reg.pa_sc_window_offset & 0x7FFF);
     const int32_t desplazamiento_y = ExtenderSigno15((reg.pa_sc_window_offset >> 16) & 0x7FFF);
-    if ((reg.pa_su_sc_mode_cntl >> 16) & 0x1) {   
+    if ((reg.pa_su_sc_mode_cntl >> 16) & 0x1) {
       x0 += desplazamiento_x;
       y0 += desplazamiento_y;
       x1 += desplazamiento_x;
       y1 += desplazamiento_y;
     }
-     
     int32_t izquierda = int32_t(reg.pa_sc_window_scissor_tl & 0x3FFF);
     int32_t arriba = int32_t((reg.pa_sc_window_scissor_tl >> 16) & 0x3FFF);
     int32_t derecha = int32_t(reg.pa_sc_window_scissor_br & 0x3FFF);
     int32_t abajo = int32_t((reg.pa_sc_window_scissor_br >> 16) & 0x3FFF);
-    if (!((reg.pa_sc_window_scissor_tl >> 31) & 0x1)) {   
+    if (!((reg.pa_sc_window_scissor_tl >> 31) & 0x1)) {
       izquierda += desplazamiento_x;
       arriba += desplazamiento_y;
       derecha += desplazamiento_x;
@@ -4067,7 +3250,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     y0 = std::clamp(y0, arriba, abajo);
     x1 = std::clamp(x1, izquierda, derecha);
     y1 = std::clamp(y1, arriba, abajo);
-     
     x0 &= ~int32_t(7);
     y0 &= ~int32_t(7);
     x1 = (x1 + 7) & ~int32_t(7);
@@ -4091,19 +3273,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (it != destinos_.end()) {
       return &it->second;
     }
-     
-
-
-
-
-
-     
-
-
-
 
     uint32_t alto = std::min(kAltoMaximoDestino, std::max<uint32_t>(720, (pitch + 15) & ~15u));
-    const uint32_t alto_tabla = AltoExactoColor(pitch);   
+    const uint32_t alto_tabla = AltoExactoColor(pitch);
     if (alto_tabla) {
       REXLOG_INFO("[nativo] C2 alto exacto: destino de color base {:03X} pitch {} con {} filas en vez de {}", base,
                   pitch, alto_tabla, alto);
@@ -4125,7 +3297,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return &destinos_.emplace(clave, imagen).first->second;
   }
 
-   
   uint32_t AltoExactoColor(uint32_t pitch) {
     if (!alto_exacto_leido_) {
       alto_exacto_leido_ = true;
@@ -4154,9 +3325,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     const auto it = alto_exacto_.find(pitch);
     return it != alto_exacto_.end() ? it->second : 0;
   }
-
-   
-
 
   void ComprobarZcull(const Imagen& imagen, uint32_t ancho, uint32_t alto, VkImageUsageFlags uso, uint32_t base) {
     VkMemoryRequirements real{};
@@ -4197,14 +3365,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return &it->second;
     }
     const uint32_t alto = std::min(kAltoMaximoDestino, std::max<uint32_t>(720, (pitch + 15) & ~15u));
-     
-
-
-
-
-
-
-
 
     uint32_t ancho_imagen = pitch, alto_imagen = alto;
     uint32_t ancho_guest = 0, alto_guest = 0;
@@ -4224,52 +3384,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                     escala_sombras_, ancho_imagen, alto_imagen, pitch, alto);
       }
     }
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     const bool zcull = REXCVAR_GET(nfsmw_nativo_zcull);
     const bool es_mapa_de_sombras = (pitch == kLadoSombras && alto == kLadoSombras);
@@ -4281,7 +3395,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       uso_profundidad |= VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     }
     Imagen imagen;
-     
 
     if (!Crear(imagen, ancho_imagen, alto_imagen, uso_profundidad, formato_profundidad_)) {
       Rechazar(12, "no se pudo crear un destino de profundidad");
@@ -4309,14 +3422,13 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       if (it->second.imagen.ancho == ancho && it->second.imagen.alto == alto &&
           it->second.imagen.formato == formato_host) {
         if (dibujos_ && (it->second.formato_guest != formato || it->second.intercambio_rb != intercambio_rb)) {
-          dibujos_->InvalidarTexturas();   
+          dibujos_->InvalidarTexturas();
         }
         it->second.formato_guest = formato;
         it->second.intercambio_rb = intercambio_rb;
         it->second.imagen.intercambio_rb = intercambio_rb;
         return &it->second;
       }
-       
       EnviarTrabajo(true);
       EsperarGpu();
       if (dibujos_) {
@@ -4324,14 +3436,12 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
       Destruir(it->second.imagen);
       resueltas_.erase(it);
-       
       if (!prestadas_.empty()) {
         prestadas_.erase(base);
       }
-      SombraMinimoResueltaEscrita(base);   
+      SombraMinimoResueltaEscrita(base);
     }
     Resuelta resuelta;
-     
 
     const VkImageUsageFlags uso_destino = EsProfundidadFormato(formato_host)
                                               ? VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT
@@ -4349,12 +3459,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     REXLOG_INFO("[nativo] C2: textura resuelta en {:08X}, {}x{}, formato {}", base, ancho, alto,
                 formato);
     if (dibujos_) {
-      dibujos_->InvalidarTexturas();   
+      dibujos_->InvalidarTexturas();
     }
     return &resueltas_.emplace(base, resuelta).first->second;
   }
-
-   
 
   void AnotarCopia(uint32_t ancho, uint32_t alto) {
     const uint64_t pixeles = uint64_t(ancho) * alto;
@@ -4367,7 +3475,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   bool ResolverSinCopia() {
     const int32_t alternar = REXCVAR_GET(nfsmw_nativo_resolver_sin_copia_alternar_s);
     if (alternar <= 0) {
@@ -4390,31 +3497,17 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
            formato == VK_FORMAT_X8_D24_UNORM_PACK32;
   }
 
-   
-
-
   bool IntercambiarConResuelta(Imagen& destino, Resuelta& resuelta, uint32_t base) {
     if (destino.ancho != resuelta.imagen.ancho || destino.alto != resuelta.imagen.alto ||
         destino.formato != resuelta.imagen.formato) {
       return false;
     }
-     
-
-
-
 
     if (!destino.admite_destino_de_copia) {
       return false;
     }
-     
 
     AnotarUsoBorrado(destino, destino.ancho, destino.alto);
-     
-
-
-
-
-
 
     if (!pendientes_.empty()) {
       AntesDeEscribirProfundidad(destino);
@@ -4422,7 +3515,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         ++perezosa_sustituidas_;
       }
     }
-     
 
     if (!frontales_pendientes_.empty()) {
       AntesDeEscribirColor(destino);
@@ -4432,40 +3524,25 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     std::swap(destino.memoria, resuelta.imagen.memoria);
     std::swap(destino.vista, resuelta.imagen.vista);
     std::swap(destino.preparada, resuelta.imagen.preparada);
-    resuelta.imagen.intercambio_rb = resuelta.intercambio_rb;   
+    resuelta.imagen.intercambio_rb = resuelta.intercambio_rb;
     resuelta.imagen.contenido_invalido = false;
-    destino.contenido_invalido = true;   
+    destino.contenido_invalido = true;
     destino.resuelta_base = base;
     ++intercambios_;
-    ResueltaEscrita(base);    
-    OlvidarBorrado(destino);   
+    ResueltaEscrita(base);
+    OlvidarBorrado(destino);
     if (dibujos_) {
-       
 
       dibujos_->InvalidarImagenes(destino.imagen, resuelta.imagen.imagen);
     }
     return true;
   }
 
-   
-
-
-
-
-
-
-
-
-
-
-
   void RestaurarContenido(Imagen& destino, bool para_resolver = false) {
     if (!destino.contenido_invalido) {
       return;
     }
     destino.contenido_invalido = false;
-     
-
 
     if (!pendientes_.empty()) {
       if (pendientes_.count(destino.resuelta_base)) {
@@ -4474,7 +3551,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
       AntesDeEscribirProfundidad(destino);
     }
-     
 
     if (!frontales_pendientes_.empty()) {
       if (frontales_pendientes_.count(destino.resuelta_base)) {
@@ -4488,27 +3564,14 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         it->second.imagen.alto != destino.alto || it->second.imagen.formato != destino.formato ||
         !copiar_imagen_ || !Grabar()) {
       if (para_resolver) {
-        ++resolver_sin_origen_;   
+        ++resolver_sin_origen_;
       }
       return;
     }
     if (para_resolver) {
-       
       CopiarDeVueltaParaResolver(destino, it->second.imagen);
       return;
     }
-     
-
-
-
-
-     
-
-
-
-
-
-
 
     if (REXCVAR_GET(nfsmw_nativo_restaurar_por_intercambio)) {
       if (!destino.admite_destino_de_copia) {
@@ -4519,8 +3582,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         ++no_swap_resuelta_sin_preparar_;
       } else if (destino.ancho != it->second.imagen.ancho ||
                  destino.alto != it->second.imagen.alto) {
-         
-
 
         ++no_swap_tamanos_distintos_;
       }
@@ -4543,7 +3604,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       OlvidarBorrado(destino);
       return;
     }
-     
 
     if (SombraMinimoEnVezDeRestaurar(destino)) {
       return;
@@ -4552,9 +3612,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     Preparar(destino);
     const VkImageAspectFlags aspecto =
         EsProfundidadFormato(destino.formato) ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;
-     
-
-
 
     uint32_t alto = destino.alto;
     if (REXCVAR_GET(nfsmw_nativo_restaurar_area_util)) {
@@ -4570,17 +3627,15 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     copia.srcSubresource = {aspecto, 0, 0, 1};
     copia.dstSubresource = {aspecto, 0, 0, 1};
     copia.extent = {destino.ancho, alto, 1};
-    AnotarUsoBorrado(destino, destino.ancho, alto);   
+    AnotarUsoBorrado(destino, destino.ancho, alto);
     MarcarGpu(kGpuCopias);
     copiar_imagen_(comandos_trabajo_, it->second.imagen.imagen, VK_IMAGE_LAYOUT_GENERAL,
                    destino.imagen, VK_IMAGE_LAYOUT_GENERAL, 1, &copia);
     ++restauraciones_;
     pixeles_restaurados_ += uint64_t(destino.ancho) * alto;
-    AnotarCopia(destino.ancho, alto);   
+    AnotarCopia(destino.ancho, alto);
     OlvidarBorrado(destino);
   }
-
-   
 
   static VkImageMemoryBarrier AccesoColorHumo(const Imagen& imagen, VkAccessFlags antes, VkAccessFlags despues) {
     VkImageMemoryBarrier barrera{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
@@ -4599,7 +3654,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                         VK_ACCESS_TRANSFER_READ_BIT),
         AccesoColorHumo(destino, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_TRANSFER_WRITE_BIT),
     };
-     
     dfn_.vkCmdPipelineBarrier(comandos_trabajo_, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
                                  VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
                                  VK_PIPELINE_STAGE_TRANSFER_BIT,
@@ -4609,7 +3663,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   void DespuesDeCopiarColorHumo(const Imagen& destino) {
     const VkImageMemoryBarrier barrera = AccesoColorHumo(
         destino, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_TRANSFER_READ_BIT);
-     
     dfn_.vkCmdPipelineBarrier(comandos_trabajo_, VK_PIPELINE_STAGE_TRANSFER_BIT,
                              VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
                                  VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
@@ -4625,17 +3678,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                              VK_PIPELINE_STAGE_TRANSFER_BIT | VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
                              0, 0, nullptr, 0, nullptr, 1, &barrera);
   }
-
-   
-
-
-
-
-
-
-
-
-
 
   void CopiarDeVueltaParaResolver(Imagen& destino, Imagen& origen) {
     Preparar(origen);
@@ -4656,11 +3698,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     copia.srcSubresource = {aspecto, 0, 0, 1};
     copia.dstSubresource = {aspecto, 0, 0, 1};
     copia.extent = {destino.ancho, destino.alto, 1};
-    AnotarUsoBorrado(destino, destino.ancho, destino.alto);   
+    AnotarUsoBorrado(destino, destino.ancho, destino.alto);
     MarcarGpu(kGpuCopias);
     copiar_imagen_(comandos_trabajo_, origen.imagen, VK_IMAGE_LAYOUT_GENERAL, destino.imagen, VK_IMAGE_LAYOUT_GENERAL,
                    1, &copia);
-     
 
     barrera.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
     barrera.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT |
@@ -4677,11 +3718,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     OlvidarBorrado(destino);
   }
 
-   
-
-   
-
-
   void SombraMinimoDiferencia(const char* motivo, uint32_t dato) {
     ++sm_diferencias_;
     if (sm_fase_ != kSmApagada) {
@@ -4692,7 +3728,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   void SombraMinimoNoApto(const char* motivo, uint32_t dato) {
     if (sm_fase_ != kSmApagada) {
       sm_fase_ = kSmApagada;
@@ -4701,9 +3736,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                   motivo, dato);
     }
   }
-
-   
-
 
   void SombraMinimoFalloCiclo(const char* motivo, uint32_t dato, bool permanente) {
     sm_ciclo_limpio_ = false;
@@ -4714,7 +3746,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   bool SombraMinimoEncendido() {
     if (!REXCVAR_GET(nfsmw_nativo_sombra_minimo) || !REXCVAR_GET(nfsmw_nativo_pcf_barato)) {
       return false;
@@ -4734,9 +3765,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return con_minimo;
   }
 
-   
-
-
   void SombraMinimoTrasIntercambio(const Imagen& destino, uint32_t base, bool borrara) {
     if (destino.ancho != kLadoSombras || destino.alto != kLadoSombras) {
       return;
@@ -4746,7 +3774,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         SombraMinimoDiferencia("el destino con los coches solos se resuelve sin borrar", base);
       }
       if (sm_estado_ != kSmLibre) {
-        sm_limpios_seguidos_ = 0;   
+        sm_limpios_seguidos_ = 0;
       }
       sm_estado_ = kSmTrasMundo;
       sm_destino_ciclo_ = &destino;
@@ -4767,10 +3795,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     sm_estado_ = kSmLibre;
     ++sm_ciclos_;
     if (sm_ciclo_borrado_) {
-       
       if (base != sm_coches_) {
         SombraMinimoDiferencia("la resolucion de los coches va a otra textura", base);
-        sm_coches_ = base;   
+        sm_coches_ = base;
       }
       sm_virtual_ = true;
       sm_virtual_valida_ = !sm_mundo_reescrito_;
@@ -4780,16 +3807,14 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       ++sm_ciclos_aplicados_;
       return;
     }
-     
 
     if (base != sm_coches_ || sm_mundo_ciclo_ != sm_mundo_ || sm_destino_ciclo_ != sm_destino_) {
       if (sm_fase_ == kSmAplicando) {
-         
 
         SombraMinimoNoApto("aparece un ciclo de mapa de sombras distinto del aprendido (el dato es su textura)", base);
         return;
       }
-      sm_coches_ = base;   
+      sm_coches_ = base;
       sm_mundo_ = sm_mundo_ciclo_;
       sm_destino_ = sm_destino_ciclo_;
       sm_limpios_seguidos_ = 0;
@@ -4803,9 +3828,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
-
-
   bool SombraMinimoEnVezDeRestaurar(Imagen& destino) {
     if (&destino != sm_destino_ciclo_ || sm_estado_ != kSmTrasMundo) {
       if (&destino == sm_destino_ciclo_ && sm_estado_ == kSmCoches) {
@@ -4818,7 +3840,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       return false;
     }
     sm_estado_ = kSmCoches;
-     
 
     if (sm_fase_ != kSmAplicando || !sm_encendido_ || &destino != sm_destino_ || sm_mundo_ciclo_ != sm_mundo_ ||
         !sm_coches_ || !borrar_profundidad_ || !destino.admite_destino_de_copia) {
@@ -4828,23 +3849,18 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     MarcarGpu(kGpuBorrados);
     const VkClearDepthStencilValue valor{1.0f, 0};
     borrar_profundidad_(comandos_trabajo_, destino.imagen, VK_IMAGE_LAYOUT_GENERAL, &valor, 1, &kRangoProfundidad);
-    AnotarUsoBorrado(destino, destino.ancho, destino.alto);   
-    OlvidarBorrado(destino);   
+    AnotarUsoBorrado(destino, destino.ancho, destino.alto);
+    OlvidarBorrado(destino);
     sm_ciclo_borrado_ = true;
     sm_pixeles_ahorrados_ += uint64_t(destino.ancho) * destino.alto;
     return true;
   }
-
-   
 
   void SombraMinimoCopiaDesde(const Imagen& origen) {
     if (&origen == sm_destino_ciclo_ && sm_estado_ != kSmLibre) {
       SombraMinimoFalloCiclo("se copia del destino del mapa de sombras a mitad del ciclo", 0, false);
     }
   }
-
-   
-
 
   void SombraMinimoAntesDeBorrar(const Imagen& destino) {
     if (&destino == sm_destino_ciclo_ && sm_estado_ != kSmLibre) {
@@ -4853,21 +3869,18 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
   void SombraMinimoResueltaEscrita(uint32_t base) {
     if (sm_virtual_) {
       if (base == sm_coches_) {
-        sm_virtual_ = false;   
+        sm_virtual_ = false;
       } else if (base == sm_mundo_) {
-        sm_virtual_valida_ = false;   
+        sm_virtual_valida_ = false;
       }
     }
     if (sm_estado_ != kSmLibre && base == sm_mundo_ciclo_) {
       sm_mundo_reescrito_ = true;
     }
   }
-
-   
 
   void InformeSombraMinimo() {
     if (!sm_ciclos_ && !sm_diferencias_ && !sm_lecturas_incapaces_ && !sm_lecturas_a_destiempo_) {
@@ -4890,16 +3903,13 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     sm_pixeles_ahorrados_previos_ = sm_pixeles_ahorrados_;
   }
 
-   
-
-
   void ResueltaEscrita(uint32_t base, uint64_t pixeles = 0) {
-    SombraMinimoResueltaEscrita(base);   
+    SombraMinimoResueltaEscrita(base);
     if (!prestadas_.empty()) {
       prestadas_.erase(base);
     }
     if (!caducadas_.empty()) {
-      caducadas_.erase(base);   
+      caducadas_.erase(base);
     }
     if (pixeles) {
       const auto c = copias_por_destino_.find(base);
@@ -4908,12 +3918,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
     }
   }
-
-   
-
-
-
-
 
   void OlvidarBorrado(const Imagen& destino) {
     const auto e = estado_destino_.find(&destino);
@@ -4928,16 +3932,12 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     e->second.borrado_limpio = false;
   }
 
-   
   void AnotarAreaUtil(const Imagen& destino, int32_t y1) {
     if (y1 > 0) {
       auto& e = estado_destino_[&destino];
       e.alto_usado = std::max(e.alto_usado, std::min(uint32_t(y1), destino.alto));
     }
   }
-
-   
-
 
   bool BorradoRedundante(const Imagen& destino, uint64_t valor) {
     auto& e = estado_destino_[&destino];
@@ -4970,7 +3970,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (!rex::ui::vulkan::util::CreateDedicatedAllocationImage(
             dispositivo_, info, rex::ui::vulkan::util::MemoryPurpose::kDeviceLocal, imagen.imagen,
             imagen.memoria)) {
-       
 
       if (!dibujos_ || !dibujos_->SoltarTexturasPorFaltaDeMemoria() ||
           !rex::ui::vulkan::util::CreateDedicatedAllocationImage(
@@ -5000,12 +3999,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   }
 
   void Destruir(Imagen& imagen) {
-    CompuestaAlDestruir(imagen);   
-
-
-
-
-
+    CompuestaAlDestruir(imagen);
 
     if (!frontales_pendientes_.empty() && imagen.imagen != VK_NULL_HANDLE) {
       for (auto it = frontales_pendientes_.begin(); it != frontales_pendientes_.end();) {
@@ -5021,7 +4015,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         }
       }
     }
-     
 
     if (!pendientes_.empty() && imagen.imagen != VK_NULL_HANDLE) {
       for (auto it = pendientes_.begin(); it != pendientes_.end();) {
@@ -5033,9 +4026,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         }
       }
     }
-     
-
-
 
     if (dibujos_ && imagen.vista != VK_NULL_HANDLE) {
       dibujos_->OlvidarVista(imagen.vista);
@@ -5046,12 +4036,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     imagen = Imagen{};
   }
 
-   
   void Preparar(Imagen& imagen) {
     if (imagen.preparada) {
       return;
     }
-     
 
     const VkCommandBuffer comandos = ComandosSubida();
     if (comandos == VK_NULL_HANDLE) {
@@ -5072,9 +4060,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                               VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 1,
                               &barrera);
     if (profundidad) {
-       
-
-
 
       if (!imagen.admite_destino_de_copia && dibujos_) {
         if (!dibujos_->BorrarProfundidadEnPase(comandos, imagen, 1.0f, 0) &&
@@ -5095,7 +4080,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     imagen.preparada = true;
     if (dibujos_) {
-      dibujos_->InvalidarTexturas();   
+      dibujos_->InvalidarTexturas();
     }
   }
 
@@ -5112,8 +4097,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   }
 
   bool EmpezarGrabacion() {
-     
-
 
     ranura_ = (ranura_ + 1) % ranuras_usadas_;
     RanuraTrabajo& ranura = ranuras_[ranura_];
@@ -5132,7 +4115,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (dfn_.vkBeginCommandBuffer(comandos_trabajo_, &inicio) != VK_SUCCESS) {
       return false;
     }
-    if (consultas_hueco_ != VK_NULL_HANDLE) {   
+    if (consultas_hueco_ != VK_NULL_HANDLE) {
       dfn_.vkCmdResetQueryPool(comandos_trabajo_, consultas_hueco_, ranura_, 1);
       escribir_marca_(comandos_trabajo_, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, consultas_hueco_, ranura_);
     }
@@ -5142,12 +4125,10 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                                kMarcasPorRanura);
     }
     if (oclusiones_ != VK_NULL_HANDLE) {
-      DescartarOclusiones(ranura);   
+      DescartarOclusiones(ranura);
       dfn_.vkCmdResetQueryPool(comandos_trabajo_, oclusiones_, ranura_ * kOclusionesPorRanura,
                                kOclusionesPorRanura);
     }
-     
-
 
     if (visibilidad_ != VK_NULL_HANDLE) {
       if (!ranura.visibilidad.empty()) {
@@ -5157,29 +4138,8 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       dfn_.vkCmdResetQueryPool(comandos_trabajo_, visibilidad_, ranura_ * kVisibilidadPorRanura,
                                kVisibilidadPorRanura);
     }
-     
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    ranura.estadisticas.clear();   
+    ranura.estadisticas.clear();
     ranura.estadisticas_dibujo.clear();
     if (estadisticas_ != VK_NULL_HANDLE && REXCVAR_GET(nfsmw_nativo_estadisticas_pipeline) &&
         REXCVAR_GET(nfsmw_nativo_estadisticas_por_dibujo_s) <= 0) {
@@ -5191,7 +4151,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                                ranura_ * kEstadisticasDibujoPorRanura,
                                kEstadisticasDibujoPorRanura);
     }
-     
     if (alternar_marcas_s_ > 0) {
       const int64_t segundos = std::chrono::duration_cast<std::chrono::seconds>(
                                    std::chrono::steady_clock::now() - inicio_marcas_)
@@ -5213,20 +4172,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return true;
   }
 
-   
-
-   
-
-
-
-
-
-
-
-
-
-
-
   void Completar(RanuraTrabajo& ranura) {
     for (RanuraTrabajo& otra : ranuras_) {
       if (&otra != &ranura && otra.pendiente && otra.orden < ranura.orden &&
@@ -5237,8 +4182,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     CompletarUna(ranura);
   }
 
-   
-
   void AnotarHueco(uint64_t orden, uint64_t inicio, uint64_t primera) {
     const double p = periodo_marca_ns_;
     hueco_cabecera_ns_ += uint64_t(double(primera - inicio) * p);
@@ -5246,9 +4189,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (marca_fin_previa_ != 0 && orden_fin_previa_ + 1 == orden) {
       const SalidaLeida& s = salidas_leidas_[(orden - 1) % salidas_leidas_.size()];
       if (s.orden != orden - 1 || s.orden == 0) {
-        ++hueco_sin_salida_;   
+        ++hueco_sin_salida_;
       } else if (s.inicio < marca_fin_previa_ || s.fin < s.inicio || inicio < s.fin) {
-        ++hueco_desordenados_;   
+        ++hueco_desordenados_;
       } else {
         hueco_hasta_salida_ns_ += uint64_t(double(s.inicio - marca_fin_previa_) * p);
         hueco_salida_ns_ += uint64_t(double(s.fin - s.inicio) * p);
@@ -5307,7 +4250,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                 uint64_t(double(marcas[i + 1] - marcas[i]) * periodo_marca_ns_);
           }
         }
-         
 
         if (marca_fin_previa_ != 0) {
           if (marcas[0] >= marca_fin_previa_) {
@@ -5317,7 +4259,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
             ++solapes_gpu_;
           }
         }
-        if (consultas_hueco_ != VK_NULL_HANDLE) {   
+        if (consultas_hueco_ != VK_NULL_HANDLE) {
           uint64_t inicio = 0;
           if (leer_consultas_(device_, consultas_hueco_, indice, 1, sizeof(inicio), &inicio, sizeof(uint64_t),
                               VK_QUERY_RESULT_64_BIT) == VK_SUCCESS &&
@@ -5334,7 +4276,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
           ++gpu_trabajos_precisos_;
         }
       } else {
-        marca_fin_previa_ = 0;   
+        marca_fin_previa_ = 0;
       }
     } else {
       marca_fin_previa_ = 0;
@@ -5347,7 +4289,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     EscribirLecturas(ranura.lecturas);
   }
 
-   
   void LeerEstadisticasDibujo(RanuraTrabajo& ranura) {
     if (ranura.estadisticas_dibujo.empty()) {
       return;
@@ -5364,7 +4305,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         fragmentos_por_shader_[etiqueta] += valores[i * kContadoresEstadistica + 2];
         ++dibujos_por_shader_[etiqueta];
       }
-       
       if (!ventana_leida_) {
         ventana_leida_ = true;
         ++fotogramas_diagnostico_;
@@ -5373,7 +4313,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     ranura.estadisticas_dibujo.clear();
   }
 
-   
   void LeerEstadisticas(RanuraTrabajo& ranura) {
     if (ranura.estadisticas.empty()) {
       return;
@@ -5396,8 +4335,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     ranura.estadisticas.clear();
   }
-
-   
 
   void LeerOclusiones(RanuraTrabajo& ranura) {
     if (ranura.oclusiones.empty()) {
@@ -5429,9 +4366,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     ranura.oclusiones.clear();
   }
 
-   
-
-
   void LeerVisibilidad(RanuraTrabajo& ranura) {
     if (ranura.visibilidad.empty()) {
       return;
@@ -5458,7 +4392,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     ranura.visibilidad.clear();
   }
 
-   
   void DescartarOclusiones(RanuraTrabajo& ranura) {
     for (const auto& [indice, id] : ranura.oclusiones) {
       auto it = oclusiones_juego_.find(id);
@@ -5491,7 +4424,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   bool EnviarTrabajo(bool esperar) {
     if (grabando_) {
       if (dibujos_) {
-        dibujos_->AntesDeEnviar();   
+        dibujos_->AntesDeEnviar();
       }
       grabando_ = false;
       std::array<VkCommandBuffer, 2> bufers{};
@@ -5504,7 +4437,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
         bufers[n++] = comandos_subida_;
       }
       if (consultas_ != VK_NULL_HANDLE) {
-         
         RanuraTrabajo& marcada = ranuras_[ranura_];
         escribir_marca_(comandos_trabajo_, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, consultas_,
                         ranura_ * kMarcasPorRanura + uint32_t(marcada.categorias.size()));
@@ -5519,7 +4451,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       envio.commandBufferCount = n;
       envio.pCommandBuffers = bufers.data();
       {
-        const auto antes_candado = std::chrono::steady_clock::now();   
+        const auto antes_candado = std::chrono::steady_clock::now();
         const auto cola = dispositivo_->AcquireQueue(familia_, 0);
         const auto antes_envio = std::chrono::steady_clock::now();
         if (dfn_.vkQueueSubmit(cola.queue(), 1, &envio, ranuras_[ranura_].fence) != VK_SUCCESS) {
@@ -5533,7 +4465,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       ranura.pendiente = true;
       ranura.orden = ++envios_;
       ranura.enviado = std::chrono::steady_clock::now();
-       
       ranura.lecturas.insert(ranura.lecturas.end(), lecturas_pendientes_.begin(),
                              lecturas_pendientes_.end());
       lecturas_pendientes_.clear();
@@ -5554,7 +4485,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     EsperarSalidas();
   }
 
-   
   void EsperarSalidas() {
     for (uint32_t i = 0; i < kRanurasSalida; ++i) {
       if (salidas_pendientes_[i]) {
@@ -5564,8 +4494,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
     }
   }
-
-   
 
   bool ComponerMosaico(uint32_t base_swap) {
     std::vector<uint32_t> bases;
@@ -5593,7 +4521,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       const auto it = resueltas_.find(bases[i]);
       if (it == resueltas_.end() || !it->second.imagen.preparada ||
           it->second.imagen.formato != kFormatoColor) {
-        continue;   
+        continue;
       }
       const Imagen& imagen = it->second.imagen;
       const int32_t x = int32_t(i % 4) * 320;
@@ -5618,15 +4546,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     return true;
   }
 
-   
-
-
-
-
-
   void AnotarCopia(uint32_t base, uint32_t ancho, uint32_t alto, uint64_t dibujos) {
     if (base == nfsmw::reflejo_demanda::kDireccion) {
-      nfsmw::reflejo_demanda::AnotarCopia();   
+      nfsmw::reflejo_demanda::AnotarCopia();
     }
     CopiaDestino& d = copias_por_destino_[base];
     d.ancho = ancho;
@@ -5646,7 +4568,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     std::string lista;
     uint32_t escritas = 0;
     for (const auto& [direccion, c] : orden) {
-      if (++escritas > 48) {   
+      if (++escritas > 48) {
         lista += fmt::format(" (y {} direcciones mas)", orden.size() - 48);
         break;
       }
@@ -5679,15 +4601,12 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       resolves_color_enteros_borrado_ = resolves_color_enteros_sin_borrado_ = resolves_color_tamano_distinto_ = 0;
     }
     if (intercambios_ || restauraciones_) {
-       
 
       NFSMW_INFORME_ANILLO("[nativo] C2 resoluciones sin copia: {} intercambios ({} sin borrado, {} de COLOR) y {} "
                   "restauraciones desde el arranque -> {}",
                   intercambios_, intercambios_sin_borrado_, intercambios_color_, restauraciones_,
                   restauraciones_ == 0 ? "ni una restauracion: el ahorro es limpio"
                                        : "*** hay restauraciones: el ahorro NO es limpio ***");
-       
-
 
       if (restauraciones_para_resolver_ || resolver_sin_origen_ || resolver_contenido_viejo_) {
         NFSMW_INFORME_ANILLO("[nativo] C2 resolver con contenido valido (build 193): {} veces se trajo de vuelta el "
@@ -5695,7 +4614,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                              "parpadeo del menu); {} sin origen; {} leidas como la 192 (ajuste apagado)",
                              restauraciones_para_resolver_, resolver_sin_origen_, resolver_contenido_viejo_);
       }
-       
 
       const double fotogramas = double(presentados_ - presentados_informe_copias_);
       const double porFot = fotogramas > 0.0 ? 1.0 / fotogramas : 0.0;
@@ -5709,7 +4627,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                   mp_ahorro * porFot * 0.78, restauraciones_recortadas_, prestamos_,
                   prestadas_leidas_,
                   prestadas_leidas_ ? " *** EL PRESTAMO NO ES SEGURO ***" : ", limpio");
-       
       if (no_swap_sin_transfer_dst_ || no_swap_destino_sin_preparar_ ||
           no_swap_resuelta_sin_preparar_ || no_swap_tamanos_distintos_) {
         NFSMW_INFORME_ANILLO(
@@ -5723,7 +4640,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       pixeles_restaurar_ahorrados_previos_ = pixeles_restaurar_ahorrados_;
     }
     if (borrados_saltados_ || borrados_saltados_profundidad_) {
-       
 
       const double fotogramas = double(presentados_ - presentados_informe_copias_);
       const double porFot = fotogramas > 0.0 ? 1.0 / fotogramas : 0.0;
@@ -5735,7 +4651,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       pixeles_borrados_saltados_previos_ = pixeles_borrados_saltados_;
     }
     if (borrados_inutiles_) {
-       
 
       const double fotogramas = double(presentados_ - presentados_informe_copias_);
       const double porFot = fotogramas > 0.0 ? 1.0 / fotogramas : 0.0;
@@ -5746,7 +4661,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                   borrados_inutiles_, mp * porFot, mp * porFot * 0.075);
       pixeles_borrados_inutiles_previos_ = pixeles_borrados_inutiles_;
     }
-    if (perezosa_aplazadas_ || perezosa_lecturas_tardias_) {   
+    if (perezosa_aplazadas_ || perezosa_lecturas_tardias_) {
 
       const double fotogramas = double(presentados_ - presentados_informe_copias_);
       const double porFot = fotogramas > 0.0 ? 1.0 / fotogramas : 0.0;
@@ -5762,7 +4677,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                            perezosa_apagada_ ? " *** APAGADA POR LA GUARDIA ***" : " (0 = la imagen es la misma)");
       perezosa_pixeles_ahorrados_previos_ = perezosa_pixeles_ahorrados_;
     }
-    if (frontal_aplazadas_ || frontal_lecturas_tardias_) {   
+    if (frontal_aplazadas_ || frontal_lecturas_tardias_) {
       const double fotogramas = double(presentados_ - presentados_informe_copias_);
       const double porFot = fotogramas > 0.0 ? 1.0 / fotogramas : 0.0;
       const double mp = double(frontal_pixeles_ahorrados_ - frontal_pixeles_ahorrados_previos_) / 1e6;
@@ -5779,8 +4694,8 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                            frontal_apagado_ ? " *** APAGADO POR LA GUARDIA ***" : " (0 = la imagen es la misma)");
       frontal_pixeles_ahorrados_previos_ = frontal_pixeles_ahorrados_;
     }
-    InformeSombraMinimo();   
-    InformeBorrados();   
+    InformeSombraMinimo();
+    InformeBorrados();
     presentados_informe_copias_ = presentados_;
     if (sin_intercambio_[0] || sin_intercambio_[1] || sin_intercambio_[2]) {
       NFSMW_INFORME_ANILLO("[nativo] C2 copias de profundidad sin intercambiar desde el informe anterior: {} porque la "
@@ -5789,8 +4704,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       sin_intercambio_ = {};
     }
   }
-
-   
 
   bool CrearLectura(Lectura& lectura, VkDeviceSize bytes) {
     if (lectura.bytes >= bytes) {
@@ -5816,7 +4729,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
 
   void CapturarResolveHumo(const Resuelta& resuelta, uint32_t base, uint32_t etapa) {
     constexpr uint32_t ancho = 320, alto = 180;
-     
 
     const uint64_t clave = 0x4000000000000000ull | (uint64_t(ranura_) << 8) | etapa;
     Lectura& lectura = lecturas_[clave];
@@ -5842,7 +4754,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   }
 
   static void InformarResolveHumo(const LecturaPendiente& p) {
-     
     const uint32_t rojo = (p.info & (1u << 24)) ? 2 : 0;
     constexpr uint32_t columnas = 8, filas = 6;
     std::array<uint32_t, columnas * filas> suma{};
@@ -5885,16 +4796,14 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     destino.alto = alto;
     const uint64_t cada = uint64_t(std::max(REXCVAR_GET(nfsmw_nativo_lecturas_cada), 1));
     if (destino.copias++ % cada != 0) {
-      ++destino.saltadas;   
+      ++destino.saltadas;
       return;
     }
     const VkDeviceSize bytes = VkDeviceSize(ancho) * alto * 4;
     const uint64_t clave = (uint64_t(reg.rb_copy_dest_base & 0x1FFFFFFF) << 32) ^ (uint64_t(uint32_t(x0)) << 16) ^
                            uint64_t(uint32_t(y0));
-     
     Lectura* puntero = &lecturas_[clave ^ (uint64_t(ranura_) << 63)];
     if (puntero->bytes < bytes && puntero->bufer != VK_NULL_HANDLE) {
-       
       EnviarTrabajo(true);
       EsperarGpu();
       DestruirLectura(*puntero);
@@ -5903,7 +4812,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
       puntero = &lecturas_[clave ^ (uint64_t(ranura_) << 63)];
       if (puntero->bytes < bytes && puntero->bufer != VK_NULL_HANDLE) {
-        DestruirLectura(*puntero);   
+        DestruirLectura(*puntero);
       }
     }
     Lectura& lectura = *puntero;
@@ -5927,9 +4836,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
   }
 
-   
-
-
   void EscribirLecturas(std::vector<LecturaPendiente>& lecturas) {
     const auto antes_lecturas = std::chrono::steady_clock::now();
     if (antes_lecturas - informe_lecturas_ >= std::chrono::seconds(10)) {
@@ -5937,7 +4843,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       for (auto it = lecturas_por_destino_.begin(); it != lecturas_por_destino_.end();) {
         DestinoLectura& d = it->second;
         if (!d.copias) {
-          it = lecturas_por_destino_.erase(it);   
+          it = lecturas_por_destino_.erase(it);
           continue;
         }
         lista += fmt::format(" {:08X} {}x{} {}/{};", d.base, d.ancho, d.alto, d.copias - d.saltadas,
@@ -5970,11 +4876,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       ++lecturas_escritas_;
       texels_escritos_ += uint64_t(p.ancho) * p.alto;
       const bool intercambio = (p.info >> 24) & 0x1;
-      const uint32_t orden_copia = p.info & 0x7;   
+      const uint32_t orden_copia = p.info & 0x7;
       const auto orden =
           orden_copia <= 3 ? static_cast<xenos::Endian>(orden_copia) : xenos::Endian::k8in32;
-       
-
 
       const uint32_t permutacion =
           xenos::GpuSwap(intercambio ? uint32_t(0x03000102) : uint32_t(0x03020100), orden);
@@ -6028,23 +4932,18 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     lectura = Lectura{};
   }
 
-   
-
-
   bool PintarSalida(VulkanPresenter::VulkanGuestOutputRefreshContext& contexto, Imagen& origen,
                     uint32_t ancho, uint32_t alto, bool desde_destino = false) {
-     
 
     const uint32_t s = salida_sin_espera_ ? (salida_actual_ + 1) % kRanurasSalida : 0;
     if (salidas_pendientes_[s]) {
-      const auto antes_espera = std::chrono::steady_clock::now();   
+      const auto antes_espera = std::chrono::steady_clock::now();
       dfn_.vkWaitForFences(device_, 1, &fences_salida_[s], VK_TRUE, UINT64_MAX);
       ns_espera_salida_ += Ns(antes_espera, std::chrono::steady_clock::now());
       ++esperas_salida_;
       dfn_.vkResetFences(device_, 1, &fences_salida_[s]);
       salidas_pendientes_[s] = false;
     }
-     
 
     if (consultas_hueco_ != VK_NULL_HANDLE && salida_hueco_marcada_[s]) {
       salida_hueco_marcada_[s] = false;
@@ -6055,7 +4954,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
     }
     salida_actual_ = s;
-     
     if (rampa_gamma_) {
       const uint64_t version_posproceso = nfsmw::ajustes::VersionPosproceso();
       if (version_posproceso != version_posproceso_) {
@@ -6072,11 +4970,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
                                 : "todo en la tabla, sin trabajo por pixel");
       }
     }
-     
     if (rampa_gamma_ && rampas_salida_[s].version != version_rampa_) {
       RampaSalida& rampa = rampas_salida_[s];
       std::memcpy(rampa.datos, rampa_valores_.data(), sizeof(rampa_valores_));
-       
 
       uint32_t empaquetada[256];
       for (uint32_t e = 0; e < 256; ++e) {
@@ -6102,7 +4998,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       auto& f = framebuffers_[siguiente_framebuffer_];
       siguiente_framebuffer_ = (siguiente_framebuffer_ + 1) % framebuffers_.size();
       if (f.framebuffer != VK_NULL_HANDLE) {
-        EsperarSalidas();   
+        EsperarSalidas();
         dfn_.vkDestroyFramebuffer(device_, f.framebuffer, nullptr);
         f.framebuffer = VK_NULL_HANDLE;
       }
@@ -6142,7 +5038,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     if (dfn_.vkBeginCommandBuffer(comandos_salida_[s], &inicio) != VK_SUCCESS) {
       return false;
     }
-    if (consultas_hueco_ != VK_NULL_HANDLE) {   
+    if (consultas_hueco_ != VK_NULL_HANDLE) {
       dfn_.vkCmdResetQueryPool(comandos_salida_[s], consultas_hueco_, kHuecoSalida + 2 * s, 2);
       escribir_marca_(comandos_salida_[s], VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, consultas_hueco_, kHuecoSalida + 2 * s);
     }
@@ -6152,7 +5048,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     pase.framebuffer = framebuffer;
     pase.renderArea.extent = {ancho, alto};
     if (desde_destino) {
-       
 
       VkMemoryBarrier barrera{};
       barrera.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
@@ -6169,9 +5064,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     dfn_.vkCmdSetScissor(comandos_salida_[s], 0, 1, &tijera);
     VkPipeline pipeline = pipeline_;
     if (rampa_gamma_) {
-       
-
-
 
       const bool exacta = desde_destino || (ancho == origen.ancho && alto == origen.alto);
       const bool fxaa = !desde_destino && nfsmw::ajustes::AntialiasingFxaa();
@@ -6181,7 +5073,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       }
       pipeline = PipelineRampa((fxaa ? 4 : 0) + (graduacion_ ? 2 : 0) + (exacta ? 1 : 0));
       if (pipeline == VK_NULL_HANDLE) {
-        pipeline = pipelines_rampa_[exacta ? 1 : 0];   
+        pipeline = pipelines_rampa_[exacta ? 1 : 0];
       }
       if (!exacta && !avisado_rampa_bilineal_) {
         avisado_rampa_bilineal_ = true;
@@ -6192,7 +5084,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     dfn_.vkCmdBindPipeline(comandos_salida_[s], VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
     dfn_.vkCmdBindDescriptorSets(comandos_salida_[s], VK_PIPELINE_BIND_POINT_GRAPHICS,
                                  layout_pipeline_, 0, 1, &descriptores_salida_[s], 0, nullptr);
-    const float rectangulo[4] = {-1.0f, -1.0f, 2.0f, 2.0f};   
+    const float rectangulo[4] = {-1.0f, -1.0f, 2.0f, 2.0f};
     dfn_.vkCmdPushConstants(comandos_salida_[s], layout_pipeline_, VK_SHADER_STAGE_VERTEX_BIT, 0,
                             sizeof(rectangulo), rectangulo);
     struct {
@@ -6204,13 +5096,12 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     dfn_.vkCmdDraw(comandos_salida_[s], 4, 1, 0, 0);
     dfn_.vkCmdEndRenderPass(comandos_salida_[s]);
     if (desde_destino) {
-       
 
       dfn_.vkCmdPipelineBarrier(comandos_salida_[s], VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
                                 VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0,
                                 nullptr, 0, nullptr, 0, nullptr);
     }
-    if (consultas_hueco_ != VK_NULL_HANDLE) {   
+    if (consultas_hueco_ != VK_NULL_HANDLE) {
       escribir_marca_(comandos_salida_[s], VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, consultas_hueco_,
                       kHuecoSalida + 2 * s + 1);
     }
@@ -6222,7 +5113,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     envio.commandBufferCount = 1;
     envio.pCommandBuffers = &comandos_salida_[s];
     {
-      const auto antes_candado = std::chrono::steady_clock::now();   
+      const auto antes_candado = std::chrono::steady_clock::now();
       const auto cola = dispositivo_->AcquireQueue(familia_, 0);
       const auto antes_envio = std::chrono::steady_clock::now();
       if (dfn_.vkQueueSubmit(cola.queue(), 1, &envio, fences_salida_[s]) != VK_SUCCESS) {
@@ -6233,7 +5124,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
       ++envios_salida_;
     }
     salidas_pendientes_[s] = true;
-    if (consultas_hueco_ != VK_NULL_HANDLE) {   
+    if (consultas_hueco_ != VK_NULL_HANDLE) {
       salida_hueco_marcada_[s] = true;
       orden_trabajo_salida_[s] = envios_;
     }
@@ -6252,23 +5143,17 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   rex::memory::Memory* memoria_;
   uint32_t familia_;
 
-  std::array<VkCommandPool, kRanurasSalida> pools_salida_{};   
+  std::array<VkCommandPool, kRanurasSalida> pools_salida_{};
   FnCopiarImagen copiar_imagen_ = nullptr;
-  uint32_t reducciones_ = 0;   
+  uint32_t reducciones_ = 0;
 
   VkCommandBuffer comandos_trabajo_ = VK_NULL_HANDLE;
   VkCommandBuffer comandos_subida_ = VK_NULL_HANDLE;
-   
-
-
-
-
-
 
   std::array<RanuraTrabajo, 4> ranuras_{};
   static_assert(std::tuple_size<decltype(ranuras_)>::value == kHuecoSalida, "nfsps_nativo_diag_hueco");
-  uint32_t ranuras_usadas_ = 3;   
-  uint32_t ranura_ = 1;   
+  uint32_t ranuras_usadas_ = 3;
+  uint32_t ranura_ = 1;
   uint64_t envios_ = 0;
   std::array<VkCommandBuffer, kRanurasSalida> comandos_salida_{};
   std::array<VkFence, kRanurasSalida> fences_salida_{};
@@ -6283,7 +5168,6 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   bool grabando_subida_ = false;
   uint64_t generacion_comandos_ = 0;
   FnBorrarProfundidad borrar_profundidad_ = nullptr;
-   
   using FnEscribirMarca = void(VKAPI_PTR*)(VkCommandBuffer, VkPipelineStageFlags, VkQueryPool,
                                           uint32_t);
   using FnLeerConsultas = VkResult(VKAPI_PTR*)(VkDevice, VkQueryPool, uint32_t, uint32_t, size_t,
@@ -6291,11 +5175,8 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   FnEscribirMarca escribir_marca_ = nullptr;
   FnLeerConsultas leer_consultas_ = nullptr;
   VkQueryPool consultas_ = VK_NULL_HANDLE;
-   
-
 
   VkQueryPool oclusiones_ = VK_NULL_HANDLE;
-   
   VkQueryPool estadisticas_ = VK_NULL_HANDLE;
   std::array<uint64_t, kGpuCategorias> fragmentos_categoria_{};
   std::array<uint64_t, kGpuCategorias> vertices_categoria_{};
@@ -6306,7 +5187,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   std::vector<uint64_t> dibujos_por_shader_;
   uint64_t fotogramas_diagnostico_ = 0;
   uint64_t estadisticas_dibujo_sin_sitio_ = 0;
-  std::array<uint64_t, 3> sin_intercambio_{};           
+  std::array<uint64_t, 3> sin_intercambio_{};
   uint32_t avisos_sin_intercambio_ = 0;
   std::array<uint64_t, kCubetasCopia> copias_cubeta_{};
   std::array<uint64_t, kCubetasCopia> pixeles_cubeta_{};
@@ -6314,7 +5195,7 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   bool ventana_leida_ = false;
   std::chrono::steady_clock::time_point ultima_ventana_ = std::chrono::steady_clock::now();
   bool oclusion_precisa_ = false;
-  VkQueryPool visibilidad_ = VK_NULL_HANDLE;   
+  VkQueryPool visibilidad_ = VK_NULL_HANDLE;
   uint64_t visibilidad_sin_sitio_ = 0;
   uint64_t oclusion_abierta_ = 0;
   uint64_t siguiente_oclusion_ = 1;
@@ -6324,23 +5205,23 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   double periodo_marca_ns_ = 0.0;
   uint64_t gpu_ns_ = 0;
   uint64_t gpu_trabajos_ = 0;
-  uint64_t gpu_trabajos_precisos_ = 0;   
+  uint64_t gpu_trabajos_precisos_ = 0;
   std::array<uint64_t, kGpuCategorias> gpu_categorias_ns_{};
-  uint64_t marca_fin_previa_ = 0;   
+  uint64_t marca_fin_previa_ = 0;
 
   struct SalidaLeida {
-    uint64_t orden = 0;   
+    uint64_t orden = 0;
     uint64_t inicio = 0, fin = 0;
   };
   VkQueryPool consultas_hueco_ = VK_NULL_HANDLE;
-  uint64_t orden_fin_previa_ = 0;   
+  uint64_t orden_fin_previa_ = 0;
   std::array<bool, kRanurasSalida> salida_hueco_marcada_{};
   std::array<uint64_t, kRanurasSalida> orden_trabajo_salida_{};
   std::array<SalidaLeida, 8> salidas_leidas_{};
   uint64_t hueco_hasta_salida_ns_ = 0, hueco_salida_ns_ = 0, hueco_tras_salida_ns_ = 0, hueco_cabecera_ns_ = 0;
   uint64_t hueco_repartidos_ = 0, hueco_sin_salida_ = 0, hueco_desordenados_ = 0, hueco_cabeceras_ = 0;
   std::chrono::steady_clock::time_point hueco_informe_{};
-  uint64_t ultima_marca_gpu_ = 0;   
+  uint64_t ultima_marca_gpu_ = 0;
 
   uint64_t esperas_salida_ = 0, ns_espera_salida_ = 0;
   uint64_t envios_trabajo_ = 0, ns_candado_trabajo_ = 0, ns_submit_trabajo_ = 0;
@@ -6351,11 +5232,9 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   }
   uint64_t solapes_gpu_ = 0;
   std::array<uint64_t, kCubetasSwap> cubetas_swap_{};
-  mutable double peor_swap_ms_ = 0.0;   
+  mutable double peor_swap_ms_ = 0.0;
   std::chrono::steady_clock::time_point ultimo_swap_{};
-   
   FnBlit blit_ = nullptr;
-   
   static constexpr uint32_t kLadoSombras = 1600;
   bool profundidad_escalable_ = false;
   uint32_t escala_sombras_ = 0;
@@ -6363,91 +5242,85 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   std::vector<uint32_t> resueltas_fotograma_;
   Imagen mosaico_;
   std::chrono::steady_clock::time_point ultimo_aviso_mosaico_{};
-   
   std::unordered_map<uint64_t, Lectura> lecturas_;
-  std::unordered_map<uint64_t, DestinoLectura> lecturas_por_destino_;   
+  std::unordered_map<uint64_t, DestinoLectura> lecturas_por_destino_;
   std::chrono::steady_clock::time_point informe_lecturas_{};
-  std::vector<LecturaPendiente> lecturas_pendientes_;   
+  std::vector<LecturaPendiente> lecturas_pendientes_;
   uint64_t lecturas_hechas_ = 0;
   bool humo_z_sincronizada_avisada_ = false;
   bool humo_captura_ = false;
   uint32_t humo_etapa_ = 0;
   uint64_t humo_swap_ = 0;
-   
   uint64_t dibujados_ultima_copia_ = 0;
   std::unordered_map<uint32_t, CopiaDestino> copias_por_destino_;
   std::chrono::steady_clock::time_point informe_copias_{};
   VkFormat formato_profundidad_ = VK_FORMAT_UNDEFINED;
-   
   std::unique_ptr<DibujosVulkan> dibujos_;
 
   std::unordered_map<uint64_t, Imagen> destinos_;
   std::unordered_map<uint32_t, Resuelta> resueltas_;
-   
   struct LectorDiag {
-    uint32_t ps = 0;         
-    uint32_t registro = 0;   
-    uint32_t destino = 0;    
-    uint32_t veces = 0;      
+    uint32_t ps = 0;
+    uint32_t registro = 0;
+    uint32_t destino = 0;
+    uint32_t veces = 0;
   };
   struct EscrituraDiag {
-    int32_t fotograma = -1;   
-    uint32_t orden = 0;       
-    uint32_t origen = 0;      
+    int32_t fotograma = -1;
+    uint32_t orden = 0;
+    uint32_t origen = 0;
     uint32_t pedido_ancho = 0;
     uint32_t pedido_alto = 0;
-    uint32_t ancho = 0;   
+    uint32_t ancho = 0;
     uint32_t alto = 0;
-    uint64_t dibujos = 0;     
+    uint64_t dibujos = 0;
     bool profundidad = false;
-    bool entera = false;   
-    uint32_t otros = 0;    
+    bool entera = false;
+    uint32_t otros = 0;
     std::vector<LectorDiag> lectores;
   };
-   
   struct VigiladaDiag {
     uint32_t direccion = 0;
-    uint32_t origen = 0;           
-    bool pendiente = false;        
-    bool origen_escrito = false;   
-    uint64_t escrituras = 0;       
-    uint64_t antes = 0;            
-    uint64_t tardias = 0;          
-    uint32_t ps_antes = 0;         
+    uint32_t origen = 0;
+    bool pendiente = false;
+    bool origen_escrito = false;
+    uint64_t escrituras = 0;
+    uint64_t antes = 0;
+    uint64_t tardias = 0;
+    uint32_t ps_antes = 0;
     uint32_t ps_tardio = 0;
   };
   static constexpr uint32_t kLectorSwap = UINT32_MAX;
   static constexpr size_t kDiagMaxEscrituras = 32;
   static constexpr size_t kDiagMaxLectores = 12;
   static constexpr size_t kDiagMaxVigiladas = 4;
-  static constexpr uint32_t kDiagRegSurfaceInfo = 0x2000;   
-  static constexpr uint32_t kDiagRegColorInfo = 0x2001;     
-  static constexpr uint32_t kDiagRegFetch = 0x4800;         
-  static constexpr uint32_t kDiagRegColorMask = 0x2104;     
-  static constexpr uint32_t kDiagRegsColorInfo[4] = {0x2001, 0x2003, 0x2004, 0x2005};   
+  static constexpr uint32_t kDiagRegSurfaceInfo = 0x2000;
+  static constexpr uint32_t kDiagRegColorInfo = 0x2001;
+  static constexpr uint32_t kDiagRegFetch = 0x4800;
+  static constexpr uint32_t kDiagRegColorMask = 0x2104;
+  static constexpr uint32_t kDiagRegsColorInfo[4] = {0x2001, 0x2003, 0x2004, 0x2005};
   bool diag_ventana_ = false;
   uint32_t diag_fotograma_ = 0;
   uint64_t diag_ventanas_ = 0;
   uint64_t diag_escrituras_perdidas_ = 0;
   std::chrono::steady_clock::time_point diag_lectores_ultima_ = std::chrono::steady_clock::now();
   std::unordered_map<uint32_t, std::vector<EscrituraDiag>> diag_escrituras_;
-  std::unordered_map<uint32_t, uint64_t> diag_firmas_;   
+  std::unordered_map<uint32_t, uint64_t> diag_firmas_;
   std::vector<VigiladaDiag> diag_vigiladas_;
-   
   struct CompuestaPendiente {
     uint32_t direccion = 0;
-    uint32_t origen = 0;                  
-    Imagen* destino = nullptr;            
-    VkImage origen_vk = VK_NULL_HANDLE;   
+    uint32_t origen = 0;
+    Imagen* destino = nullptr;
+    VkImage origen_vk = VK_NULL_HANDLE;
     VkImage textura_vk = VK_NULL_HANDLE;
     VkImageCopy copia{};
   };
-  static constexpr uint64_t kCompuestaAMirar = 900;   
+  static constexpr uint64_t kCompuestaAMirar = 900;
   CompuestaPendiente compuesta_;
   bool compuesta_hay_ = false;
   bool compuesta_apagada_ = false;
-  uint32_t compuesta_caducada_ = 0;    
-  uint32_t compuesta_aplicando_ = 0;   
+  uint32_t compuesta_caducada_ = 0;
+  uint32_t compuesta_aplicando_ = 0;
   uint64_t compuesta_aplazadas_ = 0;
   uint64_t compuesta_grabadas_lectura_ = 0;
   uint64_t compuesta_grabadas_otras_ = 0;
@@ -6469,26 +5342,22 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   VkShaderModule fs_ = VK_NULL_HANDLE;
   VkRenderPass render_pass_salida_ = VK_NULL_HANDLE;
   VkPipeline pipeline_ = VK_NULL_HANDLE;
-   
   struct RampaSalida {
     VkBuffer bufer = VK_NULL_HANDLE;
-    VkBufferView vista = VK_NULL_HANDLE;   
+    VkBufferView vista = VK_NULL_HANDLE;
     VkDeviceMemory memoria = VK_NULL_HANDLE;
     uint8_t* datos = nullptr;
     uint32_t tipo = 0;
-    uint64_t version = UINT64_MAX;   
+    uint64_t version = UINT64_MAX;
   };
   bool rampa_gamma_ = false;
-  bool rampa_texel_ = false;   
+  bool rampa_texel_ = false;
   std::array<RampaSalida, kRanurasSalida> rampas_salida_{};
   VkShaderModule fs_rampa_ = VK_NULL_HANDLE;
-   
-
 
   std::array<VkPipeline, 8> pipelines_rampa_{};
   std::array<bool, 8> pipelines_rampa_fallidos_{};
   bool avisado_rampa_bilineal_ = false;
-   
 
   std::array<std::array<uint16_t, 3>, 256> rampa_juego_ = [] {
     std::array<std::array<uint16_t, 3>, 256> t{};
@@ -6497,72 +5366,68 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
     }
     return t;
   }();
-   
-
 
   static constexpr size_t kFlotantesRampa = 256 * 4 + 8;
-   
 
   static constexpr VkDeviceSize kOffsetTablaTexel = (kFlotantesRampa * sizeof(float) + 255) & ~VkDeviceSize(255);
   static constexpr VkDeviceSize kBytesTablaTexel = 256 * sizeof(uint32_t);
   std::array<float, kFlotantesRampa> rampa_valores_{};
   uint64_t version_rampa_ = 0;
-   
   nfsmw::ajustes::Posproceso posproceso_{};
   uint64_t version_posproceso_ = 0;
-  bool graduacion_ = false;   
-  bool fxaa_anotado_ = false;   
+  bool graduacion_ = false;
+  bool fxaa_anotado_ = false;
   std::array<Framebuffer, VulkanPresenter::kMaxActiveGuestOutputImageVersions> framebuffers_{};
   size_t siguiente_framebuffer_ = 0;
 
   std::chrono::steady_clock::time_point inicio_alternancia_ = std::chrono::steady_clock::now();
   bool alternancia_anotada_ = false;
-  uint64_t intercambios_ = 0;     
+  uint64_t intercambios_ = 0;
   uint64_t restauraciones_ = 0;
-  uint64_t restauraciones_para_resolver_ = 0;   
-  uint64_t resolver_sin_origen_ = 0;            
-  uint64_t resolver_contenido_viejo_ = 0;       
-  uint64_t intercambios_sin_borrado_ = 0;   
-  uint64_t intercambios_color_ = 0;   
+  uint64_t restauraciones_para_resolver_ = 0;
+  uint64_t resolver_sin_origen_ = 0;
+  uint64_t resolver_contenido_viejo_ = 0;
+  uint64_t intercambios_sin_borrado_ = 0;
+  uint64_t intercambios_color_ = 0;
 
   bool alto_exacto_leido_ = false;
   std::unordered_map<uint32_t, uint32_t> alto_exacto_;
   uint64_t resolves_color_enteros_borrado_ = 0;
   uint64_t resolves_color_enteros_sin_borrado_ = 0;
   uint64_t resolves_color_tamano_distinto_ = 0;
-  uint64_t resolves_color_bajo_imagen_ = 0;   
+  uint64_t resolves_color_bajo_imagen_ = 0;
 
   std::unordered_map<const Imagen*, EstadoDestino> estado_destino_;
-  uint64_t borrados_saltados_ = 0;              
+  uint64_t borrados_saltados_ = 0;
   uint64_t borrados_saltados_profundidad_ = 0;
   uint64_t pixeles_borrados_saltados_ = 0;
-  uint64_t borrados_inutiles_ = 0;              
+  uint64_t borrados_inutiles_ = 0;
   uint64_t pixeles_borrados_inutiles_ = 0;
-  uint64_t restauraciones_recortadas_ = 0;      
-  uint64_t pixeles_restaurados_ = 0;            
-  uint64_t pixeles_restaurar_ahorrados_ = 0;    
-  uint64_t prestamos_ = 0;                      
-  uint64_t prestadas_leidas_ = 0;               
-  std::unordered_set<uint32_t> prestadas_;      
+  uint64_t restauraciones_recortadas_ = 0;
+  uint64_t pixeles_restaurados_ = 0;
+  uint64_t pixeles_restaurar_ahorrados_ = 0;
+  uint64_t prestamos_ = 0;
+  uint64_t prestadas_leidas_ = 0;
+  std::unordered_set<uint32_t> prestadas_;
 
   enum : uint32_t { kSmLibre = 0, kSmTrasMundo = 1, kSmCoches = 2 };
   enum : uint32_t { kSmMirando = 0, kSmAplicando = 1, kSmApagada = 2 };
-  static constexpr uint64_t kSombraMinimoCiclos = 300;   
+  static constexpr uint64_t kSombraMinimoCiclos = 300;
   uint32_t sm_fase_ = kSmMirando;
   uint32_t sm_estado_ = kSmLibre;
-  bool sm_encendido_ = false;                   
-  bool sm_tramo_anotado_ = true;                
+  bool sm_encendido_ = false;
+  bool sm_tramo_anotado_ = true;
   std::chrono::steady_clock::time_point sm_inicio_alternancia_ = std::chrono::steady_clock::now();
-  const Imagen* sm_destino_ciclo_ = nullptr;    
-  uint32_t sm_mundo_ciclo_ = 0;                 
-  bool sm_ciclo_limpio_ = false;                
-  bool sm_ciclo_borrado_ = false;               
-  bool sm_mundo_reescrito_ = false;             
-  const Imagen* sm_destino_ = nullptr;          
-  uint32_t sm_mundo_ = 0;                       
-  uint32_t sm_coches_ = 0;                      
-  bool sm_virtual_ = false;                     
-  bool sm_virtual_valida_ = false;              
+  const Imagen* sm_destino_ciclo_ = nullptr;
+  uint32_t sm_mundo_ciclo_ = 0;
+  bool sm_ciclo_limpio_ = false;
+  bool sm_ciclo_borrado_ = false;
+  bool sm_mundo_reescrito_ = false;
+  const Imagen* sm_destino_ = nullptr;
+  uint32_t sm_mundo_ = 0;
+  uint32_t sm_coches_ = 0;
+  bool sm_virtual_ = false;
+  bool sm_virtual_valida_ = false;
   uint64_t sm_limpios_seguidos_ = 0;
   uint64_t sm_ciclos_ = 0;
   uint64_t sm_ciclos_aplicados_ = 0;
@@ -6570,42 +5435,40 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   uint64_t sm_pixeles_ahorrados_previos_ = 0;
   uint64_t sm_dibujos_coches_ = 0;
   uint64_t sm_dibujos_no_exactos_ = 0;
-  uint64_t sm_lecturas_minimo_ = 0;             
-  uint64_t sm_lecturas_si_misma_ = 0;           
-  uint64_t sm_lecturas_normales_ = 0;           
-  uint64_t sm_lecturas_a_destiempo_ = 0;        
-  uint64_t sm_lecturas_incapaces_ = 0;          
+  uint64_t sm_lecturas_minimo_ = 0;
+  uint64_t sm_lecturas_si_misma_ = 0;
+  uint64_t sm_lecturas_normales_ = 0;
+  uint64_t sm_lecturas_a_destiempo_ = 0;
+  uint64_t sm_lecturas_incapaces_ = 0;
   uint64_t sm_diferencias_ = 0;
-   
-  std::unordered_map<const Imagen*, UsoBorrado> uso_borrados_;   
+  std::unordered_map<const Imagen*, UsoBorrado> uso_borrados_;
   bool diag_borrados_ = REXCVAR_GET(nfsmw_nativo_diag_borrados);
   std::chrono::steady_clock::time_point informe_borrados_{};
   uint64_t presentados_informe_borrados_ = 0;
-   
   bool borrar_area_util_ = REXCVAR_GET(nfsmw_nativo_borrar_area_util);
   bool area_util_global_apagada_ = false;
-  uint32_t bandas_pendientes_ = 0;   
+  uint32_t bandas_pendientes_ = 0;
   uint64_t area_util_borrados_ = 0;
   uint64_t area_util_completadas_ = 0;
   uint64_t area_util_fallos_ = 0;
   uint64_t area_util_pixeles_ = 0;
   uint64_t area_util_pixeles_previos_ = 0;
-  static constexpr uint64_t kAreaUtilCiclos = 120;   
+  static constexpr uint64_t kAreaUtilCiclos = 120;
 
   struct CopiaPendiente {
-    const Imagen* origen = nullptr;   
+    const Imagen* origen = nullptr;
     VkImage origen_vk = VK_NULL_HANDLE;
     VkImage destino_vk = VK_NULL_HANDLE;
     VkImageCopy copia{};
-    uint64_t fotograma = 0;      
-    bool leida_muerta = false;   
+    uint64_t fotograma = 0;
+    bool leida_muerta = false;
   };
   std::unordered_map<uint32_t, CopiaPendiente> pendientes_;
-  std::unordered_map<uint32_t, uint64_t> ultima_lectura_viva_;     
+  std::unordered_map<uint32_t, uint64_t> ultima_lectura_viva_;
   std::unordered_map<uint32_t, uint64_t> ultima_lectura_muerta_;
-  std::unordered_set<uint32_t> caducadas_;      
-  bool lecturas_profundidad_muertas_ = false;   
-  bool perezosa_apagada_ = false;               
+  std::unordered_set<uint32_t> caducadas_;
+  bool lecturas_profundidad_muertas_ = false;
+  bool perezosa_apagada_ = false;
   uint64_t perezosa_aplazadas_ = 0;
   uint64_t perezosa_copiadas_lectura_ = 0;
   uint64_t perezosa_copiadas_escritura_ = 0;
@@ -6614,13 +5477,13 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   uint64_t perezosa_lecturas_tardias_ = 0;
   uint64_t perezosa_pixeles_ahorrados_ = 0;
   uint64_t perezosa_pixeles_ahorrados_previos_ = 0;
-  static constexpr uint64_t kPerezosaFotogramas = 30;   
+  static constexpr uint64_t kPerezosaFotogramas = 30;
 
-  std::unordered_map<uint32_t, FrontalPendiente> frontales_pendientes_;   
-  std::vector<ImagenFrontal> frontales_imagenes_;                          
-  std::unordered_map<uint32_t, uint64_t> frontales_presentados_;   
-  std::unordered_map<uint32_t, uint64_t> frontales_leidos_;        
-  std::unordered_set<uint32_t> frontales_caducados_;               
+  std::unordered_map<uint32_t, FrontalPendiente> frontales_pendientes_;
+  std::vector<ImagenFrontal> frontales_imagenes_;
+  std::unordered_map<uint32_t, uint64_t> frontales_presentados_;
+  std::unordered_map<uint32_t, uint64_t> frontales_leidos_;
+  std::unordered_set<uint32_t> frontales_caducados_;
   bool frontal_apagado_ = false;
   uint64_t frontal_aplazadas_ = 0;
   uint64_t frontal_pintadas_destino_ = 0;
@@ -6634,18 +5497,16 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   uint64_t frontal_lecturas_tardias_ = 0;
   uint64_t frontal_pixeles_ahorrados_ = 0;
   uint64_t frontal_pixeles_ahorrados_previos_ = 0;
-  static constexpr uint64_t kFrontalFotogramas = 8;     
-  static constexpr size_t kFrontalImagenesMax = 3;      
+  static constexpr uint64_t kFrontalFotogramas = 8;
+  static constexpr size_t kFrontalImagenesMax = 3;
 
   uint64_t pixeles_restaurados_previos_ = 0;
   uint64_t pixeles_restaurar_ahorrados_previos_ = 0;
   uint64_t pixeles_borrados_saltados_previos_ = 0;
   uint64_t pixeles_borrados_inutiles_previos_ = 0;
   uint64_t presentados_informe_copias_ = 0;
-   
   uint64_t tiron_copias_ = 0, tiron_borrados_ = 0, tiron_resolves_ = 0;
   uint64_t tiron_restaura_ = 0, tiron_esperas_ = 0;
-   
   const bool diag_entrega_anillo_ = REXCVAR_GET(nfsps_nativo_diag_entrega_anillo);
   uint64_t tiron_esperas_ns_[nfsmw::esperas::kNumTipos] = {};
   uint64_t tiron_esperas_veces_[nfsmw::esperas::kNumTipos] = {};
@@ -6660,28 +5521,27 @@ class DestinosVulkan final : public DestinosNativos, public ContextoDestinos {
   uint64_t tiron_ns_esperando_enlaces_ = 0;
   uint64_t tiron_texturas_huella_hilo_ = 0, tiron_ns_huella_hilo_ = 0, tiron_ns_huella_instantanea_ = 0;
   uint64_t tiron_texturas_huella_anillo_ = 0, tiron_ns_huella_anillo_ = 0, tiron_ns_esperando_huellas_ = 0;
-   
   uint64_t no_swap_sin_transfer_dst_ = 0;
   uint64_t no_swap_destino_sin_preparar_ = 0;
   uint64_t no_swap_resuelta_sin_preparar_ = 0;
   uint64_t no_swap_tamanos_distintos_ = 0;
-  uint64_t tiron_gpu_ns_ = 0;       
-  uint64_t tiron_ns_grabar_ = 0;    
+  uint64_t tiron_gpu_ns_ = 0;
+  uint64_t tiron_ns_grabar_ = 0;
   uint32_t avisos_tiron_ = 0;
   uint64_t copias_ = 0;
   uint64_t copias_humo_vistas_ = 0;
   uint64_t copias_humo_sincronizadas_ = 0;
   uint32_t avisos_copias_humo_ = 0;
-  uint64_t copias_profundidad_ = 0;   
-  uint64_t borrados_profundidad_ = 0;   
-  uint64_t borrados_en_pase_fallidos_ = 0;   
+  uint64_t copias_profundidad_ = 0;
+  uint64_t borrados_profundidad_ = 0;
+  uint64_t borrados_en_pase_fallidos_ = 0;
   uint64_t borrados_ = 0;
   uint64_t presentados_ = 0;
   uint64_t rechazos_ = 0;
   std::unordered_set<uint32_t> avisados_;
 };
 
-}   
+}
 
 std::unique_ptr<DestinosNativos> DestinosNativos::Crear(const VulkanDevice* dispositivo,
                                                         rex::memory::Memory* memoria) {
@@ -6696,4 +5556,4 @@ std::unique_ptr<DestinosNativos> DestinosNativos::Crear(const VulkanDevice* disp
   return destinos;
 }
 
-}   
+}

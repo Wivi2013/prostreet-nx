@@ -1,9 +1,3 @@
- 
-
-
-
-
-
 #pragma once
 
 #include <chrono>
@@ -14,33 +8,21 @@
 
 namespace nfsmw::nativo {
 
- 
 bool Activo();
-
- 
 
 uint32_t ProgresoAnillo();
 
- 
 bool EsperarProgresoAnillo(uint32_t visto, std::chrono::microseconds limite);
-
- 
 
 void AvisarProgresoAnillo();
 
- 
-
-
 uint64_t SwapsNativos();
-
- 
 
 std::unique_ptr<rex::system::IGraphicsSystem> CrearSistemaGrafico();
 
 #if defined(NFSPS_MWPORT)
- 
 
 void ActivarPorProStreet();
 #endif
 
-}   
+}

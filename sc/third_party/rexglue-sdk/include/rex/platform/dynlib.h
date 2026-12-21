@@ -1,7 +1,3 @@
- 
-
-
-
 #pragma once
 
 #include <cstdint>
@@ -12,10 +8,8 @@
 namespace rex::platform {
 
 enum class SymbolResolution {
-   
 
   kLazy,
-   
 
   kImmediate,
 };
@@ -55,7 +49,6 @@ inline constexpr const char* kSpirvToolsSdkPath = "Bin/SPIRV-Tools-shared.dll";
 
 #elif REX_PLATFORM_SWITCH
 
- 
 inline constexpr const char* kVulkanLoader = "";
 inline constexpr const char* kRenderDoc = "";
 inline constexpr const char* kSpirvToolsSdkPath = "";
@@ -82,6 +75,6 @@ inline constexpr const char* kSpirvToolsSdkPath = "lib/libSPIRV-Tools-shared.dyl
 #error No library names provided for the target platform.
 #endif
 
-}   
+}
 
-}   
+}

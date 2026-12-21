@@ -32,7 +32,6 @@ class D3D12UploadBufferPool : public GraphicsUploadBufferPool {
 
  private:
   struct D3D12Page : public Page {
-     
 
     D3D12Page(ID3D12Resource* buffer, void* mapping);
     Microsoft::WRL::ComPtr<ID3D12Resource> buffer_;
@@ -43,4 +42,4 @@ class D3D12UploadBufferPool : public GraphicsUploadBufferPool {
   const D3D12Provider& provider_;
 };
 
-}   
+}

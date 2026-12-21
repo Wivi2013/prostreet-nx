@@ -45,4 +45,4 @@ class XinputInputDriver final : public InputDriver {
   void* XInputEnable_;
 };
 
-}   
+}

@@ -1,7 +1,6 @@
 set(REXKERNEL_SOURCES
     kernel_init.cpp
 
-     
     xam/xam_module.cpp
     xam/xam_avatar.cpp
     xam/xam_content.cpp
@@ -28,13 +27,9 @@ set(REXKERNEL_SOURCES
     xam/apps/xlivebase_app.cpp
     xam/apps/xmp_app.cpp
 
-     
     xbdm/xbdm_module.cpp
     xbdm/xbdm_misc.cpp
 
-     
-     
-     
     xboxkrnl/xboxkrnl_crypt.cpp
     xboxkrnl/xboxkrnl_debug.cpp
     xboxkrnl/xboxkrnl_error.cpp
@@ -50,7 +45,6 @@ set(REXKERNEL_SOURCES
     xboxkrnl/xboxkrnl_rtl.cpp
     xboxkrnl/xboxkrnl_strings.cpp
     xboxkrnl/xboxkrnl_threading.cpp
-     
     xboxkrnl/xboxkrnl_video.cpp
     xboxkrnl/xboxkrnl_xconfig.cpp
     xboxkrnl/xboxkrnl_audio.cpp

@@ -13,7 +13,6 @@
 
 #include <rex/cvar.h>
 
- 
 REXCVAR_DECLARE(bool, present_render_pass_clear);
 REXCVAR_DECLARE(bool, present_letterbox);
 REXCVAR_DECLARE(int32_t, present_safe_area_x);
@@ -32,7 +31,6 @@ REXCVAR_DECLARE(bool, fullscreen);
 REXCVAR_DECLARE(int32_t, monitor);
 REXCVAR_DECLARE(std::string, video_driver);
 
- 
 REXCVAR_DECLARE(int32_t, video_mode_width);
 REXCVAR_DECLARE(int32_t, video_mode_height);
 REXCVAR_DECLARE(double, video_mode_refresh_rate);
@@ -45,7 +43,7 @@ REXCVAR_DECLARE(bool, d3d12_break_on_warning);
 REXCVAR_DECLARE(int32_t, d3d12_adapter);
 REXCVAR_DECLARE(int32_t, d3d12_queue_priority);
 REXCVAR_DECLARE(bool, d3d12_allow_variable_refresh_rate_and_tearing);
-#endif   
+#endif
 
 #if REX_HAS_VULKAN
 REXCVAR_DECLARE(bool, vulkan_log_debug_messages);
@@ -62,4 +60,4 @@ REXCVAR_DECLARE(bool, vulkan_require_geometry_shader);
 REXCVAR_DECLARE(bool, vulkan_require_fragment_stores_and_atomics);
 REXCVAR_DECLARE(bool, vulkan_require_vertex_pipeline_stores_and_atomics);
 REXCVAR_DECLARE(bool, vulkan_require_fill_mode_non_solid);
-#endif   
+#endif

@@ -20,9 +20,6 @@
 #include <rex/memory/mapped_memory.h>
 #include <rex/platform.h>
 
- 
-
-
 #if defined(__APPLE__)
 using rex_stat64_t = struct stat;
 using rex_off64_t = off_t;
@@ -140,12 +137,11 @@ std::unique_ptr<MappedMemory> MappedMemory::OpenForAndroidContentUri(const std::
   }
   return PosixMappedMemory::WrapFileDescriptor(file_descriptor, mode, offset, length);
 }
-#endif   
+#endif
 
 std::unique_ptr<ChunkedMappedMemoryWriter> ChunkedMappedMemoryWriter::Open(
     const std::filesystem::path& path, size_t chunk_size, bool low_address_space) {
-   
   return nullptr;
 }
 
-}   
+}

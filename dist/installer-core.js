@@ -8,7 +8,6 @@ export { customIcon };
 
 const base = 'switch/prostreet-nx/';
 const TITLE_ID = 0x45410822;
-// Supported discs by default.xex SHA-256, with the Title Update 2 files the build was generated from.
 const EDITIONS = {
   '4f8b623a2a1ed06555b57da4e70411574ac962bce4b81bb100629ecc518275c2': {
     name: 'USA',
@@ -47,7 +46,6 @@ async function sha256(bytes) {
   return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Identifies the game executable: { edition, mediaId, bytes }. Rejects other editions with their media ID.
 export async function checkExecutable(bytes) {
   let header;
   try {
@@ -66,7 +64,6 @@ export async function checkExecutable(bytes) {
   return { edition, mediaId: header.mediaId, bytes };
 }
 
-// The icon the player picked, or else the game's own icon from their executable, written into the NRO.
 export async function addIcon(build, executable, picked) {
   const jpeg = picked ?? await iconJpeg(await extractTitleIcon(executable.bytes));
   const index = build.findIndex((item) => item.path === base + nro);
@@ -76,7 +73,6 @@ export async function addIcon(build, executable, picked) {
   return result;
 }
 
-// The player's Title Update 2 package, checked against the disc and extracted to tu/.
 export async function readTitleUpdate(file, executable) {
   const header = await readStfsHeader(file);
   if (!header || header.titleId !== TITLE_ID || header.contentType !== CONTENT_TITLE_UPDATE) {
@@ -100,7 +96,6 @@ export async function readTitleUpdate(file, executable) {
   return names.map((name) => bytesEntry('tu/' + name, files.get(name)));
 }
 
-// Optional original DLC packages, copied unchanged to DLC/.
 export async function readDlc(fileList) {
   const entries = [];
   const names = new Set();
@@ -117,7 +112,6 @@ export async function readDlc(fileList) {
   return entries;
 }
 
-// The executable for an update: the ISO, or game_root/default.xex picked from the SD card.
 export async function readExecutable(file) {
   if (file.name.toLowerCase().endsWith('.xex')) {
     return checkExecutable(new Uint8Array(await file.arrayBuffer()));
@@ -185,7 +179,6 @@ export async function readBuild(files) {
   ];
 }
 
-// Folder for the user's original DLC packages; existing contents are kept.
 const dlcFolder = { path: base + 'DLC/', size: 0, directory: true };
 
 export function installEntries(build, disc, update, titleUpdate = [], dlc = []) {

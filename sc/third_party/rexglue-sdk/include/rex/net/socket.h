@@ -1,7 +1,3 @@
- 
-
-
-
 #pragma once
 
 #include <cstdint>
@@ -14,4 +10,4 @@ constexpr SocketHandle kInvalidSocket = -1;
 int socket_close(SocketHandle handle);
 int socket_ioctl(SocketHandle handle, uint32_t cmd, uint8_t* arg);
 
-}   
+}

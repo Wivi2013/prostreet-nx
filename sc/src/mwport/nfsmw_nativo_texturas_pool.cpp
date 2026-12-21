@@ -1,6 +1,3 @@
- 
-
-
 #include "nfsmw_nativo_texturas_pool.h"
 
 #include <rex/cvar.h>
@@ -37,8 +34,6 @@ bool BitOcupado(const std::vector<uint64_t>& mapa, uint32_t i) {
   return ((mapa[i >> 6] >> (i & 63)) & 1ull) != 0ull;
 }
 
- 
-
 bool RangoLibre(const std::vector<uint64_t>& mapa, uint32_t inicio, uint32_t n,
                 uint32_t& primera_ocupada) {
   for (uint32_t i = inicio; i < inicio + n; ++i) {
@@ -60,14 +55,6 @@ void MarcarRango(std::vector<uint64_t>& mapa, uint32_t inicio, uint32_t n, bool 
   }
 }
 
- 
-
-
-
-
-
-
-
 bool BuscarHueco(const std::vector<uint64_t>& mapa, uint32_t unidades_totales, uint32_t n,
                  uint32_t paso, uint32_t& inicio_out) {
   if (n == 0 || n > unidades_totales) {
@@ -85,7 +72,6 @@ bool BuscarHueco(const std::vector<uint64_t>& mapa, uint32_t unidades_totales, u
   return false;
 }
 
- 
 uint32_t MayorHueco(const std::vector<uint64_t>& mapa, uint32_t unidades_totales) {
   uint32_t mejor = 0;
   uint32_t actual = 0;
@@ -100,15 +86,11 @@ uint32_t MayorHueco(const std::vector<uint64_t>& mapa, uint32_t unidades_totales
   return mejor;
 }
 
-}   
+}
 
 PoolTexturas::~PoolTexturas() { Terminar(); }
 
 bool PoolTexturas::ElegirTipoDeMemoria(uint32_t& tipo_out, uint64_t& alineacion_vista_out) const {
-   
-
-
-
 
   const auto& dfn = dispositivo_->functions();
   VkImageCreateInfo info{};
@@ -131,8 +113,6 @@ bool PoolTexturas::ElegirTipoDeMemoria(uint32_t& tipo_out, uint64_t& alineacion_
   VkMemoryRequirements requisitos{};
   dfn.vkGetImageMemoryRequirements(device_, muestra, &requisitos);
   dfn.vkDestroyImage(device_, muestra, nullptr);
-
-   
 
   const uint32_t tipo = rex::ui::vulkan::util::ChooseMemoryType(
       dispositivo_->memory_types(), requisitos.memoryTypeBits,
@@ -170,13 +150,6 @@ bool PoolTexturas::Iniciar(const rex::ui::vulkan::VulkanDevice* dispositivo, int
   slab_bytes_ = uint64_t(slab_mb) << 20;
   slab_unidades_ = uint32_t(slab_bytes_ / kUnidadPoolBytes);
 
-   
-
-
-
-
-
-
   const int32_t mb_max = mb_cache_max > 0 ? mb_cache_max : 384;
   const int32_t mb_inicial = std::clamp<int32_t>(mb_max / 2, 64, 256);
   const uint64_t bytes_tope = (uint64_t(mb_max) << 20) + slab_bytes_;
@@ -184,7 +157,7 @@ bool PoolTexturas::Iniciar(const rex::ui::vulkan::VulkanDevice* dispositivo, int
   const uint32_t slabs_iniciales =
       uint32_t(std::min<uint64_t>(((uint64_t(mb_inicial) << 20) + slab_bytes_ - 1) / slab_bytes_, slabs_tope_));
 
-  activo_ = true;   
+  activo_ = true;
   for (uint32_t i = 0; i < slabs_iniciales; ++i) {
     if (!CrearSlab(false)) {
       break;
@@ -212,11 +185,6 @@ bool PoolTexturas::CrearSlab(bool en_caliente) {
   if (!activo_ || slabs_.size() >= slabs_tope_ || slabs_.size() >= kMaxSlabs) {
     return false;
   }
-   
-
-
-
-
 
   VkMemoryAllocateInfo reserva{};
   reserva.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
@@ -263,8 +231,6 @@ bool PoolTexturas::Reservar(const VkMemoryRequirements& requisitos, VkDeviceMemo
   if (!activo_) {
     return false;
   }
-   
-
 
   if (((requisitos.memoryTypeBits >> tipo_memoria_) & 1u) == 0u) {
     return false;
@@ -276,18 +242,9 @@ bool PoolTexturas::Reservar(const VkMemoryRequirements& requisitos, VkDeviceMemo
   const uint64_t unidades64 = (requisitos.size + kUnidadPoolBytes - 1) / kUnidadPoolBytes;
   if (unidades64 > slab_unidades_) {
     ++huecos_fallados_;
-    return false;   
+    return false;
   }
   const uint32_t unidades = uint32_t(unidades64);
-
-   
-
-
-
-
-
-
-
 
   const uint64_t alineacion = std::max<uint64_t>(requisitos.alignment, kUnidadPoolBytes);
   const uint32_t paso = uint32_t(std::max<uint64_t>(1, alineacion / kUnidadPoolBytes));
@@ -385,10 +342,6 @@ std::string PoolTexturas::Resumen() const {
            " texturas con reserva dedicada)";
   }
   const EstadoPoolTexturas e = Estado();
-   
-
-
-
 
   const uint64_t frag = e.bytes_libres > 0 ? 100u - (e.bytes_mayor_hueco * 100u / e.bytes_libres) : 0u;
   return std::string("pool de texturas: ") + std::to_string(e.slabs) + " bloques (" +
@@ -402,4 +355,4 @@ std::string PoolTexturas::Resumen() const {
          std::to_string(e.slabs_fallados);
 }
 
-}   
+}

@@ -19,18 +19,9 @@ class UIDrawContext;
 
 class UIDrawer {
  public:
-   
-
-
-   
-
-
-
-
-
 
   virtual void Draw(UIDrawContext& context) = 0;
 };
 
-}   
-}   
+}
+}

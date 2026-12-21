@@ -1,10 +1,6 @@
- 
-
 /* Copyright (c) Microsoft Corporation. All rights reserved. */
- 
 
 #ifndef UNALIGNED
- 
 #define UNALIGNED
 #endif
 
@@ -12,80 +8,72 @@
 #pragma pack (1)
 #endif
 
- 
 #ifdef IMAGE_NT_SIGNATURE
 #define IMAGE_SIZEOF_NT_OPTIONAL_HEADER      224
-#define IMAGE_FILE_MACHINE_POWERPCBE         0x01F2   
+#define IMAGE_FILE_MACHINE_POWERPCBE         0x01F2
 #endif
-
- 
-
 
 #ifndef IMAGE_NT_SIGNATURE
 
-#define IMAGE_DOS_SIGNATURE                 0x5A4D       
-#define IMAGE_OS2_SIGNATURE                 0x454E       
-#define IMAGE_OS2_SIGNATURE_LE              0x454C       
-#define IMAGE_NT_SIGNATURE                  0x00004550   
+#define IMAGE_DOS_SIGNATURE                 0x5A4D
+#define IMAGE_OS2_SIGNATURE                 0x454E
+#define IMAGE_OS2_SIGNATURE_LE              0x454C
+#define IMAGE_NT_SIGNATURE                  0x00004550
 
-typedef struct _IMAGE_DOS_HEADER {       
-    uint16_t   e_magic;                      
-    uint16_t   e_cblp;                       
-    uint16_t   e_cp;                         
-    uint16_t   e_crlc;                       
-    uint16_t   e_cparhdr;                    
-    uint16_t   e_minalloc;                   
-    uint16_t   e_maxalloc;                   
-    uint16_t   e_ss;                         
-    uint16_t   e_sp;                         
-    uint16_t   e_csum;                       
-    uint16_t   e_ip;                         
-    uint16_t   e_cs;                         
-    uint16_t   e_lfarlc;                     
-    uint16_t   e_ovno;                       
-    uint16_t   e_res[4];                     
-    uint16_t   e_oemid;                      
-    uint16_t   e_oeminfo;                    
-    uint16_t   e_res2[10];                   
-    int32_t   e_lfanew;                     
+typedef struct _IMAGE_DOS_HEADER {
+    uint16_t   e_magic;
+    uint16_t   e_cblp;
+    uint16_t   e_cp;
+    uint16_t   e_crlc;
+    uint16_t   e_cparhdr;
+    uint16_t   e_minalloc;
+    uint16_t   e_maxalloc;
+    uint16_t   e_ss;
+    uint16_t   e_sp;
+    uint16_t   e_csum;
+    uint16_t   e_ip;
+    uint16_t   e_cs;
+    uint16_t   e_lfarlc;
+    uint16_t   e_ovno;
+    uint16_t   e_res[4];
+    uint16_t   e_oemid;
+    uint16_t   e_oeminfo;
+    uint16_t   e_res2[10];
+    int32_t   e_lfanew;
   } IMAGE_DOS_HEADER, *PIMAGE_DOS_HEADER;
 
-typedef struct _IMAGE_OS2_HEADER {       
-    uint16_t   ne_magic;                     
-    int8_t    ne_ver;                       
-    int8_t    ne_rev;                       
-    uint16_t   ne_enttab;                    
-    uint16_t   ne_cbenttab;                  
-    int32_t   ne_crc;                       
-    uint16_t   ne_flags;                     
-    uint16_t   ne_autodata;                  
-    uint16_t   ne_heap;                      
-    uint16_t   ne_stack;                     
-    int32_t   ne_csip;                      
-    int32_t   ne_sssp;                      
-    uint16_t   ne_cseg;                      
-    uint16_t   ne_cmod;                      
-    uint16_t   ne_cbnrestab;                 
-    uint16_t   ne_segtab;                    
-    uint16_t   ne_rsrctab;                   
-    uint16_t   ne_restab;                    
-    uint16_t   ne_modtab;                    
-    uint16_t   ne_imptab;                    
-    int32_t   ne_nrestab;                   
-    uint16_t   ne_cmovent;                   
-    uint16_t   ne_align;                     
-    uint16_t   ne_cres;                      
-    uint8_t   ne_exetyp;                    
-    uint8_t   ne_flagsothers;               
-    uint16_t   ne_pretthunks;                
-    uint16_t   ne_psegrefbytes;              
-    uint16_t   ne_swaparea;                  
-    uint16_t   ne_expver;                    
+typedef struct _IMAGE_OS2_HEADER {
+    uint16_t   ne_magic;
+    int8_t    ne_ver;
+    int8_t    ne_rev;
+    uint16_t   ne_enttab;
+    uint16_t   ne_cbenttab;
+    int32_t   ne_crc;
+    uint16_t   ne_flags;
+    uint16_t   ne_autodata;
+    uint16_t   ne_heap;
+    uint16_t   ne_stack;
+    int32_t   ne_csip;
+    int32_t   ne_sssp;
+    uint16_t   ne_cseg;
+    uint16_t   ne_cmod;
+    uint16_t   ne_cbnrestab;
+    uint16_t   ne_segtab;
+    uint16_t   ne_rsrctab;
+    uint16_t   ne_restab;
+    uint16_t   ne_modtab;
+    uint16_t   ne_imptab;
+    int32_t   ne_nrestab;
+    uint16_t   ne_cmovent;
+    uint16_t   ne_align;
+    uint16_t   ne_cres;
+    uint8_t   ne_exetyp;
+    uint8_t   ne_flagsothers;
+    uint16_t   ne_pretthunks;
+    uint16_t   ne_psegrefbytes;
+    uint16_t   ne_swaparea;
+    uint16_t   ne_expver;
   } IMAGE_OS2_HEADER, *PIMAGE_OS2_HEADER;
-
- 
-
-
 
 typedef struct _IMAGE_FILE_HEADER {
     uint16_t    Machine;
@@ -99,46 +87,42 @@ typedef struct _IMAGE_FILE_HEADER {
 
 #define IMAGE_SIZEOF_FILE_HEADER             20
 
-#define IMAGE_FILE_RELOCS_STRIPPED           0x0001   
-#define IMAGE_FILE_EXECUTABLE_IMAGE          0x0002   
-#define IMAGE_FILE_LINE_NUMS_STRIPPED        0x0004   
-#define IMAGE_FILE_LOCAL_SYMS_STRIPPED       0x0008   
-#define IMAGE_FILE_MINIMAL_OBJECT            0x0010   
-#define IMAGE_FILE_UPDATE_OBJECT             0x0020   
-#define IMAGE_FILE_16BIT_MACHINE             0x0040   
-#define IMAGE_FILE_BYTES_REVERSED_LO         0x0080   
-#define IMAGE_FILE_32BIT_MACHINE             0x0100   
-#define IMAGE_FILE_DEBUG_STRIPPED            0x0200   
-#define IMAGE_FILE_PATCH                     0x0400   
-#define IMAGE_FILE_SYSTEM                    0x1000   
-#define IMAGE_FILE_DLL                       0x2000   
-#define IMAGE_FILE_BYTES_REVERSED_HI         0x8000   
+#define IMAGE_FILE_RELOCS_STRIPPED           0x0001
+#define IMAGE_FILE_EXECUTABLE_IMAGE          0x0002
+#define IMAGE_FILE_LINE_NUMS_STRIPPED        0x0004
+#define IMAGE_FILE_LOCAL_SYMS_STRIPPED       0x0008
+#define IMAGE_FILE_MINIMAL_OBJECT            0x0010
+#define IMAGE_FILE_UPDATE_OBJECT             0x0020
+#define IMAGE_FILE_16BIT_MACHINE             0x0040
+#define IMAGE_FILE_BYTES_REVERSED_LO         0x0080
+#define IMAGE_FILE_32BIT_MACHINE             0x0100
+#define IMAGE_FILE_DEBUG_STRIPPED            0x0200
+#define IMAGE_FILE_PATCH                     0x0400
+#define IMAGE_FILE_SYSTEM                    0x1000
+#define IMAGE_FILE_DLL                       0x2000
+#define IMAGE_FILE_BYTES_REVERSED_HI         0x8000
 
 #define IMAGE_FILE_MACHINE_UNKNOWN           0
-#define IMAGE_FILE_MACHINE_I860              0x14d    
-#define IMAGE_FILE_MACHINE_I386              0x14c    
-#define IMAGE_FILE_MACHINE_R3000             0x162    
-#define IMAGE_FILE_MACHINE_R4000             0x166    
-#define IMAGE_FILE_MACHINE_R10000            0x0168   
-#define IMAGE_FILE_MACHINE_ALPHA             0x184    
-#define IMAGE_FILE_MACHINE_POWERPC           0x01F0   
-#define IMAGE_FILE_MACHINE_POWERPCBE         0x01F2   
-#define IMAGE_FILE_MACHINE_SH3               0x01a2   
-#define IMAGE_FILE_MACHINE_SH3E              0x01a4   
-#define IMAGE_FILE_MACHINE_SH4               0x01a6   
-#define IMAGE_FILE_MACHINE_ARM               0x01c0   
+#define IMAGE_FILE_MACHINE_I860              0x14d
+#define IMAGE_FILE_MACHINE_I386              0x14c
+#define IMAGE_FILE_MACHINE_R3000             0x162
+#define IMAGE_FILE_MACHINE_R4000             0x166
+#define IMAGE_FILE_MACHINE_R10000            0x0168
+#define IMAGE_FILE_MACHINE_ALPHA             0x184
+#define IMAGE_FILE_MACHINE_POWERPC           0x01F0
+#define IMAGE_FILE_MACHINE_POWERPCBE         0x01F2
+#define IMAGE_FILE_MACHINE_SH3               0x01a2
+#define IMAGE_FILE_MACHINE_SH3E              0x01a4
+#define IMAGE_FILE_MACHINE_SH4               0x01a6
+#define IMAGE_FILE_MACHINE_ARM               0x01c0
 #define IMAGE_FILE_MACHINE_THUMB             0x01c2
-#define IMAGE_FILE_MACHINE_IA64              0x0200   
-#define IMAGE_FILE_MACHINE_MIPS16            0x0266   
-#define IMAGE_FILE_MACHINE_MIPSFPU           0x0366   
-#define IMAGE_FILE_MACHINE_MIPSFPU16         0x0466   
-#define IMAGE_FILE_MACHINE_ALPHA64           0x0284   
+#define IMAGE_FILE_MACHINE_IA64              0x0200
+#define IMAGE_FILE_MACHINE_MIPS16            0x0266
+#define IMAGE_FILE_MACHINE_MIPSFPU           0x0366
+#define IMAGE_FILE_MACHINE_MIPSFPU16         0x0466
+#define IMAGE_FILE_MACHINE_ALPHA64           0x0284
 #define IMAGE_FILE_MACHINE_AXP64             IMAGE_FILE_MACHINE_ALPHA64
 #define IMAGE_FILE_MACHINE_CEF               0xC0EF
-
- 
-
-
 
 typedef struct _IMAGE_DATA_DIRECTORY {
     uint32_t   VirtualAddress;
@@ -147,14 +131,7 @@ typedef struct _IMAGE_DATA_DIRECTORY {
 
 #define IMAGE_NUMBEROF_DIRECTORY_ENTRIES    16
 
- 
-
-
-
 typedef struct _IMAGE_OPTIONAL_HEADER {
-     
-
-
 
     uint16_t    Magic;
     uint8_t    MajorLinkerVersion;
@@ -165,10 +142,6 @@ typedef struct _IMAGE_OPTIONAL_HEADER {
     uint32_t   AddressOfEntryPoint;
     uint32_t   BaseOfCode;
     uint32_t   BaseOfData;
-
-     
-
-
 
     uint32_t   ImageBase;
     uint32_t   SectionAlignment;
@@ -221,54 +194,37 @@ typedef IMAGE_NT_HEADERS IMAGE_NT_HEADERS32;
      ((PIMAGE_NT_HEADERS)(ntheader))->FileHeader.SizeOfOptionalHeader   \
     ))
 
-
- 
-
-#define IMAGE_SUBSYSTEM_UNKNOWN              0    
-#define IMAGE_SUBSYSTEM_NATIVE               1    
-#define IMAGE_SUBSYSTEM_WINDOWS_GUI          2    
-#define IMAGE_SUBSYSTEM_WINDOWS_CUI          3    
-#define IMAGE_SUBSYSTEM_OS2_CUI              5    
-#define IMAGE_SUBSYSTEM_POSIX_CUI            7    
+#define IMAGE_SUBSYSTEM_UNKNOWN              0
+#define IMAGE_SUBSYSTEM_NATIVE               1
+#define IMAGE_SUBSYSTEM_WINDOWS_GUI          2
+#define IMAGE_SUBSYSTEM_WINDOWS_CUI          3
+#define IMAGE_SUBSYSTEM_OS2_CUI              5
+#define IMAGE_SUBSYSTEM_POSIX_CUI            7
 #define IMAGE_SUBSYSTEM_XBOX                14
 
- 
-
-#define IMAGE_LIBRARY_PROCESS_INIT           1    
-#define IMAGE_LIBRARY_PROCESS_TERM           2    
-#define IMAGE_LIBRARY_THREAD_INIT            4    
-#define IMAGE_LIBRARY_THREAD_TERM            8    
-
- 
-
-
+#define IMAGE_LIBRARY_PROCESS_INIT           1
+#define IMAGE_LIBRARY_PROCESS_TERM           2
+#define IMAGE_LIBRARY_THREAD_INIT            4
+#define IMAGE_LIBRARY_THREAD_TERM            8
 
 #define IMAGE_LOADER_FLAGS_BREAK_ON_LOAD    0x00000001
 #define IMAGE_LOADER_FLAGS_DEBUG_ON_LOAD    0x00000002
 
-
- 
-
-#define IMAGE_DIRECTORY_ENTRY_EXPORT         0    
-#define IMAGE_DIRECTORY_ENTRY_IMPORT         1    
-#define IMAGE_DIRECTORY_ENTRY_RESOURCE       2    
-#define IMAGE_DIRECTORY_ENTRY_EXCEPTION      3    
-#define IMAGE_DIRECTORY_ENTRY_SECURITY       4    
-#define IMAGE_DIRECTORY_ENTRY_BASERELOC      5    
-#define IMAGE_DIRECTORY_ENTRY_DEBUG          6    
-#define IMAGE_DIRECTORY_ENTRY_COPYRIGHT      7    
-#define IMAGE_DIRECTORY_ENTRY_GLOBALPTR      8    
-#define IMAGE_DIRECTORY_ENTRY_TLS            9    
-#define IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG   10    
+#define IMAGE_DIRECTORY_ENTRY_EXPORT         0
+#define IMAGE_DIRECTORY_ENTRY_IMPORT         1
+#define IMAGE_DIRECTORY_ENTRY_RESOURCE       2
+#define IMAGE_DIRECTORY_ENTRY_EXCEPTION      3
+#define IMAGE_DIRECTORY_ENTRY_SECURITY       4
+#define IMAGE_DIRECTORY_ENTRY_BASERELOC      5
+#define IMAGE_DIRECTORY_ENTRY_DEBUG          6
+#define IMAGE_DIRECTORY_ENTRY_COPYRIGHT      7
+#define IMAGE_DIRECTORY_ENTRY_GLOBALPTR      8
+#define IMAGE_DIRECTORY_ENTRY_TLS            9
+#define IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG   10
 
 #ifdef USES_COMPLUS20
-#define IMAGE_DIRECTORY_ENTRY_COMHEADER     14    
+#define IMAGE_DIRECTORY_ENTRY_COMHEADER     14
 #endif
-
-
- 
-
-
 
 #define IMAGE_SIZEOF_SHORT_NAME              8
 
@@ -290,49 +246,45 @@ typedef struct _IMAGE_SECTION_HEADER {
 
 #define IMAGE_SIZEOF_SECTION_HEADER          40
 
-#define IMAGE_SCN_TYPE_REGULAR               0x00000000   
+#define IMAGE_SCN_TYPE_REGULAR               0x00000000
 
-#define IMAGE_SCN_TYPE_NO_LOAD               0x00000002   
-#define IMAGE_SCN_TYPE_GROUPED               0x00000004   
-#define IMAGE_SCN_TYPE_NO_PAD                0x00000008   
-#define IMAGE_SCN_TYPE_COPY                  0x00000010   
+#define IMAGE_SCN_TYPE_NO_LOAD               0x00000002
+#define IMAGE_SCN_TYPE_GROUPED               0x00000004
+#define IMAGE_SCN_TYPE_NO_PAD                0x00000008
+#define IMAGE_SCN_TYPE_COPY                  0x00000010
 
-#define IMAGE_SCN_CNT_CODE                   0x00000020   
-#define IMAGE_SCN_CNT_INITIALIZED_DATA       0x00000040   
-#define IMAGE_SCN_CNT_UNINITIALIZED_DATA     0x00000080   
+#define IMAGE_SCN_CNT_CODE                   0x00000020
+#define IMAGE_SCN_CNT_INITIALIZED_DATA       0x00000040
+#define IMAGE_SCN_CNT_UNINITIALIZED_DATA     0x00000080
 
-#define IMAGE_SCN_LNK_OTHER                  0x00000100   
-#define IMAGE_SCN_LNK_INFO                   0x00000200   
-#define IMAGE_SCN_LNK_OVERLAY                0x00000400   
-#define IMAGE_SCN_LNK_REMOVE                 0x00000800   
-#define IMAGE_SCN_LNK_COMDAT                 0x00001000   
+#define IMAGE_SCN_LNK_OTHER                  0x00000100
+#define IMAGE_SCN_LNK_INFO                   0x00000200
+#define IMAGE_SCN_LNK_OVERLAY                0x00000400
+#define IMAGE_SCN_LNK_REMOVE                 0x00000800
+#define IMAGE_SCN_LNK_COMDAT                 0x00001000
 
 #define IMAGE_SCN_ALIGN_1BYTES               0x00100000
 #define IMAGE_SCN_ALIGN_2BYTES               0x00200000
 #define IMAGE_SCN_ALIGN_4BYTES               0x00300000
 #define IMAGE_SCN_ALIGN_8BYTES               0x00400000
-#define IMAGE_SCN_ALIGN_16BYTES              0x00500000   
+#define IMAGE_SCN_ALIGN_16BYTES              0x00500000
 #define IMAGE_SCN_ALIGN_32BYTES              0x00600000
 #define IMAGE_SCN_ALIGN_64BYTES              0x00700000
 
-#define IMAGE_SCN_MEM_DISCARDABLE            0x02000000   
-#define IMAGE_SCN_MEM_NOT_CACHED             0x04000000   
-#define IMAGE_SCN_MEM_NOT_PAGED              0x08000000   
-#define IMAGE_SCN_MEM_SHARED                 0x10000000   
-#define IMAGE_SCN_MEM_EXECUTE                0x20000000   
-#define IMAGE_SCN_MEM_READ                   0x40000000   
-#define IMAGE_SCN_MEM_WRITE                  0x80000000   
-
- 
-
-
+#define IMAGE_SCN_MEM_DISCARDABLE            0x02000000
+#define IMAGE_SCN_MEM_NOT_CACHED             0x04000000
+#define IMAGE_SCN_MEM_NOT_PAGED              0x08000000
+#define IMAGE_SCN_MEM_SHARED                 0x10000000
+#define IMAGE_SCN_MEM_EXECUTE                0x20000000
+#define IMAGE_SCN_MEM_READ                   0x40000000
+#define IMAGE_SCN_MEM_WRITE                  0x80000000
 
 typedef struct _IMAGE_SYMBOL {
     union {
         uint8_t    ShortName[8];
         struct {
-            uint32_t   Short;      
-            uint32_t   Long;       
+            uint32_t   Short;
+            uint32_t   Long;
         } Name;
         uint8_t*   LongName[2];
     } N;
@@ -346,50 +298,31 @@ typedef IMAGE_SYMBOL UNALIGNED *PIMAGE_SYMBOL;
 
 #define IMAGE_SIZEOF_SYMBOL                  18
 
- 
+#define IMAGE_SYM_UNDEFINED           (int16 )0
+#define IMAGE_SYM_ABSOLUTE            (int16 )-1
+#define IMAGE_SYM_DEBUG               (int16 )-2
 
-
-
-
-
-
-#define IMAGE_SYM_UNDEFINED           (int16 )0            
-#define IMAGE_SYM_ABSOLUTE            (int16 )-1           
-#define IMAGE_SYM_DEBUG               (int16 )-2           
-
- 
-
-
-
-#define IMAGE_SYM_TYPE_NULL                  0            
+#define IMAGE_SYM_TYPE_NULL                  0
 #define IMAGE_SYM_TYPE_VOID                  1
-#define IMAGE_SYM_TYPE_CHAR                  2            
-#define IMAGE_SYM_TYPE_SHORT                 3            
+#define IMAGE_SYM_TYPE_CHAR                  2
+#define IMAGE_SYM_TYPE_SHORT                 3
 #define IMAGE_SYM_TYPE_INT                   4
 #define IMAGE_SYM_TYPE_LONG                  5
 #define IMAGE_SYM_TYPE_FLOAT                 6
 #define IMAGE_SYM_TYPE_DOUBLE                7
 #define IMAGE_SYM_TYPE_STRUCT                8
 #define IMAGE_SYM_TYPE_UNION                 9
-#define IMAGE_SYM_TYPE_ENUM                  10           
-#define IMAGE_SYM_TYPE_MOE                   11           
+#define IMAGE_SYM_TYPE_ENUM                  10
+#define IMAGE_SYM_TYPE_MOE                   11
 #define IMAGE_SYM_TYPE_UCHAR                 12
 #define IMAGE_SYM_TYPE_USHORT                13
 #define IMAGE_SYM_TYPE_UINT                  14
 #define IMAGE_SYM_TYPE_ULONG                 15
 
- 
-
-
-
-#define IMAGE_SYM_DTYPE_NULL                 0            
-#define IMAGE_SYM_DTYPE_POINTER              1            
-#define IMAGE_SYM_DTYPE_FUNCTION             2            
-#define IMAGE_SYM_DTYPE_ARRAY                3            
-
- 
-
-
+#define IMAGE_SYM_DTYPE_NULL                 0
+#define IMAGE_SYM_DTYPE_POINTER              1
+#define IMAGE_SYM_DTYPE_FUNCTION             2
+#define IMAGE_SYM_DTYPE_ARRAY                3
 
 #define IMAGE_SYM_CLASS_END_OF_FUNCTION      (uint8_t )-1
 #define IMAGE_SYM_CLASS_NULL                 0
@@ -418,8 +351,6 @@ typedef IMAGE_SYMBOL UNALIGNED *PIMAGE_SYMBOL;
 #define IMAGE_SYM_CLASS_SECTION              104
 #define IMAGE_SYM_CLASS_WEAK_EXTERNAL        105
 
- 
-
 #define N_BTMASK                            017
 #define N_TMASK                             060
 #define N_TMASK1                            0300
@@ -427,28 +358,20 @@ typedef IMAGE_SYMBOL UNALIGNED *PIMAGE_SYMBOL;
 #define N_BTSHFT                            4
 #define N_TSHIFT                            2
 
- 
-
- 
 #define BTYPE(x) ((x) & N_BTMASK)
 
- 
 #ifndef ISPTR
 #define ISPTR(x) (((x) & N_TMASK) == (IMAGE_SYM_DTYPE_POINTER << N_BTSHFT))
 #endif
 
- 
 #ifndef ISFCN
 #define ISFCN(x) (((x) & N_TMASK) == (IMAGE_SYM_DTYPE_FUNCTION << N_BTSHFT))
 #endif
-
- 
 
 #ifndef ISARY
 #define ISARY(x) (((x) & N_TMASK) == (IMAGE_SYM_DTYPE_ARRAY << N_BTSHFT))
 #endif
 
- 
 #ifndef ISTAG
 #define ISTAG(x) ((x)==IMAGE_SYM_CLASS_STRUCT_TAG || (x)==IMAGE_SYM_CLASS_UNION_TAG || (x)==IMAGE_SYM_CLASS_ENUM_TAG)
 #endif
@@ -460,50 +383,42 @@ typedef IMAGE_SYMBOL UNALIGNED *PIMAGE_SYMBOL;
 #define DECREF(x) ((((x)>>N_TSHIFT)&~N_BTMASK)|((x)&N_BTMASK))
 #endif
 
- 
-
-
-
 typedef union _IMAGE_AUX_SYMBOL {
     struct {
-        uint32_t    TagIndex;                       
+        uint32_t    TagIndex;
         union {
             struct {
-                uint16_t    Linenumber;              
-                uint16_t    Size;                    
+                uint16_t    Linenumber;
+                uint16_t    Size;
             } LnSz;
            uint32_t    TotalSize;
         } Misc;
         union {
-            struct {                             
+            struct {
                 uint32_t    PointerToLinenumber;
                 uint32_t    PointerToNextFunction;
             } Function;
-            struct {                             
+            struct {
                 uint16_t     Dimension[4];
             } Array;
         } FcnAry;
-        uint16_t    TvIndex;                         
+        uint16_t    TvIndex;
     } Sym;
     struct {
         uint8_t    Name[IMAGE_SIZEOF_SYMBOL];
     } File;
     struct {
-        uint32_t   Length;                          
-        uint16_t    NumberOfRelocations;             
-        uint16_t    NumberOfLinenumbers;             
-        uint32_t   CheckSum;                        
-        int16_t    Number;                          
-        uint8_t    Selection;                       
+        uint32_t   Length;
+        uint16_t    NumberOfRelocations;
+        uint16_t    NumberOfLinenumbers;
+        uint32_t   CheckSum;
+        int16_t    Number;
+        uint8_t    Selection;
     } Section;
 } IMAGE_AUX_SYMBOL;
 typedef IMAGE_AUX_SYMBOL UNALIGNED *PIMAGE_AUX_SYMBOL;
 
 #define IMAGE_SIZEOF_AUX_SYMBOL              18
-
- 
-
-
 
 #define IMAGE_COMDAT_SELECT_UNKNOWN        0
 #define IMAGE_COMDAT_SELECT_NODUPLICATES   1
@@ -516,11 +431,6 @@ typedef IMAGE_AUX_SYMBOL UNALIGNED *PIMAGE_AUX_SYMBOL;
 #define IMAGE_WEAK_EXTERN_SEARCH_NOLIBRARY 1
 #define IMAGE_WEAK_EXTERN_SEARCH_LIBRARY   2
 
-
- 
-
-
-
 typedef struct _IMAGE_RELOCATION {
     uint32_t   VirtualAddress;
     uint32_t   SymbolTableIndex;
@@ -530,12 +440,8 @@ typedef IMAGE_RELOCATION UNALIGNED *PIMAGE_RELOCATION;
 
 #define IMAGE_SIZEOF_RELOCATION              10
 
- 
-
-
-
-#define IMAGE_REL_I860_ABSOLUTE              0            
-#define IMAGE_REL_I860_DIR32                 06           
+#define IMAGE_REL_I860_ABSOLUTE              0
+#define IMAGE_REL_I860_DIR32                 06
 #define IMAGE_REL_I860_DIR32NB               07
 #define IMAGE_REL_I860_SECTION               012
 #define IMAGE_REL_I860_SECREL                013
@@ -552,25 +458,17 @@ typedef IMAGE_RELOCATION UNALIGNED *PIMAGE_RELOCATION;
 #define IMAGE_REL_I860_HIGHADJ               047
 #define IMAGE_REL_I860_BRADDR                050
 
- 
-
-
-
-#define IMAGE_REL_I386_ABSOLUTE              0            
-#define IMAGE_REL_I386_DIR16                 01           
-#define IMAGE_REL_I386_REL16                 02           
-#define IMAGE_REL_I386_DIR32                 06           
-#define IMAGE_REL_I386_DIR32NB               07           
-#define IMAGE_REL_I386_SEG12                 011          
+#define IMAGE_REL_I386_ABSOLUTE              0
+#define IMAGE_REL_I386_DIR16                 01
+#define IMAGE_REL_I386_REL16                 02
+#define IMAGE_REL_I386_DIR32                 06
+#define IMAGE_REL_I386_DIR32NB               07
+#define IMAGE_REL_I386_SEG12                 011
 #define IMAGE_REL_I386_SECTION               012
 #define IMAGE_REL_I386_SECREL                013
-#define IMAGE_REL_I386_REL32                 024          
+#define IMAGE_REL_I386_REL32                 024
 
- 
-
-
-
-#define IMAGE_REL_MIPS_ABSOLUTE              0            
+#define IMAGE_REL_MIPS_ABSOLUTE              0
 #define IMAGE_REL_MIPS_REFHALF               01
 #define IMAGE_REL_MIPS_REFWORD               02
 #define IMAGE_REL_MIPS_JMPADDR               03
@@ -582,10 +480,6 @@ typedef IMAGE_RELOCATION UNALIGNED *PIMAGE_RELOCATION;
 #define IMAGE_REL_MIPS_SECREL                013
 #define IMAGE_REL_MIPS_REFWORDNB             042
 #define IMAGE_REL_MIPS_PAIR                  045
-
- 
-
-
 
 #define IMAGE_REL_ALPHA_ABSOLUTE             0x0
 #define IMAGE_REL_ALPHA_REFLONG              0x1
@@ -605,21 +499,12 @@ typedef IMAGE_RELOCATION UNALIGNED *PIMAGE_RELOCATION;
 #define IMAGE_REL_ALPHA_SECREL               0xF
 #define IMAGE_REL_ALPHA_REFLONGNB            0x10
 
- 
-
-
-
 typedef struct _IMAGE_BASE_RELOCATION {
     uint32_t   VirtualAddress;
     uint32_t   SizeOfBlock;
- 
 } IMAGE_BASE_RELOCATION, *PIMAGE_BASE_RELOCATION;
 
 #define IMAGE_SIZEOF_BASE_RELOCATION         8
-
- 
-
-
 
 #define IMAGE_REL_BASED_ABSOLUTE              0
 #define IMAGE_REL_BASED_HIGH                  1
@@ -630,24 +515,16 @@ typedef struct _IMAGE_BASE_RELOCATION {
 #define IMAGE_REL_BASED_I860_BRADDR           6
 #define IMAGE_REL_BASED_I860_SPLIT            7
 
- 
-
-
-
 typedef struct _IMAGE_LINENUMBER {
     union {
-        uint32_t   SymbolTableIndex;                        
-        uint32_t   VirtualAddress;                          
+        uint32_t   SymbolTableIndex;
+        uint32_t   VirtualAddress;
     } Type;
-    uint16_t    Linenumber;                                  
+    uint16_t    Linenumber;
 } IMAGE_LINENUMBER;
 typedef IMAGE_LINENUMBER UNALIGNED *PIMAGE_LINENUMBER;
 
 #define IMAGE_SIZEOF_LINENUMBER              6
-
- 
-
-
 
 #define IMAGE_ARCHIVE_START_SIZE             8
 #define IMAGE_ARCHIVE_START                  "!<arch>\n"
@@ -657,24 +534,16 @@ typedef IMAGE_LINENUMBER UNALIGNED *PIMAGE_LINENUMBER;
 #define IMAGE_ARCHIVE_LONGNAMES_MEMBER       "//              "
 
 typedef struct _IMAGE_ARCHIVE_MEMBER_HEADER {
-    uint8_t     Name[16];                                   
-    uint8_t     Date[12];                                   
-    uint8_t     UserID[6];                                  
-    uint8_t     GroupID[6];                                 
-    uint8_t     Mode[8];                                    
-    uint8_t     Size[10];                                   
-    uint8_t     EndHeader[2];                               
+    uint8_t     Name[16];
+    uint8_t     Date[12];
+    uint8_t     UserID[6];
+    uint8_t     GroupID[6];
+    uint8_t     Mode[8];
+    uint8_t     Size[10];
+    uint8_t     EndHeader[2];
 } IMAGE_ARCHIVE_MEMBER_HEADER, *PIMAGE_ARCHIVE_MEMBER_HEADER;
 
 #define IMAGE_SIZEOF_ARCHIVE_MEMBER_HDR      60
-
- 
-
-
-
- 
-
-
 
 typedef struct _IMAGE_EXPORT_DIRECTORY {
     uint32_t   Characteristics;
@@ -689,10 +558,6 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     uint32_t   **AddressOfNames;
     uint16_t   **AddressOfNameOrdinals;
 } IMAGE_EXPORT_DIRECTORY, *PIMAGE_EXPORT_DIRECTORY;
-
- 
-
-
 
 typedef struct _IMAGE_IMPORT_BY_NAME {
     uint16_t    Hint;
@@ -719,10 +584,6 @@ typedef struct _IMAGE_IMPORT_DESCRIPTOR {
     PIMAGE_THUNK_DATA FirstThunk;
 } IMAGE_IMPORT_DESCRIPTOR, *PIMAGE_IMPORT_DESCRIPTOR;
 
- 
-
-
-
 typedef void (*PIMAGE_TLS_CALLBACK) (
     void* DllHandle,
     uint32_t Reason,
@@ -738,25 +599,6 @@ typedef struct _IMAGE_TLS_DIRECTORY {
     uint32_t   Characteristics;
 } IMAGE_TLS_DIRECTORY, *PIMAGE_TLS_DIRECTORY;
 
-
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
 typedef struct _IMAGE_RESOURCE_DIRECTORY {
     uint32_t   Characteristics;
     uint32_t   TimeDateStamp;
@@ -764,60 +606,25 @@ typedef struct _IMAGE_RESOURCE_DIRECTORY {
     uint16_t    MinorVersion;
     uint16_t    NumberOfNamedEntries;
     uint16_t    NumberOfIdEntries;
- 
 } IMAGE_RESOURCE_DIRECTORY, *PIMAGE_RESOURCE_DIRECTORY;
 
 #define IMAGE_RESOURCE_NAME_IS_STRING        0x80000000
 #define IMAGE_RESOURCE_DATA_IS_DIRECTORY     0x80000000
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 typedef struct _IMAGE_RESOURCE_DIRECTORY_ENTRY {
     uint32_t   Name;
     uint32_t   OffsetToData;
 } IMAGE_RESOURCE_DIRECTORY_ENTRY, *PIMAGE_RESOURCE_DIRECTORY_ENTRY;
 
- 
-
-
-
-
-
-
-
-
 typedef struct _IMAGE_RESOURCE_DIRECTORY_STRING {
     uint16_t    Length;
     char    NameString[ 1 ];
 } IMAGE_RESOURCE_DIRECTORY_STRING, *PIMAGE_RESOURCE_DIRECTORY_STRING;
 
-
 typedef struct _IMAGE_RESOURCE_DIR_STRING_U {
     uint16_t      Length;
     wchar_t NameString[ 1 ];
 } IMAGE_RESOURCE_DIR_STRING_U, *PIMAGE_RESOURCE_DIR_STRING_U;
-
- 
-
-
-
-
-
-
-
 
 typedef struct _IMAGE_RESOURCE_DATA_ENTRY {
     uint32_t   OffsetToData;
@@ -825,10 +632,6 @@ typedef struct _IMAGE_RESOURCE_DATA_ENTRY {
     uint32_t   CodePage;
     uint32_t   Reserved;
 } IMAGE_RESOURCE_DATA_ENTRY, *PIMAGE_RESOURCE_DATA_ENTRY;
-
- 
-
-
 
 typedef struct _IMAGE_LOAD_CONFIG_DIRECTORY {
     uint32_t   Characteristics;
@@ -843,14 +646,6 @@ typedef struct _IMAGE_LOAD_CONFIG_DIRECTORY {
     uint32_t   Reserved[ 8 ];
 } IMAGE_LOAD_CONFIG_DIRECTORY, *PIMAGE_LOAD_CONFIG_DIRECTORY;
 
-
- 
-
-
-
-
-
-
 typedef struct _IMAGE_RUNTIME_FUNCTION_ENTRY {
     uint32_t BeginAddress;
     uint32_t EndAddress;
@@ -858,10 +653,6 @@ typedef struct _IMAGE_RUNTIME_FUNCTION_ENTRY {
     void*  HandlerData;
     uint32_t PrologEndAddress;
 } IMAGE_RUNTIME_FUNCTION_ENTRY, *PIMAGE_RUNTIME_FUNCTION_ENTRY;
-
- 
-
-
 
 typedef struct _IMAGE_DEBUG_DIRECTORY {
     uint32_t   Characteristics;
@@ -903,16 +694,16 @@ typedef struct _IMAGE_COFF_SYMBOLS_HEADER {
 #pragma warning(disable:4214)
 #endif
 typedef struct _FPO_DATA {
-    uint32_t       ulOffStart;              
-    uint32_t       cbProcSize;              
-    uint32_t       cdwLocals;               
-    uint16_t        cdwParams;               
-    uint16_t        cbProlog : 8;            
-    uint16_t        cbRegs   : 3;            
-    uint16_t        fHasSEH  : 1;            
-    uint16_t        fUseBP   : 1;            
-    uint16_t        reserved : 1;            
-    uint16_t        cbFrame  : 2;            
+    uint32_t       ulOffStart;
+    uint32_t       cbProcSize;
+    uint32_t       cdwLocals;
+    uint16_t        cdwParams;
+    uint16_t        cbProlog : 8;
+    uint16_t        cbRegs   : 3;
+    uint16_t        fHasSEH  : 1;
+    uint16_t        fUseBP   : 1;
+    uint16_t        reserved : 1;
+    uint16_t        cbFrame  : 2;
 } FPO_DATA, *PFPO_DATA;
 #define SIZEOF_RFPO_DATA 16
 #ifdef _MSC_VER
@@ -922,34 +713,12 @@ typedef struct _FPO_DATA {
 #define IMAGE_DEBUG_MISC_EXENAME    1
 
 typedef struct _IMAGE_DEBUG_MISC {
-    uint32_t       DataType;                
-    uint32_t       Length;                  
-                                         
-    uint8_t        Unicode;                 
+    uint32_t       DataType;
+    uint32_t       Length;
+    uint8_t        Unicode;
     uint8_t        Reserved[ 3 ];
-    uint8_t        Data[ 1 ];               
+    uint8_t        Data[ 1 ];
 } IMAGE_DEBUG_MISC, *PIMAGE_DEBUG_MISC;
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 typedef struct _IMAGE_SEPARATE_DEBUG_HEADER {
     uint16_t       Signature;
@@ -968,35 +737,27 @@ typedef struct _IMAGE_SEPARATE_DEBUG_HEADER {
 
 #define IMAGE_SEPARATE_DEBUG_SIGNATURE 0x4944
 
-#endif  
-
+#endif
 
 #ifdef USES_COMPLUS20
- 
-
 
 typedef struct IMAGE_COR20_HEADER
 {
-     
     uint32_t                  cb;
     uint16_t                  MajorRuntimeVersion;
     uint16_t                  MinorRuntimeVersion;
 
-     
     IMAGE_DATA_DIRECTORY    MetaData;
     uint32_t                  Flags;
     uint32_t                  EntryPointToken;
 
-     
     IMAGE_DATA_DIRECTORY    Resources;
     IMAGE_DATA_DIRECTORY    StrongNameSignature;
 
-     
     IMAGE_DATA_DIRECTORY    CodeManagerTable;
     IMAGE_DATA_DIRECTORY    VTableFixups;
     IMAGE_DATA_DIRECTORY    ExportAddressTableJumps;
 
-     
     IMAGE_DATA_DIRECTORY    EEInfoTable;
     IMAGE_DATA_DIRECTORY    HelperTable;
     IMAGE_DATA_DIRECTORY    DynamicInfo;
@@ -1006,17 +767,12 @@ typedef struct IMAGE_COR20_HEADER
     IMAGE_DATA_DIRECTORY    RidMap;
     IMAGE_DATA_DIRECTORY    DebugMap;
 
-     
     IMAGE_DATA_DIRECTORY    IPMap;
 
 } IMAGE_COR20_HEADER;
 
-#endif   
+#endif
 
 #ifdef _MSC_VER
 #pragma pack ()
 #endif
-
- 
-
-

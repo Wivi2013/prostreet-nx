@@ -35,10 +35,6 @@ namespace rex::codegen {
 
 namespace {
 
- 
-
-
-
 #pragma pack(push, 1)
 struct IMAGE_CE_RUNTIME_FUNCTION {
   uint32_t BeginAddress;
@@ -54,24 +50,17 @@ struct IMAGE_CE_RUNTIME_FUNCTION {
 };
 #pragma pack(pop)
 
- 
-
-
-
 struct ParsedExceptionInfo {
   ExceptionInfo info;
   uint32_t maxAddress;
   std::vector<uint32_t> discoveredFuncs;
 };
 
- 
 struct PrologInfo {
-  uint32_t frameSize = 0;    
-  uint32_t saveHelper = 0;   
-  bool valid = false;        
+  uint32_t frameSize = 0;
+  uint32_t saveHelper = 0;
+  bool valid = false;
 };
-
- 
 
 PrologInfo scanProlog(const BinaryView& binary, uint32_t funcAddr, uint32_t prologLength) {
   PrologInfo info;
@@ -88,7 +77,6 @@ PrologInfo scanProlog(const BinaryView& binary, uint32_t funcAddr, uint32_t prol
 
   const uint8_t* code = section->data + offset;
 
-   
   if (prologLength == 0) {
     REXCODEGEN_WARN("SEH function 0x{:08X}: PrologLength=0, cannot determine frame size", funcAddr);
     return info;
@@ -99,7 +87,6 @@ PrologInfo scanProlog(const BinaryView& binary, uint32_t funcAddr, uint32_t prol
     uint32_t addr = funcAddr + i * 4;
     auto decoded = decode_instruction(addr, raw);
 
-     
     if (decoded.opcode == Opcode::addi && decoded.D.RT == 31 && decoded.D.RA == 1) {
       int16_t simm = decoded.D.SIMM();
       if (simm < 0) {
@@ -108,13 +95,10 @@ PrologInfo scanProlog(const BinaryView& binary, uint32_t funcAddr, uint32_t prol
       }
     }
 
-     
     if (decoded.is_call() && decoded.branch_target.has_value()) {
       info.saveHelper = decoded.branch_target.value();
     }
   }
-
-   
 
   return info;
 }
@@ -144,7 +128,6 @@ std::optional<ParsedExceptionInfo> parseSehScopeTable(uint32_t handlerThunk,
     scope.filter = byte_swap(entriesData[i * 4 + 2]);
     scope.handler = byte_swap(entriesData[i * 4 + 3]);
 
-     
     if (scope.handler == 0 && scope.filter != 0) {
       scope.handler = scope.filter;
       scope.filter = 0;
@@ -161,13 +144,11 @@ std::optional<ParsedExceptionInfo> parseSehScopeTable(uint32_t handlerThunk,
     if (scope.handler != 0 && scope.handler > maxAddr)
       maxAddr = scope.handler;
 
-     
-
     if (scope.filter == 0 && scope.handler != 0) {
-      discoveredFuncs.push_back(scope.handler);   
+      discoveredFuncs.push_back(scope.handler);
     }
     if (scope.filter != 0) {
-      discoveredFuncs.push_back(scope.filter);   
+      discoveredFuncs.push_back(scope.filter);
     }
   }
 
@@ -221,7 +202,6 @@ std::optional<ParsedExceptionInfo> parseCxxFuncInfo(uint32_t handlerThunk, uint3
   uint32_t maxAddr = functionBeginAddr;
   discoveredFuncs.push_back(handlerThunk);
 
-   
   if (pUnwindMap != 0 && cxxInfo.maxState > 0) {
     if (pUnwindMap >= rdataStart && pUnwindMap + cxxInfo.maxState * 8 <= rdataStart + rdataSize) {
       for (uint32_t i = 0; i < cxxInfo.maxState; i++) {
@@ -237,7 +217,6 @@ std::optional<ParsedExceptionInfo> parseCxxFuncInfo(uint32_t handlerThunk, uint3
     }
   }
 
-   
   if (pTryBlockMap != 0 && nTryBlocks > 0) {
     if (pTryBlockMap >= rdataStart && pTryBlockMap + nTryBlocks * 20 <= rdataStart + rdataSize) {
       for (uint32_t i = 0; i < nTryBlocks; i++) {
@@ -272,7 +251,6 @@ std::optional<ParsedExceptionInfo> parseCxxFuncInfo(uint32_t handlerThunk, uint3
     }
   }
 
-   
   if (pIPtoStateMap != 0 && nIPMapEntries > 0) {
     if (pIPtoStateMap >= rdataStart &&
         pIPtoStateMap + nIPMapEntries * 8 <= rdataStart + rdataSize) {
@@ -349,10 +327,6 @@ std::optional<ParsedExceptionInfo> parseExceptionInfo(const BinaryView& binary,
   }
 }
 
- 
-
-
-
 void detectSaveRestoreHelpers(const BinaryView& binary, AnalysisState& state) {
   struct HelperPattern {
     uint32_t pattern;
@@ -413,10 +387,6 @@ void detectSaveRestoreHelpers(const BinaryView& binary, AnalysisState& state) {
   }
 }
 
- 
-
-
-
 VoidResult registerEntryPoints(CodegenContext& ctx) {
   REXCODEGEN_TRACE("Analyze: registering entry points...");
 
@@ -426,7 +396,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
   auto& binary = ctx.binary();
   auto& ehDiscoveredFuncs = state.ehDiscoveredFuncs;
 
-   
   for (const auto& [addr, size] : config.invalidInstructionHints) {
     state.invalidInstructions[addr] = size;
   }
@@ -437,7 +406,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
     state.exceptionHandlerFuncs.push_back(addr);
   }
 
-   
   for (const auto& [addr, cfg] : config.functions) {
     if (cfg.isChunk()) {
       state.chunksByParent[cfg.parent].push_back(addr);
@@ -446,7 +414,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
 
   detectSaveRestoreHelpers(binary, state);
 
-   
   {
     auto* resolver = ctx.resolver();
     if (!resolver) {
@@ -507,7 +474,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
         importCount, resolvedCount, unresolvedCount, variableCount);
   }
 
-   
   auto registerHelpers = [&](uint32_t base14, const char* prefix, size_t stride, size_t endReg,
                              size_t extraSize) {
     if (base14 == 0)
@@ -527,7 +493,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
   registerHelpers(state.restVmx14Address, "__restvmx_", 8, 31, 4);
   registerHelpers(state.saveVmx14Address, "__savevmx_", 8, 31, 4);
 
-   
   if (state.restVmx64Address != 0) {
     for (size_t i = 64; i < 128; i++) {
       uint32_t addr = state.restVmx64Address + static_cast<uint32_t>((i - 64) * 8);
@@ -545,7 +510,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
     }
   }
 
-   
   size_t configFuncs = 0, configChunks = 0;
   for (const auto& [address, cfg] : config.functions) {
     uint32_t size = cfg.getSize(address);
@@ -566,7 +530,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
     REXCODEGEN_DEBUG("Analyze: {} CONFIG functions, {} chunks", configFuncs, configChunks);
   }
 
-   
   uint32_t pdataAddr = binary.exceptionDirectoryAddr();
   uint32_t pdataSize = binary.exceptionDirectorySize();
 
@@ -608,7 +571,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
     std::optional<ParsedExceptionInfo> exInfo;
     PrologInfo prologInfo;
     if (fn.ExceptionFlag) {
-       
       prologInfo = scanProlog(binary, beginAddr, fn.PrologLength);
 
       exInfo = parseExceptionInfo(binary, beginAddr);
@@ -622,19 +584,14 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
           ehDiscoveredFuncs.push_back(addr);
         }
 
-         
         if (exInfo->info.isSeh()) {
-           
           auto& sehInfo = std::get<SehExceptionInfo>(exInfo->info.data);
           sehInfo.frameSize = prologInfo.frameSize;
 
-           
           if (!prologInfo.valid && !sehInfo.scopes.empty()) {
             REXCODEGEN_WARN("SEH function 0x{:08X}: could not determine frame size from prolog",
                             beginAddr);
           }
-
-           
 
           if (prologInfo.saveHelper != 0 && state.restGpr14Address != 0 &&
               state.saveGpr14Address != 0) {
@@ -655,7 +612,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
             graph.addLabelToFunction(beginAddr, scope.tryStart);
           if (scope.tryEnd != 0)
             graph.addLabelToFunction(beginAddr, scope.tryEnd);
-           
           if (scope.filter != 0 && scope.handler != 0) {
             graph.addLabelToFunction(beginAddr, scope.handler);
           }
@@ -675,7 +631,6 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
 
   REXCODEGEN_TRACE("Analyze: added {} functions from PDATA", pdataAdded);
 
-   
   size_t ehFuncsQueued = 0;
   for (uint32_t addr : ehDiscoveredFuncs) {
     if (graph.getFunction(addr) != nullptr)
@@ -694,7 +649,7 @@ VoidResult registerEntryPoints(CodegenContext& ctx) {
   return Ok();
 }
 
-}   
+}
 
 namespace phases {
 
@@ -703,6 +658,6 @@ VoidResult Register(CodegenContext& ctx, ProgressReporter* reporter) {
   return registerEntryPoints(ctx);
 }
 
-}   
+}
 
-}   
+}

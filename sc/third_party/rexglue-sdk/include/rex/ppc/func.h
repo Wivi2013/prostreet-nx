@@ -17,37 +17,20 @@
 #include <cstddef>
 #include <cstdint>
 
- 
-
-
-
-
-
- 
 struct PPCContext;
 
- 
 using PPCFunc = void(PPCContext& ctx, uint8_t* base);
 
 namespace rex::runtime {
 PPCFunc* ResolveIndirectFunction(uint32_t guest_address);
-}   
-
- 
-
-
+}
 
 #define REX_JOIN(x, y) x##y
 #define REX_XSTRINGIFY(x) #x
 #define REX_STRINGIFY(x) REX_XSTRINGIFY(x)
- 
 
 #define REX_FUNC(x) void x([[maybe_unused]] PPCContext& __restrict ctx, uint8_t* base)
 #define REX_EXTERN(x) extern "C" REX_FUNC(x)
-
- 
-
-
 
 struct PPCFuncMapping {
   size_t guest;

@@ -43,7 +43,7 @@ bool IsSourceExtension(const fs::path& p) {
   return kExts.contains(ToLower(p.extension().string()));
 }
 
-}   
+}
 
 std::string RenderRexglueCmake(std::string_view project_name, std::string_view sdk_version,
                                std::string_view entrypoint_out_dir) {
@@ -119,4 +119,4 @@ std::vector<SourceWarning> ScanStaleIncludes(
   return matches;
 }
 
-}   
+}

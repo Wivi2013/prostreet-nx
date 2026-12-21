@@ -17,7 +17,6 @@
 
 namespace rex::codegen {
 
- 
 class TemplateError : public std::runtime_error {
  public:
   TemplateError(const std::string& templateId, const std::string& message,
@@ -31,12 +30,6 @@ class TemplateError : public std::runtime_error {
   std::string source_;
 };
 
- 
-
-
-
-
-
 class TemplateRegistry {
  public:
   TemplateRegistry();
@@ -47,18 +40,12 @@ class TemplateRegistry {
   TemplateRegistry(TemplateRegistry&&) noexcept;
   TemplateRegistry& operator=(TemplateRegistry&&) noexcept;
 
-   
-
   void loadOverrides(const std::filesystem::path& dir);
-
-   
 
   std::string render(const std::string& id, const std::string& jsonData);
 
-   
   std::string renderString(const std::string& templateContent, const std::string& jsonData);
 
-   
   std::vector<std::string> registeredIds() const;
 
  private:
@@ -66,9 +53,6 @@ class TemplateRegistry {
   std::unique_ptr<Impl> impl_;
 };
 
- 
-
-
 std::string EmbeddedTemplatesHash();
 
-}   
+}

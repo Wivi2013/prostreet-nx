@@ -22,15 +22,6 @@
 
 namespace rex::cvar {
 
- 
-
-
-
-
-
-
-
-
 inline void RegisterCliOptions(CLI::App& app, std::string_view group = "Configuration Variables") {
   const std::string group_name(group);
 
@@ -57,4 +48,4 @@ inline void RegisterCliOptions(CLI::App& app, std::string_view group = "Configur
   }
 }
 
-}   
+}

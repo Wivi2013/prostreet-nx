@@ -13,14 +13,13 @@
 
 namespace rex::codegen::ppc {
 
- 
-constexpr uintptr_t kXenonDialect = 0x1           
-                                    | 0x4         
-                                    | 0x4000      
-                                    | 0x8000000   
-                                    | 0x200       
-                                    | 0x1000000   
-                                    | 0x10000;    
+constexpr uintptr_t kXenonDialect = 0x1
+                                    | 0x4
+                                    | 0x4000
+                                    | 0x8000000
+                                    | 0x200
+                                    | 0x1000000
+                                    | 0x10000;
 
 thread_local DisassemblerEngine gBigEndianDisassembler{BFD_ENDIAN_BIG, nullptr};
 
@@ -50,4 +49,4 @@ int Disassemble(const void* code, uint64_t base, ppc_insn* out, size_t nOut) {
   return static_cast<int>(nOut) * 4;
 }
 
-}   
+}

@@ -53,11 +53,6 @@ bool IsValidProjectName(std::string_view name) {
                      [](unsigned char c) { return std::isalnum(c) || c == '_'; });
 }
 
- 
-
-
-
-
 bool LoadBinaryConfig(const toml::table& tbl, const std::filesystem::path& base_dir,
                       std::string_view project_name, BinaryConfig& out) {
   out.recompiler = RecompilerConfig{};
@@ -68,7 +63,7 @@ bool LoadBinaryConfig(const toml::table& tbl, const std::filesystem::path& base_
   return true;
 }
 
-}   
+}
 
 std::optional<ManifestConfig> ManifestConfig::Load(const std::filesystem::path& path) {
   toml::table tbl;
@@ -185,7 +180,7 @@ bool LineSetsKey(std::string_view line, std::string_view key) {
   return after < line.size() && line[after] == '=';
 }
 
-}   
+}
 
 bool ManifestConfig::WriteSdkVersionStamp(const std::filesystem::path& path,
                                           std::string_view version) {
@@ -266,4 +261,4 @@ bool ManifestConfig::WriteSdkVersionStamp(const std::filesystem::path& path,
   return true;
 }
 
-}   
+}

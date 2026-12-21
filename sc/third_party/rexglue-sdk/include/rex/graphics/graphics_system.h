@@ -30,17 +30,16 @@
 #include <rex/ui/graphics_provider.h>
 #include <rex/ui/presenter.h>
 
- 
 namespace rex {
 class Memory;
 namespace stream {
 class ByteStream;
-}   
-}   
+}
+}
 
 namespace rex::ui {
 class WindowedAppContext;
-}   
+}
 
 namespace rex::graphics {
 
@@ -63,8 +62,6 @@ class GraphicsSystem : public system::IGraphicsSystem {
                          system::KernelState* kernel_state) override;
   bool has_presentation() const override { return presenter_ != nullptr; }
   void Shutdown() override;
-
-   
 
   void OnHostGpuLossFromAnyThread(bool is_responsible);
 
@@ -92,8 +89,6 @@ class GraphicsSystem : public system::IGraphicsSystem {
 
  protected:
   GraphicsSystem();
-
-   
 
   virtual void CreateProvider(bool with_presentation) = 0;
 
@@ -132,4 +127,4 @@ class GraphicsSystem : public system::IGraphicsSystem {
   std::atomic_flag host_gpu_loss_reported_;
 };
 
-}   
+}

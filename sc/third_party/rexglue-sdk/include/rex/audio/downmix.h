@@ -12,36 +12,12 @@
 
 namespace rex::audio {
 
- 
-
-
-
-
-
-
-
-
-
-
 struct StereoFold {
   float center = 0.70710678f;
   float surround = 0.70710678f;
   float lfe = 0.0f;
-  float scale = 0.58578644f;   
+  float scale = 0.58578644f;
 };
-
- 
-
-
-
-
-
-
-
-
-
-
-
 
 struct SurroundMix {
   float center = 1.0f;
@@ -49,17 +25,13 @@ struct SurroundMix {
   float lfe = 1.0f;
 };
 
- 
-
 void SetStereoFold(const StereoFold& fold);
 StereoFold GetStereoFold();
 
 void SetSurroundMix(const SurroundMix& mix);
 SurroundMix GetSurroundMix();
 
- 
-
 void SetOutputGain(float linear);
 float GetOutputGain();
 
-}   
+}

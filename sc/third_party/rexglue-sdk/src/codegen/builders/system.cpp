@@ -14,72 +14,50 @@
 
 namespace rex::codegen {
 
- 
-
-
-
 bool build_nop(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_attn(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_sync(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_lwsync(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_eieio(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_db16cyc(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_cctpl(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_cctpm(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_cctph(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
-
- 
-
-
-
-
-
-
-
 
 bool build_tdi(BuilderContext& ctx) {
   uint32_t to = (ctx.insn.instruction >> 21) & 0x1F;
@@ -95,7 +73,6 @@ bool build_twi(BuilderContext& ctx) {
   uint32_t ra = (ctx.insn.instruction >> 16) & 0x1F;
   int32_t simm = static_cast<int16_t>(ctx.insn.instruction & 0xFFFF);
 
-   
   if (to == 0x1F && ra == 0) {
     uint16_t trap_type = static_cast<uint16_t>(simm);
     ctx.println("\tppc_trap(ctx, base, {});", trap_type);
@@ -125,30 +102,22 @@ bool build_tw(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_dcbf(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_dcbt(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_dcbtst(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
 
 bool build_dcbz(BuilderContext& ctx) {
-   
   ctx.print("\t{} = (", ctx.ea());
   if (ctx.insn.operands[0] != 0)
     ctx.print("{}.u32 + ", ctx.r(ctx.insn.operands[0]));
@@ -158,7 +127,6 @@ bool build_dcbz(BuilderContext& ctx) {
 }
 
 bool build_dcbzl(BuilderContext& ctx) {
-   
   ctx.print("\t{} = (", ctx.ea());
   if (ctx.insn.operands[0] != 0)
     ctx.print("{}.u32 + ", ctx.r(ctx.insn.operands[0]));
@@ -168,20 +136,14 @@ bool build_dcbzl(BuilderContext& ctx) {
 }
 
 bool build_dcbst(BuilderContext& ctx) {
-   
   (void)ctx;
   return true;
 }
-
- 
-
-
 
 bool build_mr(BuilderContext& ctx) {
   ctx.println("\t{}.u64 = {}.u64;", ctx.r(ctx.insn.operands[0]), ctx.r(ctx.insn.operands[1]));
   emitRecordFormCompare(ctx);
 
-   
   if (ctx.locals.is_mmio_base(ctx.insn.operands[1]))
     ctx.locals.set_mmio_base(ctx.insn.operands[0]);
   else
@@ -190,19 +152,10 @@ bool build_mr(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_mcrf(BuilderContext& ctx) {
-   
   ctx.println("\t{0} = {1};", ctx.cr(ctx.insn.operands[0]), ctx.cr(ctx.insn.operands[1]));
   return true;
 }
-
- 
-
-
 
 bool build_mfxer(BuilderContext& ctx) {
   ctx.println("\t{}.u64 = ({}.so << 31) | ({}.ov << 30) | ({}.ca << 29);",
@@ -225,7 +178,6 @@ bool build_mfcr(BuilderContext& ctx) {
 }
 
 bool build_mfocrf(BuilderContext& ctx) {
-   
   uint32_t fxm = ctx.insn.operands[1];
   uint32_t crField = 0;
   for (uint32_t i = 0; i < 8; i++) {
@@ -249,9 +201,7 @@ bool build_mflr(BuilderContext& ctx) {
 
 bool build_mfmsr(BuilderContext& ctx) {
   if (!ctx.config().skipMsr) {
-     
     ctx.println("\tstd::atomic_thread_fence(std::memory_order_seq_cst);");
-     
 
     ctx.println("\t{}.u64 = REX_CHECK_GLOBAL_LOCK();", ctx.r(ctx.insn.operands[0]));
   }
@@ -264,21 +214,15 @@ bool build_mffs(BuilderContext& ctx) {
 }
 
 bool build_mftb(BuilderContext& ctx) {
-   
 
   ctx.println("\t{}.u64 = REX_QUERY_TIMEBASE();", ctx.r(ctx.insn.operands[0]));
   return true;
 }
 
 bool build_mftbu(BuilderContext& ctx) {
-   
   ctx.println("\t{}.u64 = REX_QUERY_TIMEBASE() >> 32;", ctx.r(ctx.insn.operands[0]));
   return true;
 }
-
- 
-
-
 
 bool build_mtcr(BuilderContext& ctx) {
   for (size_t i = 0; i < 32; i++) {
@@ -317,13 +261,9 @@ bool build_mtlr(BuilderContext& ctx) {
 
 bool build_mtmsrd(BuilderContext& ctx) {
   if (!ctx.config().skipMsr) {
-     
     ctx.println("\tstd::atomic_thread_fence(std::memory_order_seq_cst);");
-     
     ctx.println("\tctx.msr = ({}.u32 & 0x8020) | (ctx.msr & ~0x8020);",
                 ctx.r(ctx.insn.operands[0]));
-     
-
 
     uint32_t src_reg = ctx.insn.operands[0];
     if (src_reg == 13) {
@@ -359,10 +299,6 @@ bool build_mtxer(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_clrldi(BuilderContext& ctx) {
   ctx.println("\t{}.u64 = {}.u64 & 0x{:X};", ctx.r(ctx.insn.operands[0]),
               ctx.r(ctx.insn.operands[1]), (1ull << (64 - ctx.insn.operands[2])) - 1);
@@ -370,4 +306,4 @@ bool build_clrldi(BuilderContext& ctx) {
   return true;
 }
 
-}   
+}

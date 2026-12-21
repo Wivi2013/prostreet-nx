@@ -24,28 +24,22 @@
 #include "libavutil/common.h"
 #include "libavutil/libm.h"
 #include "libavutil/mathematics.h"
-#include "libavutil/thread.h"   
+#include "libavutil/thread.h"
 #include "fft.h"
 #include "fft-internal.h"
-
- 
-
-
-
 
 #if FFT_FLOAT
 #   define RSCALE(x, y) ((x) + (y))
 #else
 #if FFT_FIXED_32
 #   define RSCALE(x, y) ((int)((x) + (unsigned)(y) + 32) >> 6)
-#else  
+#else
 #   define RSCALE(x, y) ((int)((x) + (unsigned)(y)) >> 1)
-#endif  
+#endif
 #endif
 static av_always_inline
-double cosfast(double x) 
+double cosfast(double x)
 {
-	 
     double inv2pi = 1.0 / (2.0 * M_PI);
     x *= inv2pi;
     x -= 0.25 + floor(x + 0.25);
@@ -53,9 +47,6 @@ double cosfast(double x)
     x += 0.225 * x * (fabs(x) - 1.0);
     return x;
 }
-
- 
-
 
 av_cold int ff_mdct_init(FFTContext *s, int nbits, int inverse, double scale)
 {
@@ -89,14 +80,6 @@ av_cold int ff_mdct_init(FFTContext *s, int nbits, int inverse, double scale)
     default:
         goto fail;
     }
-
-     
-
-
-
-
-
-
 
     {
         static AVMutex nfsmw_tcos_lock = AV_MUTEX_INITIALIZER;
@@ -164,12 +147,6 @@ av_cold int ff_mdct_init(FFTContext *s, int nbits, int inverse, double scale)
     return -1;
 }
 
- 
-
-
-
-
-
 void ff_imdct_half_c(FFTContext *s, FFTSample *output, const FFTSample *input)
 {
     int k, n8, n4, n2, n, j;
@@ -184,7 +161,6 @@ void ff_imdct_half_c(FFTContext *s, FFTSample *output, const FFTSample *input)
     n4 = n >> 2;
     n8 = n >> 3;
 
-     
     in1 = input;
     in2 = input + n2 - 1;
     for(k = 0; k < n4; k++) {
@@ -195,7 +171,6 @@ void ff_imdct_half_c(FFTContext *s, FFTSample *output, const FFTSample *input)
     }
     s->fft_calc(s, z);
 
-     
     for(k = 0; k < n8; k++) {
         FFTSample r0, i0, r1, i1;
         CMUL(r0, i1, z[n8-k-1].im, z[n8-k-1].re, tsin[n8-k-1], tcos[n8-k-1]);
@@ -206,11 +181,6 @@ void ff_imdct_half_c(FFTContext *s, FFTSample *output, const FFTSample *input)
         z[n8+k  ].im = i1;
     }
 }
-
- 
-
-
-
 
 void ff_imdct_calc_c(FFTContext *s, FFTSample *output, const FFTSample *input)
 {
@@ -227,11 +197,6 @@ void ff_imdct_calc_c(FFTContext *s, FFTSample *output, const FFTSample *input)
     }
 }
 
- 
-
-
-
-
 void ff_mdct_calc_c(FFTContext *s, FFTSample *out, const FFTSample *input)
 {
     int i, j, n, n8, n4, n2, n3;
@@ -247,7 +212,6 @@ void ff_mdct_calc_c(FFTContext *s, FFTSample *out, const FFTSample *input)
     n8 = n >> 3;
     n3 = 3 * n4;
 
-     
     for(i=0;i<n8;i++) {
         re = RSCALE(-input[2*i+n3], - input[n3-1-2*i]);
         im = RSCALE(-input[n4+2*i], + input[n4-1-2*i]);
@@ -262,7 +226,6 @@ void ff_mdct_calc_c(FFTContext *s, FFTSample *out, const FFTSample *input)
 
     s->fft_calc(s, x);
 
-     
     for(i=0;i<n8;i++) {
         FFTSample r0, i0, r1, i1;
         CMUL(i1, r0, x[n8-i-1].re, x[n8-i-1].im, -tsin[n8-i-1], -tcos[n8-i-1]);

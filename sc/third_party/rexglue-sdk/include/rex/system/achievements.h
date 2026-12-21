@@ -16,28 +16,10 @@
 
 namespace rex::system {
 
- 
-
-
-
-
-
-
-
-
- 
-
-
-
 bool RegisterAchievement(AchievementInfo info);
-
- 
-
-
 
 bool UnlockAchievement(uint32_t id, bool show_toast = true);
 
- 
 bool IsAchievementUnlocked(uint32_t id);
 
-}   
+}

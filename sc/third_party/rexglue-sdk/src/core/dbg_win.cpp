@@ -28,6 +28,6 @@ namespace detail {
 void DebugPrint(const char* s) {
   OutputDebugStringA(s);
 }
-}   
+}
 
-}   
+}

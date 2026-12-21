@@ -63,9 +63,6 @@ enum ArgumentSize {
   AS_LongLong,
 };
 
- 
-
-
 template <typename T>
 concept FormatDataSource = requires(T& t, int32_t n, uint16_t c) {
   { t.get() } -> std::same_as<uint16_t>;
@@ -79,9 +76,6 @@ concept ArgListSource = requires(T& t) {
   { t.get32() } -> std::same_as<uint32_t>;
   { t.get64() } -> std::same_as<uint64_t>;
 };
-
- 
-
 
 inline std::string format_double(double value, int32_t precision, uint16_t c, uint32_t flags) {
   if (precision < 0) {
@@ -114,12 +108,6 @@ inline std::string format_double(double value, int32_t precision, uint16_t c, ui
   temp << value;
   return temp.str();
 }
-
- 
-
-
-
-
 
 class StackArgList {
  public:
@@ -161,7 +149,6 @@ class StackArgList {
           break;
       }
     } else {
-       
       uint32_t stack_addr = ctx_.r1.u32 + 0x54 + ((index_ - 8) * 8);
       value = static_cast<u64>(*rex::memory::GuestPtr<rex::be<u64>*>(base_, stack_addr));
     }
@@ -174,11 +161,6 @@ class StackArgList {
   uint8_t* base_;
   int32_t index_;
 };
-
- 
-
-
-
 
 class ArrayArgList {
  public:
@@ -198,9 +180,6 @@ class ArrayArgList {
   uint32_t arg_ptr_;
   int32_t index_;
 };
-
- 
-
 
 class StringFormatData {
  public:
@@ -239,9 +218,6 @@ class StringFormatData {
   std::string output_;
 };
 
- 
-
-
 class WideStringFormatData {
  public:
   explicit WideStringFormatData(const uint16_t* input) : input_(input) {}
@@ -276,9 +252,6 @@ class WideStringFormatData {
   std::u16string output_;
 };
 
- 
-
-
 class WideCountFormatData {
  public:
   explicit WideCountFormatData(const uint16_t* input) : input_(input), count_(0) {}
@@ -312,10 +285,6 @@ class WideCountFormatData {
   const uint16_t* input_;
   int32_t count_;
 };
-
- 
-
-
 
 template <FormatDataSource Data, ArgListSource Args>
 int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
@@ -353,7 +322,7 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
 
   for (uint16_t c = data.get();; c = data.get()) {
     if (state == FS_Unknown) {
-      if (!c) {   
+      if (!c) {
         return count;
       } else if (c != '%') {
       output:
@@ -366,10 +335,8 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
 
       state = FS_Start;
       c = data.get();
-       
     }
 
-     
     if (!c) {
       return -1;
     }
@@ -391,7 +358,6 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
 
         state = FS_Flags;
 
-         
         flags = 0;
         width = 0;
         precision = -1;
@@ -406,7 +372,6 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
         prefix.buffer[0] = '\0';
         prefix.length = 0;
 
-         
       }
 
       case FS_Flags: {
@@ -427,7 +392,6 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
           continue;
         }
         state = FS_Width;
-         
       }
 
       case FS_Width: {
@@ -445,7 +409,6 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
           continue;
         }
         state = FS_PrecisionStart;
-         
       }
 
       case FS_PrecisionStart: {
@@ -472,7 +435,6 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
           continue;
         }
         state = FS_Size;
-         
       }
 
       case FS_Size: {
@@ -511,7 +473,6 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
             continue;
           }
         }
-         
       }
 
       case FS_Type: {
@@ -674,7 +635,6 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
             break;
           }
 
-           
           case 'n': {
             auto pointer = (uint32_t)args.get32();
             if (flags & FF_IsShort) {
@@ -739,7 +699,6 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
             break;
           }
 
-           
           case 'Z': {
             assert_always();
             break;
@@ -822,7 +781,6 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
     }
     count += text.length;
 
-     
     if ((flags & FF_LeftJustify) && padding > 0) {
       count += padding;
       while (padding-- > 0) {
@@ -838,4 +796,4 @@ int32_t format_core(uint8_t* base, Data& data, Args& args, const bool wide) {
   return count;
 }
 
-}   
+}

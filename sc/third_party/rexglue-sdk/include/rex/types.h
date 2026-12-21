@@ -23,13 +23,10 @@
 #include <rex/assert.h>
 #include <rex/platform.h>
 
- 
 static_assert((std::endian::native == std::endian::big) ||
               (std::endian::native == std::endian::little));
 
 namespace rex {
-
- 
 
 template <class T>
 constexpr T byte_swap(T value) noexcept {
@@ -38,7 +35,6 @@ constexpr T byte_swap(T value) noexcept {
   if constexpr (sizeof(T) == 1) {
     return value;
   } else {
-     
     using uint_t = std::conditional_t<sizeof(T) == 8, uint64_t,
                                       std::conditional_t<sizeof(T) == 4, uint32_t, uint16_t>>;
     return std::bit_cast<T>(std::byteswap(std::bit_cast<uint_t>(value)));
@@ -47,7 +43,7 @@ constexpr T byte_swap(T value) noexcept {
 
 template <typename T, std::endian E>
 struct endian_store {
-  using value_type = T;   
+  using value_type = T;
 
   endian_store() = default;
   endian_store(const T& src) { set(src); }
@@ -80,19 +76,19 @@ struct endian_store {
   endian_store<T, E>& operator++() {
     *this += 1;
     return *this;
-  }   
+  }
   endian_store<T, E> operator++(int) {
     *this += 1;
     return (*this - 1);
-  }   
+  }
   endian_store<T, E>& operator--() {
     *this -= 1;
     return *this;
-  }   
+  }
   endian_store<T, E> operator--(int) {
     *this -= 1;
     return (*this + 1);
-  }   
+  }
 
   T value;
 };
@@ -102,10 +98,6 @@ using be = endian_store<T, std::endian::big>;
 template <typename T>
 using le = endian_store<T, std::endian::little>;
 
- 
-
-
-
 template <typename T>
 struct is_be_type : std::false_type {};
 
@@ -114,10 +106,6 @@ struct is_be_type<rex::be<T>> : std::true_type {};
 
 template <typename T>
 inline constexpr bool is_be_type_v = is_be_type<T>::value;
-
- 
-
-
 
 using u8 = uint8_t;
 using u16 = uint16_t;
@@ -135,18 +123,10 @@ using f64 = double;
 static_assert(sizeof(f32) == 4, "float must be 4 bytes");
 static_assert(sizeof(f64) == 8, "double must be 8 bytes");
 
- 
+using guest_addr_t = u32;
+using host_addr_t = uintptr_t;
 
-
-
-using guest_addr_t = u32;        
-using host_addr_t = uintptr_t;   
-
- 
-
-
-
-using be_u8 = u8;   
+using be_u8 = u8;
 using be_u16 = be<u16>;
 using be_u32 = be<u32>;
 using be_u64 = be<u64>;
@@ -158,10 +138,6 @@ using be_i64 = be<i64>;
 
 using be_f32 = be<f32>;
 using be_f64 = be<f64>;
-
- 
-
-
 
 template <typename T>
 class MappedPtr {
@@ -224,10 +200,6 @@ class MappedPtr {
   }
 };
 
- 
-
-
-
 template <>
 class MappedPtr<void> {
   void* host_ptr_;
@@ -277,10 +249,6 @@ class MappedPtr<void> {
   }
 };
 
- 
-
-
-
 template <>
 class MappedPtr<char> {
   char* host_ptr_;
@@ -318,10 +286,6 @@ class MappedPtr<char> {
     return reinterpret_cast<U>(host_ptr_);
   }
 };
-
- 
-
-
 
 template <>
 class MappedPtr<char16_t> {
@@ -361,10 +325,6 @@ class MappedPtr<char16_t> {
   }
 };
 
- 
-
-
-
 template <typename T>
 struct is_mapped_ptr : std::false_type {};
 template <typename T>
@@ -379,11 +339,7 @@ struct mapped_ptr_inner_type<MappedPtr<T>> {
   using type = T;
 };
 
-}   
-
- 
-
-
+}
 
 using u8 = rex::u8;
 using i8 = rex::i8;
@@ -415,6 +371,5 @@ using mapped_f64 = rex::MappedPtr<rex::be_f64>;
 using mapped_string = rex::MappedPtr<char>;
 using mapped_wstring = rex::MappedPtr<char16_t>;
 
- 
 template <typename T>
 using ppc_ptr_t = rex::MappedPtr<T>;

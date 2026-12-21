@@ -38,7 +38,6 @@ std::string D3D12GraphicsSystem::name() const {
 }
 
 void D3D12GraphicsSystem::CreateProvider(bool  ) {
-   
 
   provider_ = rex::ui::d3d12::D3D12Provider::Create();
 }
@@ -47,4 +46,4 @@ std::unique_ptr<CommandProcessor> D3D12GraphicsSystem::CreateCommandProcessor() 
   return std::unique_ptr<CommandProcessor>(new D3D12CommandProcessor(this, kernel_state_));
 }
 
-}   
+}

@@ -17,16 +17,6 @@
 
 namespace rex::system::util {
 
- 
-
-
- 
-
-
-
-
-
-
 class NativeList {
  public:
   NativeList();
@@ -50,12 +40,6 @@ class NativeList {
   memory::Memory* memory_ = nullptr;
   uint32_t head_;
 };
-
- 
-
-
-
-
 
 template <typename VirtualTranslator>
 X_LIST_ENTRY* XeHostList(uint32_t ptr, VirtualTranslator context) {
@@ -173,9 +157,6 @@ void XeInsertHeadList(X_LIST_ENTRY* list_head, X_LIST_ENTRY* entry, VirtualTrans
                    context);
 }
 
- 
-
-
 template <typename TObject, size_t EntryListOffset>
 struct X_TYPED_LIST : public X_LIST_ENTRY {
   using this_type = X_TYPED_LIST<TObject, EntryListOffset>;
@@ -255,4 +236,4 @@ struct X_TYPED_LIST : public X_LIST_ENTRY {
   }
 };
 
-}   
+}

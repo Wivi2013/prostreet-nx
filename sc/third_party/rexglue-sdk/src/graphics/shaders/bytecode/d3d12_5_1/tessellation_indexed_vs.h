@@ -1,67 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 vs_5_1
 dcl_globalFlags refactoringAllowed
@@ -76,20 +13,19 @@ if_nz r0.x
   ushr r0.z, v0.x, l(8)
   and r0.xz, r0.xxzx, l(0xff00ff00, 0, 0x00ff00ff, 0)
   iadd r0.x, r0.z, r0.x
-else 
+else
   mov r0.x, v0.x
-endif 
+endif
 if_nz r0.y
   ushr r0.y, r0.x, l(16)
   bfi r0.x, l(16), l(16), r0.x, r0.y
-endif 
+endif
 iadd r0.x, r0.x, CB0[0][1].y
 and r0.x, r0.x, l(0x00ffffff)
 umax r0.x, r0.x, CB0[0][1].z
 umin r0.x, r0.x, CB0[0][1].w
 utof o0.x, r0.x
-ret 
- 
+ret
 #endif
 
 const BYTE tessellation_indexed_vs[] = {

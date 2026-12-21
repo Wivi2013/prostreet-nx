@@ -30,7 +30,6 @@ Entry* EntryTable::Get(uint32_t address) {
   const auto& it = map_.find(address);
   Entry* entry = it != map_.end() ? it->second : nullptr;
   if (entry) {
-     
     if (entry->status != Entry::STATUS_READY) {
       entry = nullptr;
     }
@@ -39,27 +38,21 @@ Entry* EntryTable::Get(uint32_t address) {
 }
 
 Entry::Status EntryTable::GetOrCreate(uint32_t address, Entry** out_entry) {
-   
-
 
   auto global_lock = global_critical_region_.Acquire();
   const auto& it = map_.find(address);
   Entry* entry = it != map_.end() ? it->second : nullptr;
   Entry::Status status;
   if (entry) {
-     
     if (entry->status == Entry::STATUS_COMPILING) {
-       
       do {
         global_lock.unlock();
-         
         rex::thread::Sleep(std::chrono::microseconds(10));
         global_lock.lock();
       } while (entry->status == Entry::STATUS_COMPILING);
     }
     status = entry->status;
   } else {
-     
     entry = new Entry();
     entry->address = address;
     entry->end_address = 0;
@@ -87,5 +80,4 @@ std::vector<Function*> EntryTable::FindWithAddress(uint32_t address) {
   return fns;
 }
 
-}   
-
+}

@@ -24,9 +24,6 @@ namespace kernel {
 namespace xam {
 namespace apps {
 
- 
-
-
 class XmpApp : public system::xam::App {
  public:
   enum class State : uint32_t {
@@ -39,11 +36,9 @@ class XmpApp : public system::xam::App {
     kTitle = 1,
   };
   enum class PlaybackMode : uint32_t {
-     
     kUnknown = 0,
   };
   enum class RepeatMode : uint32_t {
-     
     kUnknown = 0,
   };
   struct Song {
@@ -111,7 +106,7 @@ class XmpApp : public system::xam::App {
   uint32_t next_song_handle_;
 };
 
-}   
-}   
-}   
-}   
+}
+}
+}
+}

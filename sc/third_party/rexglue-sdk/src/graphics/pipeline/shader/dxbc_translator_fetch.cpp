@@ -41,17 +41,12 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
   uint32_t used_result_components = instr.result.GetUsedResultComponents();
   uint32_t needed_words =
       xenos::GetVertexFormatNeededWords(instr.attributes.data_format, used_result_components);
-   
 
   if (!needed_words && instr.is_mini_fetch) {
-     
-
 
     StoreResult(instr.result, dxbc::Src::LF(0.0f));
     return;
   }
-
-   
 
   if (cbuffer_index_fetch_constants_ == kBindingIndexUnallocated) {
     cbuffer_index_fetch_constants_ = cbuffer_count_++;
@@ -61,23 +56,10 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
                     instr.operands[1].storage_index >> 1,
                     (instr.operands[1].storage_index & 1) ? 0b10101110 : 0b00000100));
 
-   
-
-
-
-
-   
-
-
-
-
-
   dxbc::Src address_src(dxbc::Src::R(system_temp_grad_v_vfetch_address_, dxbc::Src::kWWWW));
   if (!instr.is_mini_fetch) {
     dxbc::Dest address_dest(dxbc::Dest::R(system_temp_grad_v_vfetch_address_, 0b1000));
     if (instr.attributes.stride) {
-       
-
 
       {
         bool index_operand_temp_pushed = false;
@@ -94,23 +76,19 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
         }
       }
       a_.OpFToI(address_dest, address_src);
-       
 
       a_.OpAnd(dxbc::Dest::R(system_temp_result_, 0b1000), fetch_constant_src.SelectFromSwizzled(0),
                dxbc::Src::LU(~uint32_t(3)));
-       
       a_.OpIMAd(address_dest, address_src,
                 dxbc::Src::LU(instr.attributes.stride * sizeof(uint32_t)),
                 dxbc::Src::R(system_temp_result_, dxbc::Src::kWWWW));
     } else {
-       
 
       a_.OpAnd(address_dest, fetch_constant_src.SelectFromSwizzled(0), dxbc::Src::LU(~uint32_t(3)));
     }
   }
 
   if (!needed_words) {
-     
 
     StoreResult(instr.result, dxbc::Src::LF(0.0f));
     return;
@@ -119,42 +97,14 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
   dxbc::Dest address_temp_dest(dxbc::Dest::R(system_temp_result_, 0b1000));
   dxbc::Src address_temp_src(dxbc::Src::R(system_temp_result_, dxbc::Src::kWWWW));
 
-   
-
-
-
-
-
-
-
-
-   
-
   uint32_t first_word_index;
   rex::bit_scan_forward(needed_words, &first_word_index);
   int32_t first_word_buffer_offset = instr.attributes.offset + int32_t(first_word_index);
   if (first_word_buffer_offset) {
-     
     a_.OpIAdd(address_temp_dest, address_src,
               dxbc::Src::LI(first_word_buffer_offset * sizeof(uint32_t)));
     address_src = address_temp_src;
   }
-
-   
-
-
-   
-
-
-
-
-   
-
-
-
-   
-
-
 
   a_.OpAnd(dxbc::Dest::R(system_temp_result_, 0b0001), LoadFlagsSystemConstant(),
            dxbc::Src::LU(kSysFlag_SharedMemoryIsUAV));
@@ -181,28 +131,22 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
       rex::bit_scan_forward(~(needed_words_remaining >> word_index), &word_count);
       needed_words_remaining &= ~((uint32_t(1) << (word_index + word_count)) - uint32_t(1));
       if (word_index != word_index_previous) {
-         
         a_.OpIAdd(address_temp_dest, address_src,
                   dxbc::Src::LU((word_index - word_index_previous) * sizeof(uint32_t)));
         address_src = address_temp_src;
         word_index_previous = word_index;
       }
-       
 
       dxbc::Dest words_result_dest(
           dxbc::Dest::R(system_temp_result_, ((1 << word_count) - 1) << word_index));
       if (!word_index || word_count == 1) {
-         
         a_.OpLdRaw(words_result_dest, address_src, shared_memory_src);
       } else {
-         
         uint32_t load_temp = PushSystemTemp();
         a_.OpLdRaw(dxbc::Dest::R(load_temp, (1 << word_count) - 1), address_src, shared_memory_src);
-         
         a_.OpMov(words_result_dest,
                  dxbc::Src::R(load_temp, (dxbc::Src::kXYZW & ((1 << (word_count * 2)) - 1))
                                              << (word_index * 2)));
-         
         PopSystemTemp();
       }
     }
@@ -211,12 +155,9 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
 
   dxbc::Src result_src(dxbc::Src::R(system_temp_result_));
 
-   
-
   {
     uint32_t swap_temp = PushSystemTemp();
 
-     
     uint32_t endian_temp, endian_temp_component;
     if (needed_words == 0b1111) {
       endian_temp = PushSystemTemp();
@@ -233,44 +174,31 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
     dxbc::Src swap_temp_src(dxbc::Src::R(swap_temp));
     dxbc::Dest swap_result_dest(dxbc::Dest::R(system_temp_result_, needed_words));
 
-     
     a_.OpSwitch(endian_src);
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian128::k8in16)));
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian128::k8in32)));
-     
     a_.OpAnd(swap_temp_dest, result_src, dxbc::Src::LU(0x00FF00FF));
-     
     a_.OpUShR(swap_result_dest, result_src, dxbc::Src::LU(8));
-     
     a_.OpAnd(swap_result_dest, result_src, dxbc::Src::LU(0x00FF00FF));
-     
     a_.OpUMAd(swap_result_dest, swap_temp_src, dxbc::Src::LU(256), result_src);
     a_.OpBreak();
     a_.OpEndSwitch();
 
-     
     a_.OpSwitch(endian_src);
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian128::k8in32)));
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian128::k16in32)));
-     
     a_.OpUShR(swap_temp_dest, result_src, dxbc::Src::LU(16));
-     
     a_.OpBFI(swap_result_dest, dxbc::Src::LU(16), dxbc::Src::LU(16), result_src, swap_temp_src);
     a_.OpBreak();
     a_.OpEndSwitch();
 
-     
     PopSystemTemp((endian_temp != swap_temp) ? 2 : 1);
   }
-
-   
 
   uint32_t used_format_components =
       used_result_components &
       ((1 << xenos::GetVertexFormatComponentCount(instr.attributes.data_format)) - 1);
   dxbc::Dest result_unpacked_dest(dxbc::Dest::R(system_temp_result_, used_format_components));
-   
-
 
   assert_not_zero(used_format_components);
   uint32_t packed_widths[4] = {}, packed_offsets[4] = {};
@@ -311,11 +239,9 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
       packed_swizzle = 0b01010000;
       break;
     default:
-       
       break;
   }
   if (packed_widths[0]) {
-     
     if (instr.attributes.is_signed) {
       a_.OpIBFE(result_unpacked_dest, dxbc::Src::LP(packed_widths), dxbc::Src::LP(packed_offsets),
                 dxbc::Src::R(system_temp_result_, packed_swizzle));
@@ -338,7 +264,6 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
               a_.OpMul(dxbc::Dest::R(system_temp_result_, packed_scales_mask), result_src,
                        dxbc::Src::LP(packed_scales));
             }
-             
             a_.OpMax(result_unpacked_dest, result_src, dxbc::Src::LF(-1.0f));
           } break;
           case xenos::SignedRepeatingFractionMode::kNoZero: {
@@ -384,8 +309,6 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
     switch (instr.attributes.data_format) {
       case xenos::VertexFormat::k_16_16_FLOAT:
       case xenos::VertexFormat::k_16_16_16_16_FLOAT:
-         
-
 
         a_.OpUBFE(result_unpacked_dest, dxbc::Src::LU(16), dxbc::Src::LU(0, 16, 0, 16),
                   dxbc::Src::R(system_temp_result_, 0b01010000));
@@ -404,7 +327,6 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
             switch (instr.attributes.signed_rf_mode) {
               case xenos::SignedRepeatingFractionMode::kZeroClampMinusOne:
                 a_.OpMul(result_unpacked_dest, result_src, dxbc::Src::LF(1.0f / 2147483647.0f));
-                 
 
                 break;
               case xenos::SignedRepeatingFractionMode::kNoZero:
@@ -423,23 +345,17 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
       case xenos::VertexFormat::k_32_32_FLOAT:
       case xenos::VertexFormat::k_32_32_32_32_FLOAT:
       case xenos::VertexFormat::k_32_32_32_FLOAT:
-         
         break;
       default:
-         
         assert_not_zero(packed_widths[0]);
         break;
     }
   }
 
-   
-
   if (instr.attributes.exp_adjust) {
     a_.OpMul(result_unpacked_dest, result_src,
              dxbc::Src::LF(std::ldexp(1.0f, instr.attributes.exp_adjust)));
   }
-
-   
 
   uint32_t used_missing_components = used_result_components & ~used_format_components;
   if (used_missing_components) {
@@ -452,7 +368,6 @@ void DxbcShaderTranslator::ProcessVertexFetchInstruction(
 uint32_t DxbcShaderTranslator::FindOrAddTextureBinding(uint32_t fetch_constant,
                                                        xenos::FetchOpDimension dimension,
                                                        bool is_signed) {
-   
 
   if (dimension == xenos::FetchOpDimension::k1D) {
     dimension = xenos::FetchOpDimension::k2D;
@@ -492,7 +407,6 @@ uint32_t DxbcShaderTranslator::FindOrAddTextureBinding(uint32_t fetch_constant,
     new_texture_binding.bindful_srv_index = kBindingIndexUnallocated;
   }
   new_texture_binding.bindful_srv_rdef_name_ptr = 0;
-   
   new_texture_binding.bindless_descriptor_index =
       bindless_resources_used_ ? GetBindlessResourceCount() : 0;
   new_texture_binding.fetch_constant = fetch_constant;
@@ -506,7 +420,6 @@ uint32_t DxbcShaderTranslator::FindOrAddSamplerBinding(uint32_t fetch_constant,
                                                        xenos::TextureFilter min_filter,
                                                        xenos::TextureFilter mip_filter,
                                                        xenos::AnisoFilter aniso_filter) {
-   
   if (aniso_filter != xenos::AnisoFilter::kDisabled &&
       aniso_filter != xenos::AnisoFilter::kUseFetchConst) {
     mag_filter = xenos::TextureFilter::kLinear;
@@ -528,7 +441,6 @@ uint32_t DxbcShaderTranslator::FindOrAddSamplerBinding(uint32_t fetch_constant,
     return kMaxSamplerBindings - 1;
   }
   SamplerBinding& new_sampler_binding = sampler_bindings_.emplace_back();
-   
   new_sampler_binding.bindless_descriptor_index =
       bindless_resources_used_ ? GetBindlessResourceCount() : 0;
   new_sampler_binding.fetch_constant = fetch_constant;
@@ -565,7 +477,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
   }
   UpdateInstructionPredicationAndEmitDisassembly(instr.is_predicated, instr.predicate_condition);
 
-   
   switch (instr.opcode) {
     case FetchOpcode::kSetTextureLod: {
       bool lod_operand_temp_pushed = false;
@@ -599,31 +510,18 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
       break;
   }
 
-   
   uint32_t used_result_components = instr.result.GetUsedResultComponents();
   uint32_t used_result_nonzero_components = instr.GetNonZeroResultComponents();
-   
-
-
-
-
-
-
-
-
-
 
   if (instr.opcode == FetchOpcode::kGetTextureWeights) {
     used_result_nonzero_components &= ~uint32_t(0b1000);
   }
   if (!used_result_nonzero_components) {
-     
     StoreResult(instr.result, dxbc::Src::LF(0.0f));
     return;
   }
 
   if (instr.opcode == FetchOpcode::kGetTextureGradients) {
-     
     bool grad_operand_temp_pushed = false;
     dxbc::Src grad_operand =
         LoadOperand(instr.operands[0],
@@ -647,12 +545,7 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
     return;
   }
 
-   
-
-
-
   if (instr.opcode == FetchOpcode::kGetTextureBorderColorFrac) {
-     
 
     assert_always();
     EmitTranslationError("getBCF is unimplemented", false);
@@ -672,7 +565,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
 
   uint32_t tfetch_index = instr.operands[1].storage_index;
 
-   
   bool use_computed_lod = instr.attributes.use_computed_lod &&
                           (is_pixel_shader() || instr.attributes.use_register_gradients);
   if (instr.opcode == FetchOpcode::kGetTextureComputedLod &&
@@ -684,39 +576,14 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
     return;
   }
 
-   
-
-
-
-
-
-
-
   float offsets[3] = {};
-   
   if (instr.opcode != FetchOpcode::kGetTextureComputedLod) {
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     const float rounding_offset = 1.5f / 1024.0f;
     switch (instr.dimension) {
       case xenos::FetchOpDimension::k1D:
         offsets[0] = instr.attributes.offset_x + rounding_offset;
         if (instr.opcode == FetchOpcode::kGetTextureWeights) {
-           
-
 
           offsets[0] -= 0.5f;
         }
@@ -740,16 +607,12 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         }
         break;
       case xenos::FetchOpDimension::kCube:
-         
 
         offsets[0] = instr.attributes.offset_x + rounding_offset;
         offsets[1] = instr.attributes.offset_y + rounding_offset;
         if (instr.opcode == FetchOpcode::kGetTextureWeights) {
           offsets[0] -= 0.5f;
           offsets[1] -= 0.5f;
-           
-
-
 
         } else {
           offsets[2] = instr.attributes.offset_z;
@@ -765,23 +628,12 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
   }
   dxbc::Src offsets_src(dxbc::Src::LF(offsets[0], offsets[1], offsets[2], 0.0f));
 
-   
-
-
-
-
   uint32_t size_needed_components = 0b0000;
   if (instr.opcode == FetchOpcode::kGetTextureWeights) {
-     
-
-
-
-
 
     if (!instr.attributes.unnormalized_coordinates) {
       switch (instr.dimension) {
         case xenos::FetchOpDimension::k1D:
-           
           size_needed_components |= 0b0001;
           break;
         case xenos::FetchOpDimension::k2D:
@@ -794,7 +646,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
       }
     }
   } else {
-     
 
     size_needed_components |= offsets_not_zero;
     switch (instr.dimension) {
@@ -809,14 +660,11 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         }
         break;
       case xenos::FetchOpDimension::k3DOrStacked:
-         
 
         size_needed_components |= 0b1000;
         if (instr.attributes.unnormalized_coordinates) {
-           
           size_needed_components |= 0b0111;
         } else {
-           
           size_needed_components |= 0b0100;
         }
         break;
@@ -824,13 +672,11 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         if (instr.attributes.unnormalized_coordinates) {
           size_needed_components |= 0b0011;
         }
-         
         size_needed_components &= 0b0011;
         break;
     }
   }
   if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked && size_needed_components) {
-     
 
     size_needed_components |= 0b1000;
   }
@@ -848,23 +694,18 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                   RequestTextureFetchConstantWord(tfetch_index, 2));
         break;
       case xenos::FetchOpDimension::k3DOrStacked:
-         
         a_.OpUBFE(dxbc::Dest::R(size_and_is_3d_temp, 0b1000), dxbc::Src::LU(2), dxbc::Src::LU(9),
                   RequestTextureFetchConstantWord(tfetch_index, 5));
         a_.OpIEq(dxbc::Dest::R(size_and_is_3d_temp, 0b1000),
                  dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW),
                  dxbc::Src::LU(uint32_t(xenos::DataDimension::k3D)));
         if (size_needed_components & 0b0111) {
-           
-
 
           a_.OpIf(true, dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW));
-           
           a_.OpUBFE(dxbc::Dest::R(size_and_is_3d_temp, size_needed_components & 0b0111),
                     dxbc::Src::LU(11, 11, 10, 0), dxbc::Src::LU(0, 11, 22, 0),
                     RequestTextureFetchConstantWord(tfetch_index, 2));
           a_.OpElse();
-           
           a_.OpUBFE(dxbc::Dest::R(size_and_is_3d_temp, size_needed_components & 0b0111),
                     dxbc::Src::LU(13, 13, 6, 0), dxbc::Src::LU(0, 13, 26, 0),
                     RequestTextureFetchConstantWord(tfetch_index, 2));
@@ -873,10 +714,8 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         break;
     }
     if (size_needed_components & 0b0111) {
-       
       a_.OpIAdd(dxbc::Dest::R(size_and_is_3d_temp, size_needed_components & 0b0111),
                 dxbc::Src::R(size_and_is_3d_temp), dxbc::Src::LU(1));
-       
       a_.OpUToF(dxbc::Dest::R(size_and_is_3d_temp, size_needed_components & 0b0111),
                 dxbc::Src::R(size_and_is_3d_temp));
     }
@@ -887,25 +726,13 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
           : 0;
 
   if (instr.opcode == FetchOpcode::kGetTextureWeights) {
-     
-
-
-
-
-
 
     assert_zero(used_result_nonzero_components & 0b1000);
 
-     
-
-
-
-     
     bool coord_operand_temp_pushed = false;
     dxbc::Src coord_operand =
         LoadOperand(instr.operands[0], used_result_nonzero_components, coord_operand_temp_pushed);
     dxbc::Src coord_src(coord_operand);
-     
 
     uint32_t resolution_scaled_result_components =
         used_result_nonzero_components & revert_resolution_scale_axes;
@@ -917,13 +744,10 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
       if (resolution_scaled_coord_components &&
           (coord_src.type_ != dxbc::OperandType::kTemp ||
            coord_src.index_1d_.index_ != system_temp_result_)) {
-         
 
         a_.OpMov(dxbc::Dest::R(system_temp_result_, used_result_nonzero_components), coord_src);
         coord_src = dxbc::Src::R(system_temp_result_);
       }
-       
-
 
       assert_zero(used_result_nonzero_components & 0b1000);
       a_.OpAnd(dxbc::Dest::R(system_temp_result_, 0b1000),
@@ -932,7 +756,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                                   dxbc::Src::kXXXX),
                dxbc::Src::LU(uint32_t(1) << tfetch_index));
       a_.OpIf(true, dxbc::Src::R(system_temp_result_, dxbc::Src::kWWWW));
-       
       dxbc::Src resolution_scale_src(dxbc::Src::LF(float(draw_resolution_scale_x_),
                                                    float(draw_resolution_scale_y_), 1.0f, 1.0f));
       if (resolution_scaled_coord_components) {
@@ -947,8 +770,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
     }
     uint32_t offsets_needed = offsets_not_zero & used_result_nonzero_components;
     if (!instr.attributes.unnormalized_coordinates || offsets_needed) {
-       
-
 
       coord_src = dxbc::Src::R(system_temp_result_);
       dxbc::Dest coord_dest(dxbc::Dest::R(system_temp_result_, used_result_nonzero_components));
@@ -966,13 +787,11 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         }
       }
     }
-     
     a_.OpFrc(dxbc::Dest::R(system_temp_result_, used_result_nonzero_components), coord_src);
     if (coord_operand_temp_pushed) {
       PopSystemTemp();
     }
   } else {
-     
 
     dxbc::Src signs_uint_src(GetSystemConstantSrc(
         offsetof(SystemConstants, texture_swizzled_signs) + sizeof(uint32_t) * (tfetch_index >> 2),
@@ -987,18 +806,7 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                 signs_uint_src);
     }
 
-     
-
-     
-
-
-
-
-
     uint32_t coord_and_sampler_temp = PushSystemTemp();
-
-     
-
 
     bool coord_operand_temp_pushed = false;
     dxbc::Src coord_operand = LoadOperand(
@@ -1025,15 +833,11 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
     uint32_t normalized_components_without_offsets =
         normalized_components & ~normalized_components_with_offsets;
     if (instr.attributes.unnormalized_coordinates) {
-       
       assert_not_zero(normalized_components);
       assert_true((size_needed_components & normalized_components) == normalized_components);
       if (normalized_components_with_offsets) {
-         
-
 
         if (normalized_components_with_scaled_offsets) {
-           
 
           a_.OpAnd(dxbc::Dest::R(coord_and_sampler_temp, 0b1000),
                    LoadSystemConstant(SystemConstants::Index::kTexturesResolutionScaled,
@@ -1063,7 +867,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         a_.OpDiv(dxbc::Dest::R(coord_and_sampler_temp, normalized_components & 0b011),
                  dxbc::Src::R(coord_and_sampler_temp), dxbc::Src::R(size_and_is_3d_temp));
         if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
-           
           assert_true((size_needed_components & 0b1100) == 0b1100);
           a_.OpIf(true, dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW));
           a_.OpDiv(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
@@ -1075,7 +878,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         a_.OpDiv(dxbc::Dest::R(coord_and_sampler_temp, normalized_components), coord_operand,
                  dxbc::Src::R(size_and_is_3d_temp));
         if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
-           
           assert_true((size_needed_components & 0b1000) == 0b1000);
           a_.OpMovC(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                     dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW),
@@ -1084,16 +886,13 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         }
       }
     } else {
-       
 
       if (normalized_components_with_offsets) {
-         
         assert_true((size_needed_components & normalized_components_with_offsets) ==
                     normalized_components_with_offsets);
         a_.OpDiv(dxbc::Dest::R(coord_and_sampler_temp, normalized_components_with_offsets),
                  offsets_src, dxbc::Src::R(size_and_is_3d_temp));
         if (normalized_components_with_scaled_offsets) {
-           
 
           a_.OpAnd(dxbc::Dest::R(coord_and_sampler_temp, 0b1000),
                    LoadSystemConstant(SystemConstants::Index::kTexturesResolutionScaled,
@@ -1117,7 +916,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
               coord_operand, dxbc::Src::R(coord_and_sampler_temp));
         }
       }
-       
       if (normalized_components_without_offsets & 0b011) {
         a_.OpMov(
             dxbc::Dest::R(coord_and_sampler_temp, normalized_components_without_offsets & 0b011),
@@ -1126,7 +924,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
       if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
         assert_true((size_needed_components & 0b1100) == 0b1100);
         if (normalized_components_with_offsets & 0b100) {
-           
 
           a_.OpIf(false, dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW));
           a_.OpMAd(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
@@ -1134,7 +931,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                    dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kZZZZ), dxbc::Src::LF(offsets[2]));
           a_.OpEndIf();
         } else {
-           
           a_.OpMul(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                    coord_operand.SelectFromSwizzled(2),
                    dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kZZZZ));
@@ -1147,19 +943,15 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
     }
     switch (instr.dimension) {
       case xenos::FetchOpDimension::k1D:
-         
         a_.OpMov(dxbc::Dest::R(coord_and_sampler_temp, 0b0110), dxbc::Src::LF(0.0f));
         break;
       case xenos::FetchOpDimension::k2D:
-         
         a_.OpMov(dxbc::Dest::R(coord_and_sampler_temp, 0b0100), dxbc::Src::LF(0.0f));
         break;
       case xenos::FetchOpDimension::kCube: {
-         
 
         a_.OpMAd(dxbc::Dest::R(coord_and_sampler_temp, 0b0011),
                  dxbc::Src::R(coord_and_sampler_temp), dxbc::Src::LF(2.0f), dxbc::Src::LF(-3.0f));
-         
 
         if (offsets[2]) {
           a_.OpAdd(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
@@ -1172,27 +964,20 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         }
         a_.OpUMin(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                   dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kZZZZ), dxbc::Src::LU(5));
-         
-
-
 
         a_.OpUBFE(dxbc::Dest::R(coord_and_sampler_temp, 0b1100), dxbc::Src::LU(0, 0, 2, 1),
                   dxbc::Src::LU(0, 0, 1, 0),
                   dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kZZZZ));
-         
         a_.OpSwitch(dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kZZZZ));
         a_.OpCase(dxbc::Src::LU(0));
         {
-           
 
           a_.OpMov(dxbc::Dest::R(coord_and_sampler_temp, 0b0010),
                    -dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kYYYY));
-           
           a_.OpMovC(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                     dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kWWWW),
                     dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kXXXX),
                     -dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kXXXX));
-           
           a_.OpMovC(dxbc::Dest::R(coord_and_sampler_temp, 0b0001),
                     dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kWWWW), dxbc::Src::LF(-1.0f),
                     dxbc::Src::LF(1.0f));
@@ -1200,14 +985,11 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         a_.OpBreak();
         a_.OpCase(dxbc::Src::LU(1));
         {
-           
-
 
           a_.OpMovC(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                     dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kWWWW),
                     -dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kYYYY),
                     dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kYYYY));
-           
           a_.OpMovC(dxbc::Dest::R(coord_and_sampler_temp, 0b0010),
                     dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kWWWW), dxbc::Src::LF(-1.0f),
                     dxbc::Src::LF(1.0f));
@@ -1215,16 +997,13 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         a_.OpBreak();
         a_.OpDefault();
         {
-           
 
           a_.OpMovC(dxbc::Dest::R(coord_and_sampler_temp, 0b0001),
                     dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kWWWW),
                     -dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kXXXX),
                     dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kXXXX));
-           
           a_.OpMov(dxbc::Dest::R(coord_and_sampler_temp, 0b0010),
                    -dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kYYYY));
-           
           a_.OpMovC(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                     dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kWWWW), dxbc::Src::LF(-1.0f),
                     dxbc::Src::LF(1.0f));
@@ -1240,16 +1019,12 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
     }
 
     if (instr.opcode == FetchOpcode::kGetTextureComputedLod) {
-       
-
-
 
       uint32_t sampler_binding_index = FindOrAddSamplerBinding(
           tfetch_index, instr.attributes.mag_filter, instr.attributes.min_filter,
           xenos::TextureFilter::kLinear, instr.attributes.aniso_filter);
       dxbc::Src sampler(dxbc::Src::S(sampler_binding_index, sampler_binding_index));
       if (bindless_resources_used_) {
-         
 
         if (cbuffer_index_descriptor_indices_ == kBindingIndexUnallocated) {
           cbuffer_index_descriptor_indices_ = cbuffer_count_++;
@@ -1263,7 +1038,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                      .Select(sampler_bindless_descriptor_index & 3));
         sampler = dxbc::Src::S(0, dxbc::Index(coord_and_sampler_temp, 3));
       }
-       
 
       uint32_t is_unsigned_temp = PushSystemTemp();
       MarkSystemConstantUsed(SystemConstants::Index::kTextureSwizzledSigns);
@@ -1273,10 +1047,8 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                dxbc::Src::R(is_unsigned_temp, dxbc::Src::kXXXX),
                dxbc::Src::LU(uint32_t(xenos::TextureSign::kSigned) * 0b01010101));
       if (bindless_resources_used_) {
-         
 
         if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
-           
           assert_true((size_needed_components & 0b1000) == 0b1000);
           a_.OpIf(true, dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW));
         }
@@ -1309,17 +1081,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                                   uint32_t(CbufferRegister::kDescriptorIndices),
                                   texture_bindless_descriptor_index_signed >> 2)
                         .Select(texture_bindless_descriptor_index_signed & 3));
-           
-
-
-
-
-
-
-
-
-
-
 
           assert_true(used_result_nonzero_components == 0b0001);
           uint32_t* bindless_srv_index = nullptr;
@@ -1345,18 +1106,15 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
               sampler);
         }
         if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
-           
           a_.OpEndIf();
         }
       } else {
-         
         a_.OpIf(true, dxbc::Src::R(is_unsigned_temp, dxbc::Src::kXXXX));
         for (uint32_t is_signed = 0; is_signed < 2; ++is_signed) {
           if (is_signed) {
             a_.OpElse();
           }
           if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
-             
             assert_true((size_needed_components & 0b1000) == 0b1000);
             a_.OpIf(true, dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW));
           }
@@ -1379,37 +1137,28 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                      sampler);
           }
           if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
-             
             a_.OpEndIf();
           }
         }
-         
         a_.OpEndIf();
       }
-       
       PopSystemTemp();
     } else {
-       
 
       dxbc::Src lod_src(dxbc::Src::LF(0.0f));
       uint32_t grad_component_count = 0;
-       
       uint32_t grad_h_lod_temp = UINT32_MAX;
-       
 
       uint32_t grad_v_temp = UINT32_MAX;
       if (instr.attributes.mip_filter != xenos::TextureFilter::kBaseMap) {
         grad_h_lod_temp = PushSystemTemp();
         lod_src = dxbc::Src::R(grad_h_lod_temp, dxbc::Src::kWWWW);
-         
 
         dxbc::Dest lod_dest(dxbc::Dest::R(grad_h_lod_temp, 0b1000));
-         
         a_.OpIBFE(lod_dest, dxbc::Src::LU(10), dxbc::Src::LU(12),
                   RequestTextureFetchConstantWord(tfetch_index, 4));
         a_.OpIToF(lod_dest, lod_src);
         if (instr.attributes.use_register_lod) {
-           
 
           a_.OpMAd(lod_dest, lod_src, dxbc::Src::LF(1.0f / 32.0f),
                    dxbc::Src::R(system_temp_grad_h_lod_, dxbc::Src::kWWWW));
@@ -1417,7 +1166,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
             a_.OpAdd(lod_dest, lod_src, dxbc::Src::LF(instr.attributes.lod_bias));
           }
         } else {
-           
 
           if (instr.attributes.lod_bias) {
             a_.OpMAd(lod_dest, lod_src, dxbc::Src::LF(1.0f / 32.0f),
@@ -1442,12 +1190,9 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
           }
           assert_not_zero(grad_component_count);
           uint32_t grad_mask = (1 << grad_component_count) - 1;
-           
           a_.OpExp(lod_dest, lod_src);
-           
 
 #if 0
-           
 
           a_.OpIBFE(dxbc::Dest::R(grad_h_lod_temp, 0b0011), dxbc::Src::LU(5),
                     dxbc::Src::LU(22, 27, 0, 0),
@@ -1460,12 +1205,9 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
           a_.OpMul(lod_dest, lod_src,
                    dxbc::Src::R(grad_h_lod_temp, dxbc::Src::kXXXX));
 #endif
-           
           if (instr.attributes.use_register_gradients) {
-             
             a_.OpMul(dxbc::Dest::R(grad_h_lod_temp, grad_mask),
                      dxbc::Src::R(system_temp_grad_h_lod_), lod_src);
-             
 
 #if 0
             a_.OpMul(dxbc::Dest::R(grad_v_temp, grad_mask),
@@ -1475,7 +1217,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
             a_.OpMul(dxbc::Dest::R(grad_v_temp, grad_mask),
                      dxbc::Src::R(system_temp_grad_v_vfetch_address_), lod_src);
 #endif
-             
 
             if (instr.attributes.unnormalized_coordinates &&
                 instr.dimension != xenos::FetchOpDimension::kCube) {
@@ -1488,7 +1229,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                        dxbc::Src::R(grad_h_lod_temp), dxbc::Src::R(size_and_is_3d_temp));
               a_.OpDiv(dxbc::Dest::R(grad_v_temp, grad_norm_mask), dxbc::Src::R(grad_v_temp),
                        dxbc::Src::R(size_and_is_3d_temp));
-               
               assert_true((size_needed_components & 0b1100) == 0b1100);
               a_.OpIf(true, dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW));
               a_.OpDiv(dxbc::Dest::R(grad_h_lod_temp, 0b0100),
@@ -1500,14 +1240,12 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
               a_.OpEndIf();
             }
           } else {
-             
             a_.OpDerivRTXCoarse(dxbc::Dest::R(grad_h_lod_temp, grad_mask),
                                 dxbc::Src::R(coord_and_sampler_temp));
             a_.OpMul(dxbc::Dest::R(grad_h_lod_temp, grad_mask), dxbc::Src::R(grad_h_lod_temp),
                      lod_src);
             a_.OpDerivRTYCoarse(dxbc::Dest::R(grad_v_temp, grad_mask),
                                 dxbc::Src::R(coord_and_sampler_temp));
-             
 
 #if 0
             a_.OpMul(dxbc::Dest::R(grad_v_temp, grad_mask),
@@ -1518,7 +1256,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
 #endif
           }
           if (instr.dimension == xenos::FetchOpDimension::k1D) {
-             
 
             a_.OpMov(dxbc::Dest::R(grad_h_lod_temp, 0b0010), dxbc::Src::LF(0.0f));
             a_.OpMov(dxbc::Dest::R(grad_v_temp, 0b0010), dxbc::Src::LF(0.0f));
@@ -1527,21 +1264,12 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         }
       }
 
-       
-
-       
-
-
-
-
-
       uint32_t sampler_binding_index = FindOrAddSamplerBinding(
           tfetch_index, instr.attributes.mag_filter, instr.attributes.min_filter,
           instr.attributes.mip_filter,
           use_computed_lod ? instr.attributes.aniso_filter : xenos::AnisoFilter::kDisabled);
       dxbc::Src sampler(dxbc::Src::S(sampler_binding_index, sampler_binding_index));
       if (bindless_resources_used_) {
-         
 
         if (cbuffer_index_descriptor_indices_ == kBindingIndexUnallocated) {
           cbuffer_index_descriptor_indices_ = cbuffer_count_++;
@@ -1556,34 +1284,14 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         sampler = dxbc::Src::S(0, dxbc::Index(coord_and_sampler_temp, 3));
       }
 
-       
-
       a_.OpMov(dxbc::Dest::R(system_temp_result_, used_result_nonzero_components),
                dxbc::Src::LF(0.0f));
 
-       
       uint32_t is_signed_temp = PushSystemTemp();
       a_.OpIEq(dxbc::Dest::R(is_signed_temp, used_result_nonzero_components),
                dxbc::Src::R(signs_temp), dxbc::Src::LU(uint32_t(xenos::TextureSign::kSigned)));
 
-       
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       dxbc::Src layer_lerp_factor_src(dxbc::Src::LF(0.0f));
-       
       uint32_t srv_selection_temp = bindless_resources_used_ ? PushSystemTemp() : UINT32_MAX;
       if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
         bool vol_mag_filter_is_fetch_const =
@@ -1601,29 +1309,23 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
             srv_selection_temp = PushSystemTemp();
           }
           layer_lerp_factor_src = dxbc::Src::R(srv_selection_temp, dxbc::Src::kZZZZ);
-           
           a_.OpMov(dxbc::Dest::R(srv_selection_temp, 0b0100), dxbc::Src::LF(0.0f));
           assert_true((size_needed_components & 0b1000) == 0b1000);
           a_.OpIf(false, dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW));
-           
           a_.OpMax(dxbc::Dest::R(srv_selection_temp, 0b1000),
                    dxbc::Src::R(grad_h_lod_temp, dxbc::Src::kZZZZ),
                    dxbc::Src::R(grad_v_temp, dxbc::Src::kZZZZ));
           if (!instr.attributes.unnormalized_coordinates) {
-             
             assert_true((size_needed_components & 0b0100) == 0b0100);
             a_.OpMul(dxbc::Dest::R(srv_selection_temp, 0b1000),
                      dxbc::Src::R(srv_selection_temp, dxbc::Src::kWWWW),
                      dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kZZZZ));
           }
-           
 
           a_.OpLT(dxbc::Dest::R(srv_selection_temp, 0b1000), dxbc::Src::LF(1.0f),
                   dxbc::Src::R(srv_selection_temp, dxbc::Src::kWWWW));
           if (vol_mag_filter_is_fetch_const || vol_min_filter_is_fetch_const) {
             a_.OpIf(false, dxbc::Src::R(srv_selection_temp, dxbc::Src::kWWWW));
-             
-
 
             if (vol_mag_filter_is_fetch_const) {
               a_.OpAnd(dxbc::Dest::R(srv_selection_temp, 0b1000),
@@ -1633,7 +1335,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                        dxbc::Src::LU(uint32_t(vol_mag_filter_is_linear)));
             }
             a_.OpElse();
-             
             if (vol_min_filter_is_fetch_const) {
               a_.OpUBFE(dxbc::Dest::R(srv_selection_temp, 0b1000), dxbc::Src::LU(1),
                         dxbc::Src::LU(1), RequestTextureFetchConstantWord(tfetch_index, 4));
@@ -1641,77 +1342,59 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
               a_.OpMov(dxbc::Dest::R(srv_selection_temp, 0b1000),
                        dxbc::Src::LU(uint32_t(vol_min_filter_is_linear)));
             }
-             
             a_.OpEndIf();
-             
             a_.OpIf(true, dxbc::Src::R(srv_selection_temp, dxbc::Src::kWWWW));
           } else if (vol_mag_filter_is_linear) {
             assert_false(vol_min_filter_is_linear);
-             
 
             a_.OpIf(false, dxbc::Src::R(srv_selection_temp, dxbc::Src::kWWWW));
           } else {
             assert_true(vol_min_filter_is_linear);
             assert_false(vol_mag_filter_is_linear);
-             
 
             a_.OpIf(true, dxbc::Src::R(srv_selection_temp, dxbc::Src::kWWWW));
           }
-           
 
           a_.OpAdd(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                    dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kZZZZ), dxbc::Src::LF(-0.5f));
           a_.OpFrc(dxbc::Dest::R(srv_selection_temp, 0b0100),
                    dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kZZZZ));
-           
           a_.OpEndIf();
-           
           a_.OpEndIf();
         } else {
-           
-
-
 
           if (vol_mag_filter_is_fetch_const || vol_mag_filter_is_linear) {
             if (srv_selection_temp == UINT32_MAX) {
               srv_selection_temp = PushSystemTemp();
             }
             layer_lerp_factor_src = dxbc::Src::R(srv_selection_temp, dxbc::Src::kZZZZ);
-             
 
             a_.OpMov(dxbc::Dest::R(srv_selection_temp, 0b0100), dxbc::Src::LF(0.0f));
             assert_true((size_needed_components & 0b1000) == 0b1000);
             a_.OpIf(false, dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW));
             if (vol_mag_filter_is_fetch_const) {
-               
 
               a_.OpAnd(dxbc::Dest::R(srv_selection_temp, 0b1000),
                        RequestTextureFetchConstantWord(tfetch_index, 4), dxbc::Src::LU(1));
-               
               a_.OpIf(true, dxbc::Src::R(srv_selection_temp, dxbc::Src::kWWWW));
             }
-             
 
             a_.OpAdd(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                      dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kZZZZ), dxbc::Src::LF(-0.5f));
             a_.OpFrc(dxbc::Dest::R(srv_selection_temp, 0b0100),
                      dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kZZZZ));
             if (vol_mag_filter_is_fetch_const) {
-               
               a_.OpEndIf();
             }
-             
             a_.OpEndIf();
           }
         }
       }
-       
       uint32_t result_first_component;
       rex::bit_scan_forward(used_result_nonzero_components, &result_first_component);
       dxbc::Src is_all_signed_src(dxbc::Src::R(is_signed_temp).Select(result_first_component));
       dxbc::Src is_any_signed_src(dxbc::Src::R(is_signed_temp).Select(result_first_component));
       if (used_result_nonzero_components != (1 << result_first_component)) {
-         
         if (srv_selection_temp == UINT32_MAX) {
           srv_selection_temp = PushSystemTemp();
         }
@@ -1726,25 +1409,19 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
                    dxbc::Src::R(is_signed_temp).Select(result_component));
           a_.OpOr(is_any_signed_dest, is_any_signed_src,
                   dxbc::Src::R(is_signed_temp).Select(result_component));
-           
 
           is_all_signed_src = dxbc::Src::R(srv_selection_temp, dxbc::Src::kXXXX);
           is_any_signed_src = dxbc::Src::R(srv_selection_temp, dxbc::Src::kYYYY);
         }
       }
 
-       
-
-
       if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
         assert_true((size_needed_components & 0b1000) == 0b1000);
-         
         a_.OpIf(true, dxbc::Src::R(size_and_is_3d_temp, dxbc::Src::kWWWW));
       }
       for (uint32_t is_stacked = 0;
            is_stacked < (instr.dimension == xenos::FetchOpDimension::k3DOrStacked ? 2u : 1u);
            ++is_stacked) {
-         
 
         xenos::FetchOpDimension srv_dimension = instr.dimension;
         uint32_t srv_grad_component_count = grad_component_count;
@@ -1754,9 +1431,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
           srv_grad_component_count = 2;
           layer_lerp_needed = layer_lerp_factor_src.type_ != dxbc::OperandType::kImmediate32;
           a_.OpElse();
-           
-
-
 
           a_.OpRoundNI(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                        dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kZZZZ));
@@ -1803,22 +1477,16 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
           uint32_t layer_value_temp = system_temp_result_;
           if (layer) {
             layer_value_temp = PushSystemTemp();
-             
             a_.OpNE(dxbc::Dest::R(layer_value_temp, 0b0001), layer_lerp_factor_src,
                     dxbc::Src::LF(0.0f));
-             
             a_.OpIf(true, dxbc::Src::R(layer_value_temp, dxbc::Src::kXXXX));
-             
             a_.OpAdd(dxbc::Dest::R(coord_and_sampler_temp, 0b0100),
                      dxbc::Src::R(coord_and_sampler_temp, dxbc::Src::kZZZZ), dxbc::Src::LF(1.0f));
           }
-           
 
           a_.OpIf(false, is_all_signed_src);
           {
-             
             if (bindless_resources_used_) {
-               
               assert_true(srv_selection_temp != UINT32_MAX);
               if (cbuffer_index_descriptor_indices_ == kBindingIndexUnallocated) {
                 cbuffer_index_descriptor_indices_ = cbuffer_count_++;
@@ -1845,10 +1513,8 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
           a_.OpEndIf();
           a_.OpIf(true, is_any_signed_src);
           {
-             
             uint32_t signed_temp = PushSystemTemp();
             if (bindless_resources_used_) {
-               
               assert_true(srv_selection_temp != UINT32_MAX);
               if (cbuffer_index_descriptor_indices_ == kBindingIndexUnallocated) {
                 cbuffer_index_descriptor_indices_ = cbuffer_count_++;
@@ -1874,37 +1540,30 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
             a_.OpMovC(dxbc::Dest::R(layer_value_temp, used_result_nonzero_components),
                       dxbc::Src::R(is_signed_temp), dxbc::Src::R(signed_temp),
                       dxbc::Src::R(layer_value_temp));
-             
             PopSystemTemp();
           }
           a_.OpEndIf();
           if (layer) {
             assert_true(layer_value_temp != system_temp_result_);
-             
             a_.OpAdd(dxbc::Dest::R(layer_value_temp, used_result_nonzero_components),
                      dxbc::Src::R(layer_value_temp), -dxbc::Src::R(system_temp_result_));
             a_.OpMAd(dxbc::Dest::R(system_temp_result_, used_result_nonzero_components),
                      dxbc::Src::R(layer_value_temp), layer_lerp_factor_src,
                      dxbc::Src::R(system_temp_result_));
-             
             a_.OpEndIf();
-             
             PopSystemTemp();
           }
         }
       }
       if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
-         
         a_.OpEndIf();
       }
 
       if (srv_selection_temp != UINT32_MAX) {
         PopSystemTemp();
       }
-       
       PopSystemTemp();
 
-       
       if (grad_v_temp != UINT32_MAX) {
         PopSystemTemp();
       }
@@ -1913,11 +1572,7 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
       }
     }
 
-     
     PopSystemTemp();
-
-     
-
 
     if (instr.opcode == FetchOpcode::kTextureFetch) {
       assert_true(signs_temp != UINT32_MAX);
@@ -1933,10 +1588,8 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
         a_.OpBreak();
         a_.OpCase(dxbc::Src::LU(uint32_t(xenos::TextureSign::kGamma)));
         uint32_t gamma_temp = PushSystemTemp();
-         
         PWLGammaToLinear(a_, system_temp_result_, i, system_temp_result_, i, false, gamma_temp, 0,
                          gamma_temp, 1);
-         
         PopSystemTemp();
         a_.OpBreak();
         a_.OpEndSwitch();
@@ -1952,7 +1605,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
   }
 
   if (instr.opcode == FetchOpcode::kTextureFetch) {
-     
     uint32_t exp_adjust_temp = PushSystemTemp();
     a_.OpIBFE(dxbc::Dest::R(exp_adjust_temp, 0b0001), dxbc::Src::LU(6), dxbc::Src::LU(13),
               RequestTextureFetchConstantWord(tfetch_index, 3));
@@ -1961,7 +1613,6 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
               dxbc::Src::LF(1.0f));
     a_.OpMul(dxbc::Dest::R(system_temp_result_, used_result_nonzero_components),
              dxbc::Src::R(system_temp_result_), dxbc::Src::R(exp_adjust_temp, dxbc::Src::kXXXX));
-     
     PopSystemTemp();
   }
 
@@ -1972,4 +1623,4 @@ void DxbcShaderTranslator::ProcessTextureFetchInstruction(
   StoreResult(instr.result, dxbc::Src::R(system_temp_result_));
 }
 
-}   
+}

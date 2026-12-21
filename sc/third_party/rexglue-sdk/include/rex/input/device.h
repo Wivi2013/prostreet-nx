@@ -17,17 +17,14 @@ namespace rex::input {
 
 constexpr uint32_t kMaxGuestUsers = 4;
 
- 
-
-
 enum class DeviceId : uint64_t { kInvalid = 0 };
 
 struct DeviceInfo {
   DeviceId id = DeviceId::kInvalid;
-  uint32_t ordinal = 0;   
+  uint32_t ordinal = 0;
   std::string name;
   std::string guid;
-  bool synthetic = false;   
+  bool synthetic = false;
 };
 
-}   
+}

@@ -1,21 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 vs_5_1
 dcl_globalFlags refactoringAllowed
@@ -28,8 +11,7 @@ and r0.xy, r0.xyxx, l(1, 1, 0, 0)
 utof r0.xy, r0.xyxx
 mad o0.xy, r0.xyxx, l(4.000000, -4.000000, 0.000000, 0.000000), l(-1.000000, 1.000000, 0.000000, 0.000000)
 mov o0.zw, l(0,0,0,1.000000)
-ret 
- 
+ret
 #endif
 
 const BYTE fullscreen_cw_vs[] = {

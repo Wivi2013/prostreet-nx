@@ -19,8 +19,6 @@ namespace ui {
 
 class CAMetalLayerSurface final : public Surface {
  public:
-   
-
 
   CAMetalLayerSurface(SDL_Window* window, void* metal_view, const void* layer)
       : window_(window), metal_view_(metal_view), layer_(layer) {}
@@ -38,5 +36,5 @@ class CAMetalLayerSurface final : public Surface {
   const void* layer_;
 };
 
-}   
-}   
+}
+}

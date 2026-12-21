@@ -26,44 +26,16 @@ namespace rex::graphics {
 
 using namespace ucode;
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void Shader::AnalyzeUcode(string::StringBuffer& ucode_disasm_buffer) {
   if (is_ucode_analyzed_) {
     return;
   }
-
-   
-
-
-
-
 
   cf_pair_index_bound_ = uint32_t(ucode_data_.size() / 3);
   for (uint32_t i = 0; i < cf_pair_index_bound_; ++i) {
     ControlFlowInstruction cf_ab[2];
     UnpackControlFlowInstructions(ucode_data_.data() + i * 3, cf_ab);
     for (uint32_t j = 0; j < 2; ++j) {
-       
-
 
       const ControlFlowInstruction& cf = cf_ab[j];
       if (IsControlFlowOpcodeExec(cf.opcode())) {
@@ -88,7 +60,6 @@ void Shader::AnalyzeUcode(string::StringBuffer& ucode_disasm_buffer) {
     }
   }
 
-   
   ucode_disasm_buffer.Reset();
   VertexFetchInstruction previous_vfetch_full;
   std::memset(&previous_vfetch_full, 0, sizeof(previous_vfetch_full));
@@ -186,25 +157,17 @@ void Shader::AnalyzeUcode(string::StringBuffer& ucode_disasm_buffer) {
   ucode_disassembly_ = ucode_disasm_buffer.to_string();
 
   if (constant_register_map_.float_dynamic_addressing) {
-     
     constant_register_map_.float_count = 256;
     memset(constant_register_map_.float_bitmap, UINT8_MAX,
            sizeof(constant_register_map_.float_bitmap));
   } else {
     constant_register_map_.float_count = 0;
     for (int i = 0; i < 4; ++i) {
-       
       constant_register_map_.float_count += rex::bit_count(constant_register_map_.float_bitmap[i]);
     }
   }
 
   if (!cf_memexport_info_.empty()) {
-     
-
-
-
-
-
 
     std::vector<uint32_t> successor_stack;
     for (uint32_t i = 0; i < cf_pair_index_bound_; ++i) {
@@ -215,15 +178,12 @@ void Shader::AnalyzeUcode(string::StringBuffer& ucode_disasm_buffer) {
         uint32_t eM_written_by_cf_instr =
             cf_memexport_info_[eM_writing_cf_index].eM_potentially_written_by_exec;
         if (eM_writing_cf_ab[j].opcode() == ControlFlowOpcode::kCondCall) {
-           
 
           eM_written_by_cf_instr = memexport_eM_written_;
         }
         if (!eM_written_by_cf_instr) {
           continue;
         }
-
-         
 
         bool is_successor_graph_head = true;
         successor_stack.push_back(eM_writing_cf_index);
@@ -235,14 +195,9 @@ void Shader::AnalyzeUcode(string::StringBuffer& ucode_disasm_buffer) {
               cf_memexport_info_[successor_cf_index];
           if ((successor_memexport_info.eM_potentially_written_before & eM_written_by_cf_instr) ==
               eM_written_by_cf_instr) {
-             
-
 
             break;
           }
-           
-
-
 
           if (!is_successor_graph_head) {
             successor_memexport_info.eM_potentially_written_before |= eM_written_by_cf_instr;
@@ -257,42 +212,34 @@ void Shader::AnalyzeUcode(string::StringBuffer& ucode_disasm_buffer) {
           bool next_instr_is_new_successor = true;
           switch (successor_cf.opcode()) {
             case ControlFlowOpcode::kExecEnd:
-               
               memexport_eM_potentially_written_before_end_ |= eM_written_by_cf_instr;
               next_instr_is_new_successor = false;
               break;
             case ControlFlowOpcode::kCondExecEnd:
             case ControlFlowOpcode::kCondExecPredEnd:
             case ControlFlowOpcode::kCondExecPredCleanEnd:
-               
               memexport_eM_potentially_written_before_end_ |= eM_written_by_cf_instr;
               break;
             case ControlFlowOpcode::kLoopStart:
-               
               successor_stack.push_back(successor_cf.loop_start.address());
               break;
             case ControlFlowOpcode::kLoopEnd:
-               
               successor_stack.push_back(successor_cf.loop_end.address());
               break;
             case ControlFlowOpcode::kCondCall:
-               
               successor_stack.push_back(successor_cf.cond_call.address());
               break;
             case ControlFlowOpcode::kReturn:
-               
 
               next_instr_is_new_successor = false;
               break;
             case ControlFlowOpcode::kCondJmp:
-               
               successor_stack.push_back(successor_cf.cond_jmp.address());
               if (successor_cf.cond_jmp.is_unconditional()) {
                 next_instr_is_new_successor = false;
               }
               break;
             case ControlFlowOpcode::kAlloc:
-               
               next_instr_is_new_successor = false;
               break;
             default:
@@ -312,8 +259,6 @@ void Shader::AnalyzeUcode(string::StringBuffer& ucode_disasm_buffer) {
 
   is_ucode_analyzed_ = true;
 
-   
-
   if (!REXCVAR_GET(dump_shaders).empty() && !ucode_data().empty()) {
     DumpUcode(REXCVAR_GET(dump_shaders));
   }
@@ -329,7 +274,6 @@ uint32_t Shader::GetInterpolatorInputMask(reg::SQ_PROGRAM_CNTL sq_program_cntl,
                         GetDynamicAddressableRegisterCount(sq_program_cntl.ps_num_reg)));
   uint32_t interpolator_mask = (UINT32_C(1) << interpolator_count) - 1;
   if (sq_program_cntl.param_gen && sq_context_misc.param_gen_pos < interpolator_count) {
-     
     interpolator_mask &= ~(UINT32_C(1) << sq_context_misc.param_gen_pos);
     param_gen_pos_out = sq_context_misc.param_gen_pos;
   } else {
@@ -378,28 +322,20 @@ void Shader::GatherVertexFetchInformation(const VertexFetchInstruction& op,
 
   GatherFetchResultInformation(fetch_instr.result);
 
-   
   if (!fetch_instr.is_mini_fetch) {
     for (size_t i = 0; i < fetch_instr.operand_count; ++i) {
       GatherOperandInformation(fetch_instr.operands[i]);
     }
   }
 
-   
-
-
-
   if (!fetch_instr.result.GetUsedResultComponents()) {
     return;
   }
-
-   
 
   using VertexBinding = Shader::VertexBinding;
   VertexBinding::Attribute* attrib = nullptr;
   for (auto& vertex_binding : vertex_bindings_) {
     if (vertex_binding.fetch_constant == op.fetch_constant_index()) {
-       
       assert_true(!fetch_instr.attributes.stride ||
                   vertex_binding.stride_words == fetch_instr.attributes.stride);
       vertex_binding.attributes.push_back({});
@@ -418,7 +354,6 @@ void Shader::GatherVertexFetchInformation(const VertexFetchInstruction& op,
     attrib = &vertex_bindings_.back().attributes.back();
   }
 
-   
   attrib->fetch_instr = fetch_instr;
 }
 
@@ -442,16 +377,13 @@ void Shader::GatherTextureFetchInformation(const TextureFetchInstruction& op,
     case FetchOpcode::kSetTextureLod:
     case FetchOpcode::kSetTextureGradientsHorz:
     case FetchOpcode::kSetTextureGradientsVert:
-       
       return;
     default:
-       
       break;
   }
   binding.binding_index = -1;
   binding.fetch_constant = binding.fetch_instr.operands[1].storage_index;
 
-   
   for (auto& tex_binding : texture_bindings_) {
     if (tex_binding.fetch_constant == binding.fetch_constant) {
       binding.binding_index = tex_binding.binding_index;
@@ -460,7 +392,6 @@ void Shader::GatherTextureFetchInformation(const TextureFetchInstruction& op,
   }
 
   if (binding.binding_index == -1) {
-     
     binding.binding_index = unique_texture_bindings++;
   }
 
@@ -488,14 +419,6 @@ void Shader::GatherAluInstructionInformation(const AluInstruction& op, uint32_t 
     GatherOperandInformation(instr.scalar_operands[i]);
   }
 
-   
-
-
-
-
-
-
-
   if (instr.vector_and_constant_result.storage_target == InstructionStorageTarget::kExportAddress) {
     uint32_t memexport_stream_constant = instr.GetMemExportStreamConstant();
     if (memexport_stream_constant != UINT32_MAX) {
@@ -520,8 +443,6 @@ void Shader::GatherOperandInformation(const InstructionOperand& operand) {
       break;
     case InstructionStorageSource::kConstantFloat:
       if (operand.storage_addressing_mode == InstructionStorageAddressingMode::kAbsolute) {
-         
-
 
         constant_register_map_.float_bitmap[operand.storage_index >> 6] |=
             uint64_t(1) << (operand.storage_index & 63);
@@ -542,7 +463,6 @@ void Shader::GatherFetchResultInformation(const InstructionResult& result) {
   if (!result.GetUsedWriteMask()) {
     return;
   }
-   
 
   assert_true(result.storage_target == InstructionStorageTarget::kRegister);
   if (result.storage_addressing_mode == InstructionStorageAddressingMode::kAbsolute) {
@@ -614,8 +534,6 @@ bool ShaderTranslator::TranslateAnalyzedShader(Shader::Translation& translation)
 
   register_count_ = shader.register_static_address_bound();
   if (shader.uses_register_dynamic_addressing()) {
-     
-
 
     register_count_ = std::max(register_count_, GetModificationRegisterCount());
   }
@@ -624,7 +542,6 @@ bool ShaderTranslator::TranslateAnalyzedShader(Shader::Translation& translation)
 
   const uint32_t* ucode_dwords = shader.ucode_data().data();
 
-   
   uint32_t cf_pair_index_bound = shader.cf_pair_index_bound();
   std::vector<ControlFlowInstruction> cf_instructions;
   for (uint32_t i = 0; i < cf_pair_index_bound; ++i) {
@@ -635,7 +552,6 @@ bool ShaderTranslator::TranslateAnalyzedShader(Shader::Translation& translation)
   }
   PreProcessControlFlowInstructions(cf_instructions);
 
-   
   const std::set<uint32_t>& label_addresses = shader.label_addresses();
   for (uint32_t i = 0; i < cf_pair_index_bound; ++i) {
     ControlFlowInstruction cf_ab[2];
@@ -667,7 +583,6 @@ bool ShaderTranslator::TranslateAnalyzedShader(Shader::Translation& translation)
 
   PostTranslation();
 
-   
   return translation.is_valid_;
 }
 
@@ -675,7 +590,6 @@ void ShaderTranslator::EmitTranslationError(const char* message, bool is_fatal) 
   Shader::Error error;
   error.is_fatal = is_fatal;
   error.message = message;
-   
   errors_.push_back(std::move(error));
   REXGPU_ERROR("Shader translation {}error: {}", is_fatal ? "fatal " : "", message);
 }
@@ -746,7 +660,6 @@ void ShaderTranslator::TranslateControlFlowInstruction(const ControlFlowInstruct
       assert_unhandled_case(cf.opcode);
       break;
   }
-   
 }
 
 void ParseControlFlowExec(const ControlFlowExecInstruction& cf, uint32_t cf_index,
@@ -954,7 +867,6 @@ static void ParseFetchInstructionResult(uint32_t dest, uint32_t swizzle, bool is
         result.original_write_mask &= ~(UINT32_C(1) << i);
         break;
       default:
-         
 
         assert_true(component_swizzle == ucode::FetchDestinationSwizzle::k0);
         component_source = SwizzleSource::k0;
@@ -975,7 +887,6 @@ bool ParseVertexFetchInstruction(const VertexFetchInstruction& op,
 
   ParseFetchInstructionResult(op.dest(), op.dest_swizzle(), op.is_dest_relative(), instr.result);
 
-   
   const auto& full_op = op.is_mini_fetch() ? previous_full_op : op;
   auto& src_op = instr.operands[instr.operand_count++];
   src_op.storage_source = InstructionStorageSource::kRegister;
@@ -1117,13 +1028,10 @@ uint32_t ParsedTextureFetchInstruction::GetNonZeroResultComponents() const {
       components = 0b0001;
       break;
     case FetchOpcode::kGetTextureComputedLod:
-       
 
       components = 0b0001;
       break;
     case FetchOpcode::kGetTextureWeights:
-       
-
 
       switch (dimension) {
         case xenos::FetchOpDimension::k1D:
@@ -1131,7 +1039,6 @@ uint32_t ParsedTextureFetchInstruction::GetNonZeroResultComponents() const {
           break;
         case xenos::FetchOpDimension::k2D:
         case xenos::FetchOpDimension::kCube:
-           
           components = 0b1011;
           break;
         case xenos::FetchOpDimension::k3DOrStacked:
@@ -1183,10 +1090,8 @@ static void ParseAluInstructionOperand(const AluInstruction& op, uint32_t i,
   out_op.component_count = swizzle_component_count;
   uint32_t swizzle = op.src_swizzle(i);
   if (swizzle_component_count == 1) {
-     
     out_op.components[0] = GetSwizzledAluSourceComponent(swizzle, 3);
   } else if (swizzle_component_count == 2) {
-     
     out_op.components[0] = GetSwizzledAluSourceComponent(swizzle, 3);
     out_op.components[1] = GetSwizzledAluSourceComponent(swizzle, 0);
   } else if (swizzle_component_count == 3) {
@@ -1220,10 +1125,6 @@ bool ParsedAluInstruction::IsVectorOpDefaultNop() const {
       return false;
     }
   } else {
-     
-
-
-
 
     if (IsScalarOpDefaultNop()) {
       return false;
@@ -1243,7 +1144,6 @@ void ParseAluInstruction(const AluInstruction& op, xenos::ShaderType shader_type
   uint32_t storage_index_export = 0;
   if (is_export) {
     storage_target = InstructionStorageTarget::kNone;
-     
     ExportRegister export_register = ExportRegister(op.vector_dest());
     if (export_register == ExportRegister::kExportAddress) {
       storage_target = InstructionStorageTarget::kExportAddress;
@@ -1279,8 +1179,6 @@ void ParseAluInstruction(const AluInstruction& op, xenos::ShaderType shader_type
           uint32_t(export_register));
     }
   }
-
-   
 
   ucode::AluVectorOpcode vector_opcode = op.vector_opcode();
   instr.vector_opcode = vector_opcode;
@@ -1321,8 +1219,6 @@ void ParseAluInstruction(const AluInstruction& op, xenos::ShaderType shader_type
     ParseAluInstructionOperand(op, i + 1, 4, vector_operand);
   }
 
-   
-
   ucode::AluScalarOpcode scalar_opcode = op.scalar_opcode();
   instr.scalar_opcode = scalar_opcode;
   const ucode::AluScalarOpcodeInfo& scalar_opcode_info =
@@ -1351,12 +1247,10 @@ void ParseAluInstruction(const AluInstruction& op, xenos::ShaderType shader_type
       ParseAluInstructionOperand(op, 3, scalar_opcode_info.single_operand_is_two_component ? 2 : 1,
                                  instr.scalar_operands[0]);
     } else {
-       
 
       bool src3_negate = op.src_negate(3);
       uint32_t src3_swizzle = op.src_swizzle(3);
 
-       
       InstructionOperand& const_op = instr.scalar_operands[0];
       const_op.is_negated = src3_negate;
       const_op.is_absolute_value = op.abs_constants();
@@ -1375,7 +1269,6 @@ void ParseAluInstruction(const AluInstruction& op, xenos::ShaderType shader_type
       const_op.component_count = 1;
       const_op.components[0] = GetSwizzledAluSourceComponent(src3_swizzle, 3);
 
-       
       InstructionOperand& temp_op = instr.scalar_operands[1];
       temp_op.is_negated = src3_negate;
       temp_op.is_absolute_value = op.abs_constants();
@@ -1399,7 +1292,6 @@ bool ParsedAluInstruction::IsScalarOpDefaultNop() const {
       return false;
     }
   }
-   
 
   return true;
 }
@@ -1424,4 +1316,4 @@ uint32_t ParsedAluInstruction::GetMemExportStreamConstant() const {
   return UINT32_MAX;
 }
 
-}   
+}

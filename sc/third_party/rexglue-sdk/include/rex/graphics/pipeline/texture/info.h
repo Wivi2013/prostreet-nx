@@ -20,7 +20,6 @@
 namespace rex::graphics {
 
 inline xenos::TextureFormat GetBaseFormat(xenos::TextureFormat texture_format) {
-   
   switch (texture_format) {
     case xenos::TextureFormat::k_16_EXPAND:
       return xenos::TextureFormat::k_16_FLOAT;
@@ -112,9 +111,7 @@ inline xenos::TextureFormat DepthRenderTargetToTextureFormat(
 }
 
 enum class FormatType {
-   
   kResolvable,
-   
   kUncompressed,
   kCompressed,
 };
@@ -139,12 +136,12 @@ struct FormatInfo {
 struct TextureInfo;
 
 struct TextureExtent {
-  uint32_t pitch;           
-  uint32_t height;          
-  uint32_t block_width;     
-  uint32_t block_height;    
-  uint32_t block_pitch_h;   
-  uint32_t block_pitch_v;   
+  uint32_t pitch;
+  uint32_t height;
+  uint32_t block_width;
+  uint32_t block_height;
+  uint32_t block_pitch_h;
+  uint32_t block_pitch_v;
   uint32_t depth;
 
   uint32_t all_blocks() const { return block_pitch_h * block_pitch_v * depth; }
@@ -167,10 +164,10 @@ struct TextureInfo {
   xenos::Endian endianness;
 
   xenos::DataDimension dimension;
-  uint32_t width;    
-  uint32_t height;   
-  uint32_t depth;    
-  uint32_t pitch;    
+  uint32_t width;
+  uint32_t height;
+  uint32_t depth;
+  uint32_t pitch;
   uint32_t mip_min_level;
   uint32_t mip_max_level;
   bool is_stacked;
@@ -198,7 +195,6 @@ struct TextureInfo {
 
   void GetMipSize(uint32_t mip, uint32_t* width, uint32_t* height) const;
 
-   
   uint32_t GetMipLocation(uint32_t mip, uint32_t* offset_x, uint32_t* offset_y,
                           bool is_guest) const;
 
@@ -216,4 +212,4 @@ struct TextureInfo {
   void SetupMemoryInfo(uint32_t base_address, uint32_t mip_address);
 };
 
-}   
+}

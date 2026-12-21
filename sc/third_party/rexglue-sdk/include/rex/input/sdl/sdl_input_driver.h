@@ -45,16 +45,14 @@ class SDLInputDriver final : public InputDriver, public rex::ui::WindowListener 
 
  private:
   enum class RepeatState {
-    Idle,        
-    Waiting,     
-    Repeating,   
+    Idle,
+    Waiting,
+    Repeating,
   };
   struct KeystrokeState {
     uint64_t buttons;
     RepeatState repeat_state;
-     
     uint8_t repeat_butt_idx;
-     
     uint32_t repeat_time;
   };
 
@@ -65,11 +63,9 @@ class SDLInputDriver final : public InputDriver, public rex::ui::WindowListener 
     bool state_changed;
     bool is_active;
     DeviceId id;
-     
     KeystrokeState keystroke;
   };
 
-   
   void OnClosing(rex::ui::UIEvent& e) override;
   void OnLostFocus(rex::ui::UISetupEvent& e) override;
   void OnGotFocus(rex::ui::UISetupEvent& e) override;
@@ -95,14 +91,12 @@ class SDLInputDriver final : public InputDriver, public rex::ui::WindowListener 
   bool SDL_Gamepad_initialized_;
   std::atomic<int> sdl_events_unflushed_;
   std::atomic<bool> sdl_pumpevents_queued_;
-   
 
   std::vector<ControllerState> controllers_;
   std::mutex controllers_mutex_;
   std::mutex event_queue_mutex_;
   std::vector<SDL_Event> pending_events_;
-   
   uint64_t next_device_id_ = 1;
 };
 
-}   
+}

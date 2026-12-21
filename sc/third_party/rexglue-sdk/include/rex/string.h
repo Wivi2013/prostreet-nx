@@ -63,7 +63,6 @@ inline std::string trim_string(std::string_view sv, std::string_view chars = kWh
   return std::string(trim(sv, chars));
 }
 
- 
 inline char* duplicate(const char* source) {
 #if REX_PLATFORM_WIN32
   return _strdup(source);
@@ -104,8 +103,6 @@ inline size_t copy_and_swap_truncating(char16_t* dest, const std::u16string_view
   return chars_copied;
 }
 
- 
-
 inline size_t copy_unterminated(char* dest, const std::string_view source,
                                 size_t dest_buffer_count) {
   if (!dest_buffer_count) {
@@ -116,4 +113,4 @@ inline size_t copy_unterminated(char* dest, const std::string_view source,
   return chars_copied;
 }
 
-}   
+}

@@ -56,8 +56,6 @@ size_t SingleLayoutDescriptorSetPool::Allocate() {
   const VulkanDevice::Functions& dfn = vulkan_device_->functions();
   const VkDevice device = vulkan_device_->device();
 
-   
-
   for (uint32_t i = 0; i < 2; ++i) {
     if (current_pool_ != VK_NULL_HANDLE && !current_pool_sets_remaining_) {
       full_pools_.push_back(current_pool_);
@@ -92,7 +90,6 @@ size_t SingleLayoutDescriptorSetPool::Allocate() {
         VK_SUCCESS) {
       REXLOG_ERROR("SingleLayoutDescriptorSetPool: Failed to allocate a descriptor set");
       if (current_pool_sets_remaining_ >= pool_set_count_) {
-         
 
         dfn.vkDestroyDescriptorPool(device, current_pool_, nullptr);
         current_pool_ = VK_NULL_HANDLE;
@@ -106,10 +103,9 @@ size_t SingleLayoutDescriptorSetPool::Allocate() {
     return descriptor_sets_.size() - 1;
   }
 
-   
   return SIZE_MAX;
 }
 
-}   
-}   
-}   
+}
+}
+}

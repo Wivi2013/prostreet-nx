@@ -29,7 +29,6 @@ SDLWindowedAppContext::~SDLWindowedAppContext() {
   if (event_watch_registered_) {
     SDL_RemoveEventWatch(WatchEvent, this);
   }
-   
 
   ExecutePendingFunctionsFromUIThread();
   if (SDL_WasInit(SDL_INIT_VIDEO)) {
@@ -38,11 +37,9 @@ SDLWindowedAppContext::~SDLWindowedAppContext() {
 }
 
 bool SDLWindowedAppContext::Initialize() {
-   
 
   std::string requested_driver = REXCVAR_GET(video_driver);
 #if REX_PLATFORM_MAC
-   
   if (requested_driver.empty()) {
     requested_driver = "cocoa";
   }
@@ -72,14 +69,12 @@ bool SDLWindowedAppContext::Initialize() {
 }
 
 void SDLWindowedAppContext::NotifyUILoopOfPendingFunctions() {
-   
   SDL_Event event{};
   event.type = wakeup_event_type_;
   SDL_PushEvent(&event);
 }
 
 void SDLWindowedAppContext::PlatformQuitFromUIThread() {
-   
 
   NotifyUILoopOfPendingFunctions();
 }
@@ -102,13 +97,6 @@ void SDLWindowedAppContext::ProcessEvent(SDL_Event& event) {
     return;
   }
   if (event.type == paint_event_type_) {
-     
-
-
-
-
-
-
 
     SDL_PumpEvents();
     SDL_Event quit_event{};
@@ -183,8 +171,6 @@ void SDLWindowedAppContext::ProcessEvent(SDL_Event& event) {
 bool SDLCALL SDLWindowedAppContext::WatchEvent(void* userdata, SDL_Event* event) {
   auto* context = static_cast<SDLWindowedAppContext*>(userdata);
   if (event->type == SDL_EVENT_QUIT && SDL_IsMainThread() && context->IsInUIThread()) {
-     
-
 
     ++context->synchronously_handled_quit_events_;
     context->ProcessQuitRequest();
@@ -193,8 +179,6 @@ bool SDLCALL SDLWindowedAppContext::WatchEvent(void* userdata, SDL_Event* event)
 }
 
 void SDLWindowedAppContext::ProcessQuitRequest() {
-   
-
 
   std::vector<SDL_WindowID> window_ids;
   window_ids.reserve(windows_.size());
@@ -212,4 +196,4 @@ void SDLWindowedAppContext::ProcessQuitRequest() {
   }
 }
 
-}   
+}

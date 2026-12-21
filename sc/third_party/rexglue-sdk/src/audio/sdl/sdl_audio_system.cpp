@@ -51,4 +51,4 @@ void SDLAudioSystem::DestroyDriver(AudioDriver* driver) {
   delete sdldriver;
 }
 
-}   
+}

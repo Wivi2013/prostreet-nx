@@ -1,33 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -81,8 +51,8 @@ int64_t NowUs() {
   return duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
-std::atomic<uint32_t> g_candidate{0};   
-std::atomic<uint32_t> g_server{0};      
+std::atomic<uint32_t> g_candidate{0};
+std::atomic<uint32_t> g_server{0};
 std::atomic<uint8_t*> g_base{nullptr};
 std::atomic<bool> g_submitting{false};
 std::atomic<uint64_t> g_deliveries{0};
@@ -90,7 +60,6 @@ std::atomic<int64_t> g_last_delivery_us{0};
 std::mutex g_mutex;
 std::condition_variable g_cv;
 
- 
 struct Stats {
   int64_t since_us = 0;
   uint64_t frames = 0, ready = 0, waits = 0, timeouts = 0, skipped_after_timeout = 0, stopped = 0;
@@ -101,7 +70,7 @@ Stats g_stats;
 uint64_t g_deliveries_at_timeout = UINT64_MAX;
 
 bool VoiceHasPacket(uint8_t* base, uint32_t obj) {
-  if (g_submitting.load(std::memory_order_acquire)) return false;   
+  if (g_submitting.load(std::memory_order_acquire)) return false;
   return Load32(base, obj + kOffStates) == kSubmitted || Load32(base, obj + kOffStates + 4) == kSubmitted;
 }
 
@@ -170,9 +139,8 @@ void WaitForServerPacket(size_t) {
   }
 }
 
-}   
+}
 
- 
 REX_EXTERN(sub_82801418) {
   const uint32_t obj = ctx.r3.u32;
   if (g_candidate.load(std::memory_order_relaxed) != obj) {
@@ -181,7 +149,6 @@ REX_EXTERN(sub_82801418) {
   __imp__sub_82801418(ctx, base);
 }
 
- 
 REX_EXTERN(sub_82AA57B0) {
   const uint32_t voice = ctx.r3.u32;
   const uint32_t packet = ctx.r4.u32;

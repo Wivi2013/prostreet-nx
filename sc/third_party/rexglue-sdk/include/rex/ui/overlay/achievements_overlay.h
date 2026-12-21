@@ -16,7 +16,7 @@
 
 namespace rex {
 class Runtime;
-}   
+}
 
 namespace rex::ui {
 
@@ -33,11 +33,10 @@ class AchievementsOverlayDialog : public ImGuiDialog {
   void OnDraw(ImGuiIO& io) override;
 
  private:
-   
   ImmediateTexture* GetIcon(const rex::system::AchievementInfo& achievement);
 
   rex::system::AchievementManager* achievements_ = nullptr;
   AchievementIconCache icon_cache_;
 };
 
-}   
+}

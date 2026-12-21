@@ -24,13 +24,12 @@
 namespace rex::filesystem {
 
 namespace {
- 
 
 std::atomic<uint64_t> g_misses_en_seco{0};
 std::atomic<uint64_t> g_stats_en_sd{0};
 std::atomic<uint64_t> g_barridos_en_sd{0};
 std::atomic<uint64_t> g_entradas_en_arbol{0};
-}   
+}
 
 EstadisticasRutas LeerEstadisticasRutas() {
   EstadisticasRutas e;
@@ -55,7 +54,6 @@ HostPathDevice::~HostPathDevice() = default;
 bool HostPathDevice::Initialize() {
   if (!std::filesystem::exists(host_path_)) {
     if (!read_only_) {
-       
       std::filesystem::create_directories(host_path_);
     } else {
       REXFS_ERROR("Host path does not exist");
@@ -66,12 +64,6 @@ bool HostPathDevice::Initialize() {
   auto root_entry = new HostPathEntry(this, nullptr, "", host_path_);
   root_entry->attributes_ = kFileAttributeDirectory;
   root_entry_ = std::unique_ptr<Entry>(root_entry);
-
-   
-
-
-
-
 
   const auto antes = std::chrono::steady_clock::now();
   const uint64_t entradas_antes = g_entradas_en_arbol.load(std::memory_order_relaxed);
@@ -91,42 +83,12 @@ void HostPathDevice::Dump(string::StringBuffer* string_buffer) {
   root_entry_->Dump(string_buffer, 0);
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Entry* HostPathDevice::ResolvePath(const std::string_view path) {
-   
-
 
   auto* resolved = root_entry_->ResolvePath(path);
   if (resolved) {
     return resolved;
   }
-
-   
 
   auto* current_entry = static_cast<HostPathEntry*>(root_entry_.get());
   for (const auto& part : rex::string::utf8_split_path(path)) {
@@ -136,14 +98,10 @@ Entry* HostPathDevice::ResolvePath(const std::string_view path) {
 
     auto* child = current_entry->GetChild(part);
     if (!child) {
-       
       if (read_only_ && current_entry->children_complete()) {
         g_misses_en_seco.fetch_add(1, std::memory_order_relaxed);
         return nullptr;
       }
-
-       
-
 
       const auto exact_path = current_entry->host_path() / rex::to_path(part);
       rex::filesystem::FileInfo exact_info;
@@ -157,12 +115,6 @@ Entry* HostPathDevice::ResolvePath(const std::string_view path) {
         current_entry = static_cast<HostPathEntry*>(exact_child);
         continue;
       }
-
-       
-
-
-
-
 
       g_barridos_en_sd.fetch_add(1, std::memory_order_relaxed);
       auto child_infos = rex::filesystem::ListFiles(current_entry->host_path());
@@ -200,18 +152,10 @@ void HostPathDevice::PopulateEntry(HostPathEntry* parent_entry) {
       PopulateEntry(child);
     }
   }
-   
-
-
-
-
-
-
-
 
   if (!parent_entry->children_.empty()) {
     parent_entry->children_complete_ = true;
   }
 }
 
-}   
+}

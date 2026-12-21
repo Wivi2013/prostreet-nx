@@ -32,21 +32,12 @@
 
 namespace rex::codegen {
 
- 
 using rex::codegen::ppc::decode_instruction;
 using rex::codegen::ppc::Instruction;
 using rex::codegen::ppc::Opcode;
 using rex::memory::load_and_swap;
 
- 
-
-
-
 FunctionScanner::FunctionScanner(const BinaryView& binary) : binary_(&binary) {}
-
- 
-
-
 
 template <typename T>
 const T* FunctionScanner::translate_address(rex::guest_addr_t guest_addr) const {
@@ -57,10 +48,6 @@ bool FunctionScanner::isExecutableSection(rex::guest_addr_t address) const {
   return binary_->isExecutable(static_cast<uint32_t>(address));
 }
 
- 
-
-
-
 bool FunctionScanner::is_prologue_pattern(guest_addr_t address) {
   auto host_ptr = translate_address<u32>(address);
   if (!host_ptr)
@@ -69,27 +56,20 @@ bool FunctionScanner::is_prologue_pattern(guest_addr_t address) {
   u32 code = load_and_swap<u32>(host_ptr);
   Instruction instr = decode_instruction(address, code);
 
-   
   if (instr.opcode == Opcode::mflr) {
     return true;
   }
 
-   
   if (instr.opcode == Opcode::mfspr && instr.XFX.spr_num() == 8) {
     return true;
   }
 
-   
   if (instr.opcode == Opcode::stwu && instr.D.RS() == 1 && instr.D.RA == 1 && instr.D.SIMM() < 0) {
     return true;
   }
 
   return false;
 }
-
- 
-
-
 
 bool FunctionScanner::is_epilogue_pattern(guest_addr_t address) {
   auto host_ptr = translate_address<u32>(address);
@@ -100,26 +80,20 @@ bool FunctionScanner::is_epilogue_pattern(guest_addr_t address) {
 
   Instruction instr = decode_instruction(address, code);
 
-   
   if (instr.is_return()) {
     return true;
   }
 
-   
   if (instr.opcode == Opcode::mtlr) {
     return true;
   }
 
-   
   if (instr.opcode == Opcode::lwz && instr.D.RT == 1 && instr.D.RA == 1 && instr.D.SIMM() == 0) {
     return true;
   }
 
   return false;
 }
-
- 
-
 
 bool FunctionScanner::is_restgprlr_function(guest_addr_t address) {
   auto host_ptr = translate_address<u32>(address);
@@ -128,38 +102,34 @@ bool FunctionScanner::is_restgprlr_function(guest_addr_t address) {
 
   u32 first = load_and_swap<u32>(host_ptr);
 
-   
-  constexpr u32 RESTGPRLR_14 = 0xe9c1ff68;   
-  constexpr u32 SAVEGPRLR_14 = 0xf9c1ff68;   
-  constexpr u32 RESTFPR_14 = 0xc9ccff70;     
-  constexpr u32 SAVEFPR_14 = 0xd9ccff70;     
+  constexpr u32 RESTGPRLR_14 = 0xe9c1ff68;
+  constexpr u32 SAVEGPRLR_14 = 0xf9c1ff68;
+  constexpr u32 RESTFPR_14 = 0xc9ccff70;
+  constexpr u32 SAVEFPR_14 = 0xd9ccff70;
 
   if (first == RESTGPRLR_14 || first == SAVEGPRLR_14 || first == RESTFPR_14 ||
       first == SAVEFPR_14) {
     return true;
   }
 
-   
-
-  if (first == 0x3960fee0) {   
+  if (first == 0x3960fee0) {
     auto second_ptr = translate_address<u32>(address + 4);
     if (second_ptr) {
       u32 second = load_and_swap<u32>(second_ptr);
-      constexpr u32 RESTVMX_14 = 0x7dcb60ce;   
-      constexpr u32 SAVEVMX_14 = 0x7dcb61ce;   
+      constexpr u32 RESTVMX_14 = 0x7dcb60ce;
+      constexpr u32 SAVEVMX_14 = 0x7dcb61ce;
       if (second == RESTVMX_14 || second == SAVEVMX_14) {
         return true;
       }
     }
   }
 
-   
-  if (first == 0x3960fc00) {   
+  if (first == 0x3960fc00) {
     auto second_ptr = translate_address<u32>(address + 4);
     if (second_ptr) {
       u32 second = load_and_swap<u32>(second_ptr);
-      constexpr u32 RESTVMX_64 = 0x100b60cb;   
-      constexpr u32 SAVEVMX_64 = 0x100b61cb;   
+      constexpr u32 RESTVMX_64 = 0x100b60cb;
+      constexpr u32 SAVEVMX_64 = 0x100b61cb;
       if (second == RESTVMX_64 || second == SAVEVMX_64) {
         return true;
       }
@@ -169,68 +139,41 @@ bool FunctionScanner::is_restgprlr_function(guest_addr_t address) {
   return false;
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace {
 
- 
-
 enum class JumpTableType : u8 {
-  kAbsolute,      
-  kComputed,      
-  kByteOffset,    
-  kShortOffset,   
+  kAbsolute,
+  kComputed,
+  kByteOffset,
+  kShortOffset,
 };
 
- 
 struct JumpTableMatch {
   JumpTableType type = JumpTableType::kAbsolute;
-  u8 ctr_source_reg = 0;   
-  u8 table_reg = 0;        
-  u8 base_reg = 0;         
-  u8 index_reg = 0;        
-  u8 offset_reg = 0;       
-  u8 shift_amount = 0;     
+  u8 ctr_source_reg = 0;
+  u8 table_reg = 0;
+  u8 base_reg = 0;
+  u8 index_reg = 0;
+  u8 offset_reg = 0;
+  u8 shift_amount = 0;
   guest_addr_t table_high = 0;
   guest_addr_t table_low = 0;
   guest_addr_t base_high = 0;
   guest_addr_t base_low = 0;
 
-   
   bool found_mtctr = false;
-  bool found_add = false;     
-  bool found_load = false;    
-  bool found_shift = false;   
+  bool found_add = false;
+  bool found_load = false;
+  bool found_shift = false;
   bool found_table_lis = false;
   bool found_table_addi = false;
   bool found_base_lis = false;
   bool found_base_addi = false;
 
-   
   guest_addr_t table_address() const { return table_high + static_cast<i16>(table_low); }
   guest_addr_t base_address() const { return base_high + static_cast<i16>(base_low); }
 };
 
- 
 struct BoundsInfo {
   uint32_t maxEntries = 0;
   uint8_t indexReg = 0;
@@ -238,16 +181,12 @@ struct BoundsInfo {
   bool found = false;
 };
 
- 
-
-
-
 BoundsInfo scanForBounds(const FunctionScanner& scanner, guest_addr_t bctr_address,
                          u8 expected_index_reg) {
   BoundsInfo bounds;
   constexpr int MAX_SCAN = 64;
 
-  u8 cr_field = 0xFF;   
+  u8 cr_field = 0xFF;
 
   for (int i = 1; i <= MAX_SCAN; ++i) {
     guest_addr_t addr = bctr_address - (i * 4);
@@ -264,27 +203,19 @@ BoundsInfo scanForBounds(const FunctionScanner& scanner, guest_addr_t bctr_addre
 
     Instruction instr = decode_instruction(addr, code);
 
-     
-
     if (cr_field == 0xFF) {
       bool is_cond_branch = (instr.opcode == Opcode::bc || instr.opcode == Opcode::bca ||
                              instr.opcode == Opcode::bcl || instr.opcode == Opcode::bcla ||
                              instr.opcode == Opcode::bclr || instr.opcode == Opcode::bclrl);
 
       if (is_cond_branch) {
-         
-
 
         u8 bi = instr.B.BI;
 
-         
-
-
-        if ((bi & 0x3) == 1) {   
+        if ((bi & 0x3) == 1) {
 
           cr_field = (bi >> 2) & 0x7;
 
-           
           if (instr.branch_target.has_value()) {
             bounds.defaultTarget = instr.branch_target.value();
           }
@@ -292,16 +223,10 @@ BoundsInfo scanForBounds(const FunctionScanner& scanner, guest_addr_t bctr_addre
       }
     }
 
-     
-
-
     if (instr.opcode == Opcode::rlwinm && instr.M.RA == expected_index_reg) {
       u8 sh = instr.M.SH;
       u8 mb = instr.M.MB;
       u8 me = instr.M.ME;
-
-       
-
 
       if (sh == 0 && me == 31 && mb > 0 && mb < 32) {
         u32 implicit_count = 1u << (32 - mb);
@@ -309,35 +234,23 @@ BoundsInfo scanForBounds(const FunctionScanner& scanner, guest_addr_t bctr_addre
             "  [0x{:08X}] Found clrlwi/rlwinm r{}, ..., {} -> {} entries (implicit mask)", addr,
             static_cast<u32>(expected_index_reg), mb, implicit_count);
 
-         
         if (implicit_count >= 2 && implicit_count <= 256) {
           bounds.maxEntries = implicit_count;
           bounds.indexReg = expected_index_reg;
           bounds.found = true;
-          break;   
+          break;
         }
       }
     }
 
-     
     if (instr.opcode == Opcode::cmpli || instr.opcode == Opcode::cmpi) {
-       
 
-
-
-
-
-       
       u8 cmp_cr = instr.D.RT >> 2;
-      u8 cmp_ra = instr.D.RA;         
-      u16 cmp_imm = instr.D.UIMM();   
+      u8 cmp_ra = instr.D.RA;
+      u16 cmp_imm = instr.D.UIMM();
 
-       
       bool cr_matches = (cr_field != 0xFF && cmp_cr == cr_field);
       bool reg_matches = (cmp_ra == expected_index_reg);
-
-       
-
 
       if (cmp_imm <= 1) {
         REXCODEGEN_TRACE(
@@ -346,16 +259,13 @@ BoundsInfo scanForBounds(const FunctionScanner& scanner, guest_addr_t bctr_addre
         continue;
       }
 
-       
       if (reg_matches || (cr_matches && cmp_imm > 1)) {
-        bounds.maxEntries = cmp_imm + 1;   
+        bounds.maxEntries = cmp_imm + 1;
         bounds.indexReg = cmp_ra;
         bounds.found = true;
 
-         
         if (reg_matches)
           break;
-         
       }
     }
   }
@@ -363,23 +273,16 @@ BoundsInfo scanForBounds(const FunctionScanner& scanner, guest_addr_t bctr_addre
   return bounds;
 }
 
- 
-
-
 std::vector<guest_addr_t> read_table_entries(const FunctionScanner& scanner,
                                              const JumpTableMatch& match, u32 entry_count) {
   std::vector<guest_addr_t> targets;
   guest_addr_t table_addr = match.table_address();
-
-   
-
 
   for (u32 i = 0; entry_count == 0 || i < entry_count; ++i) {
     guest_addr_t target = 0;
 
     switch (match.type) {
       case JumpTableType::kAbsolute: {
-         
         auto entry_ptr = scanner.translate_address<u32>(table_addr + (i * 4));
         if (!entry_ptr)
           goto done;
@@ -388,7 +291,6 @@ std::vector<guest_addr_t> read_table_entries(const FunctionScanner& scanner,
       }
 
       case JumpTableType::kComputed: {
-         
         auto entry_ptr = scanner.translate_address<u8>(table_addr + i);
         if (!entry_ptr)
           goto done;
@@ -398,7 +300,6 @@ std::vector<guest_addr_t> read_table_entries(const FunctionScanner& scanner,
       }
 
       case JumpTableType::kByteOffset: {
-         
         auto entry_ptr = scanner.translate_address<u8>(table_addr + i);
         if (!entry_ptr)
           goto done;
@@ -408,7 +309,6 @@ std::vector<guest_addr_t> read_table_entries(const FunctionScanner& scanner,
       }
 
       case JumpTableType::kShortOffset: {
-         
         auto entry_ptr = scanner.translate_address<u16>(table_addr + (i * 2));
         if (!entry_ptr)
           goto done;
@@ -418,21 +318,16 @@ std::vector<guest_addr_t> read_table_entries(const FunctionScanner& scanner,
       }
     }
 
-     
     if (target & 3)
       goto done;
 
-     
     if (target == 0 && match.type == JumpTableType::kAbsolute)
       goto done;
 
-     
-
     if (!scanner.isExecutableSection(target)) {
-       
       if (match.type == JumpTableType::kAbsolute)
         goto done;
-      continue;   
+      continue;
     }
 
     targets.push_back(target);
@@ -442,68 +337,46 @@ done:
   return targets;
 }
 
-}   
-
- 
-
-
-
-
+}
 
 static bool is_function_boundary(u32 code, const Instruction& instr, guest_addr_t addr) {
-   
   if (code == 0x00000000) {
     REXCODEGEN_TRACE("  [0x{:08X}] Hit zero padding - function boundary", addr);
     return true;
   }
 
-   
   if (instr.is_return()) {
     REXCODEGEN_TRACE("  [0x{:08X}] Hit blr - function boundary", addr);
     return true;
   }
 
-   
   if (instr.opcode == Opcode::bcctr || instr.opcode == Opcode::bcctrl) {
     REXCODEGEN_TRACE("  [0x{:08X}] Hit bctr/bctrl - function boundary", addr);
     return true;
   }
 
-   
   if (instr.opcode == Opcode::b || instr.opcode == Opcode::ba) {
     REXCODEGEN_TRACE("  [0x{:08X}] Hit unconditional branch (b) - function boundary", addr);
     return true;
   }
 
-   
   if (instr.opcode == Opcode::mflr) {
     REXCODEGEN_TRACE("  [0x{:08X}] Hit mflr - function prologue", addr);
     return true;
   }
 
-   
-
   if (instr.opcode == Opcode::stwu && instr.D.RA == 1 && instr.D.RT == 1) {
-     
     REXCODEGEN_TRACE("  [0x{:08X}] Hit stwu r1 (stack frame) - function prologue", addr);
     return true;
   }
 
-   
-
-
-
   return false;
 }
 
- 
-
-
 std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_address) {
-   
   if (known_switch_tables_.count(static_cast<uint32_t>(bctr_address))) {
     REXCODEGEN_TRACE("detect_jump_table: skipping 0x{:08X} (manual table exists)", bctr_address);
-    return std::nullopt;   
+    return std::nullopt;
   }
 
   const int MAX_SCAN_BACK = static_cast<int>(REXCVAR_GET(backward_scan_limit));
@@ -512,7 +385,6 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
 
   REXCODEGEN_TRACE("detect_jump_table: scanning backward from bctr at 0x{:08X}", bctr_address);
 
-   
   for (int i = 1; i <= MAX_SCAN_BACK; ++i) {
     guest_addr_t addr = bctr_address - (i * 4);
     if (addr < 4)
@@ -522,15 +394,11 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
     if (!host_ptr)
       break;
 
-     
     u32 code = load_and_swap<u32>(host_ptr);
 
     Instruction instr = decode_instruction(addr, code);
 
-     
-
     if (is_function_boundary(code, instr, addr)) {
-       
 
       if (instr.opcode == Opcode::bcctr && match.found_load && !match.found_table_lis) {
         REXCODEGEN_TRACE("  [0x{:08X}] Continuing past bctr to find shared lis", addr);
@@ -539,7 +407,6 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
       break;
     }
 
-     
     if (!match.found_mtctr && instr.opcode == Opcode::mtctr) {
       match.ctr_source_reg = instr.XFX.RS();
       match.found_mtctr = true;
@@ -551,10 +418,8 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
     if (!match.found_mtctr)
       continue;
 
-     
     if (!match.found_add && !match.found_load && instr.opcode == Opcode::add) {
       if (instr.XO.RT == match.ctr_source_reg) {
-         
         match.base_reg = instr.XO.RA;
         match.offset_reg = instr.XO.RB;
         match.found_add = true;
@@ -565,13 +430,9 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
       }
     }
 
-     
-
-
     if (!match.found_add && !match.found_load && instr.opcode == Opcode::lwzx) {
       if (instr.X.RT == match.ctr_source_reg) {
         match.type = JumpTableType::kAbsolute;
-         
         match.table_reg = instr.X.RA;
         match.index_reg = instr.X.RB;
         match.found_load = true;
@@ -583,18 +444,14 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
       }
     }
 
-     
     if (match.found_add && !match.found_load) {
-       
 
       if (instr.opcode == Opcode::lbzx && instr.X.RT == match.offset_reg) {
-         
         match.table_reg = instr.X.RA;
         match.index_reg = instr.X.RB;
         match.found_load = true;
-         
         if (!match.found_shift) {
-          match.type = JumpTableType::kByteOffset;   
+          match.type = JumpTableType::kByteOffset;
         }
         REXCODEGEN_TRACE("  [0x{:08X}] Found lbzx r{}, r{}, r{}", addr,
                          static_cast<u32>(instr.X.RT), static_cast<u32>(instr.X.RA),
@@ -602,7 +459,6 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
         continue;
       }
 
-       
       if (instr.opcode == Opcode::lhzx && instr.X.RT == match.offset_reg) {
         match.type = JumpTableType::kShortOffset;
         match.table_reg = instr.X.RA;
@@ -615,9 +471,7 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
       }
     }
 
-     
     if (!match.found_shift && instr.opcode == Opcode::rlwinm) {
-       
 
       if (match.found_load && instr.M.RA == match.index_reg) {
         match.index_reg = instr.M.RS;
@@ -627,8 +481,6 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
                          static_cast<u32>(instr.M.SH));
         continue;
       }
-       
-
 
       if (match.found_add && instr.M.RA == match.offset_reg &&
           match.type != JumpTableType::kShortOffset) {
@@ -643,17 +495,12 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
       }
     }
 
-     
-
     if (match.found_load) {
-       
 
       bool register_reuse = match.found_add && (match.table_reg == match.base_reg);
 
-       
       if (instr.opcode == Opcode::lis && instr.D.RT == match.table_reg) {
         if (register_reuse) {
-           
           if (!match.found_base_lis) {
             match.base_high = static_cast<guest_addr_t>(instr.D.UIMM()) << 16;
             match.found_base_lis = true;
@@ -675,7 +522,6 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
           continue;
         }
       }
-       
       else if (!match.found_table_lis && instr.opcode == Opcode::lis &&
                instr.D.RT == match.index_reg) {
         REXCODEGEN_TRACE("  [0x{:08X}] Found lis for index_reg r{}, swapping table/index", addr,
@@ -686,11 +532,9 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
         continue;
       }
 
-       
       if ((instr.opcode == Opcode::addi || instr.opcode == Opcode::ori) &&
           instr.D.RT == match.table_reg) {
         if (register_reuse) {
-           
           if (!match.found_base_addi) {
             match.base_low = instr.D.UIMM();
             match.found_base_addi = true;
@@ -713,7 +557,6 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
           continue;
         }
       }
-       
       else if (!match.found_table_addi &&
                (instr.opcode == Opcode::addi || instr.opcode == Opcode::ori) &&
                instr.D.RT == match.index_reg) {
@@ -726,8 +569,6 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
       }
     }
 
-     
-
     if (match.found_add) {
       if (!match.found_base_lis && instr.opcode == Opcode::lis) {
         if (instr.D.RT == match.base_reg) {
@@ -737,7 +578,6 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
                            static_cast<u32>(instr.D.RT), instr.D.UIMM());
           continue;
         }
-         
         else if (instr.D.RT == match.offset_reg && !match.found_base_lis) {
           REXCODEGEN_TRACE("  [0x{:08X}] Found lis for offset_reg r{}, swapping base/offset", addr,
                            static_cast<u32>(instr.D.RT));
@@ -755,7 +595,6 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
                            static_cast<u32>(instr.D.RT), instr.D.UIMM());
           continue;
         }
-         
         else if (instr.D.RT == match.offset_reg && !match.found_base_addi) {
           REXCODEGEN_TRACE("  [0x{:08X}] Found addi for offset_reg r{}, swapping base/offset", addr,
                            static_cast<u32>(instr.D.RT));
@@ -767,24 +606,20 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
       }
     }
 
-     
     bool table_complete = match.found_table_lis && match.found_table_addi;
     bool base_complete = !match.found_add || (match.found_base_lis && match.found_base_addi);
 
     if (match.found_mtctr && match.found_load && table_complete && base_complete) {
       REXCODEGEN_TRACE("  Pattern complete at 0x{:08X}", addr);
-      break;   
+      break;
     }
   }
 
-   
   if (!match.found_mtctr || !match.found_load || !match.found_table_lis ||
       !match.found_table_addi) {
     REXCODEGEN_TRACE("  Pattern incomplete: mtctr={}, load={}, table_lis={}, table_addi={}",
                      match.found_mtctr, match.found_load, match.found_table_lis,
                      match.found_table_addi);
-     
-
 
     if (match.found_load && (match.found_table_lis || match.found_base_lis)) {
       REXCODEGEN_ERROR(
@@ -793,21 +628,18 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
           bctr_address, match.found_mtctr, match.found_load, match.found_table_lis,
           match.found_table_addi, match.table_reg, match.found_base_lis, match.found_base_addi);
     } else if (match.found_load) {
-       
       REXCODEGEN_TRACE("bctr 0x{:08X}: indexed load without lis - treating as vtable/indirect call",
                        bctr_address);
     }
     return std::nullopt;
   }
 
-   
   if (match.found_add && (!match.found_base_lis || !match.found_base_addi)) {
     REXCODEGEN_TRACE("  Offset-based pattern incomplete: base_lis={}, base_addi={}",
                      match.found_base_lis, match.found_base_addi);
     return std::nullopt;
   }
 
-   
   guest_addr_t table_address = match.table_address();
   REXCODEGEN_TRACE("  Table address: 0x{:08X} (high=0x{:08X}, low=0x{:04X})", table_address,
                    match.table_high, match.table_low);
@@ -818,21 +650,17 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
     return std::nullopt;
   }
 
-   
   BoundsInfo bounds = scanForBounds(*this, bctr_address, match.index_reg);
   REXCODEGEN_TRACE("  Bounds check: found={}, count={}, default=0x{:08X}, index_reg=r{}",
                    bounds.found, bounds.maxEntries, bounds.defaultTarget, bounds.indexReg);
 
-   
   std::vector<guest_addr_t> targets = read_table_entries(*this, match, bounds.maxEntries);
 
-   
   if (targets.size() < 2) {
     REXCODEGEN_TRACE("  Insufficient entries: {} (need at least 2)", targets.size());
     return std::nullopt;
   }
 
-   
   JumpTable jt;
   jt.bctrAddress = static_cast<uint32_t>(bctr_address);
   jt.tableAddress = static_cast<uint32_t>(table_address);
@@ -842,77 +670,55 @@ std::optional<JumpTable> FunctionScanner::detect_jump_table(guest_addr_t bctr_ad
   return jt;
 }
 
- 
-
-
 FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
                                                 rex::u32 pdata_size) {
   FunctionBlocks result;
   result.entry = entry_point;
   result.pdata_size = pdata_size;
 
-   
   std::unordered_set<guest_addr_t> scannedAddrs;
-
-   
 
   std::vector<DiscoveredBlock> block_stack;
 
-   
   DiscoveredBlock entry_block;
   entry_block.base = entry_point;
   entry_block.end = entry_point;
-  entry_block.projectedSize = -1;   
+  entry_block.projectedSize = -1;
   block_stack.push_back(entry_block);
 
-  const size_t MAX_BLOCKS = REXCVAR_GET(max_blocks_per_function);   
+  const size_t MAX_BLOCKS = REXCVAR_GET(max_blocks_per_function);
 
   while (!block_stack.empty() && result.blocks.size() < MAX_BLOCKS) {
-     
     DiscoveredBlock& block = block_stack.back();
 
-     
-
     if (block.end == block.base) {
-       
       if (scannedAddrs.count(block.base)) {
         block_stack.pop_back();
         continue;
       }
     }
 
-     
     if ((block.base & 0x3) != 0) {
       REXCODEGEN_WARN("discover_blocks: misaligned block start 0x{:08X}", block.base);
       block_stack.pop_back();
       continue;
     }
 
-     
-    guest_addr_t addr = block.end;   
+    guest_addr_t addr = block.end;
     if (addr == block.base) {
-       
     }
-
-     
 
     guest_addr_t block_size = addr - block.base;
     if (block.projectedSize != -1 && block_size >= static_cast<guest_addr_t>(block.projectedSize)) {
       REXCODEGEN_TRACE("Block 0x{:08X} hit projection limit at size 0x{:X}", block.base,
                        block_size);
-       
       result.blocks.push_back(block);
       block_stack.pop_back();
       continue;
     }
 
-     
-
-
     if (scannedAddrs.count(addr)) {
-       
       if (addr > block.base) {
-         
         block.successors.push_back(addr);
         block.has_terminator = true;
         result.blocks.push_back(block);
@@ -921,22 +727,17 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
       continue;
     }
 
-     
-
     if (addr != entry_point && known_callables_.contains(static_cast<uint32_t>(addr))) {
       REXCODEGEN_TRACE("discover_blocks: hit entry point 0x{:08X} - stopping block", addr);
       if (addr > block.base) {
-         
-        block.end = addr;   
+        block.end = addr;
         block.has_terminator = true;
         result.blocks.push_back(block);
       }
-       
       block_stack.pop_back();
       continue;
     }
 
-     
     auto host_ptr = translate_address<u32>(addr);
     if (!host_ptr) {
       REXCODEGEN_DEBUG("discover_blocks: invalid address 0x{:08X}", addr);
@@ -948,22 +749,19 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
 
     u32 code = load_and_swap<u32>(host_ptr);
 
-     
     if (code == 0x00000000) {
-      block.end = addr;   
+      block.end = addr;
       block.has_terminator = true;
       result.blocks.push_back(block);
       block_stack.pop_back();
       continue;
     }
 
-     
     block.end = addr + 4;
-    scannedAddrs.insert(addr);   
+    scannedAddrs.insert(addr);
 
     Instruction instr = decode_instruction(addr, code);
 
-     
     if (instr.is_return()) {
       block.has_terminator = true;
       result.blocks.push_back(block);
@@ -971,12 +769,10 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
       continue;
     }
 
-     
     if (instr.opcode == Opcode::bcctr) {
       auto jt_info = detect_jump_table(addr);
       if (jt_info.has_value()) {
         result.jump_tables.push_back(jt_info.value());
-         
         for (guest_addr_t target : jt_info->targets) {
           block.successors.push_back(target);
         }
@@ -985,7 +781,6 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
       result.blocks.push_back(block);
       block_stack.pop_back();
 
-       
       if (jt_info.has_value()) {
         for (guest_addr_t target : jt_info->targets) {
           if (!scannedAddrs.count(target)) {
@@ -1000,41 +795,30 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
       continue;
     }
 
-     
     if (instr.opcode == Opcode::b || instr.opcode == Opcode::ba) {
       if (instr.branch_target.has_value()) {
         guest_addr_t target = instr.branch_target.value();
         block.successors.push_back(target);
 
-         
         bool is_tail_call = known_callables_.contains(static_cast<uint32_t>(target));
 
-         
         if (!is_tail_call && target < entry_point) {
           is_tail_call = true;
         }
-
-         
 
         if (!is_tail_call && target > addr && (target - addr) > 0x100000) {
           is_tail_call = true;
         }
 
-         
         if (!is_tail_call && isKnownCallable(static_cast<uint32_t>(target))) {
           is_tail_call = true;
         }
-
-         
-
 
         if (!is_tail_call &&
             !isInternalBranch(static_cast<uint32_t>(addr), static_cast<uint32_t>(target),
                               static_cast<uint32_t>(entry_point))) {
           is_tail_call = true;
         }
-
-         
 
         if (!is_tail_call && is_prologue_pattern(target)) {
           REXCODEGEN_TRACE("discover_blocks: target 0x{:08X} has prologue pattern (TAIL CALL)",
@@ -1049,7 +833,6 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
           REXCODEGEN_TRACE(
               "discover_blocks: b 0x{:08X} -> 0x{:08X} treated as INTERNAL (entry=0x{:08X})", addr,
               target, entry_point);
-           
           bool is_continuous = (target == block.end);
           int64_t carry_projection = -1;
           if (is_continuous && block.projectedSize != -1) {
@@ -1058,13 +841,10 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
               carry_projection = -1;
           }
 
-           
-
           block.has_terminator = true;
           result.blocks.push_back(block);
           block_stack.pop_back();
 
-           
           DiscoveredBlock target_block;
           target_block.base = target;
           target_block.end = target;
@@ -1079,25 +859,19 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
       continue;
     }
 
-     
     if (instr.is_call() && instr.branch_target.has_value()) {
       result.external_calls.push_back(instr.branch_target.value());
-       
       continue;
     }
 
-     
-
-
     if ((instr.opcode == Opcode::bclr || instr.opcode == Opcode::bclrl) &&
-        !instr.is_return()) {   
+        !instr.is_return()) {
       guest_addr_t fall_through = addr + 4;
       block.successors.push_back(fall_through);
       block.has_terminator = true;
       result.blocks.push_back(block);
-      block_stack.pop_back();   
+      block_stack.pop_back();
 
-       
       if (!scannedAddrs.count(fall_through)) {
         DiscoveredBlock ft_block;
         ft_block.base = fall_through;
@@ -1108,40 +882,29 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
       continue;
     }
 
-     
     if (instr.is_branch() && instr.branch_target.has_value()) {
       guest_addr_t target = instr.branch_target.value();
       guest_addr_t fall_through = addr + 4;
 
-       
       block.successors.push_back(fall_through);
       block.successors.push_back(target);
       result.blocks.push_back(block);
       block_stack.pop_back();
 
-       
-
-
-
-       
       bool target_is_internal = (target >= entry_point);
 
-       
       if (target_is_internal && !scannedAddrs.count(target)) {
         DiscoveredBlock true_block;
         true_block.base = target;
         true_block.end = target;
-        true_block.projectedSize = -1;   
+        true_block.projectedSize = -1;
         block_stack.push_back(true_block);
       }
 
-       
       if (!scannedAddrs.count(fall_through)) {
         DiscoveredBlock false_block;
         false_block.base = fall_through;
         false_block.end = fall_through;
-
-         
 
         if (target_is_internal && target > fall_through) {
           false_block.projectedSize = static_cast<int64_t>(target - fall_through);
@@ -1156,23 +919,17 @@ FunctionBlocks FunctionScanner::discover_blocks(rex::guest_addr_t entry_point,
       continue;
     }
 
-     
   }
 
   if (result.blocks.empty()) {
     REXCODEGEN_WARN("discover_blocks: no blocks found for entry 0x{:08X}", entry_point);
   }
 
-   
   std::sort(result.blocks.begin(), result.blocks.end(),
             [](const DiscoveredBlock& a, const DiscoveredBlock& b) { return a.base < b.base; });
 
   return result;
 }
-
- 
-
-
 
 const CodeRegion* FunctionScanner::findRegionContaining(uint32_t address) const {
   if (!code_regions_)
@@ -1188,17 +945,14 @@ const CodeRegion* FunctionScanner::findRegionContaining(uint32_t address) const 
 
 bool FunctionScanner::isInternalBranch(uint32_t currentAddr, uint32_t targetAddr,
                                        uint32_t functionEntry) const {
-   
 
   if (isWithinChunk(targetAddr, functionEntry)) {
     return true;
   }
 
-   
   const auto* currentRegion = findRegionContaining(currentAddr);
   const auto* targetRegion = findRegionContaining(targetAddr);
 
-   
   if (currentRegion != targetRegion) {
     REXCODEGEN_TRACE("isInternalBranch: 0x{:08X} -> 0x{:08X} crosses region boundary (TAIL CALL)",
                      currentAddr, targetAddr);
@@ -1208,86 +962,58 @@ bool FunctionScanner::isInternalBranch(uint32_t currentAddr, uint32_t targetAddr
   return true;
 }
 
- 
-
-
-
 namespace {
-
- 
-
-
 
 [[maybe_unused]]
 bool isProloguePattern(const DecodedInsn& insn) {
   using namespace rex::codegen::ppc;
   switch (insn.opcode) {
     case Opcode::mflr:
-    case Opcode::mfspr:   
+    case Opcode::mfspr:
       return true;
     case Opcode::stwu:
-       
       return insn.D.RA == 1 && insn.D.RT == 1 && static_cast<int16_t>(insn.D.d) < 0;
     default:
       return false;
   }
 }
 
- 
-
-
-
 bool isBlockTerminator(const DecodedInsn& insn, uint32_t addr, const CodeRegion& region,
                        const std::unordered_set<uint32_t>& knownFunctions) {
   using namespace rex::codegen::ppc;
 
-   
   uint32_t raw = static_cast<uint32_t>(insn.code);
   if (raw == 0x00000000 || raw == 0xFFFFFFFF) {
     return true;
   }
-   
 
-
-   
   if (isReturn(insn))
     return true;
 
-   
   if (insn.opcode == Opcode::bcctr || insn.opcode == Opcode::bcctrl) {
-     
-
 
     return insn.opcode == Opcode::bcctr && !isConditional(insn);
   }
 
-   
   if (isBranch(insn) && !isConditional(insn) && !isCall(insn)) {
     auto target = getBranchTarget(insn);
     if (target) {
-       
       if (!region.contains(*target))
         return true;
-       
       if (knownFunctions.contains(*target))
         return true;
     }
-    return true;   
+    return true;
   }
 
   return false;
 }
-
- 
-
-
 
 BoundsInfo scanForBounds(DecodedBinary& decoded, uint32_t bctrAddr, const CodeRegion& region,
                          uint8_t expectedReg, uint32_t funcStart) {
   BoundsInfo result;
   const int backwardScanLimit = static_cast<int>(REXCVAR_GET(backward_scan_limit));
 
-   
   uint32_t scanLowerBound = std::max(region.start, funcStart);
 
   REXCODEGEN_TRACE(
@@ -1301,16 +1027,12 @@ BoundsInfo scanForBounds(DecodedBinary& decoded, uint32_t bctrAddr, const CodeRe
     if (!insn)
       break;
 
-     
-
     if (isTerminator(*insn) && !isConditional(*insn))
       break;
 
     using namespace rex::codegen::ppc;
 
-     
     if (insn->opcode == Opcode::cmpli) {
-       
       REXCODEGEN_TRACE("scanForBounds: found cmpli at 0x{:08X} RA=r{} UIMM={} (expecting r{})",
                        scanAddr, static_cast<unsigned>(insn->D.RA), static_cast<int>(insn->D.d),
                        expectedReg);
@@ -1324,7 +1046,6 @@ BoundsInfo scanForBounds(DecodedBinary& decoded, uint32_t bctrAddr, const CodeRe
     }
 
     if (insn->opcode == Opcode::cmpi) {
-       
       REXCODEGEN_TRACE("scanForBounds: found cmpi at 0x{:08X} RA=r{} SIMM={} (expecting r{})",
                        scanAddr, static_cast<unsigned>(insn->D.RA), static_cast<int>(insn->D.d),
                        expectedReg);
@@ -1337,11 +1058,8 @@ BoundsInfo scanForBounds(DecodedBinary& decoded, uint32_t bctrAddr, const CodeRe
       }
     }
 
-     
-
     if (insn->opcode == Opcode::rlwinm) {
       if (insn->M.RA == expectedReg && insn->M.SH == 0 && insn->M.ME == 31 && insn->M.MB > 0) {
-         
         uint32_t bits = 32 - insn->M.MB;
         result.maxEntries = 1u << bits;
         result.indexReg = expectedReg;
@@ -1357,10 +1075,7 @@ BoundsInfo scanForBounds(DecodedBinary& decoded, uint32_t bctrAddr, const CodeRe
   return result;
 }
 
-}   
-
- 
-
+}
 
 std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAddr,
                                          const CodeRegion& containingRegion, uint32_t funcStart,
@@ -1370,11 +1085,9 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
   const int kMaxBackwardScan = static_cast<int>(REXCVAR_GET(backward_scan_limit));
   const uint32_t kMaxTableEntries = REXCVAR_GET(max_jump_table_entries);
 
-   
   uint8_t ctrSourceReg = 0xFF;
   uint32_t tableAddr = 0;
   uint32_t baseAddr = 0;
-   
 
   uint32_t pendingTableLo = 0, pendingTableHi = 0;
   uint32_t pendingBaseLo = 0, pendingBaseHi = 0;
@@ -1382,22 +1095,18 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
   bool hasPendingBaseLo = false, hasPendingBaseHi = false;
   bool pendingTableLoIsAddi = false, pendingBaseLoIsAddi = false;
 
-   
   auto combineHiLo = [](uint32_t hi, uint32_t lo, bool isAddi) -> uint32_t {
     if (isAddi) {
-       
       return hi + static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(lo)));
     } else {
-       
       return hi | lo;
     }
   };
   JumpTableType tableType = JumpTableType::kAbsolute;
-  uint8_t indexReg = 0xFF;        
-  uint8_t finalIndexReg = 0xFF;   
+  uint8_t indexReg = 0xFF;
+  uint8_t finalIndexReg = 0xFF;
   int shiftAmount = 0;
 
-   
   uint32_t scanAddr = bctrAddr;
   bool foundMtctr = false;
   bool foundLoad = false;
@@ -1408,26 +1117,19 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
     if (!insn)
       break;
 
-     
-
     if (isTerminator(*insn) && !isConditional(*insn))
       break;
 
-     
     if (!foundMtctr) {
       if (insn->opcode == Opcode::mtctr || insn->opcode == Opcode::mtspr) {
-         
         ctrSourceReg = insn->XFX.RT;
         foundMtctr = true;
         continue;
       }
     }
 
-     
     if (foundMtctr && !foundLoad) {
-       
       if (insn->opcode == Opcode::lwzx && insn->X.RT == ctrSourceReg) {
-         
         tableType = JumpTableType::kAbsolute;
         indexReg = insn->X.RB;
         finalIndexReg = indexReg;
@@ -1437,9 +1139,7 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
         continue;
       }
 
-       
       if (insn->opcode == Opcode::lbzx && insn->X.RT == ctrSourceReg) {
-         
         if (tableType != JumpTableType::kComputed) {
           tableType = JumpTableType::kByteOffset;
         }
@@ -1451,9 +1151,7 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
         continue;
       }
 
-       
       if (insn->opcode == Opcode::lhzx && insn->X.RT == ctrSourceReg) {
-         
         if (tableType != JumpTableType::kComputed) {
           tableType = JumpTableType::kShortOffset;
         }
@@ -1465,16 +1163,11 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
         continue;
       }
 
-       
-
       if (insn->opcode == Opcode::add && insn->XO.RT == ctrSourceReg) {
-         
 
         if (insn->XO.RA == ctrSourceReg) {
-           
           ctrSourceReg = insn->XO.RB;
         } else {
-           
           ctrSourceReg = insn->XO.RA;
         }
         REXCODEGEN_TRACE("detectJumpTable: bctr=0x{:08X} found add at 0x{:08X}, now tracking r{}",
@@ -1482,7 +1175,6 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
         continue;
       }
 
-       
       if (insn->opcode == Opcode::rlwinm && insn->M.RA == ctrSourceReg) {
         shiftAmount = insn->M.SH;
         if (shiftAmount > 0) {
@@ -1494,30 +1186,20 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
         continue;
       }
 
-       
       REXCODEGEN_TRACE(
           "detectJumpTable: bctr=0x{:08X} unhandled insn at 0x{:08X} opcode={} while looking for "
           "load into r{}",
           bctrAddr, scanAddr, static_cast<int>(insn->opcode), ctrSourceReg);
     }
 
-     
-
-
-
-
-
     if (foundLoad && indexReg != 0xFF) {
-       
       bool writesToIndexReg = false;
       uint8_t destReg = 0xFF;
 
-       
       if (insn->opcode == Opcode::rlwinm) {
         destReg = insn->M.RA;
       } else if (insn->opcode == Opcode::srawi || insn->opcode == Opcode::sraw ||
                  insn->opcode == Opcode::srw || insn->opcode == Opcode::slw) {
-         
         destReg = insn->X.RA;
       } else if (insn->opcode == Opcode::lbz || insn->opcode == Opcode::lhz ||
                  insn->opcode == Opcode::lwz || insn->opcode == Opcode::li ||
@@ -1525,27 +1207,22 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
         destReg = insn->D.RT;
       } else if (insn->opcode == Opcode::lbzx || insn->opcode == Opcode::lhzx ||
                  insn->opcode == Opcode::lwzx) {
-         
         destReg = insn->X.RT;
       } else if (insn->opcode == Opcode::or_ || insn->opcode == Opcode::and_ ||
                  insn->opcode == Opcode::xor_ || insn->opcode == Opcode::mr) {
-         
 
         destReg = insn->X.RA;
       } else if (insn->opcode == Opcode::add || insn->opcode == Opcode::subf) {
-         
         destReg = insn->XO.RT;
       }
 
       if (destReg == indexReg) {
         writesToIndexReg = true;
 
-         
         if (insn->opcode == Opcode::rlwinm) {
           uint8_t sh = insn->M.SH;
           uint8_t mb = insn->M.MB;
           uint8_t me = insn->M.ME;
-           
           if (sh > 0 && mb == 0 && me == (31 - sh)) {
             indexReg = insn->M.RS;
             finalIndexReg = indexReg;
@@ -1553,37 +1230,28 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
                 "detectJumpTable: bctr=0x{:08X} found slwi at 0x{:08X} indexReg now r{}", bctrAddr,
                 scanAddr, indexReg);
           } else {
-             
             REXCODEGEN_TRACE(
                 "detectJumpTable: bctr=0x{:08X} indexReg r{} overwritten by non-slwi rlwinm at "
                 "0x{:08X}, stop tracing",
                 bctrAddr, indexReg, scanAddr);
-            indexReg = 0xFF;   
+            indexReg = 0xFF;
           }
         } else {
-           
           REXCODEGEN_TRACE(
               "detectJumpTable: bctr=0x{:08X} indexReg r{} overwritten at 0x{:08X}, stop tracing",
               bctrAddr, indexReg, scanAddr);
-          indexReg = 0xFF;   
+          indexReg = 0xFF;
         }
       }
     }
 
-     
-
-
-
-
     if (foundMtctr) {
-       
       if (insn->opcode == Opcode::lis) {
         uint32_t hi = static_cast<uint32_t>(static_cast<uint16_t>(insn->D.d)) << 16;
         REXCODEGEN_TRACE(
             "detectJumpTable: bctr=0x{:08X} found lis at 0x{:08X} hi=0x{:08X} foundLoad={}",
             bctrAddr, scanAddr, hi, foundLoad);
         if (foundLoad) {
-           
           if (tableAddr == 0) {
             tableAddr =
                 hasPendingTableLo ? combineHiLo(hi, pendingTableLo, pendingTableLoIsAddi) : hi;
@@ -1591,20 +1259,16 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
             REXCODEGEN_TRACE("detectJumpTable: bctr=0x{:08X} set tableAddr=0x{:08X}", bctrAddr,
                              tableAddr);
           }
-           
         } else {
-           
           if (baseAddr == 0) {
             baseAddr = hasPendingBaseLo ? combineHiLo(hi, pendingBaseLo, pendingBaseLoIsAddi) : hi;
             hasPendingBaseLo = false;
             REXCODEGEN_TRACE("detectJumpTable: bctr=0x{:08X} set baseAddr=0x{:08X}", bctrAddr,
                              baseAddr);
           }
-           
         }
       }
 
-       
       if (insn->opcode == Opcode::addi || insn->opcode == Opcode::ori) {
         uint32_t lo = static_cast<uint16_t>(insn->D.d);
         bool isAddi = (insn->opcode == Opcode::addi);
@@ -1612,7 +1276,6 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
             "detectJumpTable: bctr=0x{:08X} found {} at 0x{:08X} lo=0x{:04X} foundLoad={}",
             bctrAddr, isAddi ? "addi" : "ori", scanAddr, lo, foundLoad);
         if (foundLoad) {
-           
           if (tableAddr == 0) {
             if (hasPendingTableHi) {
               tableAddr = combineHiLo(pendingTableHi, lo, isAddi);
@@ -1627,14 +1290,11 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
                                lo);
             }
           } else if ((tableAddr & 0xFFFF) == 0) {
-             
             tableAddr = combineHiLo(tableAddr, lo, isAddi);
             REXCODEGEN_TRACE("detectJumpTable: bctr=0x{:08X} combined tableAddr=0x{:08X}", bctrAddr,
                              tableAddr);
           }
-           
         } else {
-           
           if (baseAddr == 0) {
             if (hasPendingBaseHi) {
               baseAddr = combineHiLo(pendingBaseHi, lo, isAddi);
@@ -1653,7 +1313,6 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
             REXCODEGEN_TRACE("detectJumpTable: bctr=0x{:08X} combined baseAddr=0x{:08X}", bctrAddr,
                              baseAddr);
           }
-           
         }
       }
     }
@@ -1671,18 +1330,14 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
     return std::nullopt;
   }
 
-   
   if (tableType != JumpTableType::kAbsolute && baseAddr == 0) {
-    baseAddr = containingRegion.start;   
+    baseAddr = containingRegion.start;
   }
 
-   
   auto bounds = scanForBounds(decoded, bctrAddr, containingRegion, finalIndexReg, funcStart);
-   
 
   uint32_t entryCount = bounds.found ? bounds.maxEntries : kMaxTableEntries;
 
-   
   JumpTable jt;
   jt.bctrAddress = bctrAddr;
   jt.tableAddress = tableAddr;
@@ -1734,7 +1389,6 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
       }
     }
 
-     
     if (target & 3) {
       REXCODEGEN_TRACE(
           "detectJumpTable: bctr=0x{:08X} entry[{}] target=0x{:08X} not 4-byte aligned", bctrAddr,
@@ -1744,10 +1398,7 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
       break;
     }
 
-     
-
     if (target == 0 || !containingRegion.contains(target)) {
-       
 
       if (target != 0) {
         auto outsideInsn = decoded.read<uint32_t>(target);
@@ -1755,11 +1406,10 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
           REXCODEGEN_TRACE(
               "detectJumpTable: bctr=0x{:08X} entry[{}] target=0x{:08X} null jump sentinel",
               bctrAddr, i, target);
-          jt.targets.push_back(0);   
+          jt.targets.push_back(0);
           continue;
         }
       }
-       
       REXCODEGEN_TRACE(
           "detectJumpTable: bctr=0x{:08X} entry[{}] target=0x{:08X} invalid (region "
           "0x{:08X}-0x{:08X})",
@@ -1769,7 +1419,6 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
       break;
     }
 
-     
     if (target < funcStart) {
       REXCODEGEN_TRACE(
           "detectJumpTable: bctr=0x{:08X} entry[{}] target=0x{:08X} < funcStart=0x{:08X}", bctrAddr,
@@ -1779,16 +1428,13 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
       break;
     }
 
-     
-
-
     auto targetInsn = decoded.read<uint32_t>(target);
     if (targetInsn && (*targetInsn == 0x00000000 || *targetInsn == 0xFFFFFFFF)) {
       REXCODEGEN_TRACE(
           "detectJumpTable: bctr=0x{:08X} entry[{}] target=0x{:08X} points to null/padding "
           "(0x{:08X})",
           bctrAddr, i, target, *targetInsn);
-      jt.targets.push_back(0);   
+      jt.targets.push_back(0);
       continue;
     }
 
@@ -1808,10 +1454,6 @@ std::optional<JumpTable> detectJumpTable(DecodedBinary& decoded, uint32_t bctrAd
   return jt;
 }
 
- 
-
-
-
 BlockDiscoveryResult discoverBlocks(
     DecodedBinary& decoded, uint32_t entryPoint, const CodeRegion& containingRegion,
     const std::unordered_set<uint32_t>& knownFunctions, uint32_t pdataSize,
@@ -1821,19 +1463,16 @@ BlockDiscoveryResult discoverBlocks(
   std::unordered_set<uint32_t> blockStarts;
   std::queue<uint32_t> worklist;
 
-   
   uint32_t funcEnd = (pdataSize > 0) ? (entryPoint + pdataSize) : containingRegion.end;
 
   REXCODEGEN_TRACE(
       "discoverBlocks: entry=0x{:08X} pdataSize={} funcEnd=0x{:08X} region=[0x{:08X}-0x{:08X}]",
       entryPoint, pdataSize, funcEnd, containingRegion.start, containingRegion.end);
 
-   
   auto isWithinFunction = [&](uint32_t addr) -> bool {
     return addr >= entryPoint && addr < funcEnd;
   };
 
-   
   worklist.push(entryPoint);
   blockStarts.insert(entryPoint);
 
@@ -1846,7 +1485,6 @@ BlockDiscoveryResult discoverBlocks(
     if (!isWithinFunction(blockStart))
       continue;
 
-     
     uint32_t addr = blockStart;
     Block block;
     block.base = blockStart;
@@ -1859,24 +1497,17 @@ BlockDiscoveryResult discoverBlocks(
         break;
       }
 
-       
       visited.insert(addr);
 
-       
       result.instructions.push_back(insn);
 
-       
       if (isBranch(*insn)) {
         auto target = getBranchTarget(*insn);
 
-         
-
         auto isInternalTarget = [&](uint32_t t) -> bool {
-           
           if (t < entryPoint || t >= funcEnd) {
             return false;
           }
-           
           if (t != entryPoint && knownFunctions.contains(t)) {
             return false;
           }
@@ -1884,27 +1515,18 @@ BlockDiscoveryResult discoverBlocks(
         };
 
         if (isCall(*insn)) {
-           
           if (target) {
-             
 
             result.unresolvedBranches.push_back({addr, *target, true, false});
 
-             
             if (!isInternalTarget(*target)) {
               result.externalCalls.push_back(*target);
             }
           }
-           
         } else if (isReturn(*insn)) {
-           
           block.size = addr - blockStart + 4;
           break;
         } else if (insn->opcode == rex::codegen::ppc::Opcode::bcctr && isConditional(*insn)) {
-           
-
-
-
 
           uint32_t fallthrough = addr + 4;
           if (isInternalTarget(fallthrough)) {
@@ -1914,11 +1536,7 @@ BlockDiscoveryResult discoverBlocks(
               worklist.push(fallthrough);
             }
           }
-           
         } else if (insn->opcode == rex::codegen::ppc::Opcode::bcctr) {
-           
-
-
 
           REXCODEGEN_TRACE("discoverBlocks: bctr at 0x{:08X} in func 0x{:08X}, funcEnd=0x{:08X}",
                            addr, entryPoint, funcEnd);
@@ -1943,18 +1561,10 @@ BlockDiscoveryResult discoverBlocks(
             result.jumpTables.push_back(*jt);
             for (uint32_t t : jt->targets) {
               if (t == 0)
-                continue;   
-
-               
-
-
-
+                continue;
 
               if (t != entryPoint && knownFunctions.contains(t)) {
                 if (jtIsManual) {
-                   
-
-
 
                   REXCODEGEN_WARN(
                       "discoverBlocks: manual jump table at bctr 0x{:08X} has target 0x{:08X} "
@@ -1969,10 +1579,8 @@ BlockDiscoveryResult discoverBlocks(
                 continue;
               }
 
-               
-
               if (t >= funcEnd && t < containingRegion.end) {
-                funcEnd = t + 4;   
+                funcEnd = t + 4;
               }
               result.labels.insert(t);
               if (!visited.contains(t) && !blockStarts.contains(t)) {
@@ -1984,7 +1592,6 @@ BlockDiscoveryResult discoverBlocks(
           block.size = addr - blockStart + 4;
           break;
         } else if (isConditional(*insn)) {
-           
           if (target && isInternalTarget(*target)) {
             result.labels.insert(*target);
             if (!visited.contains(*target) && !blockStarts.contains(*target)) {
@@ -1992,10 +1599,8 @@ BlockDiscoveryResult discoverBlocks(
               worklist.push(*target);
             }
           } else if (target) {
-             
             result.unresolvedBranches.push_back({addr, *target, false, true});
           }
-           
           uint32_t fallthrough = addr + 4;
           if (isInternalTarget(fallthrough)) {
             result.labels.insert(fallthrough);
@@ -2005,17 +1610,14 @@ BlockDiscoveryResult discoverBlocks(
             }
           }
         } else {
-           
           if (target) {
             if (isInternalTarget(*target)) {
-               
               result.labels.insert(*target);
               if (!visited.contains(*target) && !blockStarts.contains(*target)) {
                 blockStarts.insert(*target);
                 worklist.push(*target);
               }
             } else {
-               
               result.tailCalls.push_back(*target);
               result.unresolvedBranches.push_back({addr, *target, false, false});
             }
@@ -2025,7 +1627,6 @@ BlockDiscoveryResult discoverBlocks(
         }
       }
 
-       
       if (isBlockTerminator(*insn, addr, containingRegion, knownFunctions)) {
         REXCODEGEN_TRACE("discoverBlocks: 0x{:08X} block terminator at 0x{:08X}", entryPoint, addr);
         block.size = addr - blockStart + 4;
@@ -2035,13 +1636,11 @@ BlockDiscoveryResult discoverBlocks(
       addr += 4;
     }
 
-     
     if (block.size == 0 && !isWithinFunction(addr)) {
       REXCODEGEN_TRACE("discoverBlocks: 0x{:08X} addr 0x{:08X} outside function (funcEnd=0x{:08X})",
                        entryPoint, addr, funcEnd);
     }
 
-     
     if (block.size == 0) {
       block.size = addr - blockStart;
     }
@@ -2051,11 +1650,9 @@ BlockDiscoveryResult discoverBlocks(
     }
   }
 
-   
   std::sort(result.blocks.begin(), result.blocks.end(),
             [](const Block& a, const Block& b) { return a.base < b.base; });
 
-   
   std::sort(result.instructions.begin(), result.instructions.end(),
             [](auto* a, auto* b) { return a->address < b->address; });
   result.instructions.erase(std::unique(result.instructions.begin(), result.instructions.end()),
@@ -2067,4 +1664,4 @@ BlockDiscoveryResult discoverBlocks(
   return result;
 }
 
-}   
+}

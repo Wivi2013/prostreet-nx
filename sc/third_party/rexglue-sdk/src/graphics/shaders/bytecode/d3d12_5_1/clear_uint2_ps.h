@@ -1,45 +1,11 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
 dcl_constantbuffer CB0[0:0][1], immediateIndexed, space=0
 dcl_output o0.xy
 mov o0.xy, CB0[0][0].xyxx
-ret 
- 
+ret
 #endif
 
 const BYTE clear_uint2_ps[] = {

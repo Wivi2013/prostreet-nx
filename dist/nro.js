@@ -1,10 +1,5 @@
-// Puts the game's own icon into the released NRO: the release ships without any game artwork.
-// NRO layout: executable image (size at 0x18), then the ASET block {icon, NACP, RomFS}, offsets
-// relative to the ASET start.
-
 const ASET_HEADER = 0x38;
 
-// 256x256 JPEG, the size the Homebrew Menu expects, from the XEX title image (64x64 PNG).
 export async function iconJpeg(png) {
   const bitmap = await createImageBitmap(new Blob([png], { type: 'image/png' }));
   const canvas = new OffscreenCanvas(256, 256);
@@ -19,9 +14,6 @@ export async function iconJpeg(png) {
 
 export const ICON_SIZE = 256;
 
-// A player-chosen icon (PNG, JPEG or WebP): centre-cropped to a square and scaled to 256x256.
-// Large images are halved step by step (512 -> 256), which keeps them sharp.
-// Returns { jpeg, width, height, small, cropped }; small means it had to be scaled up.
 export async function customIcon(file) {
   let bitmap;
   try {
@@ -43,7 +35,7 @@ export async function customIcon(file) {
   }
   const canvas = new OffscreenCanvas(ICON_SIZE, ICON_SIZE);
   const context = canvas.getContext('2d');
-  context.fillStyle = '#000';  // JPEG has no transparency
+  context.fillStyle = '#000';
   context.fillRect(0, 0, ICON_SIZE, ICON_SIZE);
   context.imageSmoothingQuality = 'high';
   context.drawImage(source, 0, 0, ICON_SIZE, ICON_SIZE);
@@ -77,7 +69,7 @@ export async function withIcon(nro, jpeg) {
   const romfs = part(2);
   const header = new Uint8Array(ASET_HEADER);
   const out = new DataView(header.buffer);
-  header.set(aset.subarray(0, 8));  // magic + version
+  header.set(aset.subarray(0, 8));
   let offset = ASET_HEADER;
   [jpeg.length, nacp.size, romfs.size].forEach((size, index) => {
     out.setBigUint64(8 + index * 16, BigInt(size ? offset : 0), true);

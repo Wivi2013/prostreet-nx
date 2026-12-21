@@ -1,40 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
@@ -91,8 +55,7 @@ mad r0.xyz, r0.wwww, r4.xyzx, r0.xyzx
 add r0.xyz, r3.xyzx, r0.xyzx
 mul o0.xyz, r1.wwww, r0.xyzx
 mov o0.w, l(1.000000)
-ret 
- 
+ret
 #endif
 
 const BYTE guest_output_ffx_fsr_rcas_ps[] = {

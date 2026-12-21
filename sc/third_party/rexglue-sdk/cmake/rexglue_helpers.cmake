@@ -1,11 +1,3 @@
- 
- 
- 
- 
- 
- 
- 
- 
 include_guard(GLOBAL)
 
 function(_rexglue_stage_macos_vulkan_runtime target_name)
@@ -38,15 +30,8 @@ function(_rexglue_stage_macos_vulkan_runtime target_name)
     )
 endfunction()
 
- 
- 
- 
- 
- 
- 
 function(rexglue_apply_target_settings target_name)
     if(UNIX AND NOT APPLE)
-         
         if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
             target_link_options(${target_name} PRIVATE -Wl,--no-relax)
             target_compile_options(${target_name} PRIVATE -mcmodel=large)
@@ -62,23 +47,10 @@ function(rexglue_apply_target_settings target_name)
     endif()
 endfunction()
 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
 function(rexglue_configure_target target_name)
     cmake_parse_arguments(ARG "" "" "GPU_PLUGINS" ${ARGN})
 
     if(REXGLUE_PLATFORM_SWITCH)
-         
         rexglue_switch_configure_target(${target_name} ${ARGN})
         return()
     endif()
@@ -96,9 +68,6 @@ function(rexglue_configure_target target_name)
             BUILD_WITH_INSTALL_RPATH ON
         )
     elseif(APPLE)
-         
-         
-         
         set_target_properties(${target_name} PROPERTIES
             INSTALL_RPATH "@executable_path"
             BUILD_WITH_INSTALL_RPATH ON
@@ -108,19 +77,12 @@ function(rexglue_configure_target target_name)
     rexglue_apply_target_settings(${target_name})
 
     if(WIN32)
-         
-         
         add_custom_command(TARGET ${target_name} POST_BUILD
             COMMAND "$<$<BOOL:$<TARGET_RUNTIME_DLLS:${target_name}>>:${CMAKE_COMMAND};-E;copy_if_different;$<TARGET_RUNTIME_DLLS:${target_name}>;$<TARGET_FILE_DIR:${target_name}>>"
             COMMAND_EXPAND_LISTS
             VERBATIM
         )
     elseif(APPLE)
-         
-         
-         
-         
-         
         foreach(_rexglue_runtime_lib rex::runtime rexruntime rex::TracyClient TracyClient)
             if(TARGET ${_rexglue_runtime_lib})
                 add_custom_command(TARGET ${target_name} POST_BUILD
@@ -134,8 +96,6 @@ function(rexglue_configure_target target_name)
     endif()
 
     if(WIN32)
-         
-         
         foreach(_fx amd_fidelityfx_vk amd_fidelityfx_dx12)
             if(TARGET ${_fx})
                 add_custom_command(TARGET ${target_name} POST_BUILD
@@ -148,15 +108,11 @@ function(rexglue_configure_target target_name)
         endforeach()
     endif()
 
-     
-     
     foreach(_plugin IN LISTS ARG_GPU_PLUGINS)
         if(TARGET rexgpu-${_plugin})
-             
             set(_plugin_target rexgpu-${_plugin})
             add_dependencies(${target_name} ${_plugin_target})
         elseif(TARGET rex::gpu-${_plugin})
-             
             set(_plugin_target rex::gpu-${_plugin})
         else()
             message(FATAL_ERROR
@@ -177,15 +133,6 @@ function(rexglue_configure_target target_name)
     endif()
 endfunction()
 
- 
- 
- 
- 
- 
- 
- 
- 
- 
 function(rexglue_configure_module_target target_name)
     cmake_parse_arguments(ARG "" "HOST" "" ${ARGN})
 
@@ -195,9 +142,6 @@ function(rexglue_configure_module_target target_name)
             RUNTIME_OUTPUT_DIRECTORY $<TARGET_FILE_DIR:${ARG_HOST}>
             ARCHIVE_OUTPUT_DIRECTORY $<TARGET_FILE_DIR:${ARG_HOST}>
         )
-         
-         
-         
         cmake_language(EVAL CODE
             "cmake_language(DEFER CALL add_dependencies ${ARG_HOST} ${target_name})")
     elseif(CMAKE_RUNTIME_OUTPUT_DIRECTORY)
@@ -218,13 +162,6 @@ function(rexglue_configure_module_target target_name)
     rexglue_apply_target_settings(${target_name})
 endfunction()
 
- 
- 
- 
- 
- 
- 
- 
 function(rexglue_embed_metadata target_name)
     cmake_parse_arguments(ARG "" "DIRECTORY;PREFIX" "" ${ARGN})
 

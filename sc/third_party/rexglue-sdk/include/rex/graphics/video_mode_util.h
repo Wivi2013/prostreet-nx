@@ -119,4 +119,4 @@ inline bool TryGetResolutionPresetFromCVar(int32_t& width_out, int32_t& height_o
   return TryParseResolutionPreset(resolution_value, width_out, height_out);
 }
 
-}   
+}

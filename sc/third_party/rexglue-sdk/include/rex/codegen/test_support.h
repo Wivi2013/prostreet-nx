@@ -20,33 +20,13 @@
 
 namespace rex::codegen {
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
 class TestModule : public runtime::Module {
  public:
   TestModule();
   ~TestModule() override = default;
 
-   
-
-
-
-
-
   void Load(uint32_t base_address, const uint8_t* data, size_t size);
 
-   
   const std::string& name() const override { return name_; }
   void set_name(const std::string& name) { name_ = name; }
   bool is_executable() const override { return true; }
@@ -63,22 +43,8 @@ class TestModule : public runtime::Module {
 
 class CodegenContext;
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
 void AnalyzeTestBinary(CodegenContext& ctx, std::string_view testName,
                        const std::map<size_t, std::string>& symbols, uint32_t baseAddress,
                        const uint8_t* data, size_t dataSize);
 
-}   
+}

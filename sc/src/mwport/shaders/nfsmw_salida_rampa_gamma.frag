@@ -1,36 +1,4 @@
 #version 450
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 layout(constant_id = 0) const bool kExacta = false;
 layout(constant_id = 1) const bool kGraduacion = false;
@@ -45,12 +13,10 @@ layout(push_constant) uniform Constantes {
 layout(set = 0, binding = 0) uniform texture2D origen;
 layout(set = 0, binding = 1) uniform sampler muestreador;
 layout(set = 0, binding = 2, std140) uniform Rampa {
-   
   vec4 entradas[256];
-  vec4 mezcla;    
-  vec4 efectos;   
+  vec4 mezcla;
+  vec4 efectos;
 } rampa;
- 
 layout(set = 0, binding = 3) uniform samplerBuffer tabla;
 
 layout(location = 0) out vec4 color;
@@ -61,7 +27,6 @@ float Luma(vec2 uv) {
   return dot(textureLod(sampler2D(origen, muestreador), uv, 0.0).rgb, kPesosLuma);
 }
 
- 
 vec3 Fxaa(vec2 uv) {
   vec2 paso = constantes.inverso;
   vec3 rgb_centro = textureLod(sampler2D(origen, muestreador), uv, 0.0).rgb;
@@ -105,19 +70,16 @@ void main() {
     c = vec3(rampa.entradas[i.r].r, rampa.entradas[i.g].g, rampa.entradas[i.b].b);
   }
   if (kGraduacion) {
-     
     float luma = dot(max(c, 0.0), vec3(0.2126, 0.7152, 0.0722));
     c = mix(vec3(luma), c, rampa.mezcla.x);
     float saturado = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
     c = mix(vec3(luma), c, 1.0 + rampa.mezcla.y * (1.0 - clamp(saturado, 0.0, 1.0)));
     c = pow(max(c, vec3(0.0001)), vec3(rampa.mezcla.z));
-     
 
     vec2 uv = (vec2(uvec2(pixel)) + 0.5) * constantes.inverso;
     float v = rampa.efectos.x;
     c *= (1.0 - v * max(0.0, 1.0 - uv.y / 0.42)) * (1.0 - v * max(0.0, 1.0 - (1.0 - uv.y) / 0.42)) *
          (1.0 - v * max(0.0, 1.0 - uv.x / 0.42)) * (1.0 - v * max(0.0, 1.0 - (1.0 - uv.x) / 0.42));
-     
     if ((uint(pixel.y) % 3u) == 0u) {
       c *= 1.0 - rampa.efectos.y * 0.7;
     }

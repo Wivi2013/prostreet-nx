@@ -21,7 +21,7 @@
 
 namespace rex::stream {
 class ByteStream;
-}   
+}
 
 namespace rex::system::util {
 
@@ -40,8 +40,6 @@ class ObjectTable {
 
   bool Save(stream::ByteStream* stream);
   bool Restore(stream::ByteStream* stream);
-
-   
 
   X_STATUS RestoreHandle(X_HANDLE handle, XObject* object);
 
@@ -76,7 +74,7 @@ class ObjectTable {
   }
 
   std::vector<object_ref<XObject>> GetAllObjects();
-  void PurgeAllObjects();   
+  void PurgeAllObjects();
 
  private:
   struct ObjectTableEntry {
@@ -103,8 +101,7 @@ class ObjectTable {
   std::unordered_map<string::string_key_case, X_HANDLE> name_table_;
 };
 
- 
 template <>
 object_ref<XObject> ObjectTable::LookupObject<XObject>(X_HANDLE handle);
 
-}   
+}

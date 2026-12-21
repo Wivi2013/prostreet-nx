@@ -1,9 +1,5 @@
-// Reads an Xbox 360 disc image (XDVDFS / XGD2) straight from a File, in place: only the directory sectors and the
-// files asked for are read; nothing is uploaded or copied into memory whole.
-
 const SECTOR = 0x800;
 const MAGIC = 'MICROSOFT*XBOX*MEDIA';
-// Game partition offsets: raw XDVDFS, XGD2, XGD1, XGD3 and redump layouts (as scripts/extract_game.py).
 const PARTITION_OFFSETS = [0x0, 0xFD90000, 0x2080000, 0x18300000, 0x89D80000];
 const SKIP_DIRS = ['/$SystemUpdate'];
 
@@ -63,7 +59,6 @@ async function walk(file, base, sector, dirSize, path, out, depth, visited) {
   }
 }
 
-// The files of the game partition, sorted, without the system update folder.
 export async function listFiles(file) {
   const part = await findPartition(file);
   if (!part) return null;
@@ -77,7 +72,6 @@ export async function readFile(file, entry) {
   return readBytes(file, entry.offset, entry.size);
 }
 
-// The title ID in an XEX2 header (execution info, key 0x00040006), or null.
 export function xexTitleId(bytes) {
   if (bytes.length < 0x18 || String.fromCharCode(...bytes.subarray(0, 4)) !== 'XEX2') return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -90,7 +84,6 @@ export function xexTitleId(bytes) {
   return null;
 }
 
-// Yields the file's bytes in chunks, read in place.
 export async function* chunks(file, offset, size, chunkSize = 8 << 20) {
   let done = 0;
   while (done < size) {

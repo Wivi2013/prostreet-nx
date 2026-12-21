@@ -40,7 +40,6 @@ X_STATUS DiscImageEntry::Open(uint32_t desired_access, File** out_file) {
 std::unique_ptr<memory::MappedMemory> DiscImageEntry::OpenMapped(memory::MappedMemory::Mode mode,
                                                                  size_t offset, size_t length) {
   if (mode != memory::MappedMemory::Mode::kRead) {
-     
     return nullptr;
   }
 
@@ -49,4 +48,4 @@ std::unique_ptr<memory::MappedMemory> DiscImageEntry::OpenMapped(memory::MappedM
   return mmap_->Slice(real_offset, real_length);
 }
 
-}   
+}

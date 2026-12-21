@@ -35,8 +35,6 @@
 #include <libgen.h>
 #include <pwd.h>
 
- 
-
 #if defined(__APPLE__) || defined(__SWITCH__)
 using rex_off64_t = off_t;
 #define rex_fseeko64 fseeko
@@ -70,7 +68,6 @@ std::filesystem::path to_path(const std::u16string_view source) {
 namespace filesystem {
 
 #if defined(__SWITCH__)
- 
 
 extern "C" int __system_argc;
 extern "C" char** __system_argv;
@@ -78,7 +75,6 @@ extern "C" char** __system_argv;
 
 std::filesystem::path GetExecutablePath() {
 #if defined(__APPLE__)
-   
 
   uint32_t executable_path_size = 0;
   _NSGetExecutablePath(nullptr, &executable_path_size);
@@ -99,17 +95,6 @@ std::filesystem::path GetExecutablePath() {
   std::filesystem::path canonical_path = std::filesystem::weakly_canonical(executable_path, ec);
   return ec ? std::filesystem::path(executable_path) : canonical_path;
 #elif defined(__SWITCH__)
-   
-
-
-
-
-
-
-
-
-
-
 
   if (__system_argc > 0 && __system_argv && __system_argv[0] && __system_argv[0][0]) {
     std::string path = __system_argv[0];
@@ -138,29 +123,23 @@ std::filesystem::path GetExecutableFolder() {
 
 std::filesystem::path GetUserFolder() {
 #if defined(__SWITCH__)
-   
-
-
 
   auto exe_dir = GetExecutableFolder();
   return exe_dir.empty() ? std::filesystem::path("/switch") : exe_dir;
 #else
-   
   if (auto xdg = rex::platform::env::get("XDG_DATA_HOME")) {
     return std::filesystem::path(*xdg);
   }
 
-   
   if (auto home = rex::platform::env::get("HOME")) {
     return std::filesystem::path(*home) / ".local" / "share";
   }
 
-   
   struct passwd pw1;
   struct passwd* pw;
-  char buf[4096];   
+  char buf[4096];
   getpwuid_r(getuid(), &pw1, buf, sizeof(buf), &pw);
-  assert(&pw1 == pw);   
+  assert(&pw1 == pw);
   return std::filesystem::path(pw->pw_dir) / ".local" / "share";
 #endif
 }
@@ -203,10 +182,6 @@ static int removeCallback(const char* fpath, const struct stat* sb, int typeflag
 }
 
 static uint64_t convertUnixtimeToWinFiletime(time_t unixtime) {
-   
-
-
-
 
   uint64_t filetime = filetime = (unixtime * 10000000) + 116444736000000000;
   return filetime;
@@ -259,10 +234,6 @@ class PosixFileHandle : public FileHandle {
 std::unique_ptr<FileHandle> FileHandle::OpenExisting(const std::filesystem::path& path,
                                                      uint32_t desired_access,
                                                      bool  ) {
-   
-
-
-
 
   constexpr uint32_t kReadRights =
       FileAccess::kGenericRead | FileAccess::kGenericAll | FileAccess::kFileReadData;
@@ -279,11 +250,8 @@ std::unique_ptr<FileHandle> FileHandle::OpenExisting(const std::filesystem::path
     open_access = O_WRONLY;
   }
 
-   
-
   int handle = open(path.c_str(), open_access);
   if (handle == -1) {
-     
     return nullptr;
   }
   return std::make_unique<PosixFileHandle>(path, handle);
@@ -344,5 +312,5 @@ std::vector<FileInfo> ListFiles(const std::filesystem::path& path) {
   return result;
 }
 
-}   
-}   
+}
+}

@@ -16,11 +16,6 @@
 
 namespace rex::codegen::ppc {
 
- 
-
-
-
-
 struct DisassemblerEngine {
   disassemble_info info{};
   DisassemblerEngine(const DisassemblerEngine&) = default;
@@ -28,10 +23,6 @@ struct DisassemblerEngine {
 
   DisassemblerEngine(bfd_endian endian, const char* options);
   ~DisassemblerEngine() = default;
-
-   
-
-
 
   int Disassemble(const void* code, size_t size, uint64_t base, ppc_insn& out);
 };
@@ -48,4 +39,4 @@ inline int Disassemble(const void* code, uint64_t base, ppc_insn& out) {
 
 int Disassemble(const void* code, uint64_t base, ppc_insn* out, size_t nOut);
 
-}   
+}

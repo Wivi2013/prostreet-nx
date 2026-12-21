@@ -19,9 +19,6 @@ namespace rex::runtime {
 
 namespace {
 
- 
-
-
 BinarySymbolType SymbolTypeFromNmChar(char c) {
   switch (c) {
     case 'T':
@@ -41,23 +38,18 @@ BinarySymbolType SymbolTypeFromNmChar(char c) {
   }
 }
 
- 
-
-
 bool IsFunctionType(char c) {
   return c == 'T' || c == 't';
 }
 
-}   
+}
 
 std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMapString(
     std::string_view map_data, const MapParseOptions& options) {
   std::vector<BinarySymbol> symbols;
 
-   
   size_t pos = 0;
   while (pos < map_data.size()) {
-     
     size_t eol = map_data.find('\n', pos);
     if (eol == std::string_view::npos) {
       eol = map_data.size();
@@ -66,24 +58,17 @@ std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMapString(
     std::string_view line = map_data.substr(pos, eol - pos);
     pos = eol + 1;
 
-     
     if (line.empty())
       continue;
 
-     
     if (!line.empty() && line.back() == '\r') {
       line = line.substr(0, line.size() - 1);
     }
 
-     
-
-
-     
     size_t space1 = line.find(' ');
     if (space1 == std::string_view::npos)
       continue;
 
-     
     std::string_view addr_str = line.substr(0, space1);
     uint32_t address = 0;
     auto [ptr, ec] =
@@ -91,7 +76,6 @@ std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMapString(
     if (ec != std::errc())
       continue;
 
-     
     size_t type_pos = space1 + 1;
     while (type_pos < line.size() && line[type_pos] == ' ') {
       ++type_pos;
@@ -101,7 +85,6 @@ std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMapString(
 
     char type_char = line[type_pos];
 
-     
     size_t name_pos = type_pos + 1;
     while (name_pos < line.size() && line[name_pos] == ' ') {
       ++name_pos;
@@ -111,7 +94,6 @@ std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMapString(
 
     std::string_view name = line.substr(name_pos);
 
-     
     if (options.functions_only && !IsFunctionType(type_char)) {
       continue;
     }
@@ -122,11 +104,10 @@ std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMapString(
       }
     }
 
-     
     BinarySymbol sym;
     sym.name = std::string(name);
     sym.address = address + options.base_address;
-    sym.size = 0;   
+    sym.size = 0;
     sym.type = SymbolTypeFromNmChar(type_char);
 
     symbols.push_back(std::move(sym));
@@ -141,12 +122,10 @@ std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMapString(
 
 std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMap(
     const std::filesystem::path& map_path, const MapParseOptions& options) {
-   
   if (!std::filesystem::exists(map_path)) {
     return std::unexpected(MapParseError::FileNotFound);
   }
 
-   
   std::ifstream file(map_path, std::ios::binary);
   if (!file) {
     return std::unexpected(MapParseError::FileReadError);
@@ -159,4 +138,4 @@ std::expected<std::vector<BinarySymbol>, MapParseError> ParseNmMap(
   return ParseNmMapString(contents, options);
 }
 
-}   
+}

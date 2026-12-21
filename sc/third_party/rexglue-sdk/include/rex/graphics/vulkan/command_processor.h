@@ -47,7 +47,6 @@ namespace rex::graphics::vulkan {
 
 class VulkanCommandProcessor : public CommandProcessor {
  public:
-   
   enum class SingleTransientDescriptorLayout {
     kStorageBufferCompute,
     kStorageBufferPairCompute,
@@ -104,7 +103,6 @@ class VulkanCommandProcessor : public CommandProcessor {
       }
     }
 
-     
     VkBuffer buffer() const { return buffer_; }
 
     VkPipelineStageFlags GetStageMask() const { return stage_mask_; }
@@ -143,8 +141,6 @@ class VulkanCommandProcessor : public CommandProcessor {
   bool CompileGlslToSpirv(VkShaderStageFlagBits stage, std::string_view source,
                           std::vector<uint32_t>& spirv_out, std::string& error_out) const;
 
-   
-
   DeferredCommandBuffer& deferred_command_buffer() {
     assert_true(submission_open_);
     return deferred_command_buffer_;
@@ -156,21 +152,11 @@ class VulkanCommandProcessor : public CommandProcessor {
   }
   uint64_t GetCompletedSubmission() const { return submission_completed_; }
 
-   
-
-
-
-
-
   void SparseBindBuffer(VkBuffer buffer, uint32_t bind_count, const VkSparseMemoryBind* binds,
                         VkPipelineStageFlags wait_stage_mask);
 
   uint64_t GetCurrentFrame() const { return frame_current_; }
   uint64_t GetCompletedFrame() const { return frame_completed_; }
-
-   
-
-
 
   bool PushBufferMemoryBarrier(VkBuffer buffer, VkDeviceSize offset, VkDeviceSize size,
                                VkPipelineStageFlags src_stage_mask,
@@ -187,20 +173,14 @@ class VulkanCommandProcessor : public CommandProcessor {
                               uint32_t src_queue_family_index = VK_QUEUE_FAMILY_IGNORED,
                               uint32_t dst_queue_family_index = VK_QUEUE_FAMILY_IGNORED,
                               bool skip_if_equal = true);
-   
 
   bool SubmitBarriers(bool force_end_render_pass);
 
-   
-
   void SubmitBarriersAndEnterRenderTargetCacheRenderPass(
       VkRenderPass render_pass, const VulkanRenderTargetCache::Framebuffer* framebuffer);
-   
   void SubmitBarriersAndEnterRenderTargetCacheRenderPass(
       VkRenderPass render_pass, const VulkanRenderTargetCache::Framebuffer* framebuffer,
       VkImageView transfer_dest_view, bool transfer_dest_is_depth);
-   
-
 
   void EndRenderPass();
 
@@ -208,31 +188,19 @@ class VulkanCommandProcessor : public CommandProcessor {
       SingleTransientDescriptorLayout transient_descriptor_layout) const {
     return descriptor_set_layouts_single_transient_[size_t(transient_descriptor_layout)];
   }
-   
   VkDescriptorSet AllocateSingleTransientDescriptor(
       SingleTransientDescriptorLayout transient_descriptor_layout);
 
-   
   VkDescriptorSetLayout GetTextureDescriptorSetLayout(bool is_vertex, size_t texture_count,
                                                       size_t sampler_count);
-   
   const VulkanPipelineCache::PipelineLayoutProvider* GetPipelineLayout(size_t texture_count_pixel,
                                                                        size_t sampler_count_pixel,
                                                                        size_t texture_count_vertex,
                                                                        size_t sampler_count_vertex);
 
-   
-
-
   ScratchBufferAcquisition AcquireScratchGpuBuffer(VkDeviceSize size,
                                                    VkPipelineStageFlags initial_stage_mask,
                                                    VkAccessFlags initial_access_mask);
-
-   
-
-
-
-
 
   void BindExternalGraphicsPipeline(VkPipeline pipeline, bool keep_dynamic_depth_bias = false,
                                     bool keep_dynamic_blend_constants = false,
@@ -241,7 +209,6 @@ class VulkanCommandProcessor : public CommandProcessor {
   void SetViewport(const VkViewport& viewport);
   void SetScissor(const VkRect2D& scissor);
 
-   
   std::string GetWindowTitleText() const;
 
  protected:
@@ -282,7 +249,6 @@ class VulkanCommandProcessor : public CommandProcessor {
   union TextureDescriptorSetLayoutKey {
     uint32_t key;
     struct {
-       
 
       uint32_t texture_count : 16;
       uint32_t sampler_count : 15;
@@ -307,7 +273,6 @@ class VulkanCommandProcessor : public CommandProcessor {
   union PipelineLayoutKey {
     uint64_t key;
     struct {
-       
 
       uint16_t texture_count_pixel;
       uint16_t sampler_count_pixel;
@@ -387,40 +352,21 @@ class VulkanCommandProcessor : public CommandProcessor {
     float size_inv[2];
   };
 
-   
-
   struct SwapFramebuffer {
     VkFramebuffer framebuffer = VK_NULL_HANDLE;
     uint64_t version = UINT64_MAX;
     uint64_t last_submission = 0;
   };
 
-   
-
-
-
-
-
-
-
-   
-
-
   void CheckSubmissionFenceAndDeviceLoss(uint64_t await_submission);
-   
-
-
 
   bool BeginSubmission(bool is_guest_command);
-   
-
 
   bool EndSubmission(bool is_swap);
   bool AwaitAllQueueOperationsCompletion() {
     CheckSubmissionFenceAndDeviceLoss(GetCurrentSubmission());
     return !submission_open_ && submissions_in_flight_fences_.empty();
   }
-   
 
   bool CanEndSubmissionImmediately() const;
 
@@ -493,13 +439,6 @@ class VulkanCommandProcessor : public CommandProcessor {
       const draw_util::ViewportInfo& viewport_info, uint32_t used_texture_mask,
       reg::RB_DEPTHCONTROL normalized_depth_control, uint32_t normalized_color_mask);
   bool UpdateBindings(const VulkanShader* vertex_shader, const VulkanShader* pixel_shader);
-   
-
-
-
-
-
-
 
   uint32_t WriteTransientTextureBindings(bool is_vertex, uint32_t texture_count,
                                          uint32_t sampler_count,
@@ -512,9 +451,6 @@ class VulkanCommandProcessor : public CommandProcessor {
 
   bool cache_clear_requested_ = false;
 
-   
-
-
   VkPipelineStageFlags guest_shader_pipeline_stages_ = 0;
   VkShaderStageFlags guest_shader_vertex_stages_ = 0;
 
@@ -523,7 +459,6 @@ class VulkanCommandProcessor : public CommandProcessor {
 
   bool submission_open_ = false;
   uint64_t submission_completed_ = 0;
-   
 
   std::vector<VkSemaphore> current_submission_wait_semaphores_;
   std::vector<VkPipelineStageFlags> current_submission_wait_stage_masks_;
@@ -532,17 +467,13 @@ class VulkanCommandProcessor : public CommandProcessor {
 
   static constexpr uint32_t kMaxFramesInFlight = 3;
   bool frame_open_ = false;
-   
 
   bool frame_used_async_placeholder_pipeline_ = false;
-   
 
   uint64_t frame_current_ = 1;
   uint64_t frame_completed_ = 0;
-   
   uint64_t closed_frame_submissions_[kMaxFramesInFlight] = {};
 
-   
   std::deque<std::pair<uint64_t, VkDeviceMemory>> destroy_memory_;
   std::deque<std::pair<uint64_t, VkBuffer>> destroy_buffers_;
   std::deque<std::pair<uint64_t, VkImageView>> destroy_image_views_;
@@ -555,36 +486,27 @@ class VulkanCommandProcessor : public CommandProcessor {
 
   std::vector<VkSparseMemoryBind> sparse_memory_binds_;
   std::vector<SparseBufferBind> sparse_buffer_binds_;
-   
-
 
   std::vector<VkSparseBufferMemoryBindInfo> sparse_buffer_bind_infos_temp_;
   VkPipelineStageFlags sparse_bind_wait_stage_mask_ = 0;
 
-   
   std::vector<VkDescriptorSetLayoutBinding> descriptor_set_layout_bindings_;
-   
 
   std::vector<VkDescriptorImageInfo> descriptor_write_image_info_;
 
   std::unique_ptr<ui::vulkan::VulkanUploadBufferPool> uniform_buffer_pool_;
 
-   
   VkDescriptorSetLayout descriptor_set_layout_empty_ = VK_NULL_HANDLE;
   VkDescriptorSetLayout descriptor_set_layout_constants_ = VK_NULL_HANDLE;
   std::array<VkDescriptorSetLayout, size_t(SingleTransientDescriptorLayout::kCount)>
       descriptor_set_layouts_single_transient_{};
   VkDescriptorSetLayout descriptor_set_layout_shared_memory_and_edram_ = VK_NULL_HANDLE;
 
-   
   std::unordered_map<TextureDescriptorSetLayoutKey, VkDescriptorSetLayout,
                      TextureDescriptorSetLayoutKey::Hasher>
       descriptor_set_layouts_textures_;
-   
   std::unordered_map<PipelineLayoutKey, PipelineLayout, PipelineLayoutKey::Hasher>
       pipeline_layouts_;
-
-   
 
   static constexpr uint32_t kLinkedTypeDescriptorPoolSetCount = 32768;
   static const VkDescriptorPoolSize kDescriptorPoolSizeUniformBuffer;
@@ -595,7 +517,6 @@ class VulkanCommandProcessor : public CommandProcessor {
   std::deque<UsedSingleTransientDescriptor> single_transient_descriptors_used_;
   std::array<std::vector<VkDescriptorSet>, size_t(SingleTransientDescriptorLayout::kCount)>
       single_transient_descriptors_free_;
-   
   std::deque<std::pair<uint64_t, VkDescriptorSet>> constants_transient_descriptors_used_;
   std::vector<VkDescriptorSet> constants_transient_descriptors_free_;
 
@@ -618,25 +539,16 @@ class VulkanCommandProcessor : public CommandProcessor {
   VkDescriptorPool shared_memory_and_edram_descriptor_pool_ = VK_NULL_HANDLE;
   VkDescriptorSet shared_memory_and_edram_descriptor_set_;
 
-   
-
-
-
-
-
   VkDeviceMemory gamma_ramp_buffer_memory_ = VK_NULL_HANDLE;
   VkBuffer gamma_ramp_buffer_ = VK_NULL_HANDLE;
-   
 
   VkDeviceMemory gamma_ramp_upload_buffer_memory_ = VK_NULL_HANDLE;
   VkBuffer gamma_ramp_upload_buffer_ = VK_NULL_HANDLE;
   VkDeviceSize gamma_ramp_upload_memory_size_;
   uint32_t gamma_ramp_upload_memory_type_;
-   
 
   void* gamma_ramp_upload_mapping_;
   std::array<VkBufferView, 2 * kMaxFramesInFlight> gamma_ramp_buffer_views_{};
-   
   uint32_t gamma_ramp_256_entry_table_current_frame_ = UINT32_MAX;
   uint32_t gamma_ramp_pwl_current_frame_ = UINT32_MAX;
 
@@ -645,20 +557,12 @@ class VulkanCommandProcessor : public CommandProcessor {
   VkDescriptorSetLayout swap_descriptor_set_layout_storage_image_ = VK_NULL_HANDLE;
   VkDescriptorSetLayout swap_descriptor_set_layout_uniform_texel_buffer_ = VK_NULL_HANDLE;
 
-   
-
   VkDescriptorPool swap_descriptor_pool_ = VK_NULL_HANDLE;
-   
-
 
   std::array<VkDescriptorSet, 2 * kMaxFramesInFlight> swap_descriptors_gamma_ramp_;
-   
   std::array<VkDescriptorSet, kMaxFramesInFlight> swap_descriptors_source_;
-   
   std::array<VkDescriptorSet, kMaxFramesInFlight> swap_descriptors_fxaa_source_;
-   
   std::array<VkDescriptorSet, kMaxFramesInFlight> swap_descriptors_destination_storage_;
-   
   std::array<VkDescriptorSet, kMaxFramesInFlight> swap_descriptors_fxaa_destination_storage_;
 
   VkSampler swap_sampler_linear_clamp_ = VK_NULL_HANDLE;
@@ -666,8 +570,6 @@ class VulkanCommandProcessor : public CommandProcessor {
   VkPipelineLayout swap_apply_gamma_pipeline_layout_ = VK_NULL_HANDLE;
   VkPipelineLayout swap_apply_gamma_compute_pipeline_layout_ = VK_NULL_HANDLE;
   VkPipelineLayout swap_fxaa_pipeline_layout_ = VK_NULL_HANDLE;
-   
-
 
   VkRenderPass swap_apply_gamma_render_pass_ = VK_NULL_HANDLE;
   VkPipeline swap_apply_gamma_256_entry_table_pipeline_ = VK_NULL_HANDLE;
@@ -705,7 +607,6 @@ class VulkanCommandProcessor : public CommandProcessor {
   std::array<SwapFramebuffer, ui::vulkan::VulkanPresenter::kMaxActiveGuestOutputImageVersions>
       swap_framebuffers_;
 
-   
   std::vector<VkBufferMemoryBarrier> pending_barriers_buffer_memory_barriers_;
   std::vector<VkImageMemoryBarrier> pending_barriers_image_memory_barriers_;
   struct PendingBarrier {
@@ -717,7 +618,6 @@ class VulkanCommandProcessor : public CommandProcessor {
   std::vector<PendingBarrier> pending_barriers_;
   PendingBarrier current_pending_barrier_;
 
-   
   static constexpr VkDeviceSize kScratchBufferSizeIncrement = 16 * 1024 * 1024;
   VkDeviceMemory scratch_buffer_memory_ = VK_NULL_HANDLE;
   VkBuffer scratch_buffer_ = VK_NULL_HANDLE;
@@ -750,22 +650,12 @@ class VulkanCommandProcessor : public CommandProcessor {
   std::unordered_map<uint64_t, ReadbackBuffer> readback_buffers_;
   std::unordered_map<uint64_t, ReadbackBuffer> memexport_readback_buffers_;
 
-   
-
-
-
   VkViewport dynamic_viewport_;
   VkRect2D dynamic_scissor_;
-   
-
 
   float dynamic_depth_bias_constant_factor_;
   float dynamic_depth_bias_slope_factor_;
   float dynamic_blend_constants_[4];
-   
-
-
-
 
   uint32_t dynamic_stencil_compare_mask_front_ = UINT8_MAX;
   uint32_t dynamic_stencil_compare_mask_back_ = UINT8_MAX;
@@ -784,43 +674,25 @@ class VulkanCommandProcessor : public CommandProcessor {
   bool dynamic_stencil_reference_front_update_needed_;
   bool dynamic_stencil_reference_back_update_needed_;
 
-   
   std::vector<std::pair<VulkanTextureCache::SamplerParameters, VkSampler>> current_samplers_vertex_;
   std::vector<std::pair<VulkanTextureCache::SamplerParameters, VkSampler>> current_samplers_pixel_;
-
-   
-
 
   VkRenderPass current_render_pass_;
   const VulkanRenderTargetCache::Framebuffer* current_framebuffer_;
   bool in_render_pass_ = false;
 
-   
-
-
-
-
   VkPipeline current_guest_graphics_pipeline_;
   VkPipeline current_external_graphics_pipeline_;
   VkPipeline current_external_compute_pipeline_;
 
-   
   const PipelineLayout* current_guest_graphics_pipeline_layout_;
   VkDescriptorBufferInfo
       current_constant_buffer_infos_[SpirvShaderTranslator::kConstantBufferCount];
-   
 
   uint32_t current_constant_buffers_up_to_date_;
   VkDescriptorSet current_graphics_descriptor_sets_[SpirvShaderTranslator::kDescriptorSetCount];
-   
 
   uint32_t current_graphics_descriptor_set_values_up_to_date_;
-   
-
-
-
-
-
 
   uint32_t current_graphics_descriptor_sets_bound_up_to_date_;
   static_assert(SpirvShaderTranslator::kDescriptorSetCount <=
@@ -830,15 +702,12 @@ class VulkanCommandProcessor : public CommandProcessor {
                     sizeof(current_graphics_descriptor_sets_bound_up_to_date_) * CHAR_BIT,
                 "Bit fields storing descriptor set validity must be large enough");
 
-   
   uint64_t current_float_constant_map_vertex_[4];
   uint64_t current_float_constant_map_pixel_[4];
 
-   
   SpirvShaderTranslator::SystemConstants system_constants_;
 
-   
   std::vector<draw_util::MemExportRange> memexport_ranges_;
 };
 
-}   
+}

@@ -51,8 +51,6 @@ uint32_t UserModule::title_id() const {
 X_STATUS UserModule::LoadFromFile(std::string_view path, std::string_view required_patch) {
   X_STATUS result = X_STATUS_UNSUCCESSFUL;
 
-   
-
   auto fs_entry = kernel_state_->file_system()->ResolvePath(path);
   if (!fs_entry) {
     REXSYS_ERROR("File not found: {}", path);
@@ -62,27 +60,21 @@ X_STATUS UserModule::LoadFromFile(std::string_view path, std::string_view requir
   path_ = fs_entry->absolute_path();
   name_ = rex::string::utf8_find_base_name_from_guest_path(path_);
 
-   
   if (fs_entry->can_map()) {
-     
     auto mmap = fs_entry->OpenMapped(memory::MappedMemory::Mode::kRead);
     if (!mmap) {
       return result;
     }
 
-     
     result = LoadFromMemory(mmap->data(), mmap->size());
   } else {
     std::vector<uint8_t> buffer(fs_entry->size());
 
-     
     rex::filesystem::File* file = nullptr;
     result = fs_entry->Open(rex::filesystem::FileAccess::kGenericRead, &file);
     if (XFAILED(result)) {
       return result;
     }
-
-     
 
     size_t bytes_read = 0;
     result = file->ReadSync(std::span<uint8_t>(buffer), 0, &bytes_read);
@@ -90,14 +82,11 @@ X_STATUS UserModule::LoadFromFile(std::string_view path, std::string_view requir
       return result;
     }
 
-     
     result = LoadFromMemory(buffer.data(), bytes_read);
 
-     
     file->Destroy();
   }
 
-   
   if (result != X_STATUS_PENDING) {
     if (!required_patch.empty() && !XFAILED(result)) {
       REXSYS_ERROR("Entrypoint with a required XEX patch is not an executable XEX");
@@ -141,7 +130,6 @@ X_STATUS UserModule::LoadFromFile(std::string_view path, std::string_view requir
 X_STATUS UserModule::LoadFromMemory(const void* addr, const size_t length) {
   auto* dispatcher = kernel_state_->function_dispatcher();
 
-   
   be<memory::fourcc_t> magic;
   magic.value = memory::load<memory::fourcc_t>(addr);
 
@@ -155,7 +143,6 @@ X_STATUS UserModule::LoadFromMemory(const void* addr, const size_t length) {
   }
 
   if (module_format_ == kModuleFormatXex) {
-     
     auto xex_module = new runtime::XexModule(dispatcher, kernel_state_);
     if (!xex_module->Load(name_, path_, addr, length)) {
       delete xex_module;
@@ -164,11 +151,9 @@ X_STATUS UserModule::LoadFromMemory(const void* addr, const size_t length) {
 
     processor_module_ = xex_module;
 
-     
     return X_STATUS_PENDING;
 
   } else if (module_format_ == kModuleFormatElf) {
-     
     auto elf_module = new runtime::ElfModule(dispatcher, kernel_state_);
     if (!elf_module->Load(name_, path_, addr, length)) {
       delete elf_module;
@@ -176,36 +161,31 @@ X_STATUS UserModule::LoadFromMemory(const void* addr, const size_t length) {
     }
 
     entry_point_ = elf_module->entry_point();
-    stack_size_ = 1024 * 1024;   
+    stack_size_ = 1024 * 1024;
     is_dll_module_ = false;
 
     processor_module_ = elf_module;
     OnLoad();
-    return X_STATUS_SUCCESS;   
+    return X_STATUS_SUCCESS;
   }
 
   return X_STATUS_UNSUCCESSFUL;
 }
 
 X_STATUS UserModule::LoadXexContinue() {
-   
-
 
   if (!this->xex_module()) {
     return X_STATUS_UNSUCCESSFUL;
   }
 
-   
   if (guest_xex_header_) {
     return X_STATUS_SUCCESS;
   }
 
-   
   if (!xex_module()->LoadContinue()) {
     return X_STATUS_UNSUCCESSFUL;
   }
 
-   
   auto header = this->xex_module()->xex_header();
   auto security_header = this->xex_module()->xex_security_info();
   guest_xex_header_ = memory()->SystemHeapAlloc(header->header_size);
@@ -213,15 +193,13 @@ X_STATUS UserModule::LoadXexContinue() {
   uint8_t* xex_header_ptr = memory()->TranslateVirtual(guest_xex_header_);
   std::memcpy(xex_header_ptr, header, header->header_size);
 
-   
   this->xex_module()->GetOptHeader(XEX_HEADER_ENTRY_POINT, &entry_point_);
   this->xex_module()->GetOptHeader(XEX_HEADER_DEFAULT_STACK_SIZE, &stack_size_);
   is_dll_module_ = !!(header->module_flags & XEX_MODULE_DLL_MODULE);
 
-   
   auto ldr_data = memory()->TranslateVirtual<X_LDR_DATA_TABLE_ENTRY*>(hmodule_ptr_);
 
-  ldr_data->dll_base = 0;   
+  ldr_data->dll_base = 0;
   ldr_data->xex_header_base = guest_xex_header_;
   ldr_data->full_image_size = security_header->image_size;
   ldr_data->image_base = this->xex_module()->base_address();
@@ -234,7 +212,6 @@ X_STATUS UserModule::LoadXexContinue() {
 
 X_STATUS UserModule::Unload() {
   if (module_format_ == kModuleFormatXex && (!processor_module_ || !xex_module()->loaded())) {
-     
     return X_STATUS_SUCCESS;
   }
 
@@ -269,14 +246,12 @@ X_STATUS UserModule::GetSection(const std::string_view name, uint32_t* out_secti
                                 uint32_t* out_section_size) {
   xex2_opt_resource_info* resource_header = nullptr;
   if (!runtime::XexModule::GetOptHeader(xex_header(), XEX_HEADER_RESOURCE_INFO, &resource_header)) {
-     
     return X_STATUS_NOT_FOUND;
   }
   uint32_t count = (resource_header->size - 4) / sizeof(xex2_resource);
   for (uint32_t i = 0; i < count; i++) {
     auto& res = resource_header->resources[i];
     if (rex::string::utf8_equal_z(name, std::string_view(res.name, 8))) {
-       
       *out_section_data = res.address;
       *out_section_size = res.size;
       return X_STATUS_SUCCESS;
@@ -290,7 +265,6 @@ X_STATUS UserModule::GetOptHeader(xex2_header_keys key, void** out_ptr) {
   assert_not_null(out_ptr);
 
   if (module_format_ == kModuleFormatElf) {
-     
     return X_STATUS_UNSUCCESSFUL;
   }
 
@@ -304,7 +278,6 @@ X_STATUS UserModule::GetOptHeader(xex2_header_keys key, void** out_ptr) {
 
 X_STATUS UserModule::GetOptHeader(xex2_header_keys key, uint32_t* out_header_guest_ptr) {
   if (module_format_ == kModuleFormatElf) {
-     
     return X_STATUS_UNSUCCESSFUL;
   }
 
@@ -328,15 +301,12 @@ X_STATUS UserModule::GetOptHeader(const memory::Memory* memory, const xex2_heade
     field_found = true;
     switch (opt_header.key & 0xFF) {
       case 0x00:
-         
         field_value = opt_header.value;
         break;
       case 0x01:
-         
         field_value = memory->HostToGuestVirtual(&opt_header.value);
         break;
       default:
-         
         field_value = memory->HostToGuestVirtual(header) + opt_header.offset;
         break;
     }
@@ -354,17 +324,12 @@ bool UserModule::Save(stream::ByteStream* stream) {
     return false;
   }
 
-   
-
-
   return true;
 }
 
 object_ref<UserModule> UserModule::Restore(KernelState* kernel_state, stream::ByteStream* stream,
                                            const std::string_view path) {
   auto module = new UserModule(kernel_state);
-
-   
 
   if (!module->RestoreObject(stream)) {
     return nullptr;
@@ -377,7 +342,6 @@ object_ref<UserModule> UserModule::Restore(KernelState* kernel_state, stream::By
   }
 
   if (!kernel_state->RegisterUserModule(retain_object(module))) {
-     
     assert_always();
   }
 
@@ -385,7 +349,6 @@ object_ref<UserModule> UserModule::Restore(KernelState* kernel_state, stream::By
 }
 
 void UserModule::Dump() {
-   
 }
 
-}   
+}

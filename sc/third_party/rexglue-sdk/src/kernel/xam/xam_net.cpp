@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <cstring>
@@ -34,9 +33,8 @@
 #include <rex/system/xtypes.h>
 
 #if REX_PLATFORM_WIN32
- 
-#define _WINSOCK_DEPRECATED_NO_WARNINGS   
-#include <winsock2.h>                     
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
+#include <winsock2.h>
 #elif REX_PLATFORM_LINUX || REX_PLATFORM_MAC
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -50,7 +48,6 @@ namespace xam {
 using namespace rex::system;
 using namespace rex::system::xam;
 
- 
 enum {
   XNCALLER_INVALID = 0x0,
   XNCALLER_TITLE = 0x1,
@@ -60,14 +57,12 @@ enum {
   NUM_XNCALLER_TYPES = 0x4,
 };
 
- 
 typedef struct {
-   
-  in_addr ina;                     
-  in_addr inaOnline;               
-  rex::be<uint16_t> wPortOnline;   
-  uint8_t abEnet[6];               
-  uint8_t abOnline[20];            
+  in_addr ina;
+  in_addr inaOnline;
+  rex::be<uint16_t> wPortOnline;
+  uint8_t abEnet[6];
+  uint8_t abOnline[20];
 } XNADDR;
 
 typedef struct {
@@ -122,7 +117,7 @@ struct XWSAOVERLAPPED {
     struct {
       rex::be<uint32_t> low;
       rex::be<uint32_t> high;
-    } offset;   
+    } offset;
     rex::be<uint32_t> pointer;
   };
   rex::be<uint32_t> event_handle;
@@ -134,7 +129,6 @@ void LoadSockaddr(const uint8_t* ptr, sockaddr* out_addr) {
     case AF_INET: {
       auto in_addr = reinterpret_cast<sockaddr_in*>(out_addr);
       in_addr->sin_port = memory::load_and_swap<uint16_t>(ptr + 2);
-       
       in_addr->sin_addr.s_addr = *(uint32_t*)(ptr + 4);
       break;
     }
@@ -153,7 +147,6 @@ void StoreSockaddr(const sockaddr& addr, uint8_t* ptr) {
       auto& in_addr = reinterpret_cast<const sockaddr_in&>(addr);
       memory::store_and_swap<uint16_t>(ptr + 0, in_addr.sin_family);
       memory::store_and_swap<uint16_t>(ptr + 2, in_addr.sin_port);
-       
       memory::store_and_swap<uint32_t>(ptr + 4, in_addr.sin_addr.s_addr);
       break;
     }
@@ -163,7 +156,6 @@ void StoreSockaddr(const sockaddr& addr, uint8_t* ptr) {
   }
 }
 
- 
 struct XNetStartupParams {
   uint8_t cfgSizeOfStruct;
   uint8_t cfgFlags;
@@ -190,25 +182,11 @@ u32 NetDll_XNetStartup_entry(u32 caller, ppc_ptr_t<XNetStartupParams> params) {
 
   auto xam = REX_KERNEL_STATE()->GetKernelModule<XamModule>("xam.xex");
 
-   
-
-
-
-
-
-
-
-
   return 0;
 }
 
 u32 NetDll_XNetCleanup_entry(u32 caller, mapped_void params) {
   auto xam = REX_KERNEL_STATE()->GetKernelModule<XamModule>("xam.xex");
-   
-
-
-   
-
 
   return 0;
 }
@@ -220,18 +198,17 @@ u32 NetDll_XNetGetOpt_entry(u32 one, u32 option_id, mapped_void buffer_ptr,
     case 1:
       if (*buffer_size < sizeof(XNetStartupParams)) {
         *buffer_size = sizeof(XNetStartupParams);
-        return 0x2738;   
+        return 0x2738;
       }
       std::memcpy(buffer_ptr, &xnet_startup_params, sizeof(XNetStartupParams));
       return 0;
     default:
       REXKRNL_ERROR("NetDll_XNetGetOpt: option {} unimplemented", option_id);
-      return 0x2726;   
+      return 0x2726;
   }
 }
 
 u32 NetDll_XNetRandom_entry(u32 caller, mapped_void buffer_ptr, u32 length) {
-   
 
   std::memset(buffer_ptr, 0xBB, length);
 
@@ -239,7 +216,6 @@ u32 NetDll_XNetRandom_entry(u32 caller, mapped_void buffer_ptr, u32 length) {
 }
 
 u32 NetDll_WSAStartup_entry(u32 caller, u16 version, ppc_ptr_t<X_WSADATA> data_ptr) {
- 
 #if REX_PLATFORM_WIN32
   WSADATA wsaData;
   ZeroMemory(&wsaData, sizeof(WSADATA));
@@ -255,15 +231,12 @@ u32 NetDll_WSAStartup_entry(u32 caller, u16 version, ppc_ptr_t<X_WSADATA> data_p
     data_ptr->max_sockets = wsaData.iMaxSockets;
     data_ptr->max_udpdg = wsaData.iMaxUdpDg;
 
-     
-
     uint32_t vendor_ptr = memory::load_and_swap<uint32_t>(data_out + 0x190);
     memory::store_and_swap<uint32_t>(data_out + 0x190, vendor_ptr);
   }
 #else
   int ret = 0;
   if (data_ptr) {
-     
     data_ptr->version = version;
     data_ptr->description[0] = '\0';
     data_ptr->system_status[0] = '\0';
@@ -272,22 +245,10 @@ u32 NetDll_WSAStartup_entry(u32 caller, u16 version, ppc_ptr_t<X_WSADATA> data_p
   }
 #endif
 
-   
-   
-
-
-
-
-
-
-
-
-
   return ret;
 }
 
 u32 NetDll_WSACleanup_entry(u32 caller) {
-   
   return 0;
 }
 
@@ -301,20 +262,11 @@ u32 NetDll_WSARecvFrom_entry(u32 caller, u32 socket, ppc_ptr_t<XWSABUF> buffers_
                              ppc_ptr_t<XWSAOVERLAPPED> overlapped_ptr,
                              mapped_void completion_routine_ptr) {
   if (overlapped_ptr) {
-     
-
-
-     
-
 
   }
 
-   
-
   return -1;
 }
-
- 
 
 u32 NetDll_WSASendTo_entry(u32 caller, u32 socket_handle, ppc_ptr_t<XWSABUF> buffers,
                            u32 num_buffers, mapped_u32 num_bytes_sent, u32 flags,
@@ -325,12 +277,9 @@ u32 NetDll_WSASendTo_entry(u32 caller, u32 socket_handle, ppc_ptr_t<XWSABUF> buf
 
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
-
-   
 
   std::vector<uint8_t> combined_buffer_mem;
   uint32_t combined_buffer_size = 0;
@@ -348,15 +297,13 @@ u32 NetDll_WSASendTo_entry(u32 caller, u32 socket_handle, ppc_ptr_t<XWSABUF> buf
   N_XSOCKADDR_IN native_to(to_ptr);
   socket->SendTo(combined_buffer_mem.data(), combined_buffer_size, flags, &native_to, to_len);
 
-   
-
   return 0;
 }
 
 u32 NetDll_WSAWaitForMultipleEvents_entry(u32 num_events, mapped_u32 events, u32 wait_all,
                                           u32 timeout, u32 alertable) {
   if (num_events > 64) {
-    XThread::SetLastError(87);   
+    XThread::SetLastError(87);
     return ~0u;
   }
 
@@ -413,44 +360,22 @@ u32 NetDll_WSASetEvent_entry(u32 event_handle) {
 }
 
 struct XnAddrStatus {
-   
   static const uint32_t XNET_GET_XNADDR_PENDING = 0x00000000;
-   
   static const uint32_t XNET_GET_XNADDR_NONE = 0x00000001;
-   
   static const uint32_t XNET_GET_XNADDR_ETHERNET = 0x00000002;
-   
   static const uint32_t XNET_GET_XNADDR_STATIC = 0x00000004;
-   
   static const uint32_t XNET_GET_XNADDR_DHCP = 0x00000008;
-   
   static const uint32_t XNET_GET_XNADDR_PPPOE = 0x00000010;
-   
   static const uint32_t XNET_GET_XNADDR_GATEWAY = 0x00000020;
-   
   static const uint32_t XNET_GET_XNADDR_DNS = 0x00000040;
-   
   static const uint32_t XNET_GET_XNADDR_ONLINE = 0x00000080;
-   
   static const uint32_t XNET_GET_XNADDR_TROUBLESHOOT = 0x00008000;
 };
 
 u32 NetDll_XNetGetTitleXnAddr_entry(u32 caller, ppc_ptr_t<XNADDR> addr_ptr) {
-   
   addr_ptr->ina.s_addr = htonl(INADDR_LOOPBACK);
   addr_ptr->inaOnline.s_addr = 0;
   addr_ptr->wPortOnline = 0;
-
-   
-
-
-
-
-
-
-
-
-
 
   std::memset(addr_ptr->abEnet, 0xCC, 6);
 
@@ -462,12 +387,10 @@ u32 NetDll_XNetGetTitleXnAddr_entry(u32 caller, ppc_ptr_t<XNADDR> addr_ptr) {
 u32 NetDll_XNetGetDebugXnAddr_entry(u32 caller, ppc_ptr_t<XNADDR> addr_ptr) {
   addr_ptr.Zero();
 
-   
   return XnAddrStatus::XNET_GET_XNADDR_NONE;
 }
 
 u32 NetDll_XNetXnAddrToMachineId_entry(u32 caller, ppc_ptr_t<XNADDR> addr_ptr, mapped_u32 id_ptr) {
-   
   return 1;
 }
 
@@ -476,27 +399,20 @@ void NetDll_XNetInAddrToString_entry(u32 caller, u32 in_addr, mapped_string stri
   rex::string::copy_truncating(string_out, "666.666.666.666", string_size);
 }
 
- 
-
 u32 NetDll_XNetXnAddrToInAddr_entry(u32 caller, ppc_ptr_t<XNADDR> xn_addr, mapped_void xid,
                                     mapped_void in_addr) {
   return 1;
 }
-
- 
 
 u32 NetDll_XNetInAddrToXnAddr_entry(u32 caller, mapped_void in_addr, ppc_ptr_t<XNADDR> xn_addr,
                                     mapped_void xid) {
   return 1;
 }
 
- 
-
 u32 NetDll_XNetSetSystemLinkPort_entry(u32 caller, u32 port) {
   return 1;
 }
 
- 
 struct XEthernetStatus {
   static const uint32_t XNET_ETHERNET_LINK_ACTIVE = 0x01;
   static const uint32_t XNET_ETHERNET_LINK_100MBPS = 0x02;
@@ -510,11 +426,10 @@ u32 NetDll_XNetGetEthernetLinkStatus_entry(u32 caller) {
 }
 
 u32 NetDll_XNetDnsLookup_entry(u32 caller, mapped_string host, u32 event_handle, mapped_u32 pdns) {
-   
   if (pdns) {
     auto dns_guest = REX_KERNEL_MEMORY()->SystemHeapAlloc(sizeof(XNDNS));
     auto dns = REX_KERNEL_MEMORY()->TranslateVirtual<XNDNS*>(dns_guest);
-    dns->status = 1;   
+    dns->status = 1;
     *pdns = dns_guest;
   }
   if (event_handle) {
@@ -534,7 +449,6 @@ u32 NetDll_XNetDnsRelease_entry(u32 caller, ppc_ptr_t<XNDNS> dns) {
 }
 
 u32 NetDll_XNetQosServiceLookup_entry(u32 caller, u32 flags, u32 event_handle, mapped_u32 pqos) {
-   
   if (pqos) {
     auto qos_guest = REX_KERNEL_MEMORY()->SystemHeapAlloc(sizeof(XNQOS));
     auto qos = REX_KERNEL_MEMORY()->TranslateVirtual<XNQOS*>(qos_guest);
@@ -568,8 +482,6 @@ u32 NetDll_inet_addr_entry(mapped_string addr_ptr) {
   }
 
   uint32_t addr = inet_addr(addr_ptr);
-   
-
 
   if (addr == -1 && !addr_ptr.value().length()) {
     return 0;
@@ -598,12 +510,9 @@ u32 NetDll_socket_entry(u32 caller, u32 af, u32 type, u32 protocol) {
 u32 NetDll_closesocket_entry(u32 caller, u32 socket_handle) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
-
-   
 
   socket->Close();
   socket->ReleaseHandle();
@@ -613,7 +522,6 @@ u32 NetDll_closesocket_entry(u32 caller, u32 socket_handle) {
 i32 NetDll_shutdown_entry(u32 caller, u32 socket_handle, i32 how) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -634,7 +542,6 @@ u32 NetDll_setsockopt_entry(u32 caller, u32 socket_handle, u32 level, u32 optnam
                             mapped_void optval_ptr, u32 optlen) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -646,7 +553,6 @@ u32 NetDll_setsockopt_entry(u32 caller, u32 socket_handle, u32 level, u32 optnam
 u32 NetDll_ioctlsocket_entry(u32 caller, u32 socket_handle, u32 cmd, mapped_void arg_ptr) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -657,14 +563,12 @@ u32 NetDll_ioctlsocket_entry(u32 caller, u32 socket_handle, u32 cmd, mapped_void
     return -1;
   }
 
-   
   return 0;
 }
 
 u32 NetDll_bind_entry(u32 caller, u32 socket_handle, ppc_ptr_t<XSOCKADDR_IN> name, u32 namelen) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -682,7 +586,6 @@ u32 NetDll_bind_entry(u32 caller, u32 socket_handle, ppc_ptr_t<XSOCKADDR_IN> nam
 u32 NetDll_connect_entry(u32 caller, u32 socket_handle, ppc_ptr_t<XSOCKADDR> name, u32 namelen) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -700,7 +603,6 @@ u32 NetDll_connect_entry(u32 caller, u32 socket_handle, ppc_ptr_t<XSOCKADDR> nam
 u32 NetDll_listen_entry(u32 caller, u32 socket_handle, i32 backlog) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -717,14 +619,12 @@ u32 NetDll_listen_entry(u32 caller, u32 socket_handle, i32 backlog) {
 u32 NetDll_accept_entry(u32 caller, u32 socket_handle, ppc_ptr_t<XSOCKADDR> addr_ptr,
                         mapped_u32 addrlen_ptr) {
   if (!addr_ptr) {
-     
     XThread::SetLastError(0x271E);
     return -1;
   }
 
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -761,7 +661,6 @@ struct host_set {
         this->count = i;
         break;
       }
-       
       auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
       assert_not_null(socket);
       this->sockets[i] = socket;
@@ -840,14 +739,12 @@ i32 NetDll_select_entry(i32 caller, i32 nfds, ppc_ptr_t<x_fd_set> readfds,
     host_exceptfds.Store(exceptfds);
   }
 
-   
   return ret;
 }
 
 u32 NetDll_recv_entry(u32 caller, u32 socket_handle, mapped_void buf_ptr, u32 buf_len, u32 flags) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -859,7 +756,6 @@ u32 NetDll_recvfrom_entry(u32 caller, u32 socket_handle, mapped_void buf_ptr, u3
                           u32 flags, ppc_ptr_t<XSOCKADDR_IN> from_ptr, mapped_u32 fromlen_ptr) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -883,7 +779,6 @@ u32 NetDll_recvfrom_entry(u32 caller, u32 socket_handle, mapped_void buf_ptr, u3
   }
 
   if (ret == -1) {
- 
 #if REX_PLATFORM_WIN32
     uint32_t error_code = WSAGetLastError();
     XThread::SetLastError(error_code);
@@ -898,7 +793,6 @@ u32 NetDll_recvfrom_entry(u32 caller, u32 socket_handle, mapped_void buf_ptr, u3
 u32 NetDll_send_entry(u32 caller, u32 socket_handle, mapped_void buf_ptr, u32 buf_len, u32 flags) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -910,7 +804,6 @@ u32 NetDll_sendto_entry(u32 caller, u32 socket_handle, mapped_void buf_ptr, u32 
                         ppc_ptr_t<XSOCKADDR_IN> to_ptr, u32 to_len) {
   auto socket = REX_KERNEL_OBJECTS()->LookupObject<XSocket>(socket_handle);
   if (!socket) {
-     
     XThread::SetLastError(0x2736);
     return -1;
   }
@@ -933,9 +826,9 @@ void NetDll_WSASetLastError_entry(u32 error_code) {
   XThread::SetLastError(error_code);
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__NetDll_XNetStartup, rex::kernel::xam::NetDll_XNetStartup_entry)
 REX_EXPORT(__imp__NetDll_XNetCleanup, rex::kernel::xam::NetDll_XNetCleanup_entry)

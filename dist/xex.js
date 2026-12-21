@@ -1,7 +1,3 @@
-// XEX2 reading for the installer: header facts (title, media ID, version) and the game's own icon
-// (XDBF title image) from the user's disc executable. Mirrors the runtime's XEX loader
-// (rexglue-sdk src/system/xex_module.cpp): AES-128-CBC with the retail key, block chain with SHA-1
-// digests, LZX ("normal") compression.
 import { lzxDecompress } from './lzx.js';
 
 const RETAIL_KEY = new Uint8Array([0x20, 0xB1, 0x85, 0xA5, 0x9D, 0x28, 0xFD, 0xC3,
@@ -44,8 +40,6 @@ async function aesCbcDecrypt(keyBytes, data) {
   if (data.length % 16) throw invalid('encrypted size');
   if (!data.length) return new Uint8Array(0);
   const key = await crypto.subtle.importKey('raw', keyBytes, 'AES-CBC', false, ['encrypt', 'decrypt']);
-  // WebCrypto only decrypts PKCS#7-padded data: append the encryption of a full padding block
-  // chained from the last ciphertext block, so the result is exactly the raw CBC plaintext.
   const last = data.subarray(data.length - 16);
   const pad = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv: last }, key,
     new Uint8Array(16).fill(16))).subarray(0, 16);
@@ -61,7 +55,6 @@ async function sha1(bytes) {
 
 const equal = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
 
-// The loaded (decrypted, decompressed) base image, as the runtime maps it at the load address.
 export async function loadXexImage(bytes) {
   const header = readXexHeader(bytes);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -115,7 +108,6 @@ export async function loadXexImage(bytes) {
   return { header, loadAddress, image: lzxDecompress(compressed, imageSize, windowSize) };
 }
 
-// The game's title image (XDBF namespace 2, ID 0x8000) as PNG bytes.
 export async function extractTitleIcon(bytes) {
   const { header, loadAddress, image } = await loadXexImage(bytes);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -129,7 +121,7 @@ export async function extractTitleIcon(bytes) {
     const size = view.getUint32(at + 12);
     if (start < 0 || start + size > image.length) break;
     const xdbf = new DataView(image.buffer, image.byteOffset + start, size);
-    if (xdbf.getUint32(0) !== 0x58444246) break;  // 'XDBF'
+    if (xdbf.getUint32(0) !== 0x58444246) break;
     const entryMax = xdbf.getUint32(8);
     const entryCount = xdbf.getUint32(12);
     const freeMax = xdbf.getUint32(16);

@@ -1,13 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
 #include <stddef.h>
 
 unsigned int elf_version(unsigned int v) { (void)v; return 0; }

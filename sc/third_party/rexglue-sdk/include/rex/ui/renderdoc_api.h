@@ -15,7 +15,6 @@
 #include <rex/platform/dynlib.h>
 
 #if REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
- 
 
 struct RENDERDOC_API_1_0_0;
 #else
@@ -34,7 +33,6 @@ class RenderDocAPI {
 
   ~RenderDocAPI();
 
-   
   const RENDERDOC_API_1_0_0* api_1_0_0() const { return api_1_0_0_; }
 
  private:
@@ -45,5 +43,5 @@ class RenderDocAPI {
   const RENDERDOC_API_1_0_0* api_1_0_0_ = nullptr;
 };
 
-}   
-}   
+}
+}

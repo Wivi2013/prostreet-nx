@@ -43,8 +43,6 @@ namespace rex::graphics::vulkan {
 
 class VulkanCommandProcessor;
 
- 
-
 class VulkanPipelineCache {
  public:
   static constexpr size_t kLayoutUIDEmpty = 0;
@@ -72,10 +70,7 @@ class VulkanPipelineCache {
 
   VulkanShader* LoadShader(xenos::ShaderType shader_type, const uint32_t* host_address,
                            uint32_t dword_count);
-   
   void AnalyzeShaderUcode(Shader& shader) { shader.AnalyzeUcode(ucode_disasm_buffer_); }
-
-   
 
   SpirvShaderTranslator::Modification GetCurrentVertexShaderModification(
       const Shader& shader, Shader::HostVertexShaderType host_vertex_shader_type,
@@ -86,7 +81,6 @@ class VulkanPipelineCache {
 
   bool EnsureShadersTranslated(VulkanShader::VulkanTranslation* vertex_shader,
                                VulkanShader::VulkanTranslation* pixel_shader);
-   
   bool ConfigurePipeline(
       VulkanShader::VulkanTranslation* vertex_shader, VulkanShader::VulkanTranslation* pixel_shader,
       const PrimitiveProcessor::ProcessingResult& primitive_processing_result,
@@ -150,57 +144,52 @@ class VulkanPipelineCache {
     kSrcAlphaSaturate,
   };
 
-   
   REXPACKEDSTRUCT(PipelineRenderTarget, {
-    PipelineBlendFactor src_color_blend_factor : 4;   
-    PipelineBlendFactor dst_color_blend_factor : 4;   
-    xenos::BlendOp color_blend_op : 3;                
-    PipelineBlendFactor src_alpha_blend_factor : 4;   
-    PipelineBlendFactor dst_alpha_blend_factor : 4;   
-    xenos::BlendOp alpha_blend_op : 3;                
-    uint32_t color_write_mask : 4;                    
+    PipelineBlendFactor src_color_blend_factor : 4;
+    PipelineBlendFactor dst_color_blend_factor : 4;
+    xenos::BlendOp color_blend_op : 3;
+    PipelineBlendFactor src_alpha_blend_factor : 4;
+    PipelineBlendFactor dst_alpha_blend_factor : 4;
+    xenos::BlendOp alpha_blend_op : 3;
+    uint32_t color_write_mask : 4;
   });
 
   REXPACKEDSTRUCT(PipelineDescription, {
     uint64_t vertex_shader_hash;
     uint64_t vertex_shader_modification;
-     
     uint64_t pixel_shader_hash;
     uint64_t pixel_shader_modification;
     VulkanRenderTargetCache::RenderPassKey render_pass_key;
 
-     
-    PipelineGeometryShader geometry_shader : 2;   
+    PipelineGeometryShader geometry_shader : 2;
 
-    PipelinePrimitiveTopology primitive_topology : 3;   
-    uint32_t primitive_restart : 1;                     
-    xenos::TessellationMode tessellation_mode : 2;      
+    PipelinePrimitiveTopology primitive_topology : 3;
+    uint32_t primitive_restart : 1;
+    xenos::TessellationMode tessellation_mode : 2;
 
-    uint32_t depth_clamp_enable : 1;        
-    PipelinePolygonMode polygon_mode : 2;   
-    uint32_t cull_front : 1;                
-    uint32_t cull_back : 1;                 
-    uint32_t front_face_clockwise : 1;      
-    uint32_t rasterizer_discard : 1;        
+    uint32_t depth_clamp_enable : 1;
+    PipelinePolygonMode polygon_mode : 2;
+    uint32_t cull_front : 1;
+    uint32_t cull_back : 1;
+    uint32_t front_face_clockwise : 1;
+    uint32_t rasterizer_discard : 1;
 
-    uint32_t depth_write_enable : 1;                       
-    xenos::CompareFunction depth_compare_op : 3;           
-    uint32_t stencil_test_enable : 1;                      
-    xenos::StencilOp stencil_front_fail_op : 3;            
-    xenos::StencilOp stencil_front_pass_op : 3;            
-    xenos::StencilOp stencil_front_depth_fail_op : 3;      
-    xenos::CompareFunction stencil_front_compare_op : 3;   
-    xenos::StencilOp stencil_back_fail_op : 3;             
+    uint32_t depth_write_enable : 1;
+    xenos::CompareFunction depth_compare_op : 3;
+    uint32_t stencil_test_enable : 1;
+    xenos::StencilOp stencil_front_fail_op : 3;
+    xenos::StencilOp stencil_front_pass_op : 3;
+    xenos::StencilOp stencil_front_depth_fail_op : 3;
+    xenos::CompareFunction stencil_front_compare_op : 3;
+    xenos::StencilOp stencil_back_fail_op : 3;
 
-    xenos::StencilOp stencil_back_pass_op : 3;            
-    xenos::StencilOp stencil_back_depth_fail_op : 3;      
-    xenos::CompareFunction stencil_back_compare_op : 3;   
-    uint32_t sample_rate_shading : 1;                     
+    xenos::StencilOp stencil_back_pass_op : 3;
+    xenos::StencilOp stencil_back_depth_fail_op : 3;
+    xenos::CompareFunction stencil_back_compare_op : 3;
+    uint32_t sample_rate_shading : 1;
 
-     
     PipelineRenderTarget render_targets[xenos::kMaxColorRenderTargets];
 
-     
     static constexpr uint32_t kVersion = 0x20260228;
     PipelineDescription() {
       Reset();
@@ -234,7 +223,6 @@ class VulkanPipelineCache {
 
   struct Pipeline {
     std::atomic<VkPipeline> pipeline{VK_NULL_HANDLE};
-     
 
     std::atomic<const PipelineLayoutProvider*> pipeline_layout{nullptr};
     std::atomic<bool> is_placeholder{false};
@@ -258,21 +246,16 @@ class VulkanPipelineCache {
     }
   };
 
-   
-
   struct PipelineCreationArguments {
     uint8_t priority = 0;
     std::pair<const PipelineDescription, Pipeline>* pipeline = nullptr;
     const PipelineLayoutProvider* pipeline_layout = nullptr;
-     
     const VulkanShader::VulkanTranslation* vertex_shader = nullptr;
     const VulkanShader::VulkanTranslation* pixel_shader = nullptr;
-     
     VkShaderModule tessellation_vertex_shader = VK_NULL_HANDLE;
     VkShaderModule tessellation_control_shader = VK_NULL_HANDLE;
     uint32_t tessellation_patch_control_points = 0;
     VkShaderModule geometry_shader = VK_NULL_HANDLE;
-     
     VkRenderPass render_pass = VK_NULL_HANDLE;
   };
   struct PipelineCreationArgumentsPriorityComparator {
@@ -310,7 +293,6 @@ class VulkanPipelineCache {
       uint32_t has_vertex_kill_and : 1;
       uint32_t has_point_size : 1;
       uint32_t has_point_coordinates : 1;
-       
       uint32_t point_ps_ucp_mode : 2;
     };
 
@@ -328,7 +310,6 @@ class VulkanPipelineCache {
   VulkanShader* LoadShader(xenos::ShaderType shader_type, const uint32_t* host_address,
                            uint32_t dword_count, uint64_t data_hash);
 
-   
   bool TranslateAnalyzedShader(SpirvShaderTranslator& translator,
                                VulkanShader::VulkanTranslation& translation);
 
@@ -342,7 +323,6 @@ class VulkanPipelineCache {
       VulkanRenderTargetCache::RenderPassKey render_pass_key,
       PipelineDescription& description_out) const;
 
-   
   bool ArePipelineRequirementsMet(const PipelineDescription& description) const;
 
   static bool GetGeometryShaderKey(PipelineGeometryShader geometry_shader_type,
@@ -361,10 +341,6 @@ class VulkanPipelineCache {
       std::pair<const PipelineDescription, Pipeline>* pipeline,
       PipelineCreationArguments& creation_arguments, bool for_placeholder = false);
 
-   
-
-
-
   bool EnsurePipelineCreated(const PipelineCreationArguments& creation_arguments,
                              VkShaderModule fragment_shader_override = VK_NULL_HANDLE);
   void CreationThread(size_t thread_index);
@@ -376,9 +352,7 @@ class VulkanPipelineCache {
   VulkanRenderTargetCache& render_target_cache_;
   VkShaderStageFlags guest_shader_vertex_stages_;
 
-   
   string::StringBuffer ucode_disasm_buffer_;
-   
   std::unique_ptr<SpirvShaderTranslator> shader_translator_;
 
   struct LayoutUID {
@@ -387,23 +361,16 @@ class VulkanPipelineCache {
     size_t vector_span_length;
   };
   std::mutex layouts_mutex_;
-   
   std::vector<VulkanShader::TextureBinding> texture_binding_layouts_;
-   
-
 
   std::unordered_multimap<uint64_t, LayoutUID, rex::IdentityHasher<uint64_t>>
       texture_binding_layout_map_;
 
-   
   std::unordered_map<uint64_t, VulkanShader*, rex::IdentityHasher<uint64_t>> shaders_;
-
-   
 
   std::unordered_map<GeometryShaderKey, VkShaderModule, GeometryShaderKey::Hasher>
       geometry_shaders_;
 
-   
   bool tessellation_indexed_vertex_shader_attempted_ = false;
   VkShaderModule tessellation_indexed_vertex_shader_ = VK_NULL_HANDLE;
   bool tessellation_adaptive_vertex_shader_attempted_ = false;
@@ -412,43 +379,32 @@ class VulkanPipelineCache {
                      TessellationControlShaderKey::Hasher>
       tessellation_control_shaders_;
 
-   
-
   VkShaderModule depth_only_fragment_shader_ = VK_NULL_HANDLE;
   VkShaderModule placeholder_pixel_shader_ = VK_NULL_HANDLE;
-   
 
   VkShaderModule depth_float24_truncate_fragment_shader_ = VK_NULL_HANDLE;
   VkShaderModule depth_float24_round_fragment_shader_ = VK_NULL_HANDLE;
 
   std::unordered_map<PipelineDescription, Pipeline, PipelineDescription::Hasher> pipelines_;
 
-   
   const std::pair<const PipelineDescription, Pipeline>* last_pipeline_ = nullptr;
-   
   std::deque<std::pair<uint64_t, VkPipeline>> deferred_destroy_pipelines_;
   std::mutex deferred_destroy_lock_;
 
-   
   std::filesystem::path shader_storage_cache_root_;
   uint32_t shader_storage_title_id_ = 0;
 
-   
   FILE* shader_storage_file_ = nullptr;
-   
 
   uint32_t shader_storage_index_ = 0;
   bool shader_storage_file_flush_needed_ = false;
 
-   
   FILE* pipeline_storage_file_ = nullptr;
   bool pipeline_storage_file_flush_needed_ = false;
 
-   
   void StorageWriteThread();
   std::mutex storage_write_request_lock_;
   std::condition_variable storage_write_request_cond_;
-   
 
   std::deque<const Shader*> storage_write_shader_queue_;
   std::deque<PipelineStoredDescription> storage_write_pipeline_queue_;
@@ -470,4 +426,4 @@ class VulkanPipelineCache {
   std::vector<std::unique_ptr<rex::thread::Thread>> creation_threads_;
 };
 
-}   
+}

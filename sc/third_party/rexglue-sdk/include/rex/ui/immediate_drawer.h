@@ -17,35 +17,26 @@
 namespace rex {
 namespace ui {
 
- 
 enum class ImmediateTextureFilter {
   kNearest,
   kLinear,
 };
 
- 
 class ImmediateTexture {
  public:
   virtual ~ImmediateTexture() = default;
 
-   
   uint32_t width;
-   
   uint32_t height;
 
  protected:
   ImmediateTexture(uint32_t width, uint32_t height) : width(width), height(height) {}
 };
 
- 
 enum class ImmediatePrimitiveType {
   kLines,
   kTriangles,
 };
-
- 
-
-
 
 struct ImmediateVertex {
   float x, y;
@@ -53,33 +44,23 @@ struct ImmediateVertex {
   uint32_t color;
 };
 
- 
 struct ImmediateDrawBatch {
-   
   const ImmediateVertex* vertices = nullptr;
   int vertex_count = 0;
 
-   
   const uint16_t* indices = nullptr;
   int index_count = 0;
 };
 
 struct ImmediateDraw {
-   
   ImmediatePrimitiveType primitive_type = ImmediatePrimitiveType::kTriangles;
-   
   int count = 0;
-   
   int index_offset = 0;
-   
   int base_vertex = 0;
 
-   
   ImmediateTexture* texture = nullptr;
 
-   
   bool scissor = false;
-   
 
   float scissor_left = 0.0f;
   float scissor_top = 0.0f;
@@ -96,28 +77,16 @@ class ImmediateDrawer {
 
   void SetPresenter(Presenter* new_presenter);
 
-   
   virtual std::unique_ptr<ImmediateTexture> CreateTexture(uint32_t width, uint32_t height,
                                                           ImmediateTextureFilter filter,
                                                           bool is_repeated,
                                                           const uint8_t* data) = 0;
 
-   
-
-
-
-
-
-
   virtual void Begin(UIDrawContext& ui_draw_context, float coordinate_space_width,
                      float coordinate_space_height);
-   
   virtual void BeginDrawBatch(const ImmediateDrawBatch& batch) = 0;
-   
   virtual void Draw(const ImmediateDraw& draw) = 0;
-   
   virtual void EndDrawBatch() = 0;
-   
   virtual void End();
 
  protected:
@@ -127,13 +96,9 @@ class ImmediateDrawer {
   virtual void OnLeavePresenter() {}
   virtual void OnEnterPresenter() {}
 
-   
   UIDrawContext* ui_draw_context() const { return ui_draw_context_; }
   float coordinate_space_width() const { return coordinate_space_width_; }
   float coordinate_space_height() const { return coordinate_space_height_; }
-
-   
-
 
   bool ScissorToRenderTarget(const ImmediateDraw& immediate_draw, uint32_t& out_left,
                              uint32_t& out_top, uint32_t& out_width, uint32_t& out_height);
@@ -146,5 +111,5 @@ class ImmediateDrawer {
   float coordinate_space_height_;
 };
 
-}   
-}   
+}
+}

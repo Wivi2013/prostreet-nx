@@ -69,4 +69,4 @@ class XNotifyListener : public XObject {
   uint32_t max_version_ = 0;
 };
 
-}   
+}

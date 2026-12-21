@@ -1,34 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include "nfsmw_nativo_dibujos.h"
 #include "nfsmw_esperas_tiron.h"
 
@@ -40,15 +9,14 @@
 #include "nfsmw_nativo_resplandor_energia_spirv.h"
 #include "nfsmw_nativo_resplandor_suave_spirv.h"
 #else
- 
 
 #define NFSMW_SIN_VARIANTES_RESPLANDOR 1
 static const uint32_t kSpirvResplandorEnergia[1] = {0};
 static const uint32_t kSpirvResplandorSuave[1] = {0};
 #endif
 #include "nfsmw_nativo_shaders.h"
-#include "nfsmw_nativo_ganchos.h"   
-#include "nfsmw_reflejo_demanda.h"   
+#include "nfsmw_nativo_ganchos.h"
+#include "nfsmw_reflejo_demanda.h"
 #include "nfsmw_shader_library.h"
 
 #include <rex/cvar.h>
@@ -82,16 +50,10 @@ static const uint32_t kSpirvResplandorSuave[1] = {0};
 #include <fstream>
 #include <set>
 #include <string>
-#include <system_error>   
+#include <system_error>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-
- 
-
-
-
-
 
 #if defined(XXH_IMPLEM_13a8737387)
 #error "xxhash.h ya se ha incluido con su implementacion antes de este punto: XXH_FORCE_MEMORY_ACCESS 0 llegaria tarde"
@@ -102,50 +64,17 @@ static const uint32_t kSpirvResplandorSuave[1] = {0};
 #include <xxhash.h>
 
 #if REX_PLATFORM_SWITCH
- 
 
 #include "core/threading_switch.h"
 #endif
 
 REXCVAR_DECLARE(bool, nfsmw_nativo_diag_cpu_detallada);
 
- 
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
 #if defined(NFSPS_MWPORT)
- 
 
 REXCVAR_DEFINE_BOOL(nfsps_mw_vertex_float_to_integer, true, "GPU",
                     "mw renderer: convert FLOAT vertex elements that feed integer shader inputs (BLENDINDICES) to "
                     "integers while copying them; false = reinterpret their bits as MW did (spiked skinned meshes)");
- 
-
-
 
 REXCVAR_DEFINE_BOOL(nfsps_nativo_conversion_neon, true, "NFSMW",
                     "mw renderer: FLOAT -> integer vertex conversion (BLENDINDICES) 4 words at a time with NEON, "
@@ -157,15 +86,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_mosaico_rapido, true, "NFSMW",
                     "calculo de la fila hecho una vez. Los primeros 2000 niveles se comprueban contra el de siempre "
                     "y, si uno difiere, se apaga solo. false = el de siempre, bloque a bloque");
 
- 
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_framebuffers_olvidan_vistas, true, "NFSMW",
                     "Renderizador nativo (25/09, build 184): al destruir una imagen de C2 se destruyen los "
                     "framebuffers que usan su vista, para que un handle reutilizado no devuelva uno viejo. false = "
@@ -176,10 +96,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_huellas_kb_fotograma, 6144, "NFSMW",
                      "comprobar como mucho en un fotograma; las que no caben esperan 1-2 fotogramas (8 veces "
                      "seguidas como mucho). Reparte las comprobaciones que coincidian en el mismo fotograma. "
                      "0 = sin limite, como antes");
-
- 
-
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_huellas_muestreo, 8, "NFSMW",
                      "Renderizador nativo (25/09, build 170): las texturas ESTABLES se recomprueban con la huella de "
@@ -195,15 +111,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_sombras_sin_vegetacion, true, "NFSMW",
                     "asi que ahorra poca GPU (-1,2 ms) y bastante CPU (-3,1 ms). Los arboles dejan de "
                     "proyectar sombra");
 
- 
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_sin_desenfoque, true, "NFSMW",
                     "Quitar el desenfoque radial de la composicion final. Son 7 de los 12 muestreos del "
                     "unico cuadrilatero a pantalla completa del posproceso (1,5-2,0 ms reales). Se pierde "
@@ -212,7 +119,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_sin_desenfoque, true, "NFSMW",
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_omitir_sombras, false, "NFSMW",
                     "Renderizador nativo (prueba de FPS): no graba los dibujos del mapa de sombras "
                     "(destino solo de profundidad de 1600 o mas de pitch); recorte visible");
- 
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_constantes_ubo, true, "NFSMW",
                     "Renderizador nativo: los shaders leen sus constantes de UBO dinamicos (banco de constantes en "
@@ -222,25 +128,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_constantes_ubo_alternar_s, 0, "NFSMW",
                      "Renderizador nativo (prueba): con N > 0 alterna las constantes entre puntero (tramos pares) y "
                      "UBO (tramos impares) cada N segundos y anota cada cambio, para comparar capturas de una escena "
                      "quieta en la misma ejecucion");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_set4_diferencias, true, "NFSMW",
                     "Renderizador nativo (25/09, build 184): el conjunto 4 (constantes por UBO) por diferencias en "
@@ -250,21 +137,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_set4_diferencias_alternar_s, 0, "NFSMW",
                      "Renderizador nativo (prueba, build 184): con N > 0 alterna el conjunto 4 por diferencias "
                      "(tramos impares) y como siempre (tramos pares) cada N segundos y anota cada cambio, para "
                      "comparar C6 subetapas en la misma ejecucion. 0 = no alterna");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_nvk_medir, 0, "NFSMW",
                      "Renderizador nativo (26/09, build 186): mide por partes dentro de NVK 1 de cada N llamadas "
@@ -292,10 +164,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_nvk_alternar_s, 0, "NFSMW",
                      "0 = no alterna");
 
 #if REX_PLATFORM_SWITCH
- 
-
-
-
 
 extern "C" {
 struct NvkSwitchSet4Cuentas {
@@ -321,19 +189,15 @@ extern NvkSwitchSet4 nvk_switch_set4 __attribute__((weak));
 static_assert(sizeof(NvkSwitchSet4) == 16 + 9 * 8, "NvkSwitchSet4 tiene que medir lo mismo que en NVK");
 #endif
 #if REX_PLATFORM_SWITCH
- 
-
-
-
 
 extern "C" {
 struct NvkSwParte {
   uint64_t veces;
-  uint64_t ticks;   
+  uint64_t ticks;
 };
 struct NvkSwMejora {
-  int32_t pedido;   
-  int32_t apagado;   
+  int32_t pedido;
+  int32_t apagado;
   uint64_t usos;
   uint64_t validadas;
   uint64_t diferencias;
@@ -345,78 +209,25 @@ struct NvkSwitchDibujo {
   int32_t medir_fallos;
   int32_t entorno;
   uint64_t ticks_por_segundo;
-  NvkSwParte partes[16];    
-  uint64_t cuentas[13];     
-  NvkSwMejora mejoras[5];   
+  NvkSwParte partes[16];
+  uint64_t cuentas[13];
+  NvkSwMejora mejoras[5];
 };
 extern NvkSwitchDibujo nvk_switch_dibujo __attribute__((weak));
 void vk_switch_precargar_pipeline(VkPipeline pipeline) __attribute__((weak));
 }
 static_assert(sizeof(NvkSwitchDibujo) == 24 + 16 * 16 + 13 * 8 + 5 * 40, "NvkSwitchDibujo: el mismo tamano que en NVK");
 #endif
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_cache_texturas_entre_fotogramas, true, "NFSMW",
                     "Renderizador nativo: las caches de samplers valen entre fotogramas (build 128) mientras no toque "
                     "comprobar el contenido de la textura. false: caducan en cada fotograma, como antes")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_mipmaps, true, "NFSMW",
                     "Renderizador nativo: sube los niveles de mip que trae el juego (como en la Xbox 360). false: solo "
                     "el nivel base, como antes de la build 136")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
 
 #if REX_PLATFORM_SWITCH
 constexpr int32_t kTexturasMbMaxPorDefecto = 512;
@@ -429,18 +240,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_texturas_mb_max, kTexturasMbMaxPorDefecto, "NF
                      "otra vez. 0 = sin limite, como antes de la build 144")
     .range(0, 4096)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_texturas_enlace_hilo, true, "NFSMW",
                     "Renderizador nativo (25/09, build 184): el vkBindImageMemory de las texturas nuevas (reserva de "
@@ -453,21 +252,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_texturas_enlace_hilo_prioridad, 0x2D, "NFSMW",
                      "franjas del audio (0x2B) y de la presentacion (0x2C). Casi todo el tiempo duerme en el ioctl")
     .range(0x2C, 0x3B)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_texturas_huella_hilo, false, "NFSMW",
                     "Renderizador nativo (26/09, build 185): la huella (XXH3), el desenmosaicado y el orden de bytes de "
@@ -491,10 +275,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_texturas_huella_hilo_mb, 16, "NFSMW",
                      "nuevas de un envio. Lo que no cabe se prepara en el anillo, como antes")
     .range(4, 64)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_diag_reutilizar, true, "NFSMW",
                     "Renderizador nativo (26/09, build 186, solo medida): cuenta cuantas texturas nuevas tienen el "
@@ -502,10 +282,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_diag_reutilizar, true, "NFSMW",
                     "y cuantas de esas otras llevan mas de 120 fotogramas sin usarse. No cambia nada. false = sin "
                     "contar")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_pipelines_precalentar, true, "NFSMW",
                     "Renderizador nativo (26/09, build 186): al arrancar, un hilo de la prioridad mas baja vuelve a "
@@ -515,8 +291,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_pipelines_precalentar, true, "NFSMW",
                     "carrera tras un cambio). No cambia ningun pipeline ni ningun dibujo. false = sin precalentar (la "
                     "lista se sigue guardando)")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_prueba_sin_memoria_cada, 0, "NFSMW",
                      "Renderizador nativo (solo pruebas): finge que falta memoria en la GPU una de cada N reservas "
@@ -542,29 +316,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_prueba_oclusion_siempre, false, "NFSMW",
                     "oclusion en un destino de 640 o mas pasan la prueba de profundidad siempre. Separa un sol que no "
                     "cubre pixeles de uno tapado por la profundidad. Cambia lo que ve el juego")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_pase_sombras_sin_load, true, "NFSMW",
                     "Renderizador nativo (prueba de FPS): abre el pase del mapa de sombras sin cargar su "
@@ -577,28 +328,12 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_omitir_sombras_alternar_s, 0, "NFSMW",
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_diag_vertices_repetidos, false, "NFSMW",
                     "Renderizador nativo (diagnostico): cuenta los bytes de vertices que repiten "
                     "direccion, tamano y contenido en el mismo fotograma o respecto a uno anterior");
- 
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_subidas_hilo, true, "NFSMW",
                     "Renderizador nativo: las copias de vertices al bufer de subida las hace un hilo aparte "
                     "mientras el hilo del anillo sigue grabando; se esperan antes de enviar el trabajo a la "
                     "GPU y antes de devolver el puntero de lectura al juego")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_subidas_hilo_prioridad, 0x2E, "NFSMW",
                      "Renderizador nativo (26/09, build 187): prioridad del hilo de copias de vertices. 0x2E: por "
@@ -606,24 +341,12 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_subidas_hilo_prioridad, 0x2E, "NFSMW",
                      "anillo graba. 0x3B = como hasta la 186")
     .range(0x2C, 0x3B)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
-
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_subidas_hilo_nucleo, -2, "NFSMW",
                      "Renderizador nativo (26/09, build 191): nucleo preferido del hilo de copias de vertices. -2 = uno "
                      "distinto del del anillo; -1 = sin preferencia (como hasta la 190); 0-2 = ese")
     .range(-2, 2)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_indices_neon, true, "NFSMW",
                     "Renderizador nativo (26/09, build 187): los indices de 16 bits se copian y se miden (minimo y "
@@ -643,18 +366,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_inv_tamano_tex, true, "NFSMW",
                     "constantes en vez de preguntarselo a la textura en cada muestreo con desplazamiento. Es "
                     "la misma cuenta con el mismo numero: la imagen no cambia. Necesita una biblioteca de "
                     "shaders regenerada con el ayudante nuevo");
- 
-
-
-
-
- 
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_pcf_barato, true, "NFSMW",
                     "Renderizador nativo (20/09): un solo muestreo del mapa de sombras en vez del patron "
@@ -663,48 +374,12 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_pcf_barato, true, "NFSMW",
                     "(25/09, build 183: true por defecto otra vez; las bandas de las paredes eran acne y las "
                     "quita el desplazamiento de profundidad). Necesita la biblioteca de shaders regenerada");
 
- 
-
-
-
-
-
-
-
-
-
-
- 
-
 REXCVAR_DEFINE_INT32(nfsmw_nativo_anisotropico, 0, "NFSMW",
                      "Renderizador nativo (25/09, build 179): filtrado anisotropico de las texturas del mundo "
                      "(samplers lineales con mips). 0 = como la Xbox 360 (trilineal, borroso de lado y a "
                      "distancia); 2, 4, 8 o 16 = mas nitido, con coste de GPU")
     .range(0, 16)
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
-
- 
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_sombras_sesgo_pendiente, 20, "NFSMW",
                      "Renderizador nativo (25/09, build 181): desplazamiento de profundidad por pendiente en el mapa de "
@@ -721,22 +396,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_diag_mip_minimo, 0, "NFSMW",
                      "cerca, para ver si sus niveles de mip estan bien. 0 = normal; 1, 2 o 3 para mirar. Se cambia en "
                      "marcha")
     .range(0, 4);
- 
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_enviar_tras_sombras, false, "NFSMW",
                     "Renderizador nativo (20/09): enviar el trabajo a la GPU en cuanto se cierra el pase de "
@@ -760,14 +419,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_prueba_tijera, 0, "NFSMW",
 REXCVAR_DEFINE_INT32(nfsmw_nativo_prueba_tijera_alternar_s, 0, "NFSMW",
                      "Renderizador nativo (prueba, build 159): con N > 0 alterna cada N segundos la tijera "
                      "de nfsmw_nativo_prueba_tijera");
- 
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_prueba_mip_puntual, false, "NFSMW",
                     "Renderizador nativo (prueba, 21/09): el filtro ENTRE niveles de mip pasa de lineal a "
@@ -778,50 +429,10 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_prueba_mip_puntual_alternar_s, 0, "NFSMW",
                      "Renderizador nativo (prueba, 21/09): con N > 0 alterna cada N segundos "
                      "nfsmw_nativo_prueba_mip_puntual (los dos samplers conviven en la cache, no hay "
                      "parones al cambiar)");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_dedupe_vertices, true, "NFSMW",
                     "Renderizador nativo (21/09): si dos dibujos del mismo fotograma piden el mismo rango de "
                     "vertices, se sube una sola vez. El informe C6 anota aciertos y MB ahorrados");
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_vertices_base_cero, true, "NFSMW",
                     "Renderizador nativo (25/09, build 179): en los dibujos de un solo enlace de vertices, el bufer de "
@@ -836,32 +447,6 @@ REXCVAR_DEFINE_INT32(nfsmw_nativo_ps_solo_alfa_alternar_s, 0, "NFSMW",
                      "Renderizador nativo (prueba, build 158): con N > 0 alterna cada N segundos compilar el "
                      "pixel shader con y sin las escrituras de color en las pasadas sin color");
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_z_temprana, true, "NFSMW",
                     "Renderizador nativo (20/09): en los dibujos que prueban la profundidad pero NO la "
                     "escriben (humo, particulas, cristales, calcomanias), declarar EarlyFragmentTests en el "
@@ -871,87 +456,17 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_z_temprana, true, "NFSMW",
 REXCVAR_DEFINE_INT32(nfsmw_nativo_z_temprana_alternar_s, 0, "NFSMW",
                      "Renderizador nativo (prueba, 20/09): con N > 0 alterna cada N segundos la prueba de "
                      "profundidad temprana, para medirla A/B en la MISMA carrera");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_cielo_aplazado, true, "NFSMW",
                     "Renderizador nativo (22/09): aplazar el dibujo del cielo hasta despues de los opacos "
                     "del mismo pase, en vez de dibujarlo el primero sobre un Z-buffer vacio. Es un solo "
                     "dibujo opaco que prueba la profundidad y no la escribe, asi que la imagen es identica: "
                     "lo que hoy se sobreescribe, manana lo descarta la prueba de profundidad");
- 
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_saltar_invisibles, true, "NFSMW",
                     "Renderizador nativo (20/09): saltarse los dibujos que no pueden cambiar ni un pixel "
                     "(mezcla que copia el destino, o prueba de alfa con la funcion NUNCA). La imagen es "
                     "identica por definicion");
- 
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_encuadre_cache, true, "NFSMW",
                     "Renderizador nativo (25/09, build 179): el viewport, el ndc y la tijera de un dibujo se reutilizan "
@@ -978,8 +493,6 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_sin_ps_sin_color, true, "NFSMW",
 REXCVAR_DEFINE_STRING(nfsmw_nativo_diag_omitir_ps, "", "NFSMW",
                       "Renderizador nativo: numeros de PS separados por comas cuyos dibujos no "
                       "se graban (solo pruebas, para localizar un dibujo)");
- 
-
 
 REXCVAR_DEFINE_INT32(nfsmw_nativo_subida_memoria, 0, "NFSMW",
                      "Renderizador nativo: memoria del bufer de subida. 0 = la que elige el SDK (en la Switch, sin "
@@ -991,44 +504,10 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_compartidas_cache, true, "NFSMW",
                     "en un bufer pequeno CON cache de CPU, aparte del de subida. Medido en la 155: escribirlas sin "
                     "cache costaba 2,0 us por dibujo y con cache 0,4. Solo con las constantes por UBO")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_pipelines_directa, true, "NFSMW",
                     "Renderizador nativo (25/09, build 179): cache directa de 256 pipelines delante del mapa de "
                     "PipelineDe. Mismo resultado que el mapa (se comprueba sola). false = solo el mapa, como antes");
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsps_nativo_diag_humo, false, "NFSMW",
                     "ProStreet: captura acotada de los dibujos y resolves de humo durante un burnout");
@@ -1041,74 +520,30 @@ REXCVAR_DEFINE_BOOL(nfsps_nativo_profundidad_inicial_lejos, true, "NFSMW",
                     "profundidad (oDepth) sobre un destino de profundidad se dibuja con la funcion Z SIEMPRE, como "
                     "en la Xbox 360, donde esa EDRAM estaba borrada a lejos. Devuelve el humo de los burnouts. "
                     "false = como antes");
- 
 REXCVAR_DEFINE_BOOL(nfsps_nativo_podar_salidas_vs, true, "NFSMW",
                     "Renderizador nativo (ProStreet): cada VS se compila sin las salidas que el PS de su pipeline "
                     "no lee (la biblioteca escribe 23 en todos; los PS leen 1-3). Misma imagen. false = el VS "
                     "de la biblioteca tal cual, como antes")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
- 
 
-
-
-
-
- 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_contar_cambios_pipeline, false, "NFSMW",
                     "Renderizador nativo (25/09, build 184): cuenta que cambia en cada vkCmdBindPipeline (solo "
                     "medida, no cambia ningun dibujo). Lineas C6 cambios de pipeline cada 20 s. false = no se cuenta");
- 
 
-
-
-
-
-
-
-
-
- 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_clave_canonica, false, "NFSMW",
                     "Renderizador nativo (25/09, build 184): el pipeline se busca con la clave en forma canonica (solo "
                     "lo que Vulkan mira): menos pipelines y menos vkCmdBindPipeline. Se comprueba sola. false = la "
                     "clave de siempre");
- 
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_pipeline_entre_pases, true, "NFSMW",
                     "Renderizador nativo: conserva el pipeline, el estado dinamico y los indices al empezar otro "
                     "pase del mismo bufer de comandos. false = vuelve a grabarlos en cada pase");
- 
-
-
-
-
-
-
-
-
-
-
-
- 
 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_estado_dinamico, false, "NFSMW",
                     "Renderizador nativo (25/09, build 184): cara, frente, topologia, Z, estencil, sesgo y reinicio "
                     "con vkCmdSet* (EDS1/EDS2 de Vulkan 1.3) en vez de en el pipeline: menos vkCmdBindPipeline. Se "
                     "comprueba sola. false = todo en el pipeline, como antes");
- 
 
-
-
-
-
-
- 
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_estado_dinamico3, false, "NFSMW",
                     "Renderizador nativo (25/09, build 184): mezcla, ecuacion y mascara de color con vkCmdSet* "
                     "(VK_EXT_extended_dynamic_state3) en vez de en el pipeline. Se comprueba sola. false = en el "
@@ -1118,25 +553,14 @@ REXCVAR_DEFINE_BOOL(nfsmw_nativo_diag_memoria_subida, true, "NFSMW",
                     "CPU en cada tipo de memoria visible (8 MB) y cuanto cuesta publicarlos")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
- 
 namespace nfsmw::guardia30 {
 bool SinSombras(bool del_usuario);
-}   
+}
 
 namespace nfsmw::nativo {
 
- 
-
 std::atomic<uint32_t> g_sincronizaciones_anillo{0};
 namespace {
-
- 
-
-
-
-
-
-
 
 inline uint32_t CategoriaDeDestino(uint32_t pitch, const uint64_t* claves) {
   const bool color = claves[0] || claves[1] || claves[2] || claves[3];
@@ -1163,82 +587,51 @@ constexpr uint32_t kRegConstantesVs = 0x4000;
 constexpr uint32_t kRegConstantesPs = 0x4400;
 constexpr uint32_t kRegFetch = 0x4800;
 constexpr uint32_t kRegBooleanos = 0x4900;
-constexpr uint32_t kRegistrosConstantes = 0x400;   
+constexpr uint32_t kRegistrosConstantes = 0x400;
 
-constexpr uint32_t kCapacidadMonton[4] = {4096, 16, 64, 512};   
-
+constexpr uint32_t kCapacidadMonton[4] = {4096, 16, 64, 512};
 
 constexpr size_t kRanurasDeTrabajo = 3;
 constexpr VkDeviceSize kTamanoSubida = VkDeviceSize(64) << 20;
- 
 
-constexpr VkDeviceSize kTamanoCompartidas = VkDeviceSize(4) << 20;   
-
-
-
+constexpr VkDeviceSize kTamanoCompartidas = VkDeviceSize(4) << 20;
 
 constexpr const char* kCarpetaCache = "cache";
 constexpr const char* kFicheroPipelines = "nfsmw_nativo_pipelines.bin";
-constexpr uint32_t kMagiaFicheroPipelines = 0x4350464Eu;   
+constexpr uint32_t kMagiaFicheroPipelines = 0x4350464Eu;
 constexpr uint32_t kVersionFicheroPipelines = 1;
 constexpr size_t kCabeceraFicheroPipelines = 2 * sizeof(uint32_t) + 2 * sizeof(uint64_t);
- 
 
 constexpr const char* kFicheroCacheViejo = "nfsmw_nativo_pipelines.bin";
 constexpr const char* kFicheroListaVieja = "nfsmw_nativo_pipelines_lista.bin";
- 
 
-constexpr uint32_t kMagiaListaPipelines = 0x4C50464Eu;   
+constexpr uint32_t kMagiaListaPipelines = 0x4C50464Eu;
 constexpr uint32_t kVersionListaPipelines = 1;
 constexpr size_t kCabeceraLista = 4 * sizeof(uint32_t);
 constexpr size_t kMaxRegistrosLista = 4096;
- 
-
-
-
 
 constexpr uint32_t kPalabraInvTamano = 90;
-constexpr uint32_t kPalabraBaseIndiceVertice = kPalabraInvTamano + 16 * 2;   
+constexpr uint32_t kPalabraBaseIndiceVertice = kPalabraInvTamano + 16 * 2;
 constexpr uint32_t kPalabrasCompartidas = kPalabraBaseIndiceVertice + 1;
- 
-
 
 constexpr uint32_t kSpecConstantesUbo = uint32_t(1) << 8;
- 
-
-
-
 
 constexpr uint32_t kSpecInvTamanoTex = uint32_t(1) << 9;
 constexpr uint32_t kSpecResplandorNatural = uint32_t(1) << 12;
 constexpr uint32_t kSpecResplandorSuave = uint32_t(1) << 13;
- 
 constexpr uint32_t kSpecSoloAlfa = uint32_t(1) << 14;
- 
-
-
-
 
 constexpr uint32_t kSpecPcfBarato = uint32_t(1) << 15;
- 
 
 constexpr uint32_t kSpecFuncionAlfaDesplazamiento = 16;
- 
 constexpr uint32_t kSpecSinDesenfoque = uint32_t(1) << 19;
- 
 
 constexpr uint32_t kSpecZTemprana = uint32_t(1) << 20;
- 
 
 constexpr uint32_t kSpecSombraMinimo = uint32_t(1) << 23;
-constexpr uint64_t kHuellaComposicion = 0x19C0C358044A29BFull;   
+constexpr uint64_t kHuellaComposicion = 0x19C0C358044A29BFull;
 
-
-
-
-
-
-constexpr uint32_t kBytesTratamiento = 11 * 16;   
+constexpr uint32_t kBytesTratamiento = 11 * 16;
 void AplicarTratamientoVisual(float* c, int modo) {
   static constexpr float kNeutro[4][4] = {{0, 1, 1, 1}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}};
   const float f = modo == 2 ? 1.0f : 0.5f;
@@ -1251,69 +644,21 @@ void AplicarTratamientoVisual(float* c, int modo) {
   c[1 * 4 + 0] *= 1.0f - f;
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(nfsmw_nativo_pase_area_util, true, "NFSMW",
                     "Renderizador nativo (20/09): abrir cada pase sobre el rectangulo que el juego usa de "
                     "verdad en vez de sobre la imagen entera. El alto de los destinos se deduce del pitch, "
                     "asi que la escena abre 1280x1280 para dibujar 1280x720 y el cubo 320x720 para dibujar "
                     "320x256. La imagen es identica: Vulkan solo carga y guarda el renderArea");
 constexpr uint64_t kHuellaBrightPass = 0xE849A9F6D3323B87ull;
- 
-
-
-
-
-
-
-
-
-
-
-
 
 constexpr uint64_t kHuellaCielo = 0x28AA3CDAC6C19705ull;
- 
-
 
 constexpr uint32_t kIndicesDomoCielo = 480;
- 
-
-
-
-
-
 
 constexpr uint32_t kCieloFotogramasPrueba = 90;
 constexpr uint32_t kCieloFotogramasConUno = 90;
 constexpr VkDeviceSize kUboBytesVs = 256 * 16;
 #if defined(NFSPS_MWPORT)
- 
 
 constexpr VkDeviceSize kUboBytesPs = 256 * 16;
 constexpr VkDeviceSize kUboBytesCompartidas = 32 * 16;
@@ -1324,7 +669,6 @@ constexpr VkDeviceSize kUboBytesCompartidas = 31 * 16;
 constexpr uint32_t kRemapeoIdentidad = 0xFFF;
 constexpr uint32_t kMaxVerticesPorDibujo = uint32_t(1) << 20;
 constexpr uint32_t kMemoriaFisica = 0x20000000;
- 
 #define NFSMW_SUB(k, ...) \
   do { \
     if (cronometrar_) { \
@@ -1339,24 +683,12 @@ constexpr uint32_t kMemoriaFisica = 0x20000000;
     } \
   } while (0)
 
- 
-
-
-
-
-
-
-constexpr uint32_t kCronometroCada = 64;   
-constexpr size_t kCopiasPorAviso = 64;    
-
-
+constexpr uint32_t kCronometroCada = 64;
+constexpr size_t kCopiasPorAviso = 64;
 
 constexpr size_t kCopiasPorTrozo = 16;
- 
 
 constexpr uint64_t kEsperasCopiasMirando = 512;
-
- 
 
 struct TrabajoCopia {
   const uint8_t* origen = nullptr;
@@ -1366,8 +698,6 @@ struct TrabajoCopia {
 };
 
 void CopiarVertices(const TrabajoCopia& t) {
-   
-
 
   const uint8_t* const origen = t.origen;
   uint8_t* const destino = t.destino;
@@ -1391,18 +721,12 @@ void CopiarVertices(const TrabajoCopia& t) {
 }
 
 #if defined(NFSPS_MWPORT)
- 
-
-
-
 
 inline uint32_t EnteroDeFlotante(uint32_t bits) {
   const float f = std::bit_cast<float>(bits);
   const float r = std::isnan(f) ? 0.0f : std::nearbyint(std::clamp(f, 0.0f, 4294967040.0f));
   return uint32_t(r);
 }
-
- 
 
 void CopiarVerticesConvirtiendo(const TrabajoCopia& t, uint32_t palabras_vertice,
                                 const std::array<bool, 256>& convertir) {
@@ -1422,10 +746,6 @@ void CopiarVerticesConvirtiendo(const TrabajoCopia& t, uint32_t palabras_vertice
 }
 
 #if defined(__aarch64__)
- 
-
-
-
 
 template <uint32_t kOrden>
 void ConvertirNeon(const uint8_t* origen, uint8_t* destino, uint32_t palabras, const uint32_t* mascara,
@@ -1451,7 +771,6 @@ void ConvertirNeon(const uint8_t* origen, uint8_t* destino, uint32_t palabras, c
   }
 }
 
- 
 bool CopiarVerticesConvirtiendoNeon(const TrabajoCopia& t, uint32_t palabras_vertice,
                                     const std::array<bool, 256>& convertir) {
   if (palabras_vertice == 0 || palabras_vertice > convertir.size()) {
@@ -1482,7 +801,6 @@ bool CopiarVerticesConvirtiendoNeon(const TrabajoCopia& t, uint32_t palabras_ver
       ConvertirNeon<0>(origen, destino, palabras, mascara, largo);
       break;
   }
-   
   const uint32_t hechas = palabras & ~UINT32_C(3);
   for (uint32_t i = hechas; i < palabras; ++i) {
     uint32_t v;
@@ -1497,8 +815,6 @@ bool CopiarVerticesConvirtiendoNeon(const TrabajoCopia& t, uint32_t palabras_ver
 }
 #endif
 #endif
-
- 
 
 template <class T>
 struct SinInicializar : std::allocator<T> {
@@ -1528,8 +844,6 @@ float Flotante(uint32_t valor) {
   return std::bit_cast<float>(valor);
 }
 
- 
-
 uint32_t Log2Techo(uint32_t v) {
   return v <= 1 ? 0 : 32 - uint32_t(std::countl_zero(v - 1));
 }
@@ -1538,19 +852,9 @@ uint32_t Log2Suelo(uint32_t v) {
   return v ? 31 - uint32_t(std::countl_zero(v)) : 0;
 }
 
- 
-
-
-
-
-
-
-
-
 constexpr uint64_t kBloqueMuestra = 4096;
 constexpr uint64_t kMuestraCada = 8;
 
- 
 inline uint64_t BytesMuestra(uint64_t bytes) {
   if (!bytes) {
     return 0;
@@ -1559,7 +863,6 @@ inline uint64_t BytesMuestra(uint64_t bytes) {
   return (ultimo + kMuestraCada - 1) / kMuestraCada * kBloqueMuestra + (bytes - ultimo * kBloqueMuestra);
 }
 
- 
 inline uint64_t HuellaMuestra(const uint8_t* datos, uint64_t bytes, uint64_t semilla) {
   if (!bytes) {
     return semilla;
@@ -1572,13 +875,11 @@ inline uint64_t HuellaMuestra(const uint8_t* datos, uint64_t bytes, uint64_t sem
   return XXH3_64bits_withSeed(datos + ultimo * kBloqueMuestra, size_t(bytes - ultimo * kBloqueMuestra), huella);
 }
 
- 
 uint32_t NivelEmpaquetado(uint32_t ancho, uint32_t alto) {
   const uint32_t l = Log2Techo(std::min(ancho, alto));
   return l > 4 ? l - 4 : 0;
 }
 
- 
 void DesplazamientoEmpaquetado(uint32_t ancho, uint32_t alto, uint32_t bloque, uint32_t nivel, uint32_t& x,
                                uint32_t& y) {
   const uint32_t l2_ancho = Log2Techo(ancho);
@@ -1593,7 +894,7 @@ void DesplazamientoEmpaquetado(uint32_t ancho, uint32_t alto, uint32_t bloque, u
   const uint32_t m = nivel - base;
   if (m < 3) {
     if (l2_ancho > l2_alto) {
-      y = 16u >> m;   
+      y = 16u >> m;
     } else {
       x = 16u >> m;
     }
@@ -1606,8 +907,6 @@ void DesplazamientoEmpaquetado(uint32_t ancho, uint32_t alto, uint32_t bloque, u
   y /= bloque;
 }
 
- 
-
 int32_t DesplazamientoMosaico2D(int32_t x, int32_t y, uint32_t pitch, uint32_t log2_bytes) {
   pitch = (pitch + 31) & ~uint32_t(31);
   const int32_t macro = ((x >> 5) + (y >> 5) * int32_t(pitch >> 5)) << (log2_bytes + 7);
@@ -1617,18 +916,11 @@ int32_t DesplazamientoMosaico2D(int32_t x, int32_t y, uint32_t pitch, uint32_t l
          (((((y & 8) >> 2) + (x >> 3)) & 3) << 6) + (offset & 0x3F);
 }
 
- 
-
-
-
-
-
-
 template <uint32_t kLog2>
 void DesenmosaicarNivel(const uint8_t* origen, uint32_t pitch, uint32_t ox, uint32_t oy, uint32_t bx, uint32_t by,
                         uint32_t bx_host, uint8_t* destino) {
   constexpr uint32_t kBytes = 1u << kLog2;
-  constexpr uint32_t kGrupo = (16u >> kLog2) < 8u ? (16u >> kLog2) : 8u;   
+  constexpr uint32_t kGrupo = (16u >> kLog2) < 8u ? (16u >> kLog2) : 8u;
   const int32_t macros_fila = int32_t(((pitch + 31) & ~uint32_t(31)) >> 5);
   for (uint32_t fila = 0; fila < by; ++fila) {
     const int32_t y = int32_t(oy + fila);
@@ -1657,11 +949,8 @@ void DesenmosaicarNivel(const uint8_t* origen, uint32_t pitch, uint32_t ox, uint
   }
 }
 
- 
-
-
 inline void CambiarOrdenBytes(uint8_t* datos, size_t bytes, uint32_t unidad, uint32_t orden) {
-  constexpr uint32_t k8in16 = 1, k8in32 = 2, k16in32 = 3;   
+  constexpr uint32_t k8in16 = 1, k8in32 = 2, k16in32 = 3;
   size_t n = unidad == 2 ? bytes & ~size_t(1) : bytes & ~size_t(3);
   if ((unidad == 2 && orden != k8in16) || (unidad != 2 && unidad != 4) || orden == 0) {
     return;
@@ -1698,8 +987,6 @@ inline void CambiarOrdenBytes(uint8_t* datos, size_t bytes, uint32_t unidad, uin
   }
 }
 
- 
-
 int32_t DesplazamientoMosaico3D(int32_t x, int32_t y, int32_t z, uint32_t pitch, uint32_t alto,
                                 uint32_t log2_bytes) {
   pitch = (pitch + 31) & ~uint32_t(31);
@@ -1722,34 +1009,30 @@ int32_t DesplazamientoMosaico3D(int32_t x, int32_t y, int32_t z, uint32_t pitch,
   return direccion;
 }
 
- 
 int32_t UbicacionDeUso(uint8_t uso, uint8_t indice) {
   switch (uso) {
-    case 0:   
+    case 0:
       return indice == 0 ? 0 : (indice == 1 ? 15 : -1);
-    case 3:   
+    case 3:
       return indice == 0 ? 1 : -1;
-    case 6:   
+    case 6:
       return indice == 0 ? 2 : -1;
-    case 7:   
+    case 7:
       return indice == 0 ? 3 : -1;
-    case 5:   
+    case 5:
       return indice < 4 ? 4 + indice : (indice < 8 ? 12 + (indice - 4) : -1);
-    case 10:   
+    case 10:
       return indice == 0 ? 8 : (indice == 1 ? 11 : -1);
-    case 2:   
+    case 2:
       return indice == 0 ? 9 : -1;
-    case 1:   
+    case 1:
       return indice == 0 ? 10 : -1;
     default:
       return -1;
   }
 }
 
- 
 bool EntradaEntera(uint8_t uso) {
-   
-
 
   return uso == 2;
 }
@@ -1773,7 +1056,6 @@ uint32_t ComponentesVertice(uint32_t formato) {
   }
 }
 
- 
 uint32_t MascaraEscrita(uint32_t swizzle) {
   uint32_t mascara = 0;
   for (uint32_t i = 0; i < 4; ++i) {
@@ -1783,9 +1065,6 @@ uint32_t MascaraEscrita(uint32_t swizzle) {
   }
   return mascara;
 }
-
- 
-
 
 uint32_t CodigoRemapeo(uint32_t original, uint32_t parcheado) {
   uint32_t codigo = kRemapeoIdentidad;
@@ -1813,57 +1092,56 @@ VkFormat FormatoAtributo(uint32_t formato, bool entrada_entera, bool con_signo, 
     return con_signo ? snorm : unorm;
   };
   switch (formato) {
-    case 6:   
+    case 6:
       return rojo_azul ? elegir(VK_FORMAT_B8G8R8A8_UNORM, VK_FORMAT_B8G8R8A8_SNORM,
                                 VK_FORMAT_B8G8R8A8_USCALED, VK_FORMAT_B8G8R8A8_SSCALED,
                                 VK_FORMAT_B8G8R8A8_UINT, VK_FORMAT_B8G8R8A8_SINT)
                        : elegir(VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_R8G8B8A8_SNORM,
                                 VK_FORMAT_R8G8B8A8_USCALED, VK_FORMAT_R8G8B8A8_SSCALED,
                                 VK_FORMAT_R8G8B8A8_UINT, VK_FORMAT_R8G8B8A8_SINT);
-    case 7:   
+    case 7:
       if (rojo_azul) break;
       return elegir(VK_FORMAT_A2B10G10R10_UNORM_PACK32, VK_FORMAT_A2B10G10R10_SNORM_PACK32,
                     VK_FORMAT_A2B10G10R10_USCALED_PACK32, VK_FORMAT_A2B10G10R10_SSCALED_PACK32,
                     VK_FORMAT_A2B10G10R10_UINT_PACK32, VK_FORMAT_A2B10G10R10_SINT_PACK32);
-    case 16:   
+    case 16:
       if (!entrada_entera || rojo_azul) break;
       r11g11b10 = true;
       return VK_FORMAT_R32_UINT;
-    case 25:   
+    case 25:
       if (rojo_azul) break;
       return elegir(VK_FORMAT_R16G16_UNORM, VK_FORMAT_R16G16_SNORM, VK_FORMAT_R16G16_USCALED,
                     VK_FORMAT_R16G16_SSCALED, VK_FORMAT_R16G16_UINT, VK_FORMAT_R16G16_SINT);
-    case 26:   
+    case 26:
       if (rojo_azul) break;
       return elegir(VK_FORMAT_R16G16B16A16_UNORM, VK_FORMAT_R16G16B16A16_SNORM,
                     VK_FORMAT_R16G16B16A16_USCALED, VK_FORMAT_R16G16B16A16_SSCALED,
                     VK_FORMAT_R16G16B16A16_UINT, VK_FORMAT_R16G16B16A16_SINT);
-    case 31:   
+    case 31:
       return entrada_entera || rojo_azul ? VK_FORMAT_UNDEFINED : VK_FORMAT_R16G16_SFLOAT;
-    case 32:   
+    case 32:
       return entrada_entera || rojo_azul ? VK_FORMAT_UNDEFINED : VK_FORMAT_R16G16B16A16_SFLOAT;
-    case 33:   
+    case 33:
       return entrada_entera && !rojo_azul ? (con_signo ? VK_FORMAT_R32_SINT : VK_FORMAT_R32_UINT)
                                          : VK_FORMAT_UNDEFINED;
-    case 34:   
+    case 34:
       return entrada_entera && !rojo_azul
                  ? (con_signo ? VK_FORMAT_R32G32_SINT : VK_FORMAT_R32G32_UINT)
                  : VK_FORMAT_UNDEFINED;
-    case 35:   
+    case 35:
       return entrada_entera && !rojo_azul
                  ? (con_signo ? VK_FORMAT_R32G32B32A32_SINT : VK_FORMAT_R32G32B32A32_UINT)
                  : VK_FORMAT_UNDEFINED;
-     
-    case 36:   
+    case 36:
       return rojo_azul ? VK_FORMAT_UNDEFINED
                        : (entrada_entera ? VK_FORMAT_R32_UINT : VK_FORMAT_R32_SFLOAT);
-    case 37:   
+    case 37:
       return rojo_azul ? VK_FORMAT_UNDEFINED
                        : (entrada_entera ? VK_FORMAT_R32G32_UINT : VK_FORMAT_R32G32_SFLOAT);
-    case 57:   
+    case 57:
       return rojo_azul ? VK_FORMAT_UNDEFINED
                        : (entrada_entera ? VK_FORMAT_R32G32B32_UINT : VK_FORMAT_R32G32B32_SFLOAT);
-    case 38:   
+    case 38:
       return rojo_azul ? VK_FORMAT_UNDEFINED
                        : (entrada_entera ? VK_FORMAT_R32G32B32A32_UINT
                                          : VK_FORMAT_R32G32B32A32_SFLOAT);
@@ -1880,73 +1158,72 @@ constexpr uint16_t kSwizzleBGRA = 2 | (1 << 3) | (0 << 6) | (3 << 9);
 
 struct FormatoTextura {
   VkFormat formato = VK_FORMAT_UNDEFINED;
-  uint8_t bloque = 1;        
-  uint8_t bytes = 1;         
-  uint8_t unidad_orden = 0;   
+  uint8_t bloque = 1;
+  uint8_t bytes = 1;
+  uint8_t unidad_orden = 0;
   uint16_t swizzle_host = kSwizzleRGBA;
 };
 
- 
 bool FormatoTexturaDe(uint32_t formato, FormatoTextura& f) {
   switch (formato) {
-    case 2:   
-    case 8:   
+    case 2:
+    case 8:
       f = {VK_FORMAT_R8_UNORM, 1, 1, 0, kSwizzleRRRR};
       return true;
-    case 10:   
+    case 10:
       f = {VK_FORMAT_R8G8_UNORM, 1, 2, 2, kSwizzleRGGG};
       return true;
-    case 6:    
-    case 50:   
+    case 6:
+    case 50:
       f = {VK_FORMAT_R8G8B8A8_UNORM, 1, 4, 4, kSwizzleRGBA};
       return true;
-    case 7:    
-    case 54:   
+    case 7:
+    case 54:
       f = {VK_FORMAT_A2B10G10R10_UNORM_PACK32, 1, 4, 4, kSwizzleRGBA};
       return true;
-    case 18:   
+    case 18:
     case 51:
       f = {VK_FORMAT_BC1_RGBA_UNORM_BLOCK, 4, 8, 2, kSwizzleRGBA};
       return true;
-    case 19:   
+    case 19:
     case 52:
       f = {VK_FORMAT_BC2_UNORM_BLOCK, 4, 16, 2, kSwizzleRGBA};
       return true;
-    case 20:   
+    case 20:
     case 53:
       f = {VK_FORMAT_BC3_UNORM_BLOCK, 4, 16, 2, kSwizzleRGBA};
       return true;
-    case 49:   
+    case 49:
       f = {VK_FORMAT_BC5_UNORM_BLOCK, 4, 16, 2, kSwizzleRGGG};
       return true;
-    case 59:   
+    case 59:
       f = {VK_FORMAT_BC4_UNORM_BLOCK, 4, 8, 2, kSwizzleRRRR};
       return true;
-    case 24:   
+    case 24:
       f = {VK_FORMAT_R16_UNORM, 1, 2, 2, kSwizzleRRRR};
       return true;
-    case 25:   
+    case 25:
       f = {VK_FORMAT_R16G16_UNORM, 1, 4, 2, kSwizzleRGGG};
       return true;
-    case 26:   
+    case 26:
       f = {VK_FORMAT_R16G16B16A16_UNORM, 1, 8, 2, kSwizzleRGBA};
       return true;
-    case 30:   
+    case 30:
       f = {VK_FORMAT_R16_SFLOAT, 1, 2, 2, kSwizzleRRRR};
       return true;
-    case 31:   
+    case 31:
       f = {VK_FORMAT_R16G16_SFLOAT, 1, 4, 2, kSwizzleRGGG};
       return true;
-    case 32:   
+    case 32:
       f = {VK_FORMAT_R16G16B16A16_SFLOAT, 1, 8, 2, kSwizzleRGBA};
       return true;
-    case 36:   
+    case 36:
       f = {VK_FORMAT_R32_SFLOAT, 1, 4, 4, kSwizzleRRRR};
       return true;
-    case 37:   
+    case 37:
       f = {VK_FORMAT_R32G32_SFLOAT, 1, 8, 4, kSwizzleRGGG};
       return true;
-    case 38:   
+    case 38:
       f = {VK_FORMAT_R32G32B32A32_SFLOAT, 1, 16, 4, kSwizzleRGBA};
       return true;
     default:
@@ -1958,7 +1235,6 @@ bool EsProfundidad(VkFormat formato) {
   return formato == VK_FORMAT_D24_UNORM_S8_UINT || formato == VK_FORMAT_D32_SFLOAT_S8_UINT;
 }
 
- 
 VkComponentMapping MapeoComponentes(uint32_t swizzle_guest, uint16_t swizzle_host) {
   VkComponentMapping mapeo{};
   VkComponentSwizzle* salida[4] = {&mapeo.r, &mapeo.g, &mapeo.b, &mapeo.a};
@@ -1984,18 +1260,17 @@ struct AtributoVertices {
 };
 
 struct EnlaceVertices {
-  uint32_t ranura;    
-  uint32_t zancada;   
+  uint32_t ranura;
+  uint32_t zancada;
 };
 
 struct EntradaVertices {
   std::vector<AtributoVertices> atributos;
   std::vector<EnlaceVertices> enlaces;
-  std::array<uint32_t, 16> remapeos{};   
+  std::array<uint32_t, 16> remapeos{};
   uint32_t especializacion = 0;
   uint64_t huella = 0;
 #if defined(NFSPS_MWPORT)
-   
 
   struct Conversion {
     uint32_t enlace, offset, componentes;
@@ -2004,8 +1279,6 @@ struct EntradaVertices {
   uint32_t num_conversiones = 0;
 #endif
 };
-
- 
 
 std::vector<uint32_t> PodarEscriturasDeColor(const std::vector<uint32_t>& spirv, uint32_t& quitadas) {
   constexpr uint32_t kMagia = 0x07230203u;
@@ -2018,7 +1291,6 @@ std::vector<uint32_t> PodarEscriturasDeColor(const std::vector<uint32_t>& spirv,
     return {};
   }
   std::unordered_set<uint32_t> con_location, descartadas;
-   
 
   for (size_t i = 5; i < spirv.size();) {
     const uint32_t palabras = spirv[i] >> 16;
@@ -2038,7 +1310,6 @@ std::vector<uint32_t> PodarEscriturasDeColor(const std::vector<uint32_t>& spirv,
     }
     i += palabras;
   }
-   
 
   std::unordered_set<uint32_t> punteros;
   for (size_t i = 5; i < spirv.size();) {
@@ -2058,7 +1329,6 @@ std::vector<uint32_t> PodarEscriturasDeColor(const std::vector<uint32_t>& spirv,
   if (punteros.empty()) {
     return {};
   }
-   
 
   std::vector<uint32_t> salida;
   salida.reserve(spirv.size());
@@ -2078,29 +1348,6 @@ std::vector<uint32_t> PodarEscriturasDeColor(const std::vector<uint32_t>& spirv,
   return quitadas ? salida : std::vector<uint32_t>();
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
 uint32_t LocalizacionesDeTipo(const std::unordered_map<uint32_t, std::vector<uint32_t>>& tipos,
                               const std::unordered_map<uint32_t, uint32_t>& constantes, uint32_t tipo,
                               uint32_t profundidad = 0) {
@@ -2110,7 +1357,7 @@ uint32_t LocalizacionesDeTipo(const std::unordered_map<uint32_t, std::vector<uin
   if (it == tipos.end() || profundidad > 8) {
     return 0;
   }
-  const std::vector<uint32_t>& t = it->second;   
+  const std::vector<uint32_t>& t = it->second;
   switch (t[0]) {
     case kOpTypeBool:
       return 1;
@@ -2139,9 +1386,6 @@ uint32_t LocalizacionesDeTipo(const std::unordered_map<uint32_t, std::vector<uin
   }
 }
 
- 
-
-
 bool MascarasDeLocalizacion(const uint32_t* spirv, size_t n, uint32_t almacen,
                             std::unordered_map<uint32_t, uint32_t>& mascaras) {
   constexpr uint32_t kMagia = 0x07230203u;
@@ -2151,9 +1395,9 @@ bool MascarasDeLocalizacion(const uint32_t* spirv, size_t n, uint32_t almacen,
   if (spirv == nullptr || n < 5 || spirv[0] != kMagia) {
     return false;
   }
-  std::unordered_map<uint32_t, uint32_t> location, constantes, punteros;   
+  std::unordered_map<uint32_t, uint32_t> location, constantes, punteros;
   std::unordered_map<uint32_t, std::vector<uint32_t>> tipos;
-  std::vector<std::pair<uint32_t, uint32_t>> variables;   
+  std::vector<std::pair<uint32_t, uint32_t>> variables;
   for (size_t i = 5; i < n;) {
     const uint32_t palabras = spirv[i] >> 16;
     const uint32_t codigo = spirv[i] & 0xFFFF;
@@ -2193,7 +1437,6 @@ bool MascarasDeLocalizacion(const uint32_t* spirv, size_t n, uint32_t almacen,
   return true;
 }
 
- 
 uint32_t LocalizacionesLeidasPorPs(const uint32_t* spirv, size_t n) {
   constexpr uint32_t kAlmacenEntrada = 1;
   std::unordered_map<uint32_t, uint32_t> mascaras;
@@ -2206,8 +1449,6 @@ uint32_t LocalizacionesLeidasPorPs(const uint32_t* spirv, size_t n) {
   }
   return leidas;
 }
-
- 
 
 std::vector<uint32_t> PodarSalidasNoLeidas(const std::vector<uint32_t>& spirv, uint32_t leidas,
                                            uint32_t& quitadas, uint32_t& salidas_quitadas) {
@@ -2229,7 +1470,6 @@ std::vector<uint32_t> PodarSalidasNoLeidas(const std::vector<uint32_t>& spirv, u
   if (punteros.empty()) {
     return {};
   }
-   
 
   for (size_t i = 5; i < spirv.size();) {
     const uint32_t palabras = spirv[i] >> 16;
@@ -2258,18 +1498,6 @@ std::vector<uint32_t> PodarSalidasNoLeidas(const std::vector<uint32_t>& spirv, u
   return quitadas ? salida : std::vector<uint32_t>();
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
 std::vector<uint32_t> ConPruebasTempranas(const std::vector<uint32_t>& spirv, const char*& motivo) {
   constexpr uint32_t kMagia = 0x07230203u;
   constexpr uint32_t kOpEntryPoint = 15, kOpExecutionMode = 16;
@@ -2281,7 +1509,7 @@ std::vector<uint32_t> ConPruebasTempranas(const std::vector<uint32_t>& spirv, co
     return {};
   }
   uint32_t entrada = 0;
-  size_t donde = 0;   
+  size_t donde = 0;
   for (size_t i = 5; i < spirv.size();) {
     const uint32_t palabras = spirv[i] >> 16;
     const uint32_t codigo = spirv[i] & 0xFFFF;
@@ -2340,8 +1568,6 @@ struct ClavePipeline {
   uint32_t mascaras = 0;
   uint32_t profundidad = 0;
   uint32_t rasterizado = 0;
-   
-
 
   uint32_t relleno = 0;
   uint32_t relleno2 = 0;
@@ -2349,19 +1575,10 @@ struct ClavePipeline {
 static_assert(std::has_unique_object_representations_v<ClavePipeline>,
               "ClavePipeline no puede tener relleno implicito: se hashea y se compara byte a byte");
 
- 
-
-
-
-
-
-
-
-
 struct AtributoRegistro {
   uint32_t ubicacion = 0;
   uint32_t enlace = 0;
-  uint32_t formato = 0;   
+  uint32_t formato = 0;
   uint32_t offset = 0;
 };
 
@@ -2369,8 +1586,8 @@ struct RegistroPipeline {
   static constexpr uint32_t kMaxAtributos = 16;
   static constexpr uint32_t kMaxEnlaces = 16;
   ClavePipeline clave;
-  uint64_t huella_vs = 0;   
-  uint64_t huella_ps = 0;   
+  uint64_t huella_vs = 0;
+  uint64_t huella_ps = 0;
   uint32_t n_atributos = 0;
   uint32_t n_enlaces = 0;
   AtributoRegistro atributos[kMaxAtributos] = {};
@@ -2381,33 +1598,27 @@ static_assert(std::has_unique_object_representations_v<RegistroPipeline>,
 
 struct Textura {
   ImagenNativa imagen;
-  uint32_t capas = 1;   
-  uint32_t fondo = 0;   
+  uint32_t capas = 1;
+  uint32_t fondo = 0;
   uint64_t huella = 0;
   uint64_t fotograma = UINT64_MAX;
-  uint64_t huella_cruda = 0;   
-  uint64_t siguiente = 0;      
-  uint32_t intervalo = 1;      
-  uint32_t aplazamientos = 0;   
-
+  uint64_t huella_cruda = 0;
+  uint64_t siguiente = 0;
+  uint32_t intervalo = 1;
+  uint32_t aplazamientos = 0;
 
   uint64_t huella_muestra = 0;
   bool muestra_valida = false;
   uint8_t muestras_seguidas = 0;
   bool subir = false;
-  std::vector<uint8_t> datos;   
-  uint32_t niveles = 1;         
-  std::array<uint32_t, 16> desplazamiento_nivel{};   
-  uint64_t bytes = 0;           
-
+  std::vector<uint8_t> datos;
+  uint32_t niveles = 1;
+  std::array<uint32_t, 16> desplazamiento_nivel{};
+  uint64_t bytes = 0;
 
   uint32_t en_vuelo = 0;
-   
-
 
   uint32_t huella_trabajo = 0;
-   
-
 
   uint64_t forma_contenido = 0;
   uint64_t clave_contenido = 0;
@@ -2419,7 +1630,7 @@ struct Vista {
   VkImage imagen = VK_NULL_HANDLE;
   VkImageView vista = VK_NULL_HANDLE;
   uint32_t ranura = 0;
-  uint32_t monton = 0;   
+  uint32_t monton = 0;
 };
 
 class DibujosVulkanImpl final : public DibujosVulkan {
@@ -2433,12 +1644,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         contexto_(contexto) {}
 
   ~DibujosVulkanImpl() override {
-    PararPrecalentado();   
+    PararPrecalentado();
     PararCopias();
-    PararEnlaces();   
-    PararHuellas();   
+    PararEnlaces();
+    PararHuellas();
     GuardarCachePipelines();
-    PararEscritorCache();   
+    PararEscritorCache();
     for (auto& [clave, par] : pipelines_) {
       dfn_.vkDestroyPipeline(device_, par.second, nullptr);
     }
@@ -2448,7 +1659,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     for (auto& [clave, framebuffer] : framebuffers_) {
       dfn_.vkDestroyFramebuffer(device_, framebuffer, nullptr);
     }
-    for (VkFramebuffer framebuffer : fb_retirados_) {   
+    for (VkFramebuffer framebuffer : fb_retirados_) {
       dfn_.vkDestroyFramebuffer(device_, framebuffer, nullptr);
     }
     for (auto& [clave, pase] : pases_) {
@@ -2489,7 +1700,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     for (ImagenNativa& vacia : vacias_) {
       DestruirImagen(vacia);
     }
-     
 
     pool_texturas_.Terminar();
     if (sampler_vacio_ != VK_NULL_HANDLE) dfn_.vkDestroySampler(device_, sampler_vacio_, nullptr);
@@ -2539,21 +1749,17 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     copiar_imagen_ = reinterpret_cast<FnCopiarImagen>(
         dispositivo_->vulkan_instance()->functions().vkGetDeviceProcAddr(device_, "vkCmdCopyImage"));
     CargarCachePipelines();
-    CargarEstadoDinamico();   
+    CargarEstadoDinamico();
     if (!direccion_bufer_ || !CrearSubida() || !CrearDescriptores()) {
       return false;
     }
-     
-
 
     pool_texturas_.Iniciar(dispositivo_, texturas_mb_max_);
     return CrearVacias();
   }
 
   bool Dibujar(const PeticionDibujo& p) override {
-    VeredictoVegetacion(p);   
-
-
+    VeredictoVegetacion(p);
 
     cronometrar_ = diag_cpu_detallada_ && (++cronometro_contador_ & (kCronometroCada - 1)) == 0;
     auto marca = cronometrar_ ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
@@ -2561,21 +1767,16 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (!r || !p.vs) {
       return false;
     }
-     
     const uint32_t modo_edram = r[gr::XE_GPU_REG_RB_MODECONTROL] & 0x7;
     if (modo_edram != uint32_t(xenos::EdramMode::kColorDepth) && modo_edram != 5) {
       return Rechazar(1, "modo EDRAM sin color ni profundidad");
     }
-     
 
-
-
-    const EntradaShader* ps =   
+    const EntradaShader* ps =
         modo_edram == uint32_t(xenos::EdramMode::kColorDepth) ? p.ps : nullptr;
     if (!ps && modo_edram == uint32_t(xenos::EdramMode::kColorDepth)) {
       return false;
     }
-     
     const std::string& omitir = diag_omitir_ps_texto_;
     if (omitir != omitir_texto_) {
       omitir_texto_ = omitir;
@@ -2639,8 +1840,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (fuente == uint32_t(xenos::SourceSelect::kImmediate)) {
       return Rechazar(2, "indices inmediatos");
     }
-     
-
 
     const bool sin_recorte = (r[gr::XE_GPU_REG_PA_CL_CLIP_CNTL] >> 16) & 0x1;
     const uint32_t modo_sc = r[gr::XE_GPU_REG_PA_SU_SC_MODE_CNTL];
@@ -2653,9 +1852,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       return false;
     }
     Etapa(0, marca);
-    std::chrono::steady_clock::time_point t_indices_185 = marca;   
+    std::chrono::steady_clock::time_point t_indices_185 = marca;
 
-     
     const uint32_t pitch = r[gr::XE_GPU_REG_RB_SURFACE_INFO] & 0x3FFF;
     const uint32_t mascara_registro =
         modo_edram == uint32_t(xenos::EdramMode::kColorDepth) ? r[gr::XE_GPU_REG_RB_COLOR_MASK] : 0;
@@ -2681,22 +1879,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       mascaras |= mascara << (i * 4);
       hay_destino = true;
     }
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     if (saltar_invisibles_ && mascaras) {
       static constexpr uint32_t kMezclaDe[4] = {
@@ -2704,7 +1886,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           gr::XE_GPU_REG_RB_BLENDCONTROL2, gr::XE_GPU_REG_RB_BLENDCONTROL3};
       const uint32_t control_color_inv = r[gr::XE_GPU_REG_RB_COLORCONTROL];
       const bool alfa_nunca =
-          ((control_color_inv >> 3) & 0x1) && (control_color_inv & 0x7) == 0;   
+          ((control_color_inv >> 3) & 0x1) && (control_color_inv & 0x7) == 0;
       uint32_t mascaras_utiles = 0;
       for (uint32_t i = 0; i < 4; ++i) {
         const uint32_t mascara_i = (mascaras >> (i * 4)) & 0xF;
@@ -2722,8 +1904,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         }
       }
       if ((!mascaras_utiles || alfa_nunca) && !oclusion_abierta_) {
-         
-
 
         const uint32_t dc = r[gr::XE_GPU_REG_RB_DEPTHCONTROL];
         const bool deja_rastro =
@@ -2732,13 +1912,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         if (!deja_rastro) {
           return true;
         }
-        ++cuentas_z_[kInvisibleSoloColor];   
+        ++cuentas_z_[kInvisibleSoloColor];
       }
     }
-     
-
-
-
 
     if (mascaras && ps && hay_destino) {
       const uint32_t control_color_ahora = r[gr::XE_GPU_REG_RB_COLORCONTROL];
@@ -2746,7 +1922,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           ((control_color_ahora >> 3) & 0x1) && (control_color_ahora & 0x7) != 7;
       const bool descarta = prueba_alfa || ps->descarta || (ps->salidas & 0x10);
       if (pitch >= 1600) {
-         
       } else if (descarta) {
         ++escena_con_descarte_;
       } else {
@@ -2765,40 +1940,18 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         }
       } else {
         ++dibujos_ps_necesario_;
-         
 
         if (pitch >= 1600) {
           (Flotante(r[kRegConstantesPs + 4]) != 0.0f ? ++sombras_alfa_activa_ : ++sombras_alfa_apagada_);
         }
-         
 
         if (cvars_por_fotograma_ ? ps_solo_alfa_fotograma_ : PsSoloAlfa()) {
           solo_alfa = true;
         }
       }
     }
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     const bool vegetacion_temprana = solo_alfa && sin_vegetacion_ && !oclusion_abierta_;
-     
-
 
     if (vegetacion_calculada_ && cvars_por_fotograma_ && vegetacion_anillo_ != vegetacion_temprana) {
       vegetacion_detalle_.temprana = vegetacion_temprana;
@@ -2809,14 +1962,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       return true;
     }
     const uint32_t control_profundidad = r[gr::XE_GPU_REG_RB_DEPTHCONTROL];
-    if (control_profundidad & 0x3) {   
+    if (control_profundidad & 0x3) {
       const uint32_t info = r[gr::XE_GPU_REG_RB_DEPTH_INFO];
       claves[4] = (uint64_t(1) << 62) | (uint64_t(info & 0xFFF) << 24) |
                   (uint64_t((info >> 16) & 0x1) << 16) | pitch;
       hay_destino = true;
     }
     if (!hay_destino || !pitch) {
-       
       if (oclusion_abierta_ && pitch >= 640 && avisos_oclusion_dibujo_ < 8) {
         ++avisos_oclusion_dibujo_;
         REXLOG_INFO("[nativo] C2 oclusion dibujo {}: SIN DESTINO (no se dibuja): VS n{} PS n{} tipo {} cuenta {} pitch {} "
@@ -2824,14 +1976,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                     avisos_oclusion_dibujo_, p.vs->numero, ps ? int(ps->numero) : -1, tipo, cuenta, pitch,
                     mascara_registro, control_profundidad, modo_edram);
       }
-      return true;   
+      return true;
     }
-     
 
-    const bool destino_sombras =   
+    const bool destino_sombras =
         pitch >= 1600 && claves[4] && !claves[0] && !claves[1] && !claves[2] && !claves[3];
     if (destino_sombras) {
-       
 
       bool omitir = nfsmw::guardia30::SinSombras(REXCVAR_GET(nfsmw_nativo_omitir_sombras));
       const int32_t alternar = REXCVAR_GET(nfsmw_nativo_omitir_sombras_alternar_s);
@@ -2851,14 +2001,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
 
-    CortarSubetapa(15, t_indices_185);   
+    CortarSubetapa(15, t_indices_185);
 
     const uint32_t desplazamiento = r[gr::XE_GPU_REG_VGT_INDX_OFFSET] & 0xFFFFFF;
     const bool reinicio = admite_reinicio && ((modo_sc >> 21) & 0x1);
-     
 
     float escala_sesgo = 0.0f, desplazamiento_sesgo = 0.0f;
-    if (tipo >= 4) {   
+    if (tipo >= 4) {
       if (((modo_sc >> 11) & 0x1) && !(modo_sc & 0x1)) {
         escala_sesgo = Flotante(r[gr::XE_GPU_REG_PA_SU_POLY_OFFSET_FRONT_SCALE]);
         desplazamiento_sesgo = Flotante(r[gr::XE_GPU_REG_PA_SU_POLY_OFFSET_FRONT_OFFSET]);
@@ -2872,14 +2021,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       escala_sesgo = Flotante(r[gr::XE_GPU_REG_PA_SU_POLY_OFFSET_FRONT_SCALE]);
       desplazamiento_sesgo = Flotante(r[gr::XE_GPU_REG_PA_SU_POLY_OFFSET_FRONT_OFFSET]);
     }
-     
 
     float sesgo[2] = {
         desplazamiento_sesgo * (((r[gr::XE_GPU_REG_RB_DEPTH_INFO] >> 16) & 0x1)
                                     ? float(uint32_t(1) << 24)
                                     : float((uint32_t(1) << 24) - 1)),
         escala_sesgo * (1.0f / 16.0f)};
-     
     if (destino_sombras && tipo >= 4 && sesgo[0] == 0.0f && sesgo[1] == 0.0f &&
         (sombras_sesgo_constante_ != 0 || sombras_sesgo_pendiente_ != 0)) {
       sesgo[0] = float(sombras_sesgo_constante_) * 1000.0f;
@@ -2894,11 +2041,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                   "(modo {:08X}) -> constante {} pendiente {}",
                   escala_sesgo, desplazamiento_sesgo, modo_sc, sesgo[0], sesgo[1]);
     }
-    CortarSubetapa(16, t_indices_185);   
+    CortarSubetapa(16, t_indices_185);
     uint32_t vmin = UINT32_MAX;
     uint32_t vmax = 0;
     bool con_indices = false;
-    bool indices_de_16 = false;   
+    bool indices_de_16 = false;
     indices_.clear();
     if (fuente == uint32_t(xenos::SourceSelect::kDMA)) {
       const uint32_t tamano = r[gr::XE_GPU_REG_VGT_DMA_SIZE];
@@ -2920,13 +2067,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       const uint32_t indice_reinicio = r[gr::XE_GPU_REG_VGT_MULTI_PRIM_IB_RESET_INDX] & 0xFFFFFF;
       if (!indices32 && !reinicio && !desplazamiento && !cuadrilateros &&
           (orden == xenos::Endian::k8in16 || orden == xenos::Endian::kNone)) {
-         
 
         indices16_.resize(cuenta);
         uint16_t* salida = indices16_.data();
         uint32_t minimo = 0xFFFF;
         uint32_t maximo = 0;
-         
         IndicesDe16(datos, cuenta, salida, orden == xenos::Endian::k8in16, minimo, maximo);
         vmin = minimo;
         vmax = maximo;
@@ -2956,7 +2101,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         }
       }
       if (vmin > vmax) {
-        return true;   
+        return true;
       }
       con_indices = true;
     } else {
@@ -2984,16 +2129,15 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       indices_.swap(convertidos_);
     }
-    CortarSubetapa(17, t_indices_185);   
+    CortarSubetapa(17, t_indices_185);
 
     const uint32_t vertices = vmax - vmin + 1;
 
-     
     struct Origen {
       const uint8_t* datos;
       xenos::Endian orden;
       uint32_t bytes;
-      uint64_t direccion;   
+      uint64_t direccion;
     };
     std::array<Origen, 16> origenes{};
     if (entrada->enlaces.size() > origenes.size()) {
@@ -3024,7 +2168,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       bytes_vertices += (necesarios + 3) & ~VkDeviceSize(3);
     }
 
-     
     if (diagnosticos_ < 32) {
       const uint64_t clave_diagnostico = (uint64_t(p.vs->numero) << 44) ^
                                          (uint64_t(ps ? ps->numero + 1 : 0) << 32) ^ claves[0] ^
@@ -3067,44 +2210,36 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
 
-    CortarSubetapa(18, t_indices_185);   
+    CortarSubetapa(18, t_indices_185);
     Etapa(1, marca);
-     
     uint32_t compartidas[kPalabrasCompartidas] = {};
     VkDeviceSize bytes_texturas = 0;
-    DescartarHuellasPlaneadas();   
+    DescartarHuellasPlaneadas();
     texturas_a_subir_.clear();
     const auto t_samplers =
         cronometrar_ ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
-     
-
-
-
 
     const bool composicion_sin_desenfoque =
         ps && ps->shader && ps->shader->huella == kHuellaComposicion && sin_desenfoque_fotograma_;
     if (composicion_sin_desenfoque) {
       contexto_->LecturasDeProfundidadMuertas(true);
     }
-    bool lee_reflejo = false;   
+    bool lee_reflejo = false;
     for (const SamplerShader& sampler :
          ps ? std::span<const SamplerShader>(ps->samplers) : std::span<const SamplerShader>()) {
       if (sampler.registro >= 16) {
         continue;
       }
       const uint32_t* fetch = r + kRegFetch + uint32_t(sampler.registro) * 6;
-       
-
 
       if (medir_visibilidad_ && (fetch[0] & 0x3) == uint32_t(xenos::FetchConstantType::kTexture) &&
           ((fetch[1] & 0xFFFFF000u) & 0x1FFFFFFFu) == nfsmw::reflejo_demanda::kDireccion) {
         lee_reflejo = true;
       }
       ++samplers_preparados_;
-      bool sin_cache = false;   
+      bool sin_cache = false;
 
       CacheSampler& cache = cache_samplers_[sampler.registro];
-       
       if ((cache_entre_fotogramas_ ? fotograma_ <= cache.valido_hasta : cache.fotograma == fotograma_) &&
           cache.generacion == generacion_texturas_ &&
           std::memcmp(cache.fetch.data(), fetch, sizeof(cache.fetch)) == 0) {
@@ -3118,8 +2253,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       uint32_t monton = 0;
       uint32_t ranura_sampler = 0;
       uint32_t ancho_host = 0, alto_host = 0;
-       
-
 
       CacheSampler& por_fetch =
           cache_fetch_[XXH3_64bits(fetch, sizeof(uint32_t) * 6) & (cache_fetch_.size() - 1)];
@@ -3135,7 +2268,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         alto_host = por_fetch.alto;
         ++samplers_cache_fetch_;
       } else {
-         
         if (std::memcmp(por_fetch.fetch.data(), fetch, sizeof(por_fetch.fetch)) != 0) {
           ++(por_fetch.fotograma == UINT64_MAX ? fetch_fallos_vacia_ : fetch_fallos_choque_);
         } else if (por_fetch.generacion != generacion_texturas_) {
@@ -3156,7 +2288,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         por_fetch.valido_hasta = valido_hasta;
         por_fetch.ancho = ancho_host;
         por_fetch.alto = alto_host;
-         
 
         if (composicion_sin_desenfoque && muestreo_puntual) {
           por_fetch.fotograma = 0;
@@ -3178,19 +2309,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       cache.ancho = ancho_host;
       cache.alto = alto_host;
       if (sin_cache) {
-        cache.fotograma = 0;   
+        cache.fotograma = 0;
       }
     }
     if (composicion_sin_desenfoque) {
       contexto_->LecturasDeProfundidadMuertas(false);
     }
-     
-
-
-
-
-
-
 
     bool sombra_minimo_dibujo = false;
     if (ps && !ps->samplers.empty()) {
@@ -3213,7 +2337,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           const uint32_t ranura_pareja =
               RanuraVista(pareja->imagen, pareja->formato, (f[3] >> 1) & 0xFFF, kSwizzleRRRR);
           if (!ranura_pareja) {
-            contexto_->CompaneraSombraCoches(false, ps->numero);   
+            contexto_->CompaneraSombraCoches(false, ps->numero);
             continue;
           }
           compartidas[16 + s.registro] = ranura_pareja;
@@ -3222,24 +2346,21 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
 
-    if (cronometrar_) {   
+    if (cronometrar_) {
       sub_ns_[14] += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
                                   std::chrono::steady_clock::now() - t_samplers)
                                   .count());
       ++sub_n_[14];
     }
     Etapa(2, marca);
-     
     const VkDeviceSize bytes_indices =
         indices_de_16 ? VkDeviceSize(indices16_.size()) * 2 : VkDeviceSize(indices_.size()) * 4;
-     
     const bool candidato_base_cero =
         vertices_base_cero_ && entrada->enlaces.size() == 1 && !p.vs->lee_indice_vertice;
     const VkDeviceSize hueco_base_cero = candidato_base_cero ? VkDeviceSize(entrada->enlaces[0].zancada) : 0;
     const VkDeviceSize necesarios = hueco_base_cero + bytes_vertices + bytes_indices + bytes_texturas +
                                     2 * VkDeviceSize(kRegistrosConstantes) * 4 +
                                     kPalabrasCompartidas * 4 + 64 * 8 +
-                                     
                                     (usar_ubo_ ? kUboBytesVs + kUboBytesPs + kUboBytesCompartidas +
                                                      3 * alineacion_ubo_
                                                : 0);
@@ -3261,13 +2382,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
 
-     
-     
-
-
-
-
-
     uint64_t clave_pase;
     if (clave_pase_rapida_ && pase_claves_validas_ && std::memcmp(claves, pase_claves_, sizeof(claves)) == 0) {
       const uint64_t n = ++claves_pase_rapidas_;
@@ -3275,7 +2389,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     } else {
       clave_pase = XXH3_64bits(claves, sizeof(claves));
     }
-     
 
     bool borrar_z_humo = false;
     if (borrar_profundidad_humo_ && pitch == 320 && claves[4] &&
@@ -3299,8 +2412,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         ++pases_por_destino_;
       }
       TerminarPase();
-       
-
 
       if (cronometrar_) {
         etapas_ns_[8] += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -3311,7 +2422,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         const uint64_t ns_pase = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
             std::chrono::steady_clock::now() - antes_pase).count());
         ns_pases_ += ns_pase;
-         
         if (cronometrar_) {
           etapas_ns_[7] += ns_pase;
         }
@@ -3319,30 +2429,27 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       if (!empezado) {
         return false;
       }
-       
       generacion_comandos = pase_generacion_;
     }
     const VkCommandBuffer cmd = pase_comandos_;
     if (grabacion_generacion_ != generacion_comandos) {
       grabacion_generacion_ = generacion_comandos;
       pipeline_enlazado_ = VK_NULL_HANDLE;
-      eds_valido_ = false;   
-      clave_enlazada_valida_ = false;   
+      eds_valido_ = false;
+      clave_enlazada_valida_ = false;
       sets_enlazados_ = false;
       ubo_enlazado_ = false;
       estado_grabado_ = false;
-      enlaces_grabados_ = 0;   
+      enlaces_grabados_ = 0;
     }
 
     Etapa(3, marca);
-     
     for (Textura* textura : texturas_a_subir_) {
       if (!SubirTextura(*textura)) {
         return false;
       }
     }
     std::array<VkDeviceSize, 16> offsets_vertices{};
-     
 
     if (dedupe_activo_) {
       const uint32_t sinc = g_sincronizaciones_anillo.load(std::memory_order_relaxed);
@@ -3360,7 +2467,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       VkDeviceSize offset;
 #if defined(NFSPS_MWPORT)
-       
 
       if (entrada->num_conversiones) {
         std::array<bool, 256> convertir{};
@@ -3387,7 +2493,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           }
           const TrabajoCopia trabajo{origen.datos, subida_datos_ + offset, origen.bytes / 4, origen.orden};
           ConvertirEnlace(trabajo, palabras_vertice, convertir);
-           
 
           ++conversiones_vistas_;
           conversion_bytes_ += origen.bytes;
@@ -3404,14 +2509,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         }
       }
 #endif
-       
 
       if (dedupe_activo_ &&
           dedupe_.Buscar(origen.direccion, origen.bytes, uint32_t(origen.orden), offset)) {
         offsets_vertices[b] = offset;
         continue;
       }
-       
       if (candidato_base_cero) {
         ReservarMultiplo(origen.bytes, entrada->enlaces[0].zancada, offset);
       } else {
@@ -3441,18 +2544,15 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                                 : static_cast<const void*>(indices_.data()),
                   size_t(bytes_indices));
     }
-     
 
     const uint32_t bytes_vs = std::min<uint32_t>(p.vs->constantes_bytes, kRegistrosConstantes * 4);
     if (constantes_vs_generacion_ != p.generacion_constantes_vs ||
         constantes_vs_epoca_ != epoca_subida_ || bytes_vs > constantes_vs_bytes_) {
-       
       if (medir_set4_) {
         ++resubidas_vs_[constantes_vs_generacion_ != p.generacion_constantes_vs ? 0
                         : constantes_vs_epoca_ != epoca_subida_                 ? 1
                                                                                 : 2];
       }
-       
       Reservar(usar_ubo_ ? std::max<VkDeviceSize>(bytes_vs, kUboBytesVs) : bytes_vs, usar_ubo_ ? alineacion_ubo_ : 16,
                constantes_vs_offset_);
       std::memcpy(subida_datos_ + constantes_vs_offset_, r + kRegConstantesVs, bytes_vs);
@@ -3481,16 +2581,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
 
     Etapa(4, marca);
-     
-     
-
-
-
-
-
-
-
-
 
     const uint32_t vte = r[gr::XE_GPU_REG_PA_CL_VTE_CNTL];
     VkViewport viewport{};
@@ -3514,7 +2604,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       encuadre_vacio = CalcularEncuadre(r, vte, sin_recorte, modo_sc, viewport, ndc, tijera);
       ++encuadre_calculos_informe_;
       if (comprobar_encuadre) {
-        CompararEncuadre(viewport, ndc, tijera, encuadre_vacio);   
+        CompararEncuadre(viewport, ndc, tijera, encuadre_vacio);
       }
       encuadre_viewport_ = viewport;
       std::memcpy(encuadre_ndc_, ndc, sizeof(ndc));
@@ -3525,11 +2615,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       encuadre_valido_ = true;
     }
     if (encuadre_vacio != 0) {
-      return true;   
+      return true;
     }
 
     uint32_t especializacion = entrada->especializacion;
-    if (composicion_sin_desenfoque) {   
+    if (composicion_sin_desenfoque) {
       especializacion |= kSpecSinDesenfoque;
     }
 #ifndef NFSMW_SIN_VARIANTES_RESPLANDOR
@@ -3540,22 +2630,19 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 #endif
     const uint32_t control_color = r[gr::XE_GPU_REG_RB_COLORCONTROL];
     float umbral_alfa = 0.0f;
-    uint32_t funcion_alfa = 7;   
-
+    uint32_t funcion_alfa = 7;
 
     if (ps && ((control_color >> 3) & 0x1) && (control_color & 0x7) != 7) {
       umbral_alfa = Flotante(r[gr::XE_GPU_REG_RB_ALPHA_REF]);
       funcion_alfa = control_color & 0x7;
       especializacion |= 0x2;
-       
 
       especializacion |= (funcion_alfa & 0x7u) << kSpecFuncionAlfaDesplazamiento;
     }
     compartidas[64] = (r[kRegBooleanos] & 0xFFFF) | ((r[kRegBooleanos + 4] & 0xFFFF) << 16);
-    compartidas[65] = 0;   
-    if (!(r[gr::XE_GPU_REG_PA_SU_VTX_CNTL] & 0x1)) {   
+    compartidas[65] = 0;
+    if (!(r[gr::XE_GPU_REG_PA_SU_VTX_CNTL] & 0x1)) {
 #if defined(NFSPS_MWPORT)
-       
       const float medio[2] = {1.0f / viewport.width, 1.0f / std::abs(viewport.height)};
 #else
       const float medio[2] = {1.0f / viewport.width, -1.0f / std::abs(viewport.height)};
@@ -3563,16 +2650,14 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       std::memcpy(&compartidas[66], medio, sizeof(medio));
     }
     std::memcpy(&compartidas[68], &umbral_alfa, sizeof(umbral_alfa));
-    compartidas[69] = funcion_alfa;   
+    compartidas[69] = funcion_alfa;
     std::memcpy(&compartidas[70], ndc, sizeof(ndc));
     std::copy(entrada->remapeos.begin(), entrada->remapeos.end(), compartidas + 74);
     if (p.vs->lee_indice_vertice) {
-       
 
       compartidas[kPalabraBaseIndiceVertice] = vmin;
     }
     VkDeviceSize offset_compartidas;
-     
 
     const bool compartidas_con_cache = compartidas_aparte_ && usar_ubo_;
     ++compartidas_miradas_;
@@ -3583,11 +2668,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                                     ? compartidas_datos_ + compartidas_offset_
                                     : reinterpret_cast<const uint8_t*>(compartidas_previas_),
                     sizeof(compartidas)) == 0) {
-      offset_compartidas = compartidas_offset_;   
+      offset_compartidas = compartidas_offset_;
     } else {
       ++compartidas_cambiadas_;
       if (compartidas_con_cache) {
-         
         offset_compartidas = (compartidas_usado_ + alineacion_ubo_ - 1) & ~(alineacion_ubo_ - 1);
         compartidas_usado_ = offset_compartidas + kUboBytesCompartidas;
         std::memcpy(compartidas_datos_ + offset_compartidas, compartidas, sizeof(compartidas));
@@ -3607,14 +2691,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       ++sub_n_[12];
     }
 
-     
     ClavePipeline clave;
     clave.vs = p.vs->numero + 1;
-    clave.ps = ps ? ps->numero + 1 : 0;   
+    clave.ps = ps ? ps->numero + 1 : 0;
     clave.entrada = entrada->huella;
     clave.topologia = uint32_t(topologia);
     if (usar_ubo_) {
-      especializacion |= kSpecConstantesUbo;   
+      especializacion |= kSpecConstantesUbo;
     }
     if (inv_tamano_tex_) {
       especializacion |= kSpecInvTamanoTex;
@@ -3623,24 +2706,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       especializacion |= kSpecPcfBarato;
     }
     if (solo_alfa && ps) {
-       
       if (sin_vegetacion_) {
         return true;
       }
       especializacion |= kSpecSoloAlfa;
     }
-     
-
-
-
-
-
-
-
-
-
-
-
 
     if (ps && claves[4] && mascaras) {
       const bool prueba_z = ((control_profundidad >> 1) & 0x1) != 0;
@@ -3649,7 +2719,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       const bool ps_escribe_z = (ps->salidas & 0x10) != 0;
       const bool tardio = (especializacion & 0x2) || ps->descarta || ps_escribe_z;
       if (!prueba_z) {
-         
       } else if (!tardio) {
         ++cuentas_z_[kZYaTemprano];
       } else if (escribe_z || ps_escribe_z) {
@@ -3657,7 +2726,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       } else if (estencil) {
         ++cuentas_z_[kZEstencil];
       } else if (oclusion_abierta_) {
-        ++cuentas_z_[kZOclusion];   
+        ++cuentas_z_[kZOclusion];
       } else if (ps->shader && ps->shader->huella != kHuellaBrightPass &&
                  ps->shader->huella != kHuellaComposicion) {
         ++cuentas_z_[kZPuesta];
@@ -3666,15 +2735,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         }
       }
     }
-     
     if (sombra_minimo_dibujo) {
       especializacion |= kSpecSombraMinimo;
     }
-     
-
-
-
-
 
     if (pase_coches_sombra_) {
       const uint32_t control_z_coches = claves[4] ? control_profundidad : 0;
@@ -3701,7 +2764,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const bool humo_particulas = humo_baja && p.vs->numero == 107 && ps && ps->numero == 11 && tipo == 4 &&
                                (r[kInfoColor[0]] & 0xFFF) == 0 && (r[kInfoColor[1]] & 0xFFF) == 0x30 &&
                                (r[kRegFetch + 1] & 0x1FFFF000u) == 0x0D3D2000u;
-     
 
     const bool humo_sin_z = diag_humo_comparar_z_ && humo_particulas &&
                            (control_profundidad & 0x7) == 0x2 &&
@@ -3711,14 +2773,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     if (clave.profundidad && oclusion_abierta_ && pitch >= 640 && !mascaras &&
         REXCVAR_GET(nfsmw_nativo_prueba_oclusion_siempre)) {
-      clave.profundidad |= 0x7 << 4;   
+      clave.profundidad |= 0x7 << 4;
     }
-     
-
 
     if (claves[4] && (claves[4] != profundidad_previa_ || swaps_presentados_ != profundidad_previa_fotograma_)) {
       uint64_t& ultimo = profundidad_ultimo_fotograma_[claves[4]];
-      const bool primera = ultimo != swaps_presentados_ + 1;   
+      const bool primera = ultimo != swaps_presentados_ + 1;
       ultimo = swaps_presentados_ + 1;
       profundidad_previa_ = claves[4];
       profundidad_previa_fotograma_ = swaps_presentados_;
@@ -3739,15 +2799,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     clave.rasterizado = (modo_sc & 0x7) | (reinicio ? 0x8 : 0) | (con_sesgo ? 0x10 : 0);
     VkPipeline pipeline = VK_NULL_HANDLE;
-     
-
 
     NFSMW_SUB(11, pipeline = PipelineDe(ClaveDeBusqueda(clave), *entrada, p));
     if (pipeline == VK_NULL_HANDLE) {
       return false;
     }
 #if REX_PLATFORM_SWITCH
-     
 
     if (nvk_precarga_app_ && pipeline != pipeline_enlazado_ && vk_switch_precargar_pipeline) {
       vk_switch_precargar_pipeline(pipeline);
@@ -3755,12 +2812,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 #endif
 
     Etapa(5, marca);
-     
-
-
-
-
-     
 
     VkRect2D tijera_final = tijera;
     if (const uint32_t categoria_tijera = tijera_prueba_; categoria_tijera != 0) {
@@ -3771,18 +2822,14 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         tijera_final.extent = {1, 1};
       }
     }
-     
-
-
 
     if (area_util_) {
       const uint32_t hasta = uint32_t(std::max(0, tijera.offset.y + int32_t(tijera.extent.height)));
       const uint32_t redondeado = (hasta + 63u) & ~63u;
-      uint32_t& apuntado = AltoUtilDe(pitch);   
+      uint32_t& apuntado = AltoUtilDe(pitch);
       if (redondeado > apuntado) {
         apuntado = redondeado;
       }
-       
 
       if (hasta > alto_color_pase_) {
         ++dibujos_bajo_color_;
@@ -3801,30 +2848,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const uint32_t stencil_dorso = ((control_profundidad >> 7) & 0x1)
                                        ? r[gr::XE_GPU_REG_RB_STENCILREFMASK_BF]
                                        : stencil_frente;
-     
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-     
     const bool shader_cielo = ps && ps->shader && ps->shader->huella == kHuellaCielo && mascaras;
     bool opaco_en_todos = true;
     const uint32_t destinos_cielo = (shader_cielo || cielo_pendiente_) ? mascaras : 0;
@@ -3850,40 +2874,18 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (shader_cielo) {
       ++cielo_vistos_;
       const bool estencil = (control_profundidad & 0x1) != 0;
-       
-
-
-
 
       const bool en_la_escena = CategoriaDeDestino(pitch, claves) == kGpuEscena;
-       
-
-
-
-
-
-
-
-
-
-
-
-
-
 
       const uint32_t indices_dibujo =
           uint32_t(indices_de_16 ? indices16_.size() : indices_.size());
       const bool geometria_de_domo = indices_dibujo == kIndicesDomoCielo;
       const bool primero_del_pase = dibujos_en_pase_ == 0;
-       
       const bool es_el_domo = en_la_escena && opaco_en_todos && prueba_z_dibujo &&
                               !escribe_z_dibujo && !estencil && !(ps->salidas & 0x10) &&
                               !oclusion_abierta_ && geometria_de_domo && primero_del_pase;
       if (es_el_domo) {
-        ++cielo_candidatos_;   
-         
-
-
+        ++cielo_candidatos_;
 
         if (++cielo_guardia_en_fotograma_ > 1 && cielo_guardia_ != kCieloDescartado) {
           cielo_guardia_ = kCieloDescartado;
@@ -3894,41 +2896,22 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       es_cielo = cielo_aplazado_ && es_el_domo && cielo_guardia_ == kCieloAplazando;
       if (!es_cielo && cielo_aplazado_) {
-        ++cielo_no_aplazables_;   
+        ++cielo_no_aplazables_;
       }
     }
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     if (cielo_pendiente_) {
       if (es_cielo) {
-        ++cielo_dos_en_pase_;   
+        ++cielo_dos_en_pase_;
         EmitirCieloAplazado(cmd, kCieloPorOtroCielo);
       } else if (!(opaco_en_todos && escribe_z_dibujo)) {
         EmitirCieloAplazado(cmd, opaco_en_todos ? kCieloPorSinZ : kCieloPorMezcla);
       }
     }
-     
     if (es_cielo && lee_reflejo) {
-      nfsmw::reflejo_demanda::AnotarVisible(false);   
+      nfsmw::reflejo_demanda::AnotarVisible(false);
     }
     if (es_cielo) {
-       
-
-
 
       CieloAplazado& c = cielo_;
       c.pipeline = pipeline;
@@ -3960,31 +2943,27 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       c.ps_mas_uno = ps ? ps->numero + 1 : 0;
       c.categoria = CategoriaDeDestino(pitch, claves);
       c.dibujos_al_aplazar = dibujos_en_pase_;
-      c.eds_modo = eds_modo_;   
+      c.eds_modo = eds_modo_;
       if (eds_modo_) {
         EstadoEdsDe(clave, c.eds, eds_modo_);
       }
       cielo_pendiente_ = true;
       ++cielo_aplazados_;
-       
       ++dibujos_por_categoria_[c.categoria];
       triangulos_por_categoria_[c.categoria] += (con_indices ? c.indices : cuenta) / 3;
       Etapa(6, marca);
       ++dibujados_;
-       
-
 
       dibujados_cronometrados_ += cronometrar_ ? 1 : 0;
       return true;
     }
     if (pipeline != pipeline_enlazado_) {
-      if (contar_cambios_pipeline_) {   
+      if (contar_cambios_pipeline_) {
         ContarCambioPipeline(clave, pipeline_enlazado_ == VK_NULL_HANDLE);
       }
       NFSMW_SUB(0, dfn_.vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline));
       pipeline_enlazado_ = pipeline;
     }
-     
 
     if (eds_modo_ && !FijarEstadoDinamico(cmd, clave)) {
       NFSMW_SUB(11, pipeline = PipelineDe(ClaveDeBusqueda(clave), *entrada, p));
@@ -3993,26 +2972,15 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       NFSMW_SUB(0, dfn_.vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline));
       pipeline_enlazado_ = pipeline;
-      clave_enlazada_valida_ = false;   
+      clave_enlazada_valida_ = false;
     }
     if (!sets_enlazados_) {
       NFSMW_SUB(1, dfn_.vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_pipeline_, 0, 4,
                                                 sets_.data(), 0, nullptr));
       sets_enlazados_ = true;
     }
-     
 
     const bool grabado = estado_grabado_;
-     
-
-
-
-
-
-
-
-
-
 
     if (!usar_ubo_) {
       const uint64_t push[3] = {subida_direccion_ + constantes_vs_offset_,
@@ -4025,7 +2993,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         std::memcpy(push_grabado_, push, sizeof(push));
       }
     }
-     
 
     {
       const std::array<uint32_t, 3> offsets_ubo =
@@ -4037,7 +3004,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       const bool primer_enlace = !ubo_enlazado_ || ranura_ubo_enlazada_ != ranura_actual_;
       if (primer_enlace || offsets_ubo != offsets_ubo_enlazados_) {
-         
 
         if (medir_set4_) {
           if (primer_enlace) {
@@ -4068,7 +3034,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       NFSMW_SUB(5, dfn_.vkCmdSetBlendConstants(cmd, mezcla_constante));
       std::memcpy(mezcla_grabada_, mezcla_constante, sizeof(mezcla_constante));
     }
-     
     if (!grabado || std::memcmp(sesgo, sesgo_grabado_, sizeof(sesgo)) != 0) {
       NFSMW_SUB(6, dfn_.vkCmdSetDepthBias(cmd, sesgo[0], 0.0f, sesgo[1]));
       std::memcpy(sesgo_grabado_, sesgo, sizeof(sesgo));
@@ -4078,7 +3043,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       tipo_indices_grabado_ = VK_INDEX_TYPE_MAX_ENUM;
     }
     if (claves[4]) {
-      const uint32_t frente = stencil_frente;   
+      const uint32_t frente = stencil_frente;
       const uint32_t dorso = stencil_dorso;
       if (!stencil_grabado_valido_ || frente != stencil_grabado_[0] ||
           dorso != stencil_grabado_[1]) {
@@ -4096,13 +3061,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
     estado_grabado_ = true;
-     
-
-
-
 
     bool base_cero = false;
-    uint32_t primer_vertice = 0;   
+    uint32_t primer_vertice = 0;
     if (candidato_base_cero) {
       const VkDeviceSize zancada = entrada->enlaces[0].zancada;
       if (offsets_vertices[0] % zancada == 0) {
@@ -4114,21 +3075,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       ++base_cero_varios_enlaces_;
     }
     if (!entrada->enlaces.empty()) {
-       
 
       if (bufers_vertices_[0] != subida_) {
         bufers_vertices_.fill(subida_);
-        enlaces_grabados_ = 0;   
+        enlaces_grabados_ = 0;
       }
-       
 
-
-
-
-
-
-
-       
       static constexpr VkDeviceSize kEnlaceEnCero = 0;
       const VkDeviceSize* a_enlazar = base_cero ? &kEnlaceEnCero : offsets_vertices.data();
       const uint32_t n_enlaces = uint32_t(entrada->enlaces.size());
@@ -4149,11 +3101,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       ++base_cero_total_;
       base_cero_dibujos_ += base_cero ? 1 : 0;
     }
-     
     if (oclusion_abierta_ && consulta_oclusion_ == UINT32_MAX) {
       NFSMW_SUB(13, consulta_oclusion_ = contexto_->EmpezarConsultaOclusion());
     }
-     
     if (oclusion_abierta_ && pitch >= 640 && avisos_oclusion_dibujo_ < 16 &&
         (avisos_oclusion_dibujo_ < 12 ||
          std::chrono::steady_clock::now() - ultimo_aviso_oclusion_dibujo_ >= std::chrono::seconds(2))) {
@@ -4167,7 +3117,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                   (control_profundidad >> 2) & 0x1, (control_profundidad >> 1) & 0x1, (control_profundidad >> 4) & 0x7,
                   viewport.x, viewport.y, viewport.width, viewport.height, viewport.minDepth, viewport.maxDepth,
                   tijera.offset.x, tijera.offset.y, tijera.extent.width, tijera.extent.height, con_indices);
-       
 
       std::string posiciones;
       for (const AtributoVertices& a : entrada->atributos) {
@@ -4207,7 +3156,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                   r[gr::XE_GPU_REG_RB_DEPTH_INFO], pase_ancho_, pase_alto_, ndc[0], ndc[1], ndc[2], ndc[3],
                   (clave.profundidad >> 4) & 0x7, vmin, posiciones, constantes);
     }
-     
     {
       const uint32_t categoria = CategoriaDeDestino(pitch, claves);
       const uint32_t vertices_dibujo = con_indices ? uint32_t(indices_de_16 ? indices16_.size() : indices_.size())
@@ -4215,8 +3163,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       ++dibujos_por_categoria_[categoria];
       triangulos_por_categoria_[categoria] += vertices_dibujo / 3;
     }
-     
-
 
     const uint32_t consulta_dibujo =
         !diag_estadisticas_dibujo_
@@ -4224,12 +3170,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
             : contexto_->EmpezarEstadisticasDibujo(
                   ps ? ps->numero + 1 : 0,
                   CategoriaDeDestino(pitch, claves));
-     
-
-
-
-
-
 
     uint32_t consulta_visibilidad = UINT32_MAX;
     if (lee_reflejo) {
@@ -4244,26 +3184,23 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       consulta_visibilidad = contexto_->EmpezarConsultaVisibilidad(true);
       if (consulta_visibilidad != UINT32_MAX) {
         testigo_pendiente_ = false;
-         
         testigo_siguiente_ =
             fotograma_ + (nfsmw::reflejo_demanda::VisibilidadComprobada() ? kTestigoCada : uint64_t(2));
       }
     }
     if (con_indices) {
-       
       const VkIndexType tipo_indices = indices_de_16 ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32;
       if (tipo_indices != tipo_indices_grabado_) {
         NFSMW_SUB(9, dfn_.vkCmdBindIndexBuffer(cmd, subida_, 0, tipo_indices));
         tipo_indices_grabado_ = tipo_indices;
       }
-       
       const int32_t desplazamiento_vertices =
           base_cero ? int32_t(int64_t(primer_vertice) - int64_t(vmin)) : -int32_t(vmin);
       NFSMW_SUB(10, dfn_.vkCmdDrawIndexed(cmd, uint32_t(indices_de_16 ? indices16_.size() : indices_.size()),
                                           1, uint32_t(offset_indices / (indices_de_16 ? 2 : 4)),
                                           desplazamiento_vertices, 0));
     } else {
-      NFSMW_SUB(10, dfn_.vkCmdDraw(cmd, cuenta, 1, base_cero ? primer_vertice : 0, 0));   
+      NFSMW_SUB(10, dfn_.vkCmdDraw(cmd, cuenta, 1, base_cero ? primer_vertice : 0, 0));
     }
     if (consulta_visibilidad != UINT32_MAX) {
       contexto_->TerminarConsultaVisibilidad(consulta_visibilidad);
@@ -4273,7 +3210,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     Etapa(6, marca);
     if (diag_humo_ && ps) {
-       
       if (humo_baja && p.vs->numero == 37 && ps->numero == 208) {
         ++humo_inicio_;
         humo_inicio_z_ = clave.profundidad;
@@ -4302,7 +3238,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           humo_uniformes_ = XXH3_64bits_withSeed(datos_vs, bytes_vs, humo_uniformes_);
           humo_uniformes_ = XXH3_64bits_withSeed(datos_ps, bytes_ps, humo_uniformes_);
           humo_uniformes_ = XXH3_64bits_withSeed(compartidas, sizeof(compartidas), humo_uniformes_);
-           
 
           if (diag_humo_comparar_z_ && humo_ventanas_ >= 3 && humo_dibujos_ <= 40 && bytes_vs >= 206 * 16) {
             fmt::memory_buffer vp, instancias, id;
@@ -4318,7 +3253,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
               agregar(instancias, 17 + 4 * i, 4);
             }
             agregar(id, 8, 4);
-             
 
             for (const AtributoVertices& a : entrada->atributos) {
               if (a.ubicacion != 2) {
@@ -4366,21 +3300,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       InformeSubetapas();
     }
     ++dibujados_;
-    ++dibujos_en_pase_;   
+    ++dibujos_en_pase_;
     dibujados_cronometrados_ += cronometrar_ ? 1 : 0;
     return true;
   }
-
-   
-
-
-
-
-
-
-
-
-
 
   void EmitirCieloAplazado(VkCommandBuffer cmd, uint32_t motivo) {
     if (!cielo_pendiente_ || cmd == VK_NULL_HANDLE) {
@@ -4394,11 +3317,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     cielo_posicion_max_ = std::max(cielo_posicion_max_, posicion);
     dfn_.vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, c.pipeline);
     pipeline_enlazado_ = c.pipeline;
-    if (c.eds_modo) {   
+    if (c.eds_modo) {
       EmitirEstadoDinamico(cmd, c.eds, true, c.eds_modo);
     }
-    eds_valido_ = false;   
-    clave_enlazada_valida_ = false;   
+    eds_valido_ = false;
+    clave_enlazada_valida_ = false;
     if (!sets_enlazados_) {
       dfn_.vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_pipeline_, 0, 4,
                                    sets_.data(), 0, nullptr);
@@ -4442,7 +3365,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       contexto_->TerminarEstadisticasDibujo(consulta);
     }
     ++dibujos_en_pase_;
-     
 
     estado_grabado_ = false;
     ubo_enlazado_ = false;
@@ -4451,13 +3373,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     tipo_indices_grabado_ = VK_INDEX_TYPE_MAX_ENUM;
   }
 
-   
-   
-
-
-
-
-   
   void InformeSubetapas() {
     const auto ahora = std::chrono::steady_clock::now();
     if (ahora < sub_siguiente_) {
@@ -4475,7 +3390,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         "BindPipeline", "sets 0-3", "set 4 (UBO)", "Viewport", "Scissor", "BlendConstants", "DepthBias",
         "Stencil (6)", "BindVertexBuffers", "BindIndexBuffer", "Draw", "PipelineDe", "compartidas",
         "oclusion", "samplers (etapa texturas)",
-         
         "etapa indices: destinos y descartes", "etapa indices: desplazamiento de profundidad",
         "etapa indices: indices", "etapa indices: vertices y diagnostico"};
     std::string linea;
@@ -4497,23 +3411,15 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     sub_muestras_ = 0;
   }
 
-   
-
-
-
-
-
-
-
   bool ComprobarBaseCero(VkDeviceSize offset, VkDeviceSize zancada, uint64_t bytes, uint32_t vmin,
                          uint32_t& primer_vertice) {
     const VkDeviceSize primero = offset / zancada;
     if (primero > VkDeviceSize(INT32_MAX)) {
-      return false;   
+      return false;
     }
     const uint64_t n = ++base_cero_comprobados_;
     if (n <= kBaseCeroAComprobar || (n & 4095) == 0) {
-      const int64_t desplazamiento = int64_t(primero) - int64_t(vmin);   
+      const int64_t desplazamiento = int64_t(primero) - int64_t(vmin);
       const bool bien = primero * zancada == offset &&
                         (desplazamiento + int64_t(vmin)) * int64_t(zancada) == int64_t(offset) &&
                         desplazamiento >= int64_t(INT32_MIN) && desplazamiento <= int64_t(INT32_MAX) &&
@@ -4534,11 +3440,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     primer_vertice = uint32_t(primero);
     return true;
   }
-
-   
-
-
-
 
   void ControlSet4() {
     bool pedido = REXCVAR_GET(nfsmw_nativo_set4_diferencias);
@@ -4576,12 +3477,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 #endif
   }
 
-   
-
-
-
-
-
   void ControlDibujoNvk() {
 #if REX_PLATFORM_SWITCH
     NvkSwitchDibujo* const nvk = &nvk_switch_dibujo;
@@ -4596,7 +3491,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     int32_t medir = std::max<int32_t>(0, REXCVAR_GET(nfsmw_nativo_nvk_medir));
     if (medir > 0) {
-      medir = int32_t(std::bit_floor(uint32_t(medir)));   
+      medir = int32_t(std::bit_floor(uint32_t(medir)));
     }
     bool mejoras = true;
     const int32_t alternar = REXCVAR_GET(nfsmw_nativo_nvk_alternar_s);
@@ -4609,7 +3504,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const int32_t pedidos[5] = {mejoras && REXCVAR_GET(nfsmw_nativo_nvk_emision) ? 1 : 0,
                                 mejoras && REXCVAR_GET(nfsmw_nativo_nvk_cbufs) ? 1 : 0,
                                 mejoras && REXCVAR_GET(nfsmw_nativo_nvk_dinamico) ? 1 : 0,
-                                0,   
+                                0,
                                 mejoras && REXCVAR_GET(nfsmw_nativo_nvk_precarga) ? 1 : 0};
     __atomic_store_n(&nvk->medir, medir, __ATOMIC_RELAXED);
     __atomic_store_n(&nvk->medir_fallos, REXCVAR_GET(nfsmw_nativo_nvk_medir_fallos) ? 1 : 0, __ATOMIC_RELAXED);
@@ -4638,11 +3533,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
 #endif
   }
-
-   
-
-
-
 
   void InformeDibujoNvk() {
 #if REX_PLATFORM_SWITCH
@@ -4685,7 +3575,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     const uint64_t tps = __atomic_load_n(&nvk->ticks_por_segundo, __ATOMIC_RELAXED);
     const double us_tick = tps ? 1e6 / double(tps) : 0.0;
-    const uint64_t dibujos = cuentas[0];   
+    const uint64_t dibujos = cuentas[0];
 
     const auto parte = [&](size_t i) {
       return fmt::format("{:.2f} [{:.2f}]", veces[i] ? double(ticks[i]) * us_tick / double(veces[i]) : 0.0,
@@ -4709,7 +3599,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           cuentas[6] ? double(cuentas[8]) / double(cuentas[6]) : 0.0, cuentas[10],
           cuentas[10] ? double(cuentas[11]) / double(cuentas[10]) : 0.0, cuentas[12]);
     }
-    static constexpr size_t kMostradas[4] = {0, 1, 2, 4};   
+    static constexpr size_t kMostradas[4] = {0, 1, 2, 4};
     static constexpr const char* kNombres[5] = {"emision", "cbufs", "dinamico", "set 4 rapido", "precarga"};
     std::string texto;
     for (const size_t m : kMostradas) {
@@ -4722,11 +3612,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     NFSMW_INFORME_ANILLO("[nativo] C6 NVK mejoras (build 186, ultimos 10 s){}", texto);
 #endif
   }
-
-   
-
-
-
 
   void InformeSet4() {
     medir_set4_ = InformeInfoHabilitado();
@@ -4795,7 +3680,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     resubidas_ps_.fill(0);
   }
 
-   
   void InformeBaseCero() {
     const auto ahora = std::chrono::steady_clock::now();
     if (ahora - base_cero_informe_ < std::chrono::seconds(10)) {
@@ -4821,13 +3705,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     base_cero_enlaces_grabados_ = 0;
   }
 
-   
-
-
-
-
-
-
   uint32_t CalcularEncuadre(const uint32_t* r, uint32_t vte, bool sin_recorte, uint32_t modo_sc, VkViewport& viewport,
                             float ndc[4], VkRect2D& tijera) {
     float escala_x = (vte & 0x1) ? Flotante(r[gr::XE_GPU_REG_PA_CL_VPORT_XSCALE]) : 1.0f;
@@ -4843,8 +3720,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       centro_x += float(ventana_x);
       centro_y += float(ventana_y);
     }
-     
-
 
     if (pase_escala_ != 1.0f) {
       escala_x *= pase_escala_;
@@ -4855,7 +3730,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     viewport = VkViewport{};
     viewport.x = centro_x - std::abs(escala_x);
     viewport.width = 2.0f * std::abs(escala_x);
-     
     viewport.y = centro_y + escala_y;
     viewport.height = -2.0f * escala_y;
     if (!((r[gr::XE_GPU_REG_PA_CL_CLIP_CNTL] >> 19) & 0x1)) {
@@ -4863,7 +3737,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     viewport.minDepth = std::clamp(centro_z, 0.0f, 1.0f);
     viewport.maxDepth = std::clamp(centro_z + escala_z, 0.0f, 1.0f);
-     
     ndc[0] = 1.0f;
     ndc[1] = 1.0f;
     ndc[2] = 0.0f;
@@ -4873,7 +3746,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       const float alto = float(pase_alto_);
       ndc[0] = escala_x * 2.0f / ancho;
       ndc[2] = (centro_x - ancho * 0.5f) * 2.0f / ancho;
-       
       ndc[1] = -escala_y * 2.0f / alto;
       ndc[3] = -(centro_y - alto * 0.5f) * 2.0f / alto;
       viewport.x = 0.0f;
@@ -4882,9 +3754,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       viewport.height = alto;
     }
 #if defined(NFSPS_MWPORT)
-     
-
-
 
     ndc[1] = -ndc[1];
     ndc[3] = -ndc[3];
@@ -4903,7 +3772,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       x1 += ventana_x;
       y1 += ventana_y;
     }
-    if (pase_escala_ != 1.0f) {   
+    if (pase_escala_ != 1.0f) {
       x0 = int32_t(std::floor(float(x0) * pase_escala_));
       y0 = int32_t(std::floor(float(y0) * pase_escala_));
       x1 = int32_t(std::ceil(float(x1) * pase_escala_));
@@ -4920,7 +3789,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return 0;
   }
 
-   
   void CompararEncuadre(const VkViewport& viewport, const float ndc[4], const VkRect2D& tijera, uint32_t vacio) {
     ++encuadre_comprobados_;
     const bool igual = vacio == encuadre_vacio_ &&
@@ -4943,12 +3811,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                   "comprobando 1 de cada 4096", encuadre_comprobados_);
     }
   }
-
-   
-
-
-
-
 
   uint32_t& AltoUtilDe(uint32_t pitch) {
     if (!alto_util_memo_activo_) {
@@ -4978,10 +3840,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return *alto_util_memo_;
   }
 
-   
-
-
-
   uint64_t ComprobarClavePase(const uint64_t claves[5], uint64_t n) {
     const uint64_t calculada = XXH3_64bits(claves, sizeof(uint64_t) * 5);
     if (calculada != pase_clave_) {
@@ -4996,9 +3854,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return calculada;
   }
 
-   
 #if defined(NFSPS_MWPORT)
-   
 
   void ConvertirEnlace(const TrabajoCopia& t, uint32_t palabras_vertice, const std::array<bool, 256>& convertir) {
 #if defined(__aarch64__)
@@ -5049,9 +3905,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 #endif
     CopiarVerticesConvirtiendo(t, palabras_vertice, convertir);
   }
-
-   
-
 
   void AnotarConversionRepetida(uint64_t direccion, uint32_t bytes, uint32_t orden) {
     const uint32_t sinc = g_sincronizaciones_anillo.load(std::memory_order_relaxed);
@@ -5116,8 +3969,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     alto_util_memo_aciertos_previos_ = alto_util_memo_aciertos_;
   }
 
-   
-
   bool ComprobarCasillaPipeline(uint64_t huella, const ClavePipeline& clave, VkPipeline en_casilla, uint64_t n) {
     ++pipelines_directa_comprobadas_;
     VkPipeline del_mapa = VK_NULL_HANDLE;
@@ -5140,24 +3991,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   static uint32_t ClaseTopologia(uint32_t topologia) {
     switch (topologia) {
       case VK_PRIMITIVE_TOPOLOGY_POINT_LIST:
@@ -5170,18 +4003,16 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       case VK_PRIMITIVE_TOPOLOGY_PATCH_LIST:
         return 3;
       default:
-        return 2;   
+        return 2;
     }
   }
-
-   
 
   static void EstadoCanonico(const ClavePipeline& c, uint32_t mezcla[4], uint32_t& mascaras, uint32_t& profundidad) {
     mascaras = 0;
     for (uint32_t i = 0; i < 4; ++i) {
       mezcla[i] = 0;
       if (!c.formatos[i]) {
-        continue;   
+        continue;
       }
       const uint32_t mascara = (c.mascaras >> (i * 4)) & 0xF;
       mascaras |= mascara << (i * 4);
@@ -5189,24 +4020,21 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       const bool color_directo = (m & 0x1F) == 1 && ((m >> 8) & 0x1F) == 0 && ((m >> 5) & 0x7) == 0;
       const bool alfa_directo = ((m >> 16) & 0x1F) == 1 && ((m >> 24) & 0x1F) == 0 && ((m >> 21) & 0x7) == 0;
       if (((mascara & 0x7) && !color_directo) || ((mascara & 0x8) && !alfa_directo)) {
-        mezcla[i] = m;   
+        mezcla[i] = m;
       }
     }
-    uint32_t d = c.formatos[4] ? c.profundidad : 0;   
-    d &= ~0x8u;                                       
+    uint32_t d = c.formatos[4] ? c.profundidad : 0;
+    d &= ~0x8u;
     if (!((d >> 1) & 0x1)) {
-      d &= ~0x74u;   
+      d &= ~0x74u;
     }
     if (!(d & 0x1)) {
-      d &= 0x77u;   
+      d &= 0x77u;
     } else if (!((d >> 7) & 0x1)) {
-      d &= 0x000FFFF7u;   
+      d &= 0x000FFFF7u;
     }
     profundidad = d;
   }
-
-   
-
 
   void ContarCambioPipeline(const ClavePipeline& nueva, bool tras_empezar_pase) {
     uint64_t* const n = cambios_pipeline_.data();
@@ -5217,7 +4045,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (!clave_enlazada_valida_) {
       ++n[kCambioPrimero];
     } else if (std::memcmp(&a, &nueva, sizeof(nueva)) == 0) {
-      ++n[kCambioIdentica];   
+      ++n[kCambioIdentica];
     } else if (a.vs != nueva.vs || a.ps != nueva.ps) {
       ++n[kCambioShaders];
     } else if (a.entrada != nueva.entrada) {
@@ -5229,7 +4057,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           : (spec & ~(kBitsPruebaAlfa | kSpecZTemprana)) == 0 ? kCambioSpecZTemprana
                                                               : kCambioSpecOtra];
     } else {
-       
       uint32_t mezcla_a[4], mezcla_n[4], mascaras_a, mascaras_n, prof_a, prof_n;
       EstadoCanonico(a, mezcla_a, mascaras_a, prof_a);
       EstadoCanonico(nueva, mezcla_n, mascaras_n, prof_n);
@@ -5240,7 +4067,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       const uint32_t prof = prof_a ^ prof_n;
       const uint32_t rast = a.rasterizado ^ nueva.rasterizado;
       if (!topologia && !mezcla && !mascaras && !prof && !rast) {
-        ++n[kCambioSinEfecto];   
+        ++n[kCambioSinEfecto];
         n[kCambioSinEfectoTrasPase] += tras_empezar_pase ? 1 : 0;
       } else {
         const bool eds12 = !mezcla && !mascaras && !clase;
@@ -5263,13 +4090,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     clave_enlazada_valida_ = true;
   }
 
-   
-
   void InformeCambiosPipeline(std::chrono::steady_clock::time_point ahora) {
     const bool contar = REXCVAR_GET(nfsmw_nativo_contar_cambios_pipeline);
     if (contar != contar_cambios_pipeline_) {
       contar_cambios_pipeline_ = contar;
-      clave_enlazada_valida_ = false;   
+      clave_enlazada_valida_ = false;
     }
     if (ahora - cambios_informe_ < std::chrono::seconds(20)) {
       return;
@@ -5303,9 +4128,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         n[kCambioEntrada], n[kCambioFormatos], spec, pct(spec), n[kCambioSpecAlfa], n[kCambioSpecZTemprana],
         n[kCambioSpecOtra], n[kCambioSinEfecto], pct(n[kCambioSinEfecto]), n[kCambioSoloEstado],
         pct(n[kCambioSoloEstado]), por_dibujo(n[kCambioSoloEstado]), n[kCambioEds12]);
-     
 
-    constexpr double kUsPorEnlace = 3.0;   
+    constexpr double kUsPorEnlace = 3.0;
     const uint64_t canonica = n[kCambioSinEfecto] - n[kCambioSinEfectoTrasPase];
     const uint64_t eds12 = n[kCambioEds12] - n[kCambioEds12TrasPase];
     const uint64_t eds123 = n[kCambioSoloEstado] - n[kCambioEstadoTrasPase];
@@ -5321,12 +4145,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         double(eds12) / f * kUsPorEnlace / 1000.0, double(eds123) / f, double(eds123) / f * kUsPorEnlace / 1000.0);
   }
 
-   
   void InformePipelinesDirecta() {
     const auto ahora = std::chrono::steady_clock::now();
-    InformeCambiosPipeline(ahora);   
-    IntentarPrecalentar();        
-    InformePrecalentado(ahora);   
+    InformeCambiosPipeline(ahora);
+    IntentarPrecalentar();
+    InformePrecalentado(ahora);
     if (ahora - pipelines_directa_informe_ < std::chrono::seconds(10)) {
       return;
     }
@@ -5346,11 +4169,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                                                                            : "comprobando");
     }
   }
-
-   
-
-
-
 
   void CortarSubetapa(size_t k, std::chrono::steady_clock::time_point& t) {
     if (!cronometrar_) {
@@ -5372,8 +4190,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     marca = ahora;
   }
 
-   
-
   void AnotarVerticesRepetidos(uint64_t direccion, uint32_t bytes, uint32_t orden,
                                const uint8_t* datos) {
     const auto antes = std::chrono::steady_clock::now();
@@ -5381,7 +4197,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const uint64_t clave =
         XXH3_64bits_withSeed(&direccion, sizeof(direccion), (uint64_t(bytes) << 2) | orden);
     if (vertices_vistos_.size() > 200000) {
-      vertices_vistos_.clear();   
+      vertices_vistos_.clear();
     }
     VerticesVistos& visto = vertices_vistos_[clave];
     if (visto.huella == huella && visto.fotograma == fotograma_) {
@@ -5399,17 +4215,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
   void TerminarPase() override {
     if (pase_activo_) {
-       
-
-
-
-
-
 
       if (cielo_pendiente_) {
         EmitirCieloAplazado(pase_comandos_, kCieloPorFinDePase);
       }
-       
       if (consulta_oclusion_ != UINT32_MAX) {
         contexto_->TerminarConsultaOclusion(consulta_oclusion_);
         consulta_oclusion_ = UINT32_MAX;
@@ -5427,14 +4236,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       const uint32_t categoria_cerrada = categoria_pase_;
       pase_activo_ = false;
-       
 
       if (cielo_pendiente_) {
         cielo_pendiente_ = false;
         ++cielo_perdidos_;
       }
-       
-
 
       if (categoria_cerrada == kGpuSombras && !enviado_tras_sombras_ && contexto_ &&
           REXCVAR_GET(nfsmw_nativo_enviar_tras_sombras)) {
@@ -5464,15 +4270,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   }
 
   void AntesDeEnviar() override {
-    EsperarSubidas();   
+    EsperarSubidas();
     TerminarPase();
-     
-
-
 
     RecogerEnlaces(true);
-     
-
 
     RecogerHuellas();
     if (subida_usado_ && !subida_coherente_) {
@@ -5487,21 +4288,19 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   }
 
   void UsarRanura(uint32_t ranura) override {
-    EsperarSubidas();   
-    InformeCopias();   
-    InformeCacheFetch();   
-
-
+    EsperarSubidas();
+    InformeCopias();
+    InformeCacheFetch();
 
     ComprobarEnlacesAlCambiarDeBufer();
-    ComprobarHuellasAlCambiarDeBufer();   
+    ComprobarHuellasAlCambiarDeBufer();
     const BuferSubida& s = subidas_[ranura % subidas_.size()];
     subida_ = s.bufer;
     subida_memoria_ = s.memoria;
     subida_tamano_real_ = s.tamano_real;
     subida_datos_ = s.datos;
     subida_direccion_ = s.direccion;
-    ranura_actual_ = uint32_t(ranura % subidas_.size());   
+    ranura_actual_ = uint32_t(ranura % subidas_.size());
     subida_usado_ = 0;
     if (compartidas_aparte_) {
       const BuferSubida& c = compartidas_bufs_[ranura_actual_];
@@ -5513,22 +4312,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     ++epoca_subida_;
     ++fotograma_;
     CerrarFotogramaDeLaGuardiaDelCielo();
-     
     medir_visibilidad_ = nfsmw::reflejo_demanda::MedirVisibilidad();
     if (medir_visibilidad_ && fotograma_ >= testigo_siguiente_) {
       testigo_pendiente_ = true;
     }
-     
 
     dedupe_.NuevoFotograma(fotograma_);
-    enviado_tras_sombras_ = false;   
-     
-
-
-
-
-
-
+    enviado_tras_sombras_ = false;
 
     diag_omitir_ps_texto_ = REXCVAR_GET(nfsmw_nativo_diag_omitir_ps);
     diag_vertices_repetidos_ = REXCVAR_GET(nfsmw_nativo_diag_vertices_repetidos);
@@ -5536,7 +4326,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     vertices_base_cero_ = REXCVAR_GET(nfsmw_nativo_vertices_base_cero) && !vertices_base_cero_apagado_;
     diag_estadisticas_dibujo_ = REXCVAR_GET(nfsmw_nativo_estadisticas_por_dibujo_s) > 0;
     area_util_ = REXCVAR_GET(nfsmw_nativo_pase_area_util);
-     
     encuadre_cache_ = REXCVAR_GET(nfsmw_nativo_encuadre_cache) && !encuadre_cache_apagada_;
     alto_util_memo_activo_ = REXCVAR_GET(nfsmw_nativo_alto_util_memo) && !alto_util_memo_apagado_;
     clave_pase_rapida_ = REXCVAR_GET(nfsmw_nativo_clave_pase_rapida) && !clave_pase_rapida_apagada_;
@@ -5545,9 +4334,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     sin_ps_sin_color_fotograma_ = SinPsSinColor();
     sin_vegetacion_ = REXCVAR_GET(nfsmw_sombras_sin_vegetacion);
     pipelines_directa_ = REXCVAR_GET(nfsmw_nativo_pipelines_directa) && !pipelines_directa_apagada_;
-    clave_canonica_ = REXCVAR_GET(nfsmw_nativo_clave_canonica) && !clave_canonica_apagada_;   
+    clave_canonica_ = REXCVAR_GET(nfsmw_nativo_clave_canonica) && !clave_canonica_apagada_;
     {
-      const bool nuevo = REXCVAR_GET(nfsmw_nativo_pipeline_entre_pases);   
+      const bool nuevo = REXCVAR_GET(nfsmw_nativo_pipeline_entre_pases);
       if (nuevo != pipeline_entre_pases_ || !pipeline_entre_pases_anotado_) {
         pipeline_entre_pases_ = nuevo;
         pipeline_entre_pases_anotado_ = true;
@@ -5556,7 +4345,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                     fotograma_);
       }
     }
-     
 
     {
       uint32_t modo = 0;
@@ -5573,7 +4361,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       eds_modo_ = modo;
     }
     tijera_prueba_ = TijeraDePrueba();
-    sin_desenfoque_fotograma_ = REXCVAR_GET(nfsmw_nativo_sin_desenfoque);   
+    sin_desenfoque_fotograma_ = REXCVAR_GET(nfsmw_nativo_sin_desenfoque);
 
     {
       bool nuevo = REXCVAR_GET(nfsmw_nativo_pcf_barato);
@@ -5590,7 +4378,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                     nuevo ? "un solo texel (PCF barato)" : "patron 3x3 a medio texel");
       }
     }
-     
 
     {
       bool nuevo = REXCVAR_GET(nfsmw_nativo_prueba_mip_puntual);
@@ -5608,7 +4395,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                           : "lineal (el que pide el juego)");
       }
     }
-     
 
     {
       const uint32_t nuevo = uint32_t(std::clamp(int32_t(REXCVAR_GET(nfsmw_nativo_diag_mip_minimo)), 0, 4));
@@ -5619,7 +4405,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                     nuevo ? " (DIAGNOSTICO: todo se vera borroso)" : " (normal)");
       }
     }
-     
     {
       const int32_t constante = std::clamp(int32_t(REXCVAR_GET(nfsmw_nativo_sombras_sesgo_constante)), 0, 100);
       const int32_t pendiente = std::clamp(int32_t(REXCVAR_GET(nfsmw_nativo_sombras_sesgo_pendiente)), 0, 100);
@@ -5632,7 +4417,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                     double(pendiente) * 0.1, constante, (constante || pendiente) ? "" : " (apagado, como antes)");
       }
     }
-     
     {
       const int32_t alternar = REXCVAR_GET(nfsmw_nativo_inv_tamano_tex_alternar_s);
       bool nuevo = REXCVAR_GET(nfsmw_nativo_inv_tamano_tex);
@@ -5648,9 +4432,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                     nuevo ? "por constante" : "preguntado a la textura");
       }
     }
-     
-
-
 
     {
       const int32_t alternar = REXCVAR_GET(nfsmw_nativo_z_temprana_alternar_s);
@@ -5671,7 +4452,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
     saltar_invisibles_ = REXCVAR_GET(nfsmw_nativo_saltar_invisibles);
-     
 
     {
       const bool nuevo = REXCVAR_GET(nfsmw_nativo_cielo_aplazado);
@@ -5688,19 +4468,18 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     InformePipelinesDirecta();
     InformeMinucias();
     InformeBaseCero();
-    ControlSet4();   
+    ControlSet4();
     InformeSet4();
-    ControlDibujoNvk();   
+    ControlDibujoNvk();
     InformeDibujoNvk();
-    InformeClaveCanonica();   
-    InformePipelineEntrePases();   
-    InformeEstadoDinamico();   
-    InformeEnlaces();   
-    InformeHuellas();   
-    InformeReutilizar();   
+    InformeClaveCanonica();
+    InformePipelineEntrePases();
+    InformeEstadoDinamico();
+    InformeEnlaces();
+    InformeHuellas();
+    InformeReutilizar();
     ExpulsarTexturasSiHaceFalta();
-    pool_texturas_.PorFotograma(fotograma_);   
-
+    pool_texturas_.PorFotograma(fotograma_);
 
     if (alternar_ubo_s_ > 0) {
       const auto segundos =
@@ -5708,23 +4487,20 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       const bool ubo = (segundos / alternar_ubo_s_) % 2 == 1;
       if (ubo != usar_ubo_) {
         usar_ubo_ = ubo;
-         
 
         std::memset(push_grabado_, 0, sizeof(push_grabado_));
         REXLOG_INFO("[nativo] prueba de constantes: {} (fotograma {})", ubo ? "por UBO" : "por puntero", fotograma_);
       }
     }
-    ++envios_;   
+    ++envios_;
     if (usar_ubo_) {
       ++envios_ubo_;
     }
-     
     if (const uint32_t compilados = precalentado_compilados_.load(std::memory_order_relaxed);
         compilados != precalentado_contados_) {
       pipelines_sin_guardar_ += compilados - precalentado_contados_;
       precalentado_contados_ = compilados;
     }
-     
 
     if (pipelines_sin_guardar_ &&
         (pipelines_sin_guardar_ >= 64 ||
@@ -5734,8 +4510,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   }
 
   void InvalidarTexturas() override { ++generacion_texturas_; }
-
-   
 
   void InvalidarImagenes(VkImage a, VkImage b) override {
     std::array<std::pair<uint32_t, uint32_t>, 64> ranuras{};
@@ -5782,7 +4556,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
   void OclusionAbierta(bool abierta) override {
     if (!abierta && consulta_oclusion_ != UINT32_MAX) {
-       
       contexto_->TerminarConsultaOclusion(consulta_oclusion_);
       consulta_oclusion_ = UINT32_MAX;
     }
@@ -5791,19 +4564,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
   uint64_t Dibujados() const override { return dibujados_; }
 
-   
-
-
-
-
-
   static constexpr uint64_t kFotogramasSinUsoParaSoltar = 120;
-   
-
-
-
-
-
 
   void AnotarMemoriaDeLaGpu() {
     const auto* instancia = dispositivo_->vulkan_instance();
@@ -5843,24 +4604,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     REXLOG_INFO("[nativo] C3 memoria de la GPU: {}{}; la cache de texturas lleva {} MB de {} MB", texto,
                 hay_presupuesto ? "" : " (sin VK_EXT_memory_budget: solo tamanos)", bytes_texturas_ >> 20,
                 texturas_mb_max_);
-     
 
     if (pool_texturas_.Activo()) {
       REXLOG_INFO("[nativo] C3 {}", pool_texturas_.Resumen());
     }
   }
-
-   
-
-
-
-
-
-
-
-
-
-
 
   static constexpr uint32_t kSoltarPorFotograma = 4;
 
@@ -5869,11 +4617,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (!limite) {
       return;
     }
-     
     if (bytes_texturas_ > limite / 4 * 3) {
       SoltarUnasPocasFrias();
     }
-     
 
     if (bytes_texturas_ > limite && fotograma_ >= intento_expulsion_ + 60) {
       intento_expulsion_ = fotograma_;
@@ -5881,12 +4627,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
   void SoltarUnasPocasFrias() {
-    std::array<std::pair<uint64_t, uint64_t>, kSoltarPorFotograma> elegidas{};   
+    std::array<std::pair<uint64_t, uint64_t>, kSoltarPorFotograma> elegidas{};
     uint32_t cuantas = 0;
     for (const auto& [clave, textura] : texturas_) {
-       
       if (textura.imagen.imagen == VK_NULL_HANDLE || textura.subir || textura.en_vuelo || textura.huella_trabajo ||
           textura.fotograma == UINT64_MAX ||
           textura.fotograma + kFotogramasSinUsoParaSoltar >= fotograma_) {
@@ -5896,7 +4640,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         elegidas[cuantas++] = {textura.fotograma, clave};
         continue;
       }
-       
       uint32_t peor = 0;
       for (uint32_t i = 1; i < cuantas; ++i) {
         if (elegidas[i].first > elegidas[peor].first) {
@@ -5908,7 +4651,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
     if (cuantas == 0) {
-      return;   
+      return;
     }
     std::unordered_set<VkImage> imagenes;
     for (uint32_t i = 0; i < cuantas; ++i) {
@@ -5922,7 +4665,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     SoltarImagenes(imagenes);
     texturas_soltadas_ += imagenes.size();
     soltadas_poco_a_poco_ += imagenes.size();
-    if (fotograma_ >= aviso_goteo_ + 600) {   
+    if (fotograma_ >= aviso_goteo_ + 600) {
       aviso_goteo_ = fotograma_;
       REXLOG_INFO("[nativo] C3: cache de texturas cerca del limite: se sueltan frias a goteo ({} en total); "
                   "quedan {} texturas y {} MB de {} MB",
@@ -5930,21 +4673,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
-
-
-
-
-
-
-
-
-
-
   bool SoltarTexturasPorFaltaDeMemoria() override {
     if (texturas_.empty() || bytes_texturas_ == 0 || soltando_por_falta_de_memoria_) {
-      return false;   
+      return false;
     }
     soltando_por_falta_de_memoria_ = true;
     bool algo = false;
@@ -5954,8 +4685,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     soltando_por_falta_de_memoria_ = false;
     return algo;
   }
-
-   
 
   void SoltarImagenes(const std::unordered_set<VkImage>& imagenes) {
     ++generacion_texturas_;
@@ -5967,7 +4696,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       EscribirImagen(it->second.monton, it->second.ranura, vacias_[it->second.monton].vista);
       montones_[it->second.monton].libres.push_back(it->second.ranura);
       dfn_.vkDestroyImageView(device_, it->second.vista, nullptr);
-      vistas_por_imagen_.erase(it->second.imagen);   
+      vistas_por_imagen_.erase(it->second.imagen);
       it = vistas_.erase(it);
     }
     for (auto it = texturas_.begin(); it != texturas_.end();) {
@@ -5975,17 +4704,15 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         ++it;
         continue;
       }
-      QuitarContenidoTextura(it->second, it->first);   
+      QuitarContenidoTextura(it->second, it->first);
       DestruirImagen(it->second.imagen);
       it = texturas_.erase(it);
     }
   }
 
-   
   uint64_t SoltarTexturas(uint64_t objetivo, uint64_t edad_minima, const char* motivo) {
-    std::vector<std::pair<uint64_t, uint64_t>> candidatas;   
+    std::vector<std::pair<uint64_t, uint64_t>> candidatas;
     for (const auto& [clave, textura] : texturas_) {
-       
       if (textura.imagen.imagen != VK_NULL_HANDLE && !textura.subir && !textura.en_vuelo && !textura.huella_trabajo &&
           textura.fotograma != UINT64_MAX &&
           textura.fotograma + edad_minima < fotograma_) {
@@ -6015,18 +4742,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return antes - bytes_texturas_;
   }
 
-   
-
-
-
-
   bool BorrarProfundidadEnPase(VkCommandBuffer comandos, const ImagenNativa& imagen,
                                float profundidad, uint32_t stencil) override {
     if (comandos == VK_NULL_HANDLE || imagen.vista == VK_NULL_HANDLE || !imagen.ancho ||
         !imagen.alto) {
       return false;
     }
-    TerminarPase();   
+    TerminarPase();
     uint32_t formatos[5] = {0, 0, 0, 0, uint32_t(imagen.formato)};
     const VkRenderPass pase = PaseDe(formatos, kCargaBorrar);
     if (pase == VK_NULL_HANDLE) {
@@ -6053,9 +4775,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
-
-
   bool BorrarColorEnPase(VkCommandBuffer comandos, const ImagenNativa& imagen, const VkClearColorValue& color,
                          const VkRect2D& area) override {
     if (comandos == VK_NULL_HANDLE || imagen.vista == VK_NULL_HANDLE || !area.extent.width || !area.extent.height ||
@@ -6063,7 +4782,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         uint32_t(area.offset.y) + area.extent.height > imagen.alto) {
       return false;
     }
-    TerminarPase();   
+    TerminarPase();
     uint32_t formatos[5] = {uint32_t(imagen.formato), 0, 0, 0, 0};
     const VkRenderPass pase = PaseDe(formatos, kCargaBorrar);
     if (pase == VK_NULL_HANDLE) {
@@ -6089,19 +4808,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
-
-
-
-
-
-
-
   void OlvidarVista(VkImageView vista) override {
     if (vista == VK_NULL_HANDLE) {
       return;
     }
-     
     pase_framebuffer_ = VK_NULL_HANDLE;
     if (!REXCVAR_GET(nfsmw_nativo_framebuffers_olvidan_vistas)) {
       return;
@@ -6118,7 +4828,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     uint32_t fuera = 0;
     if (!a_la_par) {
-       
       for (auto& [clave, framebuffer] : framebuffers_) {
         fb_retirados_.push_back(framebuffer);
       }
@@ -6157,8 +4866,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   }
 
   void OlvidarImagen(VkImage imagen) override {
-    ++generacion_texturas_;   
-    const auto indice = vistas_por_imagen_.find(imagen);   
+    ++generacion_texturas_;
+    const auto indice = vistas_por_imagen_.find(imagen);
     if (indice == vistas_por_imagen_.end()) {
       return;
     }
@@ -6246,41 +4955,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   void DecidirEnlaces() {
     const bool pedido = REXCVAR_GET(nfsmw_nativo_texturas_enlace_hilo);
     enlaces_prioridad_ = std::clamp<int32_t>(REXCVAR_GET(nfsmw_nativo_texturas_enlace_hilo_prioridad), 0x2C, 0x3B);
@@ -6304,7 +4978,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                  motivo, enlaces_hilo_total_, enlaces_fallidos_, vistas_aplazadas_, copias_aplazadas_);
   }
 
-   
   bool EncolarEnlace(VkImage imagen, VkDeviceMemory memoria, VkDeviceSize offset, uint64_t& ticket) {
     if (!enlaces_hilo_.joinable()) {
       try {
@@ -6328,15 +5001,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       peticion.resultado = VK_NOT_READY;
       peticion.ns = 0;
       ticket = enlaces_pedidos_++;
-      avisar = enlaces_durmiendo_;   
+      avisar = enlaces_durmiendo_;
     }
     if (avisar) {
       enlaces_cv_.notify_one();
     }
     return true;
   }
-
-   
 
   void BucleEnlaces() {
     rex::thread::set_current_thread_name("NFSMW enlaces de texturas");
@@ -6350,7 +5021,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     for (;;) {
       if (enlaces_hechos_ == enlaces_pedidos_) {
         if (enlaces_parar_) {
-          return;   
+          return;
         }
         if (enlaces_esperando_) {
           enlaces_hechos_cv_.notify_one();
@@ -6360,7 +5031,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         enlaces_durmiendo_ = false;
         continue;
       }
-       
       PeticionEnlace& peticion = cola_enlaces_[enlaces_hechos_ & (kColaEnlaces - 1)];
       const VkImage imagen = peticion.imagen;
       const VkDeviceMemory memoria = peticion.memoria;
@@ -6392,13 +5062,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       enlaces_parar_ = true;
     }
     enlaces_cv_.notify_one();
-    enlaces_hilo_.join();   
+    enlaces_hilo_.join();
     REXLOG_INFO("[nativo] C3: hilo de enlaces de texturas parado ({} enlazadas en el hilo, {} fallidas, {} vistas y {} "
                 "copias aplazadas, {} ranuras perdidas)",
                 enlaces_hilo_total_, enlaces_fallidos_, vistas_aplazadas_, copias_aplazadas_, ranuras_perdidas_);
   }
-
-   
 
   void EsperarEnlaces(uint64_t objetivo) {
     std::unique_lock<std::mutex> cerrojo(enlaces_mutex_);
@@ -6408,7 +5076,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const auto antes = std::chrono::steady_clock::now();
     enlaces_esperando_ = true;
     if (enlaces_durmiendo_) {
-      enlaces_cv_.notify_one();   
+      enlaces_cv_.notify_one();
     }
     int segundos = 0;
     while (!enlaces_hechos_cv_.wait_for(cerrojo, std::chrono::seconds(2),
@@ -6432,17 +5100,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     nfsmw::esperas::g_ns_esperando_enlaces.fetch_add(ns, std::memory_order_relaxed);
   }
 
-   
-
-
-
-
   bool CrearTexturaEnHilo(Textura& textura, VkFormat formato, uint32_t ancho, uint32_t alto, uint32_t capas,
                           uint32_t fondo, uint32_t niveles) {
     if (enlaces_fase_ == kEnlacesSinDecidir) {
       DecidirEnlaces();
     }
-     
     if (enlaces_fase_ == kEnlacesApagado || !pool_texturas_.Activo() || prueba_sin_memoria_cada_ > 0) {
       return false;
     }
@@ -6458,16 +5120,16 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     uint32_t id_bloque = 0xFFFFFFFFu;
     if (!pool_texturas_.Reservar(req, bloque, offset, id_bloque)) {
       dfn_.vkDestroyImage(device_, imagen, nullptr);
-      return false;   
+      return false;
     }
     uint64_t ticket = 0;
     if (!EncolarEnlace(imagen, bloque, offset, ticket)) {
-      dfn_.vkDestroyImage(device_, imagen, nullptr);   
+      dfn_.vkDestroyImage(device_, imagen, nullptr);
       pool_texturas_.Liberar(id_bloque);
       return false;
     }
     textura.imagen.imagen = imagen;
-    textura.imagen.memoria = VK_NULL_HANDLE;   
+    textura.imagen.memoria = VK_NULL_HANDLE;
     textura.imagen.pool_bloque = id_bloque;
     textura.imagen.ancho = ancho;
     textura.imagen.alto = alto;
@@ -6487,10 +5149,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     textura.en_vuelo = uint32_t(en_vuelo_.size());
     imagenes_en_vuelo_.insert(imagen);
     if (enlaces_fase_ == kEnlacesMirando) {
-       
       RecogerEnlaces(true);
       if (textura.imagen.imagen == VK_NULL_HANDLE) {
-        return false;   
+        return false;
       }
       if (++enlaces_comprobados_ >= kEnlacesAComprobar && enlaces_fase_ == kEnlacesMirando) {
         enlaces_fase_ = kEnlacesAplicando;
@@ -6512,7 +5173,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
   uint32_t RanuraVistaEnVuelo(uint64_t clave, VkImage imagen, VkFormat formato, uint32_t swizzle,
                               uint16_t swizzle_host, uint32_t monton) {
     Vista vista;
@@ -6523,7 +5183,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       Avisar(35, "monton de texturas lleno");
       return 0;
     }
-    vistas_.emplace(clave, vista);   
+    vistas_.emplace(clave, vista);
     vistas_por_imagen_[imagen].push_back(clave);
     VistaEnVuelo aplazada;
     aplazada.clave = clave;
@@ -6538,8 +5198,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     ++vistas_aplazadas_informe_;
     return vista.ranura;
   }
-
-   
 
   bool AplazarCopia(Textura& textura, VkDeviceSize offset, VkCommandBuffer subida) {
     const size_t indice = size_t(textura.en_vuelo) - 1;
@@ -6558,7 +5216,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
   void MoverVistasEnVuelo(VkImage vieja, VkImage nueva) {
     if (vieja == nueva) {
       return;
@@ -6580,25 +5237,19 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         aplazada.clave = ClaveVista(nueva, aplazada.swizzle, aplazada.swizzle_host, aplazada.monton);
       }
       if (!vistas_.emplace(aplazada.clave, vista).second) {
-        aplazada.clave = 0;   
+        aplazada.clave = 0;
         continue;
       }
       claves.push_back(aplazada.clave);
     }
-    vistas_por_imagen_.erase(vieja);   
+    vistas_por_imagen_.erase(vieja);
     if (nueva != VK_NULL_HANDLE && !claves.empty()) {
       auto& lista = vistas_por_imagen_[nueva];
       lista.insert(lista.end(), claves.begin(), claves.end());
     }
   }
 
-   
-
-
-
-
   void RecogerEnlaces(bool con_copias) {
-     
 
     if (en_vuelo_.empty() || recogiendo_enlaces_) {
       return;
@@ -6617,10 +5268,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       for (TexturaEnVuelo& vuelo : en_vuelo_) {
         vuelo.resultado = cola_enlaces_[vuelo.ticket & (kColaEnlaces - 1)].resultado;
       }
-      enlaces_recogidos_ = objetivo;   
+      enlaces_recogidos_ = objetivo;
     }
-     
-
 
     for (TexturaEnVuelo& vuelo : en_vuelo_) {
       Textura& textura = *vuelo.textura;
@@ -6642,8 +5291,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       textura.imagen.pool_bloque = 0xFFFFFFFFu;
       if (!CrearTextura(textura.imagen, vuelo.formato, vuelo.ancho, vuelo.alto, vuelo.capas, vuelo.fondo,
                         vuelo.niveles, false)) {
-         
-
 
         textura.imagen = ImagenNativa{};
         bytes_texturas_ -= std::min(bytes_texturas_, textura.bytes);
@@ -6651,8 +5298,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       MoverVistasEnVuelo(vuelo.imagen, textura.imagen.imagen);
     }
-     
-
 
     for (const VistaEnVuelo& aplazada : vistas_en_vuelo_) {
       const auto it = aplazada.clave ? vistas_.find(aplazada.clave) : vistas_.end();
@@ -6664,13 +5309,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       EscribirImagen(aplazada.monton, aplazada.ranura, vacias_[aplazada.monton].vista);
       if (it != vistas_.end()) {
-        vistas_.erase(it);   
+        vistas_.erase(it);
       }
       ++ranuras_perdidas_;
       Avisar(34, "no se pudo crear la vista de una textura");
     }
     vistas_en_vuelo_.clear();
-     
     VkCommandBuffer subida = VK_NULL_HANDLE;
     for (const TexturaEnVuelo& vuelo : en_vuelo_) {
       if (!vuelo.copia) {
@@ -6678,7 +5322,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       Textura& textura = *vuelo.textura;
       if (textura.imagen.imagen == VK_NULL_HANDLE) {
-        continue;   
+        continue;
       }
       if (con_copias && subida == VK_NULL_HANDLE) {
         subida = contexto_->ComandosSubida();
@@ -6689,7 +5333,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                                   "frente a {}, {})",
                                   vuelo.copia_epoca, epoca_subida_,
                                   con_copias ? "otro bufer de subida" : "recogida al cambiar de bufer"));
-        textura.imagen.preparada = false;   
+        textura.imagen.preparada = false;
         textura.siguiente = 0;
         continue;
       }
@@ -6701,7 +5345,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     en_vuelo_.clear();
     recogiendo_enlaces_ = false;
-    if (!midiendo_creacion_) {   
+    if (!midiendo_creacion_) {
       const uint64_t ns = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
                                        std::chrono::steady_clock::now() - inicio)
                                        .count());
@@ -6712,19 +5356,14 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
   void ComprobarEnlacesAlCambiarDeBufer() {
     for (const TexturaEnVuelo& vuelo : en_vuelo_) {
       if (vuelo.copia) {
-        RecogerEnlaces(false);   
+        RecogerEnlaces(false);
         return;
       }
     }
   }
-
-   
-
 
   void InformeEnlaces() {
     if (enlaces_fase_ == kEnlacesSinDecidir) {
@@ -6781,51 +5420,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     copias_aplazadas_informe_ = 0;
   }
 
-   
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  struct LecturaHuella {   
-    uint64_t origen = 0;   
+  struct LecturaHuella {
+    uint64_t origen = 0;
     uint64_t fila_bytes = 0;
-    size_t destino = 0;   
+    size_t destino = 0;
     uint32_t pitch_bloques = 0;
     uint32_t ox = 0;
     uint32_t oy = 0;
@@ -6833,55 +5431,53 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     uint32_t by = 0;
     uint32_t bx_host = 0;
     bool mosaico = false;
-    bool comprobar = false;   
+    bool comprobar = false;
   };
   struct TrabajoHuella {
-     
-    Textura* textura = nullptr;   
+    Textura* textura = nullptr;
     uint64_t clave = 0;
     uint64_t secuencia = 0;
-    uint64_t inst_base = 0;   
+    uint64_t inst_base = 0;
     uint64_t bytes_base = 0;
-    uint64_t inst_mips = 0;   
+    uint64_t inst_mips = 0;
     uint64_t bytes_mips = 0;
     size_t bytes_datos = 0;
-    uint8_t* destino = nullptr;   
-    uint64_t epoca = 0;           
-    uint32_t lectura_inicio = 0;   
+    uint8_t* destino = nullptr;
+    uint64_t epoca = 0;
+    uint32_t lectura_inicio = 0;
     uint32_t lecturas = 0;
     uint32_t bytes_bloque = 1;
     uint32_t log2_bloque = 0;
     uint32_t unidad_orden = 0;
     uint32_t orden = 0;
-    uint32_t direccion = 0;   
+    uint32_t direccion = 0;
     uint32_t ancho = 0;
     uint32_t alto = 0;
     uint32_t formato = 0;
-    bool rapido = false;            
-    bool comprobar_orden = false;   
-    bool comparar = false;          
-    bool aviso_niveles = false;     
+    bool rapido = false;
+    bool comprobar_orden = false;
+    bool comparar = false;
+    bool aviso_niveles = false;
     bool aviso_ordenes = false;
-     
     int32_t estado = 0;
     bool por_anillo = false;
     bool orden_distinto = false;
     uint32_t niveles_distintos = 0;
-    std::array<uint32_t, 5> distinto{};   
+    std::array<uint32_t, 5> distinto{};
     uint64_t huella_cruda = 0;
-    uint64_t huella_datos = 0;   
+    uint64_t huella_datos = 0;
     uint64_t ns_huella = 0;
     uint64_t ns_resto = 0;
   };
-  struct ComparacionHuella {   
+  struct ComparacionHuella {
     uint64_t cruda = 0;
     uint64_t datos = 0;
     bool anotada = false;
   };
-  static constexpr size_t kLecturasPorTextura = 6 * 16;   
-  static constexpr uint32_t kLecturasHuella = 8192;        
-  static constexpr uint64_t kColaHuellas = 256;            
-  static constexpr uint32_t kTrabajoHuellaPublicado = 0xFFFFFFFFu;   
+  static constexpr size_t kLecturasPorTextura = 6 * 16;
+  static constexpr uint32_t kLecturasHuella = 8192;
+  static constexpr uint64_t kColaHuellas = 256;
+  static constexpr uint32_t kTrabajoHuellaPublicado = 0xFFFFFFFFu;
   static constexpr int32_t kTrabajoPendiente = 1;
   static constexpr int32_t kTrabajoEnHilo = 2;
   static constexpr int32_t kTrabajoEnAnillo = 3;
@@ -6919,21 +5515,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                  motivo, huellas_hilo_total_, huellas_anillo_total_, huellas_comparadas_);
   }
 
-   
-
-
-
-
-
-
-
   static bool PlanearLecturaHuella(std::array<LecturaHuella, kLecturasPorTextura>& lecturas, uint32_t& n,
                                    uint64_t direccion, bool mosaico, uint32_t pitch_bloques, uint64_t fila_bytes,
                                    const FormatoTextura& tf, uint32_t ox, uint32_t oy, uint32_t bx, uint32_t by,
                                    uint32_t bx_host, size_t destino, uint64_t rango_inicio, uint64_t rango_bytes,
                                    uint64_t en_copia) {
     if (!bx || !by) {
-      return true;   
+      return true;
     }
     const uint32_t log2 = tf.bytes >= 16 ? 4 : tf.bytes >= 8 ? 3 : tf.bytes >= 4 ? 2 : tf.bytes >= 2 ? 1 : 0;
     const uint64_t holgado =
@@ -6943,7 +5531,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                                              0))
                 : fila_bytes * (oy + by - 1) + uint64_t(ox + bx) * tf.bytes;
     if (direccion + holgado > kMemoriaFisica) {
-      return false;   
+      return false;
     }
     const uint64_t leido =
         mosaico ? uint64_t(std::max<int64_t>(DesplazamientoMosaico2D(int32_t((ox + bx - 1) & ~31u),
@@ -6970,13 +5558,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
-
-
-
-
-
-
   bool PlanearHuella(Textura& textura, uint64_t clave, uint32_t n_lecturas, const uint8_t* crudo_base,
                      uint64_t extension, const uint8_t* crudo_mips, uint64_t extension_mips, const FormatoTextura& tf,
                      uint32_t orden, size_t bytes_datos, const std::array<size_t, 16>& desplazamientos,
@@ -6988,7 +5569,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (huellas_fase_ == kHuellasApagado || textura.huella_trabajo != 0 ||
         (huellas_fase_ == kHuellasMirando &&
          huellas_comparaciones_planeadas_ >= kHuellasAComprobar + huellas_sin_comparar_)) {
-      return false;   
+      return false;
     }
     if (!instantaneas_) {
       instantaneas_.reset(new (std::nothrow) uint8_t[size_t(instantaneas_bytes_)]);
@@ -7001,7 +5582,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
     const uint64_t inst_base = (instantaneas_usado_ + 63) & ~uint64_t(63);
-    const uint64_t inst_mips = inst_base + ((extension + 63) & ~uint64_t(63));   
+    const uint64_t inst_mips = inst_base + ((extension + 63) & ~uint64_t(63));
     const uint64_t en_cola = huellas_publicados_ - huellas_recogidos_ + huellas_planeadas_pendientes_;
     if (en_cola >= kColaHuellas || lecturas_usadas_ + n_lecturas > kLecturasHuella ||
         inst_mips + extension_mips > instantaneas_bytes_) {
@@ -7010,7 +5591,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     const bool comparar =
         huellas_fase_ == kHuellasMirando || (++huellas_nuevas_aplicando_ % kComprobarHuellaUnaDeCada) == 0;
-     
     const auto antes_copia = std::chrono::steady_clock::now();
     std::memcpy(instantaneas_.get() + inst_base, crudo_base, size_t(extension));
     if (extension_mips) {
@@ -7044,8 +5624,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     t.formato = formato;
     t.rapido = mosaico_rapido_ > 0;
     t.comparar = comparar;
-     
-
 
     for (uint32_t i = 0; i < n_lecturas; ++i) {
       LecturaHuella l = lecturas_plan_[i];
@@ -7069,8 +5647,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     ++huellas_planeadas_informe_;
     if (comparar) {
-       
-
 
       ++huellas_comparaciones_planeadas_;
       ++huellas_comparacion_informe_;
@@ -7080,7 +5656,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       comparacion_secuencia_ = secuencia;
       return false;
     }
-     
     huellas_planeadas_.push_back(t);
     ++huellas_planeadas_pendientes_;
     textura.huella_trabajo = uint32_t(huellas_planeadas_.size());
@@ -7091,7 +5666,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     textura.intervalo = 1;
     textura.siguiente = fotograma_ + 1;
-    textura.huella = 0;   
+    textura.huella = 0;
     textura.subir = true;
     texturas_a_subir_.push_back(&textura);
     nfsmw::esperas::g_texturas_subidas.fetch_add(1, std::memory_order_relaxed);
@@ -7100,13 +5675,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
-
-
   uint64_t PublicarTrabajoHuella(const TrabajoHuella& trabajo, uint8_t* destino) {
     if (!huellas_hilo_.joinable() && !huellas_sin_hilo_) {
 #if REX_PLATFORM_SWITCH
-      const int anillo = RexSwitchCurrentCore();   
+      const int anillo = RexSwitchCurrentCore();
 #else
       const int anillo = -1;
 #endif
@@ -7133,15 +5705,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       casilla.epoca = epoca_subida_;
       casilla.estado = kTrabajoPendiente;
       ++huellas_publicados_;
-      avisar = huellas_durmiendo_;   
+      avisar = huellas_durmiendo_;
     }
     if (avisar) {
       huellas_cv_.notify_one();
     }
     return secuencia;
   }
-
-   
 
   size_t BytesHuellaPlaneada(const Textura& textura) const {
     const size_t indice = size_t(textura.huella_trabajo) - 1;
@@ -7150,12 +5720,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                : size_t(textura.bytes);
   }
 
-   
-
   void PublicarHuella(Textura& textura, uint8_t* destino, size_t bytes) {
     const size_t indice = size_t(textura.huella_trabajo) - 1;
     if (indice >= huellas_planeadas_.size() || huellas_planeadas_[indice].textura != &textura) {
-       
 
       std::memset(destino, 0, bytes);
       textura.huella_trabajo = 0;
@@ -7166,13 +5733,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       return;
     }
     PublicarTrabajoHuella(huellas_planeadas_[indice], destino);
-    huellas_planeadas_[indice].textura = nullptr;   
+    huellas_planeadas_[indice].textura = nullptr;
     --huellas_planeadas_pendientes_;
     textura.huella_trabajo = kTrabajoHuellaPublicado;
   }
-
-   
-
 
   void DescartarHuellasPlaneadas() {
     if (!huellas_planeadas_pendientes_) {
@@ -7188,26 +5752,16 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     huellas_planeadas_pendientes_ = 0;
   }
 
-   
-
   void AnotarComparacionHuella(const Textura& textura, const std::vector<uint8_t>& datos) {
     comparacion_textura_ = nullptr;
     if (comparacion_secuencia_ < huellas_recogidos_) {
-      return;   
+      return;
     }
     ComparacionHuella& c = comparaciones_huella_[comparacion_secuencia_ & (kColaHuellas - 1)];
     c.cruda = textura.huella_cruda;
     c.datos = XXH3_64bits(datos.data(), datos.size());
     c.anotada = true;
   }
-
-   
-
-
-
-
-
-
 
   void EjecutarHuella(TrabajoHuella& t, std::vector<uint8_t>& datos, std::vector<uint8_t>& comprobacion,
                       bool& rapido_apagado) {
@@ -7241,7 +5795,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           default: DesenmosaicarNivel<4>(origen, l.pitch_bloques, l.ox, l.oy, l.bx, l.by, l.bx_host, destino); break;
         }
         if (l.comprobar) {
-           
           comprobacion.assign(size_t(l.by) * l.bx_host * b, 0);
           for (uint32_t y = 0; y < l.by; ++y) {
             std::memcpy(comprobacion.data() + size_t(y) * l.bx_host * b, destino + size_t(y) * l.bx_host * b,
@@ -7275,7 +5828,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         OrdenDeSiempre(comprobacion, t.unidad_orden, orden);
         if (comprobacion != datos) {
           t.orden_distinto = true;
-          datos.swap(comprobacion);   
+          datos.swap(comprobacion);
           rapido_apagado = true;
         }
       }
@@ -7293,9 +5846,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     t.ns_resto = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(fin - tras_huella).count());
   }
 
-   
-
-
   void BucleHuellas() {
     rex::thread::set_current_thread_name("NFSMW huellas de texturas");
 #if REX_PLATFORM_SWITCH
@@ -7307,9 +5857,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const bool nucleo_ok = true;
     const int nucleo = -1;
 #endif
-    std::vector<uint8_t> datos;          
-    std::vector<uint8_t> comprobacion;   
-    bool rapido_apagado = false;         
+    std::vector<uint8_t> datos;
+    std::vector<uint8_t> comprobacion;
+    bool rapido_apagado = false;
     std::unique_lock<std::mutex> cerrojo(huellas_mutex_);
     huellas_prioridad_ok_ = prioridad_ok;
     huellas_nucleo_ok_ = nucleo_ok;
@@ -7317,11 +5867,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     for (;;) {
       while (huellas_tomados_ != huellas_publicados_ &&
              cola_huellas_[huellas_tomados_ & (kColaHuellas - 1)].estado != kTrabajoPendiente) {
-        ++huellas_tomados_;   
+        ++huellas_tomados_;
       }
       if (huellas_tomados_ == huellas_publicados_) {
         if (huellas_parar_) {
-          return;   
+          return;
         }
         if (huellas_esperando_) {
           huellas_hechos_cv_.notify_one();
@@ -7331,7 +5881,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         huellas_durmiendo_ = false;
         continue;
       }
-       
 
       TrabajoHuella& t = cola_huellas_[huellas_tomados_ & (kColaHuellas - 1)];
       t.estado = kTrabajoEnHilo;
@@ -7347,20 +5896,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
-
-
-
-
-
   void RecogerHuellas() {
     if (recogiendo_huellas_) {
       return;
     }
     if (huellas_publicados_ == huellas_recogidos_) {
       if (!huellas_planeadas_pendientes_ && (instantaneas_usado_ || lecturas_usadas_)) {
-        instantaneas_usado_ = 0;   
+        instantaneas_usado_ = 0;
         lecturas_usadas_ = 0;
         huellas_planeadas_.clear();
       }
@@ -7374,7 +5916,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       std::unique_lock<std::mutex> cerrojo(huellas_mutex_);
       int segundos = 0;
       while (huellas_hechos_ != huellas_publicados_) {
-         
         TrabajoHuella* mio = nullptr;
         for (uint64_t i = huellas_publicados_; i > huellas_tomados_; --i) {
           TrabajoHuella& t = cola_huellas_[(i - 1) & (kColaHuellas - 1)];
@@ -7398,11 +5939,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           ++huellas_hechos_;
           continue;
         }
-         
         const auto antes = std::chrono::steady_clock::now();
         huellas_esperando_ = true;
         if (huellas_durmiendo_) {
-          huellas_cv_.notify_one();   
+          huellas_cv_.notify_one();
         }
         const bool listos = huellas_hechos_cv_.wait_for(cerrojo, std::chrono::seconds(2),
                                                          [this] { return huellas_hechos_ == huellas_publicados_; });
@@ -7422,12 +5962,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                        huellas_durmiendo_ ? "DORMIDO (aviso perdido)" : "despierto (un trabajo que no acaba)");
         }
       }
-       
       huellas_recogidas_.clear();
       for (uint64_t s = huellas_recogidos_; s < huellas_publicados_; ++s) {
         huellas_recogidas_.push_back(cola_huellas_[s & (kColaHuellas - 1)]);
       }
-      huellas_recogidos_ = huellas_publicados_;   
+      huellas_recogidos_ = huellas_publicados_;
     }
     comparacion_textura_ = nullptr;
     bool diferencia = false;
@@ -7439,13 +5978,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         ++huellas_anillo_total_;
       } else {
         ++huellas_hilo_total_;
-        if (!t.comparar) {   
+        if (!t.comparar) {
           ++hilo;
           ns_hilo += t.ns_huella + t.ns_resto;
           ns_huella_cruda_hilo_informe_ += t.ns_huella;
         }
       }
-       
       if (t.niveles_distintos) {
         REXLOG_ERROR("[nativo] C3: el desenmosaicado rapido NO coincide ({}x{} bloques de {} bytes, pitch {}, desde "
                      "{},{}). Se APAGA y se usa el de siempre.",
@@ -7481,8 +6019,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         }
         continue;
       }
-       
-
 
       const auto it = texturas_.find(t.clave);
       if (it == texturas_.end() || &it->second != t.textura || t.textura->huella_trabajo != kTrabajoHuellaPublicado) {
@@ -7493,14 +6029,14 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         continue;
       }
       if (t.epoca != epoca_subida_) {
-        diferencia = true;   
+        diferencia = true;
         detalle = fmt::format("DIFERENCIA: los datos de la textura {:08X} fueron a otro bufer de subida (epoca {} "
                               "frente a {})",
                               t.direccion, t.epoca, epoca_subida_);
       }
       t.textura->huella_cruda = t.huella_cruda;
       t.textura->huella_trabajo = 0;
-      AnotarContenidoTextura(*t.textura, t.clave);   
+      AnotarContenidoTextura(*t.textura, t.clave);
     }
     if (diferencia) {
       huellas_sospechosas_ = true;
@@ -7511,7 +6047,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       ApagarHuellas("DIFERENCIA: una espera de mas de 2 s al hilo de huellas (ver las lineas de arriba)");
     }
     if (huellas_sospechosas_) {
-       
 
       for (const TrabajoHuella& t : huellas_recogidas_) {
         if (!t.comparar && t.textura) {
@@ -7544,7 +6079,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     ns_huellas_hilo_informe_ += ns_hilo;
     ns_huellas_anillo_informe_ += ns_anillo;
     ns_espera_huellas_informe_ += ns_espera;
-     
     nfsmw::esperas::g_texturas_huella_hilo.fetch_add(hilo, std::memory_order_relaxed);
     nfsmw::esperas::g_ns_huella_hilo.fetch_add(ns_hilo, std::memory_order_relaxed);
     nfsmw::esperas::g_texturas_huella_anillo.fetch_add(hechas_anillo, std::memory_order_relaxed);
@@ -7558,15 +6092,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     recogiendo_huellas_ = false;
   }
 
-   
-
-
   void ComprobarHuellasAlCambiarDeBufer() {
     if (huellas_publicados_ == huellas_recogidos_) {
       return;
     }
     const uint64_t sin_recoger = huellas_publicados_ - huellas_recogidos_;
-    huellas_sospechosas_ = true;   
+    huellas_sospechosas_ = true;
     RecogerHuellas();
     ApagarHuellas(fmt::format("DIFERENCIA: {} trabajos del hilo de huellas sin recoger al cambiar de bufer de subida",
                               sin_recoger));
@@ -7581,16 +6112,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       huellas_parar_ = true;
     }
     huellas_cv_.notify_one();
-    huellas_hilo_.join();   
+    huellas_hilo_.join();
     REXLOG_INFO("[nativo] C3: hilo de huellas de texturas parado ({} texturas hechas por el hilo, {} por el anillo, {} "
                 "comparadas, {} descartadas, {} vueltas a subir)",
                 huellas_hilo_total_, huellas_anillo_total_, huellas_comparadas_, huellas_descartadas_,
                 huellas_resubidas_);
   }
-
-   
-
-
 
   void InformeHuellas() {
     if (huellas_fase_ == kHuellasSinDecidir) {
@@ -7650,70 +6177,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     huellas_sin_sitio_informe_ = 0;
   }
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   enum FaseCopias : int32_t { kCopiasSinAyuda = 0, kCopiasMirando = 1, kCopiasAplicando = 2 };
 
   void AvisarOtroHiloCopias(const char* donde) {
@@ -7725,7 +6188,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
   bool EncolarCopia(const TrabajoCopia& trabajo) {
     if (copias_sin_hilo_) {
-       
       ++copias_inf_.en_linea;
       copias_inf_.bytes_en_linea += uint64_t(trabajo.palabras) * 4;
       return false;
@@ -7734,7 +6196,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       copias_productor_ = std::this_thread::get_id();
       copias_fase_ = copias_ayuda_pedida_ ? kCopiasMirando : kCopiasSinAyuda;
 #if REX_PLATFORM_SWITCH
-      const int anillo_nucleo = RexSwitchCurrentCore();   
+      const int anillo_nucleo = RexSwitchCurrentCore();
 #else
       const int anillo_nucleo = -1;
 #endif
@@ -7742,10 +6204,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         copias_hilo_ = std::thread([this, anillo_nucleo] {
           rex::thread::set_current_thread_name("NFSMW copias de vertices");
 #if REX_PLATFORM_SWITCH
-           
           const int32_t prioridad = REXCVAR_GET(nfsmw_nativo_subidas_hilo_prioridad);
           const bool prioridad_ok = RexSwitchSetCurrentThreadPriorityOk(int(prioridad));
-           
           const int32_t pedido = REXCVAR_GET(nfsmw_nativo_subidas_hilo_nucleo);
           const int nucleo = pedido == -2 ? (anillo_nucleo == 2 ? 1 : 2) : int(pedido);
           const bool nucleo_ok = nucleo < 0 || RexSwitchSetCurrentThreadCore(nucleo);
@@ -7783,8 +6243,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     copias_escritas_.store(escritas + 1);
     ++copias_inf_.encoladas;
     copias_inf_.bytes_encolados += uint64_t(trabajo.palabras) * 4;
-     
-
 
     if (((escritas + 1) & (kCopiasPorAviso - 1)) == 0) {
       DespertarCopias();
@@ -7803,7 +6261,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
   size_t CopiasPendientes() const override {
     if (!copias_hilo_.joinable()) {
       return 0;
@@ -7824,17 +6281,15 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const size_t objetivo = copias_escritas_.load(std::memory_order_relaxed);
     if (copias_hechas_.load(std::memory_order_acquire) == objetivo) {
       if (productor) {
-        ComprobarCopias(objetivo);   
+        ComprobarCopias(objetivo);
       }
       return;
     }
     const auto antes = std::chrono::steady_clock::now();
-     
     copias_inf_.sin_tomar += objetivo - std::min(objetivo, copias_tomadas_.load(std::memory_order_acquire));
     uint64_t ns_ayudando = 0;
     uint64_t ayudadas = 0;
     if (productor && copias_fase_ == kCopiasAplicando) {
-       
 
       uint64_t bytes = 0;
       while (TomarYCopiar(true, ayudadas, bytes)) {
@@ -7850,7 +6305,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       if (ayudadas) {
         ++copias_inf_.esperas_con_ayuda;
       }
-       
 
       if (copias_hechas_.load(std::memory_order_acquire) != objetivo) {
         {
@@ -7883,13 +6337,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const uint64_t ns_total = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
                                            std::chrono::steady_clock::now() - antes)
                                            .count());
-     
     const uint64_t ns_espera = ns_total > ns_ayudando ? ns_total - ns_ayudando : 0;
     ns_esperando_copias_ += ns_espera;
     ++copias_inf_.esperas;
     copias_inf_.ns_espera += ns_espera;
     copias_inf_.ns_espera_peor = std::max(copias_inf_.ns_espera_peor, ns_espera);
-     
 
     nfsmw::esperas::g_ns_esperando_copias.fetch_add(ns_espera, std::memory_order_relaxed);
     nfsmw::esperas::g_esperas_copias.fetch_add(1, std::memory_order_relaxed);
@@ -7897,16 +6349,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     nfsmw::esperas::g_copias_ayudadas.fetch_add(ayudadas, std::memory_order_relaxed);
   }
 
-   
-
-
-
   void EsperarCopiasComoSiempre(size_t objetivo) {
     bool a_tiempo = false;
     {
       std::unique_lock<std::mutex> cerrojo(copias_mutex_);
       if (copias_durmiendo_) {
-        copias_cv_.notify_one();   
+        copias_cv_.notify_one();
       }
       copias_esperando_ = true;
       a_tiempo = copias_hechas_cv_.wait_for(cerrojo, std::chrono::seconds(2), [this, objetivo] {
@@ -7918,7 +6366,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (a_tiempo) {
       return;
     }
-     
     REXLOG_ERROR("[nativo] C6: el hilo del anillo lleva 2 s esperando las copias de vertices: objetivo {}, hechas {}, "
                  "tomadas {}, escritas {}, copiadas por el hilo {}",
                  objetivo, copias_hechas_.load(std::memory_order_acquire),
@@ -7929,8 +6376,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       RepararCopias(objetivo, "2 s esperando al hilo y, con el hilo fuera de su bucle, siguen faltando copias");
     }
   }
-
-   
 
   bool TomarYCopiar(bool anillo, uint64_t& copias, uint64_t& bytes) {
     const size_t escritas = copias_escritas_.load(std::memory_order_acquire);
@@ -7950,20 +6395,17 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       bytes += uint64_t(trabajo.palabras) * 4;
       copias_marcas_[i & mascara].store(uint32_t(i + 1), std::memory_order_relaxed);
       if (!anillo) {
-        copias_progreso_.store(i + 1, std::memory_order_relaxed);   
+        copias_progreso_.store(i + 1, std::memory_order_relaxed);
       }
     }
     copias += n;
-    copias_hechas_.fetch_add(n, std::memory_order_acq_rel);   
+    copias_hechas_.fetch_add(n, std::memory_order_acq_rel);
     return true;
   }
 
   bool HayCopiasSinTomar() const {
     return copias_tomadas_.load(std::memory_order_acquire) != copias_escritas_.load(std::memory_order_acquire);
   }
-
-   
-
 
   void ComprobarCopias(size_t objetivo) {
     if (objetivo == copias_verificadas_ || copias_sin_hilo_) {
@@ -7993,9 +6435,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const std::string motivo = sin_marca ? fmt::format("{} de {} copias sin su marca (la primera, la {})", sin_marca,
                                                        objetivo - desde, primera)
                                          : std::string("todas con su marca, pero los contadores no cuadran");
-    std::lock_guard<std::mutex> trozo(copias_trozo_mutex_);   
+    std::lock_guard<std::mutex> trozo(copias_trozo_mutex_);
     if (copias_fase_ == kCopiasAplicando && tomadas == objetivo && hechas == objetivo) {
-       
 
       const size_t rehechas = RehacerSinMarca(objetivo);
       copias_verificadas_ = objetivo;
@@ -8009,8 +6450,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     RepararCopias(objetivo, motivo);
   }
-
-   
 
   size_t RehacerSinMarca(size_t objetivo) {
     const size_t mascara = copias_.size() - 1;
@@ -8026,10 +6465,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     return rehechas;
   }
-
-   
-
-
 
   void RepararCopias(size_t objetivo, const std::string& motivo) {
     const size_t tomadas = copias_tomadas_.load(std::memory_order_acquire);
@@ -8053,7 +6488,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return copias_fase_ == kCopiasAplicando ? "APLICANDO" : copias_fase_ == kCopiasMirando ? "MIRANDO" : "SIN AYUDA";
   }
 
-   
   void InformeCopias() {
     if (!copias_hilo_.joinable() && !copias_sin_hilo_) {
       return;
@@ -8086,7 +6520,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     copias_inf_ = InformeCopiasCifras{};
   }
 
-   
   void InformeCacheFetch() {
     const auto ahora = std::chrono::steady_clock::now();
     if (ahora - fetch_informe_ < std::chrono::seconds(10)) {
@@ -8133,8 +6566,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   void BucleCopias() {
     for (;;) {
       if (HayCopiasSinTomar()) {
-         
-
 
         uint64_t copias = 0;
         uint64_t bytes = 0;
@@ -8145,10 +6576,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         }
         copias_hilo_n_.fetch_add(copias, std::memory_order_relaxed);
         copias_hilo_bytes_.fetch_add(bytes, std::memory_order_relaxed);
-        continue;   
+        continue;
       }
-       
-
 
       std::unique_lock<std::mutex> cerrojo(copias_mutex_);
       if (copias_esperando_) {
@@ -8157,30 +6586,15 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       copias_durmiendo_ = true;
       copias_cv_.wait(cerrojo, [this] { return copias_parar_ || HayCopiasSinTomar(); });
       copias_durmiendo_ = false;
-       
-
-
-
-
-
-
-
 
       if (copias_parar_ && !HayCopiasSinTomar()) {
-        return;   
+        return;
       }
     }
   }
 
-   
-
-
-
-
-
   [[gnu::noinline]] void CopiaComposicionTratada(const uint32_t* r, uint32_t bytes_ps) noexcept {
     const int modo = nfsmw::ajustes::TratamientoVisual();
-     
     static std::atomic<int> modo_anotado{-1};
     if (modo_anotado.exchange(modo, std::memory_order_relaxed) != modo) {
       const float* k = reinterpret_cast<const float*>(r + kRegConstantesPs);
@@ -8206,21 +6620,19 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const VkDeviceSize inicio = (subida_usado_ + alineacion - 1) & ~(alineacion - 1);
     if (inicio + bytes > kTamanoSubida) {
       offset = 0;
-      return false;   
+      return false;
     }
     offset = inicio;
     subida_usado_ = inicio + bytes;
     megas_bytes_ += bytes;
     return true;
   }
-
-   
 
   bool ReservarMultiplo(VkDeviceSize bytes, VkDeviceSize multiplo, VkDeviceSize& offset) {
     const VkDeviceSize inicio = (subida_usado_ + multiplo - 1) / multiplo * multiplo;
     if (inicio + bytes > kTamanoSubida) {
       offset = 0;
-      return false;   
+      return false;
     }
     offset = inicio;
     subida_usado_ = inicio + bytes;
@@ -8228,7 +6640,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
   static std::filesystem::path RutaFicheroPipelines() {
     return rex::filesystem::GetExecutableFolder() / kCarpetaCache / kFicheroPipelines;
   }
@@ -8244,8 +6655,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
   }
-
-   
 
   void LeerFicheroPipelines(std::vector<uint8_t>& cache, std::vector<uint8_t>& lista) {
     std::vector<uint8_t> todo;
@@ -8277,8 +6686,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     LeerFicheroEntero(carpeta / kFicheroListaVieja, lista);
     ficheros_viejos_ = !cache.empty() || !lista.empty();
   }
-
-   
 
   void CargarCachePipelines() {
     const auto& ifn = dispositivo_->vulkan_instance()->functions();
@@ -8312,20 +6719,17 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     REXLOG_INFO("[nativo] C6: cache de pipelines {} ({} KB leidos de {}{})",
                 cache_pipelines_ != VK_NULL_HANDLE ? "activa" : "no disponible",
                 datos.size() >> 10, ruta.string(), ficheros_viejos_ ? ", de los dos ficheros de antes" : "");
-     
     escrito_cache_ = std::move(datos);
     if (ficheros_viejos_) {
-       
       bytes_cache_guardados_ = 0;
       pipelines_sin_guardar_ = 1;
       lista_sin_guardar_ = 1;
     }
-    CargarListaPipelines();   
+    CargarListaPipelines();
   }
 
   void GuardarCachePipelines() {
     cache_guardada_ = std::chrono::steady_clock::now();
-     
 
     std::vector<uint8_t> lista;
     if (lista_sin_guardar_) {
@@ -8336,7 +6740,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (pipelines_sin_guardar_) {
       pipelines_sin_guardar_ = 0;
       size_t bytes = 0;
-       
       if (cache_pipelines_ != VK_NULL_HANDLE &&
           datos_cache_(device_, cache_pipelines_, &bytes, nullptr) == VK_SUCCESS && bytes &&
           bytes != bytes_cache_guardados_) {
@@ -8353,7 +6756,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (datos.empty() && lista.empty()) {
       return;
     }
-     
 
     std::lock_guard<std::mutex> cerrojo(escritor_mutex_);
     if (!escritor_cache_.joinable()) {
@@ -8362,7 +6764,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         EscritorCacheMain();
       });
     }
-    if (!datos.empty()) {   
+    if (!datos.empty()) {
       escritor_datos_ = std::move(datos);
     }
     if (!lista.empty()) {
@@ -8372,16 +6774,15 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     escritor_aviso_.notify_one();
   }
 
-   
   void EscritorCacheMain() {
     std::vector<uint8_t> datos;
-    std::vector<uint8_t> lista;   
+    std::vector<uint8_t> lista;
     for (;;) {
       {
         std::unique_lock<std::mutex> cerrojo(escritor_mutex_);
         escritor_aviso_.wait(cerrojo, [this] { return escritor_pendiente_ || escritor_parar_; });
         if (!escritor_pendiente_) {
-          return;   
+          return;
         }
         datos = std::move(escritor_datos_);
         escritor_datos_ = {};
@@ -8389,7 +6790,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         escritor_lista_ = {};
         escritor_pendiente_ = false;
       }
-       
 
       if (!datos.empty()) {
         escrito_cache_ = std::move(datos);
@@ -8400,8 +6800,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       EscribirFicheroPipelines();
     }
   }
-
-   
 
   void EscribirFicheroPipelines() {
     const auto antes = std::chrono::steady_clock::now();
@@ -8462,8 +6860,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
   bool CrearSubida() {
     for (BuferSubida& s : subidas_) {
       const bool creado = CrearBuferSubida();
@@ -8485,8 +6881,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     UsarRanura(0);
     return true;
   }
-
-   
 
   void CrearCompartidasAparte() {
     compartidas_aparte_ = false;
@@ -8542,7 +6936,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     VkBufferCreateInfo info{};
     info.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
     info.size = kTamanoSubida;
-     
     info.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT |
                  VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT |
                  VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT | VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
@@ -8552,7 +6945,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     VkMemoryRequirements requisitos;
     dfn_.vkGetBufferMemoryRequirements(device_, subida_, &requisitos);
-     
 
     const auto& tipos = dispositivo_->memory_types();
     subida_tipo_ = UINT32_MAX;
@@ -8599,8 +6991,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return subida_direccion_ != 0;
   }
 
-   
-
   void MedirMemoriaSubida() {
     if (!REXCVAR_GET(nfsmw_nativo_diag_memoria_subida) || !InformeInfoHabilitado()) {
       return;
@@ -8627,7 +7017,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       void* mapeado = nullptr;
       if (dfn_.vkMapMemory(device_, memoria, 0, VK_WHOLE_SIZE, 0, &mapeado) == VK_SUCCESS) {
         using Reloj = std::chrono::steady_clock;
-        std::memcpy(mapeado, origen.data(), size_t(kBytes));   
+        std::memcpy(mapeado, origen.data(), size_t(kBytes));
         const auto antes = Reloj::now();
         std::memcpy(mapeado, origen.data(), size_t(kBytes));
         const auto copiado = Reloj::now();
@@ -8705,10 +7095,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (dfn_.vkAllocateDescriptorSets(device_, &reserva, sets_.data()) != VK_SUCCESS) {
       return false;
     }
-     
-
-
-
 
     usar_ubo_ = REXCVAR_GET(nfsmw_nativo_constantes_ubo);
     cache_entre_fotogramas_ = REXCVAR_GET(nfsmw_nativo_cache_texturas_entre_fotogramas);
@@ -8797,8 +7183,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
            VK_SUCCESS;
   }
 
-   
-
   bool CrearVacias() {
     const std::array<std::pair<VkImageViewType, uint32_t>, 3> tipos = {
         {{VK_IMAGE_VIEW_TYPE_2D, 1}, {VK_IMAGE_VIEW_TYPE_3D, 1}, {VK_IMAGE_VIEW_TYPE_CUBE, 6}}};
@@ -8846,7 +7230,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
   bool PrepararVacias() {
     if (vacias_preparadas_) {
       return true;
@@ -8880,7 +7263,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     barrera.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
     barrera.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
     barrera.image = imagen;
-    barrera.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, VK_REMAINING_MIP_LEVELS, 0, capas};   
+    barrera.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, VK_REMAINING_MIP_LEVELS, 0, capas};
     barrera.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
     dfn_.vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
                               VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 1,
@@ -8926,14 +7309,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return m.siguiente < m.capacidad ? m.siguiente++ : 0;
   }
 
-   
   const EntradaVertices* EntradaDe(const PeticionDibujo& p) {
     if (entrada_generacion_ == p.generacion_vs && entrada_vs_ == p.vs) {
       if (entrada_valida_) {
         ++entradas_reutilizadas_;
         return entrada_actual_;
       }
-       
       ++rechazados_;
       ++causas_[entrada_causa_];
       return nullptr;
@@ -8941,7 +7322,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     entrada_generacion_ = p.generacion_vs;
     entrada_vs_ = p.vs;
     entrada_valida_ = false;
-     
     const uint64_t clave_entrada = ClaveEntrada(p);
     if (clave_entrada) {
       if (const auto it = entradas_cache_.find(clave_entrada); it != entradas_cache_.end()) {
@@ -8967,9 +7347,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     return entrada;
   }
-
-   
-
 
   uint64_t ClaveEntrada(const PeticionDibujo& p) const {
     const EntradaShader& vs = *p.vs;
@@ -9025,7 +7402,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           q = i;
         }
         if (MascaraEscrita(parcheado[i + 1] & 0xFFF) == MascaraEscrita(original)) {
-          q = i;   
+          q = i;
           break;
         }
       }
@@ -9061,7 +7438,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         continue;
       }
 #if defined(NFSPS_MWPORT)
-      const uint32_t codigo = d1 & 0xFFF;   
+      const uint32_t codigo = d1 & 0xFFF;
 #else
       const uint32_t codigo = CodigoRemapeo(original, d1 & 0xFFF);
 #endif
@@ -9134,17 +7511,15 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return &entrada_;
   }
 
-   
-
   void PrepararTextura(const uint32_t* f, uint32_t& ranura, uint32_t& monton,
                        VkDeviceSize& bytes_subida, bool& muestreo_puntual, uint64_t& valido_hasta,
                        uint32_t& ancho_host_out, uint32_t& alto_host_out) {
     ranura = 0;
     monton = 0;
-    ancho_host_out = 0;   
+    ancho_host_out = 0;
     alto_host_out = 0;
     muestreo_puntual = false;
-    valido_hasta = fotograma_;   
+    valido_hasta = fotograma_;
     if ((f[0] & 0x3) != uint32_t(xenos::FetchConstantType::kTexture)) {
       return;
     }
@@ -9164,14 +7539,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const uint32_t base = (f[1] >> 12) << 12;
     if (!cubo && !volumen) {
       if (const ImagenNativa* resuelta = contexto_->TexturaResuelta(base & 0x1FFFFFFF)) {
-         
-
-
-
 
         ancho_host_out = resuelta->ancho;
         alto_host_out = resuelta->alto;
-         
 
         if (avisos_invtam_resuelta_.insert(uint64_t(resuelta->ancho) << 32 | resuelta->alto).second) {
           REXLOG_INFO("[nativo] C3: textura resuelta {}x{}: 1/tamano = {:.6f}, {:.6f}",
@@ -9179,25 +7549,17 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                       1.0f / float(resuelta->alto));
         }
         if (EsProfundidad(resuelta->formato)) {
-           
 
           ranura = RanuraVista(resuelta->imagen, resuelta->formato, swizzle, kSwizzleRRRR);
           muestreo_puntual = true;
-           
-
-
-
-
 
           valido_hasta = fotograma_;
           return;
         }
-         
-
 
         ranura = RanuraVista(resuelta->imagen, resuelta->formato, swizzle,
                              resuelta->intercambio_rb ? kSwizzleBGRA : kSwizzleRGBA);
-        valido_hasta = fotograma_;   
+        valido_hasta = fotograma_;
         return;
       }
     }
@@ -9207,7 +7569,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       Avisar(400 + formato, "formato de textura todavia no soportado: se usa una vacia");
       return;
     }
-     
     const uint32_t ancho = volumen ? (f[2] & 0x7FF) + 1 : (f[2] & 0x1FFF) + 1;
     const uint32_t alto = volumen ? ((f[2] >> 11) & 0x7FF) + 1 : ((f[2] >> 13) & 0x1FFF) + 1;
     const uint32_t fondo = volumen ? ((f[2] >> 22) & 0x3FF) + 1 : 0;
@@ -9218,7 +7579,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const uint32_t bloques_x = (ancho + tf.bloque - 1) / tf.bloque;
     const uint32_t bloques_y = (alto + tf.bloque - 1) / tf.bloque;
     const uint32_t pitch_bloques = std::max<uint32_t>((((f[0] >> 22) & 0x1FF) << 5) / tf.bloque, 1);
-     
 
     const uint64_t zancada_cara =
         (uint64_t((pitch_bloques + 31) & ~uint32_t(31)) * tf.bytes *
@@ -9227,9 +7587,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         ~uint64_t(4095);
     const uint32_t claves[5] = {f[0] & 0xFFC003FC, f[1], f[2], (f[4] >> 2) & 0xFF, f[5] >> 9};
     const uint64_t clave = XXH3_64bits(claves, sizeof(claves));
-
-     
-
 
     const bool mosaico_textura = (f[0] >> 31) & 0x1;
     const uint64_t dir_base = uint64_t(base) & 0x1FFFFFFF;
@@ -9249,8 +7606,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         leer_base = nivel_min == 0;
       }
     }
-     
-
 
     struct RegionMip {
       uint64_t desplazamiento = 0;
@@ -9277,13 +7632,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         extension_mips += region.zancada * capas;
       }
       if (dir_mips + extension_mips > kMemoriaFisica) {
-        nivel_max = 0;   
+        nivel_max = 0;
         extension_mips = 0;
         leer_base = true;
       }
     }
-     
-
 
     uint32_t base_ox = 0;
     uint32_t base_oy = 0;
@@ -9292,8 +7645,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
 
     if (cubo && copiar_imagen_) {
-       
-
 
       std::array<const ImagenNativa*, 6> caras{};
       bool resueltas = true;
@@ -9337,11 +7688,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
             copiar_imagen_(subida, caras[c]->imagen, VK_IMAGE_LAYOUT_GENERAL, textura.imagen.imagen,
                            VK_IMAGE_LAYOUT_GENERAL, 1, &copia);
           }
-           
           ++cubos_refrescados_;
           const auto ahora = std::chrono::steady_clock::now();
           if (ahora - informe_cubos_ >= std::chrono::seconds(10)) {
-             
             NFSMW_INFORME_ANILLO("[nativo] C3 cubos con caras de C2: {} refrescos en {} trabajos",
                                  cubos_refrescados_ - cubos_refrescados_previos_,
                                  fotograma_ - fotograma_informe_cubos_);
@@ -9352,7 +7701,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         }
         ranura = RanuraVista(textura.imagen.imagen, VK_FORMAT_R8G8B8A8_UNORM, swizzle,
                              caras[0]->intercambio_rb ? kSwizzleBGRA : kSwizzleRGBA, monton);
-         
 
         ancho_host_out = textura.imagen.ancho;
         alto_host_out = textura.imagen.alto;
@@ -9362,15 +7710,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
     Textura& textura = texturas_[clave];
     if (textura.imagen.imagen == VK_NULL_HANDLE) {
-       
       const uint32_t ancho_host = tf.bloque > 1 ? (ancho + 3) & ~uint32_t(3) : ancho;
       const uint32_t alto_host = tf.bloque > 1 ? (alto + 3) & ~uint32_t(3) : alto;
-       
       const uint32_t niveles = std::min(nivel_max + 1, Log2Suelo(std::max(ancho_host, alto_host)) + 1);
-       
-
-
-
 
       const auto antes_crear = std::chrono::steady_clock::now();
       const uint64_t espera_antes_crear = ns_espera_enlaces_total_;
@@ -9396,10 +7738,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       textura.fondo = fondo;
       textura.niveles = niveles;
       niveles_mip_subidos_ += niveles - 1;
-       
-
-
-
 
       if (DiagReutilizar()) {
         QuitarContenidoTextura(textura, clave);
@@ -9414,8 +7752,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                          (fondo ? fondo : 1);
       }
       bytes_texturas_ += textura.bytes;
-       
-
 
       {
         ++texturas_creadas_;
@@ -9429,15 +7765,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         if (!nueva_forma && it_forma->second != clave) {
           ++creadas_misma_forma_otra_clave_;
           it_forma->second = clave;
-           
-
-
-
 
           const auto [it_palabras, nuevas] = palabras_por_forma_.try_emplace(forma);
-           
-
-
 
           if (!nuevas && std::equal(std::begin(claves), std::end(claves), it_palabras->second.begin())) {
             const uint64_t veces = ++claves_incoherentes_;
@@ -9462,9 +7791,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           auto& palabras = palabras_por_forma_[forma];
           std::copy(std::begin(claves), std::end(claves), palabras.begin());
         }
-         
-
-
 
         if (texturas_creadas_ % 1024 == 0) {
           REXLOG_INFO("[nativo] C3 diag cache: {} texturas creadas ({} en la cache, {} MB): {} en una direccion que ya "
@@ -9484,27 +7810,22 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
     ranura = RanuraVista(textura.imagen.imagen, tf.formato, swizzle, tf.swizzle_host, monton);
-    ancho_host_out = textura.imagen.ancho;   
+    ancho_host_out = textura.imagen.ancho;
     alto_host_out = textura.imagen.alto;
     if (textura.fotograma == fotograma_) {
-       
       valido_hasta = std::max<uint64_t>(fotograma_, textura.siguiente ? textura.siguiente - 1 : 0);
-      return;   
+      return;
     }
-     
 
     if (textura.imagen.preparada && fotograma_ < textura.siguiente) {
       valido_hasta = textura.siguiente - 1;
       return;
     }
     textura.fotograma = fotograma_;
-     
-
 
     if (textura.huella_trabajo == kTrabajoHuellaPublicado) {
       RecogerHuellas();
     }
-     
     struct CronometroTextura {
       std::chrono::steady_clock::time_point inicio = std::chrono::steady_clock::now();
       ~CronometroTextura() {
@@ -9514,12 +7835,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
             std::memory_order_relaxed);
       }
     } cronometro_textura;
-     
 
     if (!volumen) {
       const uint32_t log2_bloque = tf.bytes >= 16 ? 4 : tf.bytes >= 8 ? 3 : tf.bytes >= 4 ? 2
                                                                 : tf.bytes >= 2 ? 1 : 0;
-       
 
       const uint32_t bloques_x_leidos = bloques_x + base_ox;
       const uint32_t bloques_y_leidos = bloques_y + base_oy;
@@ -9538,29 +7857,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       const uint64_t inicio_crudo = uint64_t(base) & 0x1FFFFFFF;
       const uint64_t extension = (capas - 1) * zancada_cara + extension_capa;
       if (inicio_crudo + extension <= kMemoriaFisica) {
-         
-
-
-
-
-
-
-
-
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
 
         if (muestreo_huellas_ < 0) {
           const int32_t cada = REXCVAR_GET(nfsmw_nativo_huellas_muestreo);
@@ -9579,7 +7875,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         const bool solo_muestra = muestra_util && muestras_comprobadas_ >= kMuestrasAComprobar &&
                                   textura.muestras_seguidas + 1u < uint32_t(muestreo_huellas_);
         const uint64_t bytes_muestra = con_muestra ? bytes_de_muestra : 0;
-         
         const uint64_t bytes_huella = solo_muestra ? bytes_muestra : bytes_completa + bytes_muestra;
         if (fotograma_huellas_ != fotograma_) {
           fotograma_huellas_ = fotograma_;
@@ -9605,7 +7900,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         const auto inicio_huella_cruda = std::chrono::steady_clock::now();
         const uint8_t* const crudo_base = memoria_->TranslatePhysical(uint32_t(inicio_crudo));
         const uint8_t* const crudo_mips = extension_mips ? memoria_->TranslatePhysical(uint32_t(dir_mips)) : nullptr;
-         
 
         uint64_t muestra = 0;
         if (con_muestra) {
@@ -9632,16 +7926,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           return;
         }
         if (solo_muestra) {
-           
           ++muestras_distintas_;
           bytes_huella_fotograma_ += bytes_completa;
           nfsmw::esperas::g_bytes_huella.fetch_add(bytes_completa, std::memory_order_relaxed);
         }
-         
-
-
-
-
 
         if (!textura.imagen.preparada && huellas_fase_ != kHuellasApagado && !diag_mips_ && mosaico_rapido_ >= 0) {
           std::array<size_t, 16> desplazamientos{};
@@ -9655,7 +7943,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
             bytes_plan += capa_nivel[n] * capas;
           }
           const uint32_t bx_base = (textura.imagen.ancho + tf.bloque - 1) / tf.bloque;
-          const uint64_t mips_en_copia = (extension + 63) & ~uint64_t(63);   
+          const uint64_t mips_en_copia = (extension + 63) & ~uint64_t(63);
           uint32_t n_lecturas = 0;
           bool plan_ok = true;
           for (uint32_t c = 0; plan_ok && c < (leer_base ? capas : 0u); ++c) {
@@ -9687,11 +7975,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           if (plan_ok && PlanearHuella(textura, clave, n_lecturas, crudo_base, extension, crudo_mips, extension_mips,
                                        tf, (f[1] >> 6) & 0x3, bytes_plan, desplazamientos, base, ancho, alto,
                                        formato, bytes_subida)) {
-            return;   
+            return;
           }
         }
         uint64_t huella_cruda = XXH3_64bits(crudo_base, size_t(extension));
-        if (extension_mips) {   
+        if (extension_mips) {
           huella_cruda = XXH3_64bits_withSeed(crudo_mips, size_t(extension_mips), huella_cruda);
         }
         nfsmw::esperas::g_ns_huella_cruda.fetch_add(
@@ -9701,7 +7989,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
             std::memory_order_relaxed);
         const bool completa_igual = textura.imagen.preparada && huella_cruda == textura.huella_cruda;
         if (muestra_util && !solo_muestra) {
-           
           ++muestras_comprobadas_;
           ++muestras_con_las_dos_;
           if (muestra_igual && !completa_igual) {
@@ -9718,30 +8005,26 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           }
         }
         if (completa_igual) {
-           
           if (con_muestra && muestreo_huellas_ > 0) {
             textura.huella_muestra = muestra;
             textura.muestra_valida = true;
           }
           textura.muestras_seguidas = 0;
           textura.intervalo = std::min<uint32_t>(textura.intervalo * 2, 32);
-           
           textura.siguiente = fotograma_ + textura.intervalo + (textura.intervalo == 32 ? (clave >> 7) & 7 : 0);
           valido_hasta = textura.siguiente - 1;
           return;
         }
-        textura.muestra_valida = false;   
+        textura.muestra_valida = false;
         textura.muestras_seguidas = 0;
         textura.huella_cruda = huella_cruda;
-        AnotarContenidoTextura(textura, clave);   
+        AnotarContenidoTextura(textura, clave);
       }
     }
-     
     const uint32_t bloques_x_host = (textura.imagen.ancho + tf.bloque - 1) / tf.bloque;
     const uint32_t bloques_y_host = (textura.imagen.alto + tf.bloque - 1) / tf.bloque;
     const size_t bytes_capa = size_t(bloques_x_host) * bloques_y_host * tf.bytes;
     std::vector<uint8_t>& datos = temporal_;
-     
     std::array<size_t, 16> bytes_capa_nivel{};
     size_t bytes_datos = 0;
     for (uint32_t n = 0; n < textura.niveles; ++n) {
@@ -9757,11 +8040,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                                 bloques_y_host, pitch_bloques, mosaico, datos)) {
       Avisar(33, "textura fuera de la memoria");
       if (!textura.imagen.preparada) {
-        ranura = 0;   
+        ranura = 0;
       }
       return;
     }
-     
 
     for (uint32_t c = 0; c < (volumen || !leer_base ? 0u : capas); ++c) {
       const uint64_t direccion = dir_base + c * zancada_cara;
@@ -9769,12 +8051,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                      base_ox, base_oy, bloques_x, bloques_y, bloques_x_host, datos.data() + bytes_capa * c)) {
         Avisar(33, "textura fuera de la memoria");
         if (!textura.imagen.preparada) {
-          ranura = 0;   
+          ranura = 0;
         }
         return;
       }
     }
-     
 
     for (uint32_t n = 1; n < textura.niveles; ++n) {
       const uint32_t s = nivel_empaquetado == 0 ? 0 : std::min(n, nivel_empaquetado);
@@ -9798,9 +8079,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
     const auto orden = static_cast<xenos::Endian>((f[1] >> 6) & 0x3);
-     
     if (mosaico_rapido_ > 0 && orden != xenos::Endian::kNone && (tf.unidad_orden == 2 || tf.unidad_orden == 4)) {
-       
 
       ++ordenes_vistos_;
       const bool comprobar = ordenes_vistos_ <= kNivelesAComprobar || ordenes_vistos_ % kComprobarUnaDeCada == 0;
@@ -9829,9 +8108,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (diag_mips_ && textura.niveles > 1 && leer_base && !volumen) {
       RevisarMips(base, formato, ancho, alto, tf, textura, bytes_capa_nivel, datos);
     }
-     
-
-
 
     const auto inicio_huella_datos = std::chrono::steady_clock::now();
     const uint64_t huella = textura.imagen.preparada ? XXH3_64bits(datos.data(), datos.size()) : 0;
@@ -9846,7 +8122,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       valido_hasta = textura.siguiente - 1;
       return;
     }
-     
     if (comparacion_textura_ == &textura) {
       AnotarComparacionHuella(textura, datos);
     }
@@ -9861,37 +8136,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     bytes_subida += (textura.datos.size() + 3) & ~size_t(3);
   }
 
-   
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  static constexpr uint32_t kReutilizarMirarMax = 8;   
-  static constexpr uint32_t kReutilizarDetalles = 8;   
+  static constexpr uint32_t kReutilizarMirarMax = 8;
+  static constexpr uint32_t kReutilizarDetalles = 8;
 
   bool DiagReutilizar() {
     if (diag_reutilizar_ < 0) {
@@ -9903,14 +8149,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return diag_reutilizar_ > 0;
   }
 
-   
   static uint64_t ClaveContenido(const Textura& textura) {
     const uint64_t forma[4] = {textura.forma_contenido, (uint64_t(textura.imagen.formato) << 32) | textura.niveles,
                                (uint64_t(textura.imagen.ancho) << 32) | textura.imagen.alto, textura.capas};
     return XXH3_64bits_withSeed(forma, sizeof(forma), textura.huella_cruda) | 1;
   }
-
-   
 
   void QuitarContenidoTextura(Textura& textura, uint64_t clave) {
     if (!textura.clave_contenido) {
@@ -9928,9 +8171,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     textura.clave_contenido = 0;
   }
-
-   
-
 
   void AnotarContenidoTextura(Textura& textura, uint64_t clave) {
     if (!DiagReutilizar()) {
@@ -9963,7 +8203,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         igual = &t;
         if (t.fotograma != UINT64_MAX && t.fotograma + kFotogramasSinUsoParaSoltar < fotograma_) {
           fria = &t;
-          break;   
+          break;
         }
       }
       if (igual) {
@@ -9993,8 +8233,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     vivas_por_contenido_.emplace(contenido, clave);
     textura.clave_contenido = contenido;
   }
-
-   
 
   void InformeReutilizar() {
     if (diag_reutilizar_ <= 0) {
@@ -10026,8 +8264,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     reutilizar_bytes_frias_ = 0;
   }
 
-   
-
   void InformeMuestreo(std::chrono::steady_clock::time_point ahora) {
     if (ahora - informe_muestreo_ < std::chrono::seconds(30)) {
       return;
@@ -10047,10 +8283,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     bytes_muestra_ = 0;
     bytes_ahorrados_muestra_ = 0;
   }
-
-   
-
-
 
   void RevisarMips(uint32_t base, uint32_t formato, uint32_t ancho, uint32_t alto, const FormatoTextura& tf,
                    const Textura& textura, const std::array<size_t, 16>& bytes_capa_nivel,
@@ -10121,10 +8353,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
-
-
   bool LeerNivel(uint64_t direccion, bool mosaico, uint32_t pitch_bloques, uint64_t fila_bytes,
                  const FormatoTextura& tf, uint32_t ox, uint32_t oy, uint32_t bx, uint32_t by, uint32_t bx_host,
                  uint8_t* destino) {
@@ -10149,7 +8377,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       return true;
     }
-     
     if (mosaico_rapido_ < 0) {
       mosaico_rapido_ = REXCVAR_GET(nfsmw_nativo_mosaico_rapido) ? 1 : 0;
       REXLOG_INFO("[nativo] C3: desenmosaicado rapido (nfsmw_nativo_mosaico_rapido) = {}",
@@ -10163,12 +8390,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         case 3: DesenmosaicarNivel<3>(origen, pitch_bloques, ox, oy, bx, by, bx_host, destino); break;
         default: DesenmosaicarNivel<4>(origen, pitch_bloques, ox, oy, bx, by, bx_host, destino); break;
       }
-       
 
-
-
-
-       
       ++niveles_vistos_;
       if (niveles_vistos_ <= kNivelesAComprobar || niveles_vistos_ % kComprobarUnaDeCada == 0) {
         ++niveles_comprobados_;
@@ -10200,7 +8422,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
   static void OrdenDeSiempre(std::vector<uint8_t>& datos, uint32_t unidad, xenos::Endian orden) {
     if (unidad == 2 && orden != xenos::Endian::kNone) {
       for (size_t i = 0; i + 1 < datos.size(); i += 2) {
@@ -10219,7 +8440,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
   static void LeerNivelMosaicoDeSiempre(const uint8_t* origen, uint32_t pitch_bloques, uint32_t log2, uint32_t bytes,
                                         uint32_t ox, uint32_t oy, uint32_t bx, uint32_t by, uint32_t bx_host,
                                         uint8_t* destino) {
@@ -10231,9 +8451,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
   }
-
-   
-
 
   bool LeerVolumen(const uint32_t* f, const FormatoTextura& tf, uint32_t bloques_x,
                    uint32_t bloques_y, uint32_t fondo, uint32_t bloques_x_host,
@@ -10272,8 +8489,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
-
   static VkImageCreateInfo InfoImagenTextura(VkFormat formato, uint32_t ancho, uint32_t alto, uint32_t capas,
                                              uint32_t fondo, uint32_t niveles) {
     VkImageCreateInfo info{};
@@ -10292,29 +8507,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return info;
   }
 
-   
-
-
   bool CrearTextura(ImagenNativa& imagen, VkFormat formato, uint32_t ancho, uint32_t alto,
                     uint32_t capas = 1, uint32_t fondo = 0, uint32_t niveles = 1, bool emergencia = true) {
     const VkImageCreateInfo info = InfoImagenTextura(formato, ancho, alto, capas, fondo, niveles);
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     bool reservada = false;
     if (pool_texturas_.Activo()) {
@@ -10328,7 +8523,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         if (pool_texturas_.Reservar(req, bloque, offset, id_bloque) &&
             dfn_.vkBindImageMemory(device_, imagen_pool, bloque, offset) == VK_SUCCESS) {
           imagen.imagen = imagen_pool;
-          imagen.memoria = VK_NULL_HANDLE;   
+          imagen.memoria = VK_NULL_HANDLE;
           imagen.pool_bloque = id_bloque;
           reservada = true;
         } else {
@@ -10348,16 +8543,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     if (reservada && prueba_sin_memoria_cada_ > 0 &&
         ++reservas_de_textura_ % uint64_t(prueba_sin_memoria_cada_) == 0) {
-       
       DestruirImagen(imagen);
       reservada = false;
       REXLOG_INFO("[nativo] C3: prueba, se finge que falta memoria en la reserva {}", reservas_de_textura_);
     }
     if (!reservada) {
-       
-
-
-
 
       imagen.pool_bloque = 0xFFFFFFFFu;
       if (!emergencia || !SoltarTexturasPorFaltaDeMemoria() ||
@@ -10386,28 +8576,18 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       return subida != VK_NULL_HANDLE;
     }
     VkDeviceSize offset;
-     
-
-
-
-
 
     if (textura.huella_trabajo && textura.huella_trabajo != kTrabajoHuellaPublicado) {
       const size_t bytes = BytesHuellaPlaneada(textura);
-      Reservar(bytes, 16, offset);   
+      Reservar(bytes, 16, offset);
       PublicarHuella(textura, subida_datos_ + offset, bytes);
     } else {
-      Reservar(textura.datos.size(), 16, offset);   
+      Reservar(textura.datos.size(), 16, offset);
       std::memcpy(subida_datos_ + offset, textura.datos.data(), textura.datos.size());
     }
-     
-
-
-
-
 
     if (textura.en_vuelo && !AplazarCopia(textura, offset, subida)) {
-      RecogerEnlaces(true);   
+      RecogerEnlaces(true);
     }
     if (!textura.en_vuelo && textura.imagen.imagen != VK_NULL_HANDLE) {
       if (!textura.imagen.preparada) {
@@ -10417,13 +8597,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       GrabarCopiaTextura(subida, textura, offset);
     }
     textura.subir = false;
-     
-
-
-
-
-
-     
 
     if (textura.datos.capacity() > temporal_.capacity()) {
       temporal_.swap(textura.datos);
@@ -10432,8 +8605,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     ++subidas_textura_;
     return true;
   }
-
-   
 
   void GrabarCopiaTextura(VkCommandBuffer subida, const Textura& textura, VkDeviceSize offset) {
     std::array<VkBufferImageCopy, 16> copias{};
@@ -10448,7 +8619,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                                 textura.niveles, copias.data());
   }
 
-   
   VkResult CrearVistaTextura(VkImage imagen, VkFormat formato, uint32_t swizzle, uint16_t swizzle_host, uint32_t monton,
                              VkImageView& vista) {
     VkImageViewCreateInfo info{};
@@ -10462,25 +8632,21 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     info.subresourceRange = {EsProfundidad(formato)
                                  ? VkImageAspectFlags(VK_IMAGE_ASPECT_DEPTH_BIT)
                                  : VkImageAspectFlags(VK_IMAGE_ASPECT_COLOR_BIT),
-                             0, VK_REMAINING_MIP_LEVELS, 0, monton == 2 ? 6u : 1u};   
+                             0, VK_REMAINING_MIP_LEVELS, 0, monton == 2 ? 6u : 1u};
     return dfn_.vkCreateImageView(device_, &info, nullptr, &vista);
   }
 
-   
   static uint64_t ClaveVista(VkImage imagen, uint32_t swizzle, uint16_t swizzle_host, uint32_t monton) {
     return XXH3_64bits_withSeed(&imagen, sizeof(imagen),
                                 (uint64_t(monton) << 40) | (uint64_t(swizzle) << 16) | swizzle_host);
   }
 
-   
   uint32_t RanuraVista(VkImage imagen, VkFormat formato, uint32_t swizzle, uint16_t swizzle_host,
                        uint32_t monton = 0) {
-    const uint64_t clave = ClaveVista(imagen, swizzle, swizzle_host, monton);   
+    const uint64_t clave = ClaveVista(imagen, swizzle, swizzle_host, monton);
     if (const auto it = vistas_.find(clave); it != vistas_.end()) {
       return it->second.ranura;
     }
-     
-
 
     if (!imagenes_en_vuelo_.empty() && imagenes_en_vuelo_.count(imagen)) {
       return RanuraVistaEnVuelo(clave, imagen, formato, swizzle, swizzle_host, monton);
@@ -10504,13 +8670,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return vista.ranura;
   }
 
-   
   uint32_t RanuraSampler(const uint32_t* f, bool puntual = false) {
-     
 
     {
       const uint32_t aniso = (f[3] >> 25) & 0x7;
-      const int32_t sesgo = int32_t(f[4] << 10) >> 22;   
+      const int32_t sesgo = int32_t(f[4] << 10) >> 22;
       const uint32_t mip_max = (f[4] >> 6) & 0xF;
       const uint32_t indice_sesgo = uint32_t(sesgo + 512);
       if (!((aniso_vistos_ >> aniso) & 1u) || !sesgos_vistos_[indice_sesgo] || !((mip_max_vistos_ >> mip_max) & 1u)) {
@@ -10523,29 +8687,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                     (f[3] >> 23) & 0x3, puntual ? " (muestreo puntual)" : "");
       }
     }
-     
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    uint32_t campo_filtros = (f[3] >> 19) & 0xFFF;   
+    uint32_t campo_filtros = (f[3] >> 19) & 0xFFF;
     if (mip_puntual_prueba_ && ((campo_filtros >> 4) & 0x3) == 1) {
-      campo_filtros &= ~(0x3u << 4);   
+      campo_filtros &= ~(0x3u << 4);
     }
-     
 
-    uint32_t campo_mips = (f[4] >> 2) & 0xFF;   
+    uint32_t campo_mips = (f[4] >> 2) & 0xFF;
     if (diag_mip_minimo_ != 0) {
       const uint32_t minimo = campo_mips & 0xF;
       const uint32_t maximo = (campo_mips >> 4) & 0xF;
@@ -10577,19 +8725,17 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         ((f[3] >> 19) & 0x3) == 1 && !puntual ? VK_FILTER_LINEAR : VK_FILTER_NEAREST;
     info.minFilter =
         ((f[3] >> 21) & 0x3) == 1 && !puntual ? VK_FILTER_LINEAR : VK_FILTER_NEAREST;
-    const uint32_t mip = (campo_filtros >> 4) & 0x3;   
+    const uint32_t mip = (campo_filtros >> 4) & 0x3;
     info.mipmapMode =
         mip == 1 && !puntual ? VK_SAMPLER_MIPMAP_MODE_LINEAR : VK_SAMPLER_MIPMAP_MODE_NEAREST;
     info.addressModeU = modo(f[0] >> 10);
     info.addressModeV = modo(f[0] >> 13);
     info.addressModeW = modo(f[0] >> 16);
-    info.minLod = float(campo_mips & 0xF);   
-
+    info.minLod = float(campo_mips & 0xF);
 
     info.maxLod = mip == 2 ? info.minLod + 0.25f : std::max(info.minLod, float((f[4] >> 6) & 0xF));
     info.borderColor = (f[5] & 0x3) == 1 ? VK_BORDER_COLOR_FLOAT_OPAQUE_WHITE
                                          : VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK;
-     
 
     {
       static const uint32_t aniso_pedido = uint32_t(std::max(0, int32_t(REXCVAR_GET(nfsmw_nativo_anisotropico))));
@@ -10622,7 +8768,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return ranura;
   }
 
-   
   uint32_t TijeraDePrueba() {
     const int32_t categoria = REXCVAR_GET(nfsmw_nativo_prueba_tijera);
     if (categoria <= 0) {
@@ -10642,14 +8787,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     return con_tijera ? uint32_t(categoria) : 0;
   }
-
-   
-
-
-
-
-
-
 
   void VeredictoVegetacion(const PeticionDibujo& p) {
     vegetacion_calculada_ = false;
@@ -10686,7 +8823,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     AnotarVegetacionAnillo(p.vegetacion_juego, a);
   }
 
-   
   bool PsSoloAlfa() {
     const int32_t alternar = REXCVAR_GET(nfsmw_nativo_ps_solo_alfa_alternar_s);
     if (alternar <= 0) {
@@ -10704,7 +8840,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return solo_alfa;
   }
 
-   
   bool SinPsSinColor() {
     const int32_t alternar = REXCVAR_GET(nfsmw_nativo_sin_ps_sin_color_alternar_s);
     if (alternar <= 0) {
@@ -10721,8 +8856,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     return sin_ps;
   }
-
-   
 
   static void EscribirInvTamano(uint32_t* compartidas, uint32_t registro, uint32_t ancho, uint32_t alto) {
     const float inv[2] = {ancho ? 1.0f / float(ancho) : 0.0f, alto ? 1.0f / float(alto) : 0.0f};
@@ -10752,7 +8885,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         return Rechazar(41, "no hay destino de profundidad");
       }
     }
-     
     const auto tras_destinos = cronometrar_ ? std::chrono::steady_clock::now()
                                             : std::chrono::steady_clock::time_point{};
     if (cronometrar_) {
@@ -10760,7 +8892,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           tras_destinos - inicio_pase_).count());
     }
     uint32_t ancho = UINT32_MAX, alto = UINT32_MAX;
-    alto_color_pase_ = UINT32_MAX;   
+    alto_color_pase_ = UINT32_MAX;
     pitch_pase_guardia_ = pitch;
     std::array<VkImageView, 5> vistas{};
     uint32_t formatos[5] = {};
@@ -10773,14 +8905,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         formatos[i] = uint32_t(imagenes[i]->formato);
       }
     }
-     
     const bool es_sombras = pitch >= 1600 && formatos[4] && !formatos[0] && !formatos[1] &&
                             !formatos[2] && !formatos[3];
-     
 
     pase_coches_sombra_ = imagenes[4] != nullptr && contexto_->PaseDeCochesSombra(imagenes[4], es_sombras);
-     
-
 
     categoria_pase_ = CategoriaDeDestino(pitch, claves);
     contexto_->MarcarGpu(categoria_pase_);
@@ -10788,7 +8916,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         es_sombras && REXCVAR_GET(nfsmw_nativo_pase_sombras_sin_load);
     const uint32_t carga =
         borrar_z_humo ? kCargaBorrarProfundidad : sombras_sin_load ? kCargaIgnorar : kCargaLeer;
-     
 
     VkRenderPass pase = pase_rp_;
     VkFramebuffer framebuffer = pase_framebuffer_;
@@ -10817,7 +8944,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     inicio.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
     inicio.renderPass = pase;
     inicio.framebuffer = framebuffer;
-     
     uint32_t alto_pase = alto;
     if (area_util_) {
       const auto it = alto_util_.find(pitch);
@@ -10828,7 +8954,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     inicio.renderArea.extent = {ancho, alto_pase};
     std::array<VkClearValue, 5> borrados;
     if (borrar_z_humo) {
-       
       constexpr VkPipelineStageFlags pruebas_z =
           VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
       VkImageMemoryBarrier barrera{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
@@ -10841,7 +8966,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       barrera.subresourceRange = {VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT, 0, 1, 0, 1};
       dfn_.vkCmdPipelineBarrier(cmd, pruebas_z | VK_PIPELINE_STAGE_TRANSFER_BIT, pruebas_z,
                                0, 0, nullptr, 0, nullptr, 1, &barrera);
-       
       const uint32_t adjuntos = uint32_t(std::count_if(std::begin(formatos), std::end(formatos),
                                                        [](uint32_t formato) { return formato != 0; }));
       borrados = {};
@@ -10853,14 +8977,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         REXLOG_INFO("[nativo] C6 humo: borrado inicial de Z 7D0 ({}x{}, loadOp CLEAR)", ancho, alto_pase);
       }
     }
-     
 
     for (const ImagenNativa* imagen : imagenes) {
       if (imagen) {
         contexto_->AnotarAreaDePase(imagen, ancho, alto_pase);
       }
     }
-     
     estadisticas_pase_ = contexto_->EmpezarEstadisticas(categoria_pase_);
     const auto antes_inicio = diag_cpu_detallada_ ? std::chrono::steady_clock::now()
                                                 : std::chrono::steady_clock::time_point{};
@@ -10875,23 +8997,21 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     pase_activo_ = true;
     ++pases_empezados_;
-    texels_pases_ += uint64_t(ancho) * alto_pase;   
+    texels_pases_ += uint64_t(ancho) * alto_pase;
     {
-       
       const uint32_t categoria = CategoriaDeDestino(pitch, claves);
       texels_por_categoria_[categoria] += uint64_t(ancho) * alto_pase;
       ++pases_por_categoria_[categoria];
     }
     pase_comandos_ = cmd;
-    dibujos_en_pase_ = 0;   
+    dibujos_en_pase_ = 0;
     pase_clave_ = clave_pase;
-    std::memcpy(pase_claves_, claves, sizeof(pase_claves_));   
+    std::memcpy(pase_claves_, claves, sizeof(pase_claves_));
     pase_claves_validas_ = true;
-    ++pase_serie_;   
+    ++pase_serie_;
     pase_generacion_ = contexto_->GeneracionComandos();
     pase_ancho_ = ancho;
     pase_alto_ = alto;
-     
     pase_escala_ = (es_sombras && pitch && ancho && ancho != pitch)
                        ? float(ancho) / float(pitch)
                        : 1.0f;
@@ -10900,7 +9020,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     pase_framebuffer_ = framebuffer;
     pase_vistas_ = vistas;
     pase_carga_ = carga;
-     
 
     if (!pipeline_entre_pases_) {
       pipeline_enlazado_ = VK_NULL_HANDLE;
@@ -10909,24 +9028,21 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       ++pases_con_pipeline_;
     }
     if (pipeline_enlazado_ == VK_NULL_HANDLE) {
-      eds_valido_ = false;   
+      eds_valido_ = false;
     }
     return true;
   }
 
-   
-
   enum : uint32_t { kCargaLeer = 0, kCargaIgnorar = 1, kCargaBorrar = 2, kCargaBorrarProfundidad = 3 };
 
   VkRenderPass PaseDe(const uint32_t formatos[5], uint32_t modo_carga = kCargaLeer) {
-     
 
     const uint64_t clave =
         XXH3_64bits_withSeed(formatos, sizeof(uint32_t) * 5, modo_carga);
     if (const auto it = pases_.find(clave); it != pases_.end()) {
       return it->second;
     }
-    const VkRenderPass pase = CrearPase(formatos, modo_carga);   
+    const VkRenderPass pase = CrearPase(formatos, modo_carga);
     if (pase == VK_NULL_HANDLE) {
       return VK_NULL_HANDLE;
     }
@@ -10934,7 +9050,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return pase;
   }
 
-   
   static void IndicesDe16Escalar(const uint8_t* datos, uint32_t cuenta, uint16_t* salida, bool girar, uint32_t& minimo,
                                  uint32_t& maximo) {
     minimo = 0xFFFF;
@@ -10959,9 +9074,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
-
   static void IndicesDe16Neon(const uint8_t* datos, uint32_t cuenta, uint16_t* salida, bool girar, uint32_t& minimo,
                               uint32_t& maximo) {
 #if defined(__aarch64__)
@@ -10973,7 +9085,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       uint16x8_t min_b = min_a;
       uint16x8_t max_a = vdupq_n_u16(0);
       uint16x8_t max_b = max_a;
-       
       if (girar) {
         for (; i + 16 <= cuenta; i += 16) {
           const uint16x8_t a = vreinterpretq_u16_u8(vrev16q_u8(vld1q_u8(datos + size_t(i) * 2)));
@@ -11017,7 +9128,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 #endif
   }
 
-   
   void IndicesDe16(const uint8_t* datos, uint32_t cuenta, uint16_t* salida, bool girar, uint32_t& minimo,
                    uint32_t& maximo) {
     if (indices_neon_ < 0) {
@@ -11042,7 +9152,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     ++indices_neon_comprobados_;
     if (mn != minimo || mx != maximo ||
         (cuenta && std::memcmp(indices_neon_prueba_.data(), salida, size_t(cuenta) * 2) != 0)) {
-       
       if (cuenta) {
         std::memcpy(salida, indices_neon_prueba_.data(), size_t(cuenta) * 2);
       }
@@ -11060,8 +9169,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
   VkRenderPass CrearPase(const uint32_t formatos[5], uint32_t modo_carga) const {
     std::array<VkAttachmentDescription, 5> adjuntos{};
     std::array<VkAttachmentReference, 4> colores{};
@@ -11074,7 +9181,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       VkAttachmentDescription& a = adjuntos[n];
       a.format = VkFormat(formatos[i]);
       a.samples = VK_SAMPLE_COUNT_1_BIT;
-       
 
       const bool borrar = modo_carga == kCargaBorrar || (i == 4 && modo_carga == kCargaBorrarProfundidad);
       a.loadOp = modo_carga == kCargaIgnorar ? VK_ATTACHMENT_LOAD_OP_DONT_CARE
@@ -11141,11 +9247,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       return VK_NULL_HANDLE;
     }
     framebuffers_.emplace(huella, framebuffer);
-    framebuffers_vistas_[huella] = vistas;   
+    framebuffers_vistas_[huella] = vistas;
     return framebuffer;
   }
-
-   
 
   VkShaderModule ModuloVariante(size_t indice, const uint32_t* spirv, size_t bytes) {
     if (!modulos_variantes_creados_[indice]) {
@@ -11160,8 +9264,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     return modulos_variantes_[indice];
   }
-
-   
 
   int ResplandorCielo() {
     int modo = nfsmw::ajustes::ResplandorCielo();
@@ -11181,13 +9283,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return modo;
   }
 
-   
-
-
-
-
-
-
   void InformeZTemprana() {
     ++fotogramas_z_;
     const auto ahora = std::chrono::steady_clock::now();
@@ -11205,8 +9300,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       total += d[i];
     }
     fotogramas_z_previos_ = fotogramas_z_;
-    InformeCielo(fotogramas);   
-    if (dibujos_bajo_color_ != dibujos_bajo_color_previos_) {   
+    InformeCielo(fotogramas);
+    if (dibujos_bajo_color_ != dibujos_bajo_color_previos_) {
       REXLOG_WARN("[nativo] C2 alto exacto: {} dibujos desde el informe anterior con la tijera por debajo del destino "
                   "de color (el peor: pitch {} hasta la fila {}, destino de {} filas) -> esas filas se pierden; "
                   "quitar nfsps_nativo_alto_destinos_color para ese pitch",
@@ -11238,15 +9333,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
-
-
-
-
-
-
-
   void InformeCielo(double fotogramas) {
     const uint64_t aplazados = cielo_aplazados_ - cielo_aplazados_previos_;
     const uint64_t vistos = cielo_vistos_ - cielo_vistos_previos_;
@@ -11266,10 +9352,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     cielo_vistos_previos_ = cielo_vistos_;
     cielo_aplazados_previos_ = cielo_aplazados_;
     cielo_posicion_suma_previa_ = cielo_posicion_suma_;
-     
-
-
-
 
     NFSMW_INFORME_ANILLO("[nativo] C6 cielo: {:.2f} detectados por huella y {:.2f} con la geometria del domo "
                 "(480 indices y primeros del pase) por fotograma. El segundo tiene que dar 1,00. "
@@ -11292,22 +9374,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         emitidos ? double(posicion_suma) / double(emitidos) : 0.0, cielo_posicion_max_);
   }
 
-   
-
-
-
-
-
   void CerrarFotogramaDeLaGuardiaDelCielo() {
     const uint32_t en_este = cielo_guardia_en_fotograma_;
     cielo_guardia_en_fotograma_ = 0;
     if (cielo_guardia_ != kCieloMirando) {
       return;
     }
-     
-
-
-
 
     if (en_este == 0) {
       return;
@@ -11319,10 +9391,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     if (++cielo_guardia_fotogramas_ < kCieloFotogramasPrueba) {
       return;
     }
-     
-
-
-
 
     if (cielo_guardia_max_ == 1 && cielo_guardia_con_uno_ >= kCieloFotogramasConUno) {
       cielo_guardia_ = kCieloAplazando;
@@ -11340,15 +9408,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
   static bool PodarSalidasVs() {
     static const bool podar = REXCVAR_GET(nfsps_nativo_podar_salidas_vs);
     return podar;
   }
-
-   
-
 
   static uint32_t LeidasPorElPs(const ClavePipeline& clave, const EntradaShader* ps) {
     if (!clave.ps) {
@@ -11366,8 +9429,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     return LocalizacionesLeidasPorPs(ps->shader->spirv.data(), ps->shader->spirv.size());
   }
-
-   
 
   VkShaderModule ModuloVsPara(const EntradaShader& entrada, uint32_t leidas) {
     if (!PodarSalidasVs()) {
@@ -11419,8 +9480,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return modulo;
   }
 
-   
-
   VkShaderModule ModuloSoloAlfa(const EntradaShader& entrada) {
     if (const auto it = modulos_solo_alfa_.find(&entrada); it != modulos_solo_alfa_.end()) {
       return it->second != VK_NULL_HANDLE ? it->second : ModuloDe(entrada);
@@ -11443,11 +9502,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     modulos_solo_alfa_.emplace(&entrada, modulo);
     return modulo != VK_NULL_HANDLE ? modulo : ModuloDe(entrada);
   }
-
-   
-
-
-
 
   VkShaderModule ModuloZTemprana(const EntradaShader& entrada) {
     if (const auto it = modulos_z_temprana_.find(&entrada); it != modulos_z_temprana_.end()) {
@@ -11477,13 +9531,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return modulo != VK_NULL_HANDLE ? modulo : ModuloDe(entrada);
   }
 
-   
-
-
-
-
-
-
   struct EstadoFijoPipeline {
     VkPipelineInputAssemblyStateCreateInfo ensamblado{};
     VkPipelineViewportStateCreateInfo vista{};
@@ -11498,7 +9545,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     EstadoFijoPipeline& operator=(const EstadoFijoPipeline&) = delete;
   };
 
-   
   void RellenarEstadoFijo(const ClavePipeline& clave, EstadoFijoPipeline& fijo, bool avisar = true) {
     VkPipelineInputAssemblyStateCreateInfo& ensamblado = fijo.ensamblado;
     ensamblado.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
@@ -11515,7 +9561,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     rasterizado.polygonMode = VK_POLYGON_MODE_FILL;
     rasterizado.cullMode = ((clave.rasterizado & 0x1) ? VK_CULL_MODE_FRONT_BIT : 0) |
                            ((clave.rasterizado & 0x2) ? VK_CULL_MODE_BACK_BIT : 0);
-     
     rasterizado.frontFace =
         (clave.rasterizado & 0x4) ? VK_FRONT_FACE_CLOCKWISE : VK_FRONT_FACE_COUNTER_CLOCKWISE;
     rasterizado.lineWidth = 1.0f;
@@ -11596,13 +9641,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       const uint32_t fuente = m & 0x1F, op = (m >> 5) & 0x7, destino = (m >> 8) & 0x1F;
       const uint32_t fuente_a = (m >> 16) & 0x1F, op_a = (m >> 21) & 0x7,
                      destino_a = (m >> 24) & 0x1F;
-       
-
-
-
-
-
-
 
       const bool escribe_rgb = (s.colorWriteMask & 0x7) != 0;
       const bool escribe_alfa = (s.colorWriteMask & 0x8) != 0;
@@ -11622,15 +9660,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     mezcla.pAttachments = mezclas.data();
   }
 
-   
   static bool MismaCaraEstencil(const VkStencilOpState& a, const VkStencilOpState& b) {
     return a.failOp == b.failOp && a.passOp == b.passOp && a.depthFailOp == b.depthFailOp && a.compareOp == b.compareOp;
   }
-
-   
-
-
-
 
   static const char* DiferenciaEfectiva(const EstadoFijoPipeline& a, const EstadoFijoPipeline& b) {
     if (a.ensamblado.topology != b.ensamblado.topology) {
@@ -11710,19 +9742,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return nullptr;
   }
 
-   
-
-
-
-
-
-
   static void Canonizar(ClavePipeline& c) {
-    constexpr uint32_t kDirecta = 0x00010001u;   
+    constexpr uint32_t kDirecta = 0x00010001u;
     uint32_t mascaras = 0;
     for (uint32_t i = 0; i < 4; ++i) {
       if (!c.formatos[i]) {
-        c.mezcla[i] = 0;   
+        c.mezcla[i] = 0;
         continue;
       }
       const uint32_t mascara = (c.mascaras >> (i * 4)) & 0xF;
@@ -11733,37 +9758,31 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       const bool escribe_rgb = (mascara & 0x7) != 0;
       const bool escribe_alfa = (mascara & 0x8) != 0;
       if (!((escribe_rgb && !color_directo) || (escribe_alfa && !alfa_directo))) {
-        c.mezcla[i] = kDirecta;   
+        c.mezcla[i] = kDirecta;
         continue;
       }
       uint32_t canonica = m;
       if (!escribe_rgb) {
-        canonica = (canonica & 0xFFFF0000u) | 0x00000001u;   
+        canonica = (canonica & 0xFFFF0000u) | 0x00000001u;
       }
       if (!escribe_alfa) {
-        canonica = (canonica & 0x0000FFFFu) | 0x00010000u;   
+        canonica = (canonica & 0x0000FFFFu) | 0x00010000u;
       }
       c.mezcla[i] = canonica;
     }
     c.mascaras = mascaras;
-    uint32_t d = c.formatos[4] ? c.profundidad : 0;   
-    d &= ~0x8u;                                       
+    uint32_t d = c.formatos[4] ? c.profundidad : 0;
+    d &= ~0x8u;
     if (!((d >> 1) & 0x1)) {
-      d &= ~0x74u;   
+      d &= ~0x74u;
     }
     if (!(d & 0x1)) {
-      d &= 0x77u;   
+      d &= 0x77u;
     } else if (!((d >> 7) & 0x1)) {
-      d &= 0x000FFFF7u;   
+      d &= 0x000FFFF7u;
     }
     c.profundidad = d;
   }
-
-   
-
-
-
-
 
   bool ComprobarClaveCanonica(const ClavePipeline& cruda, const ClavePipeline& canonica, uint64_t n) {
     ++canonica_comprobadas_;
@@ -11800,11 +9819,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
-
-
-
-
   ClavePipeline ClaveDeBusqueda(const ClavePipeline& clave) {
     ClavePipeline c = clave;
     if (clave_canonica_) {
@@ -11815,7 +9829,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         if (std::memcmp(&c, &clave, sizeof(c)) != 0) {
           const uint64_t n = ++canonica_cambiadas_;
           if ((n <= kCanonicasAComprobar || (n & 4095) == 0) && !ComprobarClaveCanonica(clave, c, n)) {
-            c = clave;   
+            c = clave;
           }
         }
         canonica_cruda_ = clave;
@@ -11823,8 +9837,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         canonica_valida_ = clave_canonica_;
       }
     }
-     
-
 
     const uint32_t modo_eds = eds_modo_;
     if (modo_eds & kEds12) {
@@ -11832,7 +9844,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       c.rasterizado = 0;
       c.topologia = RepresentanteTopologia(c.topologia);
     }
-    if (modo_eds & kEds3) {   
+    if (modo_eds & kEds3) {
       std::fill(std::begin(c.mezcla), std::end(c.mezcla), 0u);
       c.mascaras = 0;
     }
@@ -11840,7 +9852,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return c;
   }
 
-   
   void InformeClaveCanonica() {
     const auto ahora = std::chrono::steady_clock::now();
     if (ahora - canonica_informe_ < std::chrono::seconds(20)) {
@@ -11866,7 +9877,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                          nuevos);
   }
 
-   
   void InformePipelineEntrePases() {
     const auto ahora = std::chrono::steady_clock::now();
     if (ahora - entre_pases_informe_ < std::chrono::seconds(20)) {
@@ -11887,29 +9897,23 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                          pipeline_entre_pases_ ? "se conserva" : "se olvida, como antes", pases, conservados);
   }
 
-   
-
-
-
   struct EstadoEds {
-    uint32_t cara = 0;          
-    uint32_t frente = 0;        
-    uint32_t topologia = 0;     
-    uint32_t reinicio = 0;      
-    uint32_t sesgo = 0;         
-    uint32_t prueba_z = 0;      
-    uint32_t escribe_z = 0;     
-    uint32_t funcion_z = 0;     
-    uint32_t estencil = 0;      
-    uint32_t delante[4] = {};   
-    uint32_t detras[4] = {};    
-    uint32_t n_colores = 0;                     
-    VkBool32 mezcla_activa[4] = {};             
-    VkColorBlendEquationEXT ecuacion[4] = {};   
-    VkColorComponentFlags mascara[4] = {};      
+    uint32_t cara = 0;
+    uint32_t frente = 0;
+    uint32_t topologia = 0;
+    uint32_t reinicio = 0;
+    uint32_t sesgo = 0;
+    uint32_t prueba_z = 0;
+    uint32_t escribe_z = 0;
+    uint32_t funcion_z = 0;
+    uint32_t estencil = 0;
+    uint32_t delante[4] = {};
+    uint32_t detras[4] = {};
+    uint32_t n_colores = 0;
+    VkBool32 mezcla_activa[4] = {};
+    VkColorBlendEquationEXT ecuacion[4] = {};
+    VkColorComponentFlags mascara[4] = {};
   };
-
-   
 
   static uint32_t RepresentanteTopologia(uint32_t topologia) {
     switch (ClaseTopologia(topologia)) {
@@ -11935,7 +9939,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
   void EstadoEdsDe(const ClavePipeline& c, EstadoEds& e, uint32_t modo) {
     e = EstadoEds{};
     if (modo & kEds12) {
@@ -11945,7 +9948,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       e.reinicio = (c.rasterizado & 0x8) ? 1u : 0u;
       e.sesgo = (c.rasterizado & 0x10) ? 1u : 0u;
       e.topologia = c.topologia;
-      if (c.formatos[4]) {   
+      if (c.formatos[4]) {
         const uint32_t d = c.profundidad;
         e.prueba_z = (d >> 1) & 0x1;
         e.escribe_z = ((d >> 1) & 0x1) & ((d >> 2) & 0x1);
@@ -11965,7 +9968,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         }
       }
     }
-    if (modo & kEds3) {   
+    if (modo & kEds3) {
       for (uint32_t i = 0; i < 4; ++i) {
         if (!c.formatos[i]) {
           continue;
@@ -11990,13 +9993,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
   }
-
-   
-
-
-
-
-
 
   void EmitirEstadoDinamico(VkCommandBuffer cmd, const EstadoEds& d, bool todo, uint32_t modo) {
     EstadoEds& g = eds_grabado_;
@@ -12072,11 +10068,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         std::memcpy(g.detras, d.detras, sizeof(g.detras));
       }
     }
-    if (modo & kEds3) {   
+    if (modo & kEds3) {
       const uint32_t n = d.n_colores;
       if (!n) {
         if (todo) {
-          g.n_colores = 0;   
+          g.n_colores = 0;
         }
       } else {
         const bool otro_n = todo || n != g.n_colores;
@@ -12086,7 +10082,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         for (uint32_t a = 0; a < n && a < 4; ++a) {
           activa = activa || d.mezcla_activa[a] != g.mezcla_activa[a];
           mascara = mascara || d.mascara[a] != g.mascara[a];
-          if (!ecuacion && d.mezcla_activa[a]) {   
+          if (!ecuacion && d.mezcla_activa[a]) {
             const VkColorBlendEquationEXT& x = d.ecuacion[a];
             const VkColorBlendEquationEXT& y = g.ecuacion[a];
             ecuacion = ((d.mascara[a] & 0x7) != 0 &&
@@ -12116,14 +10112,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
     }
   }
-
-   
-
-
-
-
-
-
 
   bool ComprobarEstadoDinamico(const ClavePipeline& clave, uint64_t n) {
     ++eds_comprobados_;
@@ -12165,7 +10153,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         mirar("back.compareOp", g.detras[3], z.back.compareOp);
       }
     }
-    if ((eds_modo_ & kEds3) && fijo.n_colores) {   
+    if ((eds_modo_ & kEds3) && fijo.n_colores) {
       mirar("attachmentCount", g.n_colores, fijo.n_colores);
       for (uint32_t a = 0; a < fijo.n_colores && a < 4; ++a) {
         const VkPipelineColorBlendAttachmentState& s = fijo.mezclas[a];
@@ -12204,11 +10192,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     return true;
   }
 
-   
-
-
-
-
   bool FijarEstadoDinamico(VkCommandBuffer cmd, const ClavePipeline& clave) {
     ++eds_dibujos_;
     if (eds_valido_ && std::memcmp(&clave, &eds_clave_, sizeof(clave)) == 0) {
@@ -12226,11 +10209,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     return true;
   }
-
-   
-
-
-
 
   void CargarEstadoDinamico() {
     const auto& ifn = dispositivo_->vulkan_instance()->functions();
@@ -12253,7 +10231,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                 eds12_disponible_ ? "disponible (nucleo 1.3)" : "NO disponible: la fase 1 no se usa",
                 VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api), VK_API_VERSION_PATCH(api));
 #if defined(REX_UI_VULKAN_ESTADO_DINAMICO3)
-     
 
     set_mezcla_activa_ = reinterpret_cast<PFN_vkCmdSetColorBlendEnableEXT>(pedir("vkCmdSetColorBlendEnableEXT"));
     set_ecuacion_ = reinterpret_cast<PFN_vkCmdSetColorBlendEquationEXT>(pedir("vkCmdSetColorBlendEquationEXT"));
@@ -12271,7 +10248,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 #endif
   }
 
-   
   void InformeEstadoDinamico() {
     const auto ahora = std::chrono::steady_clock::now();
     if (ahora - eds_informe_ < std::chrono::seconds(20)) {
@@ -12309,7 +10285,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         eds_comprobados_, eds_comprobados_ >= kEdsAComprobar ? "guardia superada" : "comprobando");
   }
 
-   
   VkBlendOp OperacionMezcla(uint32_t op) {
     switch (op) {
       case 1:
@@ -12328,19 +10303,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
   VkPipeline PipelineDe(const ClavePipeline& clave, const EntradaVertices& entrada,
                         const PeticionDibujo& p) {
-     
-
-
-
-
-
-
 
     if (ultima_clave_valida_ && std::memcmp(&ultima_clave_, &clave, sizeof(clave)) == 0) {
       return ultima_pipeline_;
     }
     const uint64_t huella = XXH3_64bits(&clave, sizeof(clave));
-     
     CasillaPipeline& casilla = casillas_pipeline_[huella & (kCasillasPipeline - 1)];
     if (pipelines_directa_ && casilla.pipeline != VK_NULL_HANDLE &&
         std::memcmp(&casilla.clave, &clave, sizeof(clave)) == 0) {
@@ -12352,7 +10319,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         ultima_clave_valida_ = true;
         return casilla.pipeline;
       }
-       
     }
     if (pipelines_directa_) {
       ++pipelines_directa_fallos_;
@@ -12362,7 +10328,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
         ultima_clave_ = clave;
         ultima_pipeline_ = it->second.second;
         ultima_clave_valida_ = true;
-        if (pipelines_directa_) {   
+        if (pipelines_directa_) {
           casilla.clave = clave;
           casilla.pipeline = it->second.second;
         }
@@ -12388,7 +10354,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       Rechazar(51, "no se pudo crear un modulo de shader");
       return VK_NULL_HANDLE;
     }
-     
 
     uint32_t n_colores = 0;
     VkPipeline pipeline = VK_NULL_HANDLE;
@@ -12403,10 +10368,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
                                               std::chrono::steady_clock::now() - inicio_creacion)
                                               .count());
     ns_pipelines_ += ns_creacion;
-    AnotarPipelineCreado(clave, entrada, p, pipeline, ns_creacion);   
+    AnotarPipelineCreado(clave, entrada, p, pipeline, ns_creacion);
     pipelines_.emplace(huella, std::make_pair(clave, pipeline));
-    ++pipelines_por_modo_[clave.relleno2 & 3];   
-    if (pipelines_directa_ && pipeline != VK_NULL_HANDLE) {   
+    ++pipelines_por_modo_[clave.relleno2 & 3];
+    if (pipelines_directa_ && pipeline != VK_NULL_HANDLE) {
       casilla.clave = clave;
       casilla.pipeline = pipeline;
     }
@@ -12419,12 +10384,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     return pipeline;
   }
-
-   
-
-
-
-
 
   VkResult CrearPipelineVulkan(const ClavePipeline& clave, const EntradaVertices& entrada, VkShaderModule vs,
                                VkShaderModule ps, VkRenderPass pase, bool avisar, VkPipeline& pipeline,
@@ -12457,11 +10416,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     vertices.vertexAttributeDescriptionCount = uint32_t(atributos.size());
     vertices.pVertexAttributeDescriptions = atributos.data();
 
-     
-
-
     EstadoFijoPipeline fijo;
-    RellenarEstadoFijo(clave, fijo, avisar);   
+    RellenarEstadoFijo(clave, fijo, avisar);
     const VkPipelineInputAssemblyStateCreateInfo& ensamblado = fijo.ensamblado;
     const VkPipelineViewportStateCreateInfo& vista = fijo.vista;
     const VkPipelineRasterizationStateCreateInfo& rasterizado = fijo.rasterizado;
@@ -12469,8 +10425,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     const VkPipelineDepthStencilStateCreateInfo& profundidad = fijo.profundidad;
     const VkPipelineColorBlendStateCreateInfo& mezcla = fijo.mezcla;
     const uint32_t n_colores = fijo.n_colores;
-
-     
 
     VkDynamicState dinamicos[24] = {
         VK_DYNAMIC_STATE_VIEWPORT,          VK_DYNAMIC_STATE_SCISSOR,
@@ -12495,7 +10449,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 
     VkGraphicsPipelineCreateInfo info{};
     info.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
-    info.stageCount = clave.ps ? 2 : 1;   
+    info.stageCount = clave.ps ? 2 : 1;
     info.pStages = etapas;
     info.pVertexInputState = &vertices;
     info.pInputAssemblyState = &ensamblado;
@@ -12506,42 +10460,17 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     info.pColorBlendState = &mezcla;
     info.pDynamicState = &dinamico;
     info.layout = layout_pipeline_;
-    info.renderPass = pase;   
+    info.renderPass = pase;
     info.basePipelineIndex = -1;
     n_colores_salida = n_colores;
     pipeline = VK_NULL_HANDLE;
     return dfn_.vkCreateGraphicsPipelines(device_, cache_pipelines_, 1, &info, nullptr, &pipeline);
   }
 
-   
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   enum : uint8_t { kListaPendiente = 0, kListaPrecalentado = 1, kListaSinShader = 2, kListaFallido = 3,
                    kListaOtroModo = 4 };
-  static constexpr uint64_t kNsCompilado = 5000000;   
-  static constexpr uint64_t kNsLento = 20000000;      
-
-   
+  static constexpr uint64_t kNsCompilado = 5000000;
+  static constexpr uint64_t kNsLento = 20000000;
 
   void CargarListaPipelines() {
     const std::filesystem::path ruta = RutaFicheroPipelines();
@@ -12575,14 +10504,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
           lista_archivo_.push_back(r);
         }
       }
-      escrito_lista_ = std::move(datos);   
+      escrito_lista_ = std::move(datos);
     }
     estado_lista_.assign(lista_archivo_.size(), kListaPendiente);
     REXLOG_INFO("[nativo] C6 precalentado (build 186): {} pipelines en la lista de {}{}{}", lista_archivo_.size(),
                 ruta.string(), motivo ? ": " : "", motivo ? motivo : "");
   }
-
-   
 
   std::vector<uint8_t> SerializarListaPipelines() const {
     const size_t hasta = precalentado_hasta_.load(std::memory_order_acquire);
@@ -12609,8 +10536,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     return datos;
   }
-
-   
 
   void AnotarPipelineCreado(const ClavePipeline& clave, const EntradaVertices& entrada, const PeticionDibujo& p,
                             VkPipeline pipeline, uint64_t ns) {
@@ -12651,13 +10576,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     for (uint32_t k = 0; k < r.n_enlaces; ++k) {
       r.zancadas[k] = entrada.enlaces[k].zancada;
     }
-    indice_lista_.emplace(huella, SIZE_MAX);   
+    indice_lista_.emplace(huella, SIZE_MAX);
     lista_sesion_.push_back(r);
     ++lista_sin_guardar_;
     ++anillo_a_lista_;
   }
 
-   
   void IntentarPrecalentar() {
     if (precalentado_decidido_) {
       return;
@@ -12674,11 +10598,11 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
     const ShadersNativos* biblioteca = BibliotecaActiva();
     if (!biblioteca || !biblioteca->cargada() || layout_pipeline_ == VK_NULL_HANDLE) {
-      return;   
+      return;
     }
     precalentado_decidido_ = true;
     biblioteca_precalentado_ = biblioteca;
-    precalentado_eds_ = eds_modo_;   
+    precalentado_eds_ = eds_modo_;
     precalentado_inicio_ = std::chrono::steady_clock::now();
     try {
       precalentado_hilo_ = std::thread([this] { BuclePrecalentado(); });
@@ -12689,15 +10613,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     }
   }
 
-   
-
-
   void BuclePrecalentado() {
     rex::thread::set_current_thread_name("NFSMW precalentado de pipelines");
     int32_t prioridad = -1;
 #if REX_PLATFORM_SWITCH
-     
-
 
     for (const int32_t candidata : {0x3F, 0x3E, 0x3D, 0x3C, 0x3B}) {
       if (RexSwitchSetCurrentThreadPriorityOk(int(candidata))) {
@@ -12714,8 +10633,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 #endif
     precalentado_prioridad_.store(prioridad, std::memory_order_relaxed);
     const ShadersNativos& biblioteca = *biblioteca_precalentado_;
-    std::unordered_map<uint64_t, VkShaderModule> modulos;   
-    std::unordered_map<uint64_t, VkRenderPass> pases;        
+    std::unordered_map<uint64_t, VkShaderModule> modulos;
+    std::unordered_map<uint64_t, VkRenderPass> pases;
     const auto crear = [&](const uint32_t* spirv, size_t bytes) {
       VkShaderModuleCreateInfo info{};
       info.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -12727,7 +10646,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       return modulo;
     };
-     
     const auto normal = [&](const EntradaShader& e) {
       auto it = modulos.find(e.numero);
       if (it == modulos.end()) {
@@ -12735,7 +10653,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       return it->second;
     };
-     
 
     const auto vertices = [&](const ClavePipeline& clave, const EntradaShader& e, const EntradaShader* ps) {
       if (!PodarSalidasVs()) {
@@ -12753,8 +10670,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
       }
       return it->second != VK_NULL_HANDLE ? it->second : normal(e);
     };
-     
-
 
     const auto pixel = [&](const ClavePipeline& clave, const EntradaShader& e) {
       const uint32_t spec = clave.especializacion;
@@ -12883,8 +10798,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     precalentado_terminado_.store(true, std::memory_order_release);
   }
 
-   
-
   void InformePrecalentado(std::chrono::steady_clock::time_point ahora) {
     if (ahora - precalentado_informe_ < std::chrono::seconds(10)) {
       return;
@@ -12931,14 +10844,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   void PararPrecalentado() {
     precalentado_parar_.store(true, std::memory_order_relaxed);
     if (precalentado_hilo_.joinable()) {
-      precalentado_hilo_.join();   
+      precalentado_hilo_.join();
     }
   }
 
   void DestruirImagen(ImagenNativa& imagen) {
     if (imagen.vista != VK_NULL_HANDLE) dfn_.vkDestroyImageView(device_, imagen.vista, nullptr);
     if (imagen.imagen != VK_NULL_HANDLE) dfn_.vkDestroyImage(device_, imagen.imagen, nullptr);
-     
 
     if (imagen.pool_bloque != 0xFFFFFFFFu) pool_texturas_.Liberar(imagen.pool_bloque);
     if (imagen.memoria != VK_NULL_HANDLE) dfn_.vkFreeMemory(device_, imagen.memoria, nullptr);
@@ -12957,7 +10869,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   rex::memory::Memory* memoria_;
   ContextoDestinos* contexto_;
   FnDireccionBufer direccion_bufer_ = nullptr;
-  FnCopiarImagen copiar_imagen_ = nullptr;   
+  FnCopiarImagen copiar_imagen_ = nullptr;
 
   VkBuffer subida_ = VK_NULL_HANDLE;
   VkDeviceMemory subida_memoria_ = VK_NULL_HANDLE;
@@ -12969,7 +10881,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   bool subida_coherente_ = false;
   uint64_t epoca_subida_ = 0;
   uint64_t fotograma_ = 0;
-   
 
   uint64_t swaps_presentados_ = 0;
   std::unordered_map<uint64_t, uint64_t> profundidad_ultimo_fotograma_;
@@ -12987,36 +10898,32 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t profundidad_previa_fotograma_ = UINT64_MAX;
   uint64_t profundidad_inicial_lejos_ = 0;
   uint32_t avisos_profundidad_inicial_ = 0;
-   
-  static constexpr uint32_t kNivelesAComprobar = 200;   
-  static constexpr uint32_t kComprobarUnaDeCada = 64;    
+  static constexpr uint32_t kNivelesAComprobar = 200;
+  static constexpr uint32_t kComprobarUnaDeCada = 64;
   uint64_t niveles_vistos_ = 0;
   uint64_t ordenes_vistos_ = 0;
   int mosaico_rapido_ = -1;
   uint32_t niveles_comprobados_ = 0;
   uint32_t ordenes_comprobados_ = 0;
   std::vector<uint8_t> comprobacion_mosaico_;
-   
   static constexpr uint32_t kAplazamientoMax = 8;
   int32_t presupuesto_huellas_ = -1;
   uint64_t fotograma_huellas_ = UINT64_MAX;
   uint64_t bytes_huella_fotograma_ = 0;
-   
-  static constexpr uint64_t kMuestrasAComprobar = 3000;   
-  int32_t muestreo_huellas_ = -1;       
-  uint64_t muestras_comprobadas_ = 0;   
-  uint64_t muestras_con_las_dos_ = 0;   
-  uint64_t muestras_aciertos_ = 0;      
-  uint64_t muestras_distintas_ = 0;     
+  static constexpr uint64_t kMuestrasAComprobar = 3000;
+  int32_t muestreo_huellas_ = -1;
+  uint64_t muestras_comprobadas_ = 0;
+  uint64_t muestras_con_las_dos_ = 0;
+  uint64_t muestras_aciertos_ = 0;
+  uint64_t muestras_distintas_ = 0;
   uint64_t bytes_muestra_ = 0;
   uint64_t bytes_ahorrados_muestra_ = 0;
   std::chrono::steady_clock::time_point informe_muestreo_{};
-   
   const bool copias_activas_ = REXCVAR_GET(nfsmw_nativo_subidas_hilo);
 #if defined(NFSPS_MWPORT)
   const bool flotantes_enteros_ = REXCVAR_GET(nfsps_mw_vertex_float_to_integer);
   uint32_t avisos_conversion_ = 0;
-  uint64_t enlaces_convertidos_ = 0;   
+  uint64_t enlaces_convertidos_ = 0;
 
   static constexpr uint64_t kConversionesAComprobar = 256;
   bool conversion_neon_ = REXCVAR_GET(nfsps_nativo_conversion_neon);
@@ -13026,7 +10933,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t conversiones_neon_fuera_ = 0;
   std::vector<uint8_t> conversion_neon_prueba_;
   std::vector<uint8_t> conversion_escalar_prueba_;
-   
   struct ConversionReciente {
     uint64_t direccion = 0;
     uint32_t bytes = 0;
@@ -13042,39 +10948,37 @@ class DibujosVulkanImpl final : public DibujosVulkan {
 #endif
   std::array<TrabajoCopia, 8192> copias_{};
   std::atomic<size_t> copias_escritas_{0};
-   
 
   std::atomic<size_t> copias_hechas_{0};
-  bool copias_durmiendo_ = false;    
-  bool copias_esperando_ = false;    
+  bool copias_durmiendo_ = false;
+  bool copias_esperando_ = false;
   std::mutex copias_mutex_;
   std::condition_variable copias_cv_;
   std::condition_variable copias_hechas_cv_;
-  bool copias_parar_ = false;   
+  bool copias_parar_ = false;
   std::thread copias_hilo_;
   uint64_t copias_en_linea_ = 0;
   uint64_t esperas_copias_ = 0;
   uint64_t ns_esperando_copias_ = 0;
-  std::atomic<size_t> copias_progreso_{0};   
+  std::atomic<size_t> copias_progreso_{0};
   std::thread::id copias_productor_;
   bool copias_otro_hilo_avisado_ = false;
-   
   const bool copias_ayuda_pedida_ = REXCVAR_GET(nfsmw_nativo_subidas_ayuda);
-  int32_t copias_fase_ = 0;          
-  bool copias_sin_hilo_ = false;     
-  std::atomic<size_t> copias_tomadas_{0};   
-  std::mutex copias_trozo_mutex_;           
-  std::array<std::atomic<uint32_t>, 8192> copias_marcas_{};   
-  std::atomic<uint64_t> copias_hilo_n_{0};   
+  int32_t copias_fase_ = 0;
+  bool copias_sin_hilo_ = false;
+  std::atomic<size_t> copias_tomadas_{0};
+  std::mutex copias_trozo_mutex_;
+  std::array<std::atomic<uint32_t>, 8192> copias_marcas_{};
+  std::atomic<uint64_t> copias_hilo_n_{0};
   std::atomic<uint64_t> copias_hilo_bytes_{0};
-  size_t copias_verificadas_ = 0;   
+  size_t copias_verificadas_ = 0;
   uint64_t copias_comprobadas_ = 0;
   uint64_t copias_esperas_mirando_ = 0;
   uint64_t copias_ayudadas_ = 0;
   uint64_t copias_bytes_ayudados_ = 0;
   uint64_t copias_ns_ayudando_ = 0;
   uint64_t copias_diferencias_ = 0;
-  struct InformeCopiasCifras {   
+  struct InformeCopiasCifras {
     uint64_t encoladas = 0, bytes_encolados = 0, en_linea = 0, bytes_en_linea = 0;
     uint64_t ayudadas = 0, bytes_ayudados = 0, ns_ayudando = 0, esperas_con_ayuda = 0;
     uint64_t esperas = 0, sin_tomar = 0, esperas_trozo = 0, ns_trozo = 0, ns_trozo_peor = 0;
@@ -13091,9 +10995,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     uint8_t* datos = nullptr;
     VkDeviceAddress direccion = 0;
   };
-   
 
-  std::array<BuferSubida, kRanurasDeTrabajo> subidas_{};   
+  std::array<BuferSubida, kRanurasDeTrabajo> subidas_{};
 
   std::array<BuferSubida, kRanurasDeTrabajo> compartidas_bufs_{};
   bool compartidas_aparte_ = false;
@@ -13109,22 +11012,20 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   VkDescriptorPool pool_ = VK_NULL_HANDLE;
   std::array<VkDescriptorSet, 4> sets_{};
   VkPipelineLayout layout_pipeline_ = VK_NULL_HANDLE;
-   
   bool usar_ubo_ = false;
   VkDeviceSize alineacion_ubo_ = 256;
   VkDescriptorSetLayout layout_ubo_ = VK_NULL_HANDLE;
   VkDescriptorPool pool_ubo_ = VK_NULL_HANDLE;
-  std::array<VkDescriptorSet, kRanurasDeTrabajo> sets_ubo_{};   
+  std::array<VkDescriptorSet, kRanurasDeTrabajo> sets_ubo_{};
   uint32_t ranura_actual_ = 0;
   bool ubo_enlazado_ = false;
   uint32_t ranura_ubo_enlazada_ = UINT32_MAX;
   std::array<uint32_t, 3> offsets_ubo_enlazados_{};
-   
   bool medir_set4_ = false;
-  std::array<uint64_t, 8> set4_cambios_{};   
-  uint64_t set4_primeros_ = 0;               
+  std::array<uint64_t, 8> set4_cambios_{};
+  uint64_t set4_primeros_ = 0;
   uint64_t set4_dibujos_ = 0;
-  std::array<uint64_t, 3> resubidas_vs_{};   
+  std::array<uint64_t, 3> resubidas_vs_{};
   std::array<uint64_t, 3> resubidas_ps_{};
   std::chrono::steady_clock::time_point set4_informe_{};
   std::chrono::steady_clock::time_point set4_inicio_alternancia_ = std::chrono::steady_clock::now();
@@ -13132,10 +11033,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   bool set4_pedido_anotado_ = false;
 #if REX_PLATFORM_SWITCH
   bool set4_diferencia_avisada_ = false;
-  uint64_t set4_nvk_previo_[9] = {};   
+  uint64_t set4_nvk_previo_[9] = {};
 #endif
-   
-  bool nvk_precarga_app_ = false;   
+  bool nvk_precarga_app_ = false;
   bool nvk_dibujo_anotado_ = false;
   bool nvk_mejoras_pedidas_ = true;
   bool nvk_apagado_avisado_[5] = {};
@@ -13154,23 +11054,21 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   bool vacias_preparadas_ = false;
 
   std::unordered_map<const EntradaShader*, VkShaderModule> modulos_;
-  std::array<VkShaderModule, 3> modulos_variantes_{};   
+  std::array<VkShaderModule, 3> modulos_variantes_{};
   std::array<bool, 3> modulos_variantes_creados_{};
   int resplandor_anotado_ = 0;
   std::unordered_map<uint64_t, std::pair<ClavePipeline, VkPipeline>> pipelines_;
-   
   ClavePipeline ultima_clave_{};
   VkPipeline ultima_pipeline_ = VK_NULL_HANDLE;
   bool ultima_clave_valida_ = false;
-   
   struct CasillaPipeline {
     ClavePipeline clave{};
-    VkPipeline pipeline = VK_NULL_HANDLE;   
+    VkPipeline pipeline = VK_NULL_HANDLE;
   };
-  static constexpr size_t kCasillasPipeline = 256;   
+  static constexpr size_t kCasillasPipeline = 256;
   std::array<CasillaPipeline, kCasillasPipeline> casillas_pipeline_{};
-  bool pipelines_directa_ = true;            
-  bool pipelines_directa_apagada_ = false;   
+  bool pipelines_directa_ = true;
+  bool pipelines_directa_apagada_ = false;
   uint64_t pipelines_directa_aciertos_ = 0;
   uint64_t pipelines_directa_fallos_ = 0;
   uint64_t pipelines_directa_comprobadas_ = 0;
@@ -13178,25 +11076,24 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t pipelines_directa_fallos_previos_ = 0;
   std::chrono::steady_clock::time_point pipelines_directa_informe_{};
   static constexpr uint64_t kPipelinesAComprobar = 200000;
-   
   enum : uint32_t {
-    kCambioEnlaces = 0,         
-    kCambioTrasPase,            
-    kCambioPrimero,             
-    kCambioIdentica,            
-    kCambioShaders,             
-    kCambioEntrada,             
-    kCambioFormatos,            
-    kCambioSpecAlfa,            
-    kCambioSpecZTemprana,       
-    kCambioSpecOtra,            
-    kCambioSinEfecto,           
-    kCambioSinEfectoTrasPase,   
-    kCambioSoloEstado,          
-    kCambioEstadoTrasPase,      
-    kCambioEds12,               
-    kCambioEds12TrasPase,       
-    kCampoTopologia,            
+    kCambioEnlaces = 0,
+    kCambioTrasPase,
+    kCambioPrimero,
+    kCambioIdentica,
+    kCambioShaders,
+    kCambioEntrada,
+    kCambioFormatos,
+    kCambioSpecAlfa,
+    kCambioSpecZTemprana,
+    kCambioSpecOtra,
+    kCambioSinEfecto,
+    kCambioSinEfectoTrasPase,
+    kCambioSoloEstado,
+    kCambioEstadoTrasPase,
+    kCambioEds12,
+    kCambioEds12TrasPase,
+    kCampoTopologia,
     kCampoClaseTopologia,
     kCampoMezcla,
     kCampoMascaras,
@@ -13208,33 +11105,30 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     kCambiosN
   };
   std::array<uint64_t, kCambiosN> cambios_pipeline_{};
-  ClavePipeline clave_enlazada_{};        
-  bool clave_enlazada_valida_ = false;    
-  bool contar_cambios_pipeline_ = true;   
+  ClavePipeline clave_enlazada_{};
+  bool clave_enlazada_valida_ = false;
+  bool contar_cambios_pipeline_ = true;
   uint64_t cambios_dibujos_previos_ = 0;
   uint64_t cambios_fotogramas_previos_ = 0;
   std::chrono::steady_clock::time_point cambios_informe_{};
-   
   static constexpr uint64_t kCanonicasAComprobar = 200000;
-  bool clave_canonica_ = true;            
-  bool clave_canonica_apagada_ = false;   
-  bool canonica_valida_ = false;          
+  bool clave_canonica_ = true;
+  bool clave_canonica_apagada_ = false;
+  bool canonica_valida_ = false;
   ClavePipeline canonica_cruda_{};
   ClavePipeline canonica_resultado_{};
-  uint64_t canonica_cambiadas_ = 0;       
+  uint64_t canonica_cambiadas_ = 0;
   uint64_t canonica_comprobadas_ = 0;
   uint64_t canonica_cambiadas_previas_ = 0;
   uint64_t canonica_pipelines_previos_ = 0;
   std::chrono::steady_clock::time_point canonica_informe_{};
-   
-  bool pipeline_entre_pases_ = true;   
+  bool pipeline_entre_pases_ = true;
   bool pipeline_entre_pases_anotado_ = false;
-  uint64_t pases_con_pipeline_ = 0;    
+  uint64_t pases_con_pipeline_ = 0;
   uint64_t entre_pases_pases_previos_ = 0;
   uint64_t entre_pases_conservados_previos_ = 0;
   std::chrono::steady_clock::time_point entre_pases_informe_{};
-   
-  enum : uint32_t { kEds12 = 1, kEds3 = 2 };   
+  enum : uint32_t { kEds12 = 1, kEds3 = 2 };
   static constexpr VkDynamicState kDinamicosEds12[10] = {
       VK_DYNAMIC_STATE_CULL_MODE,           VK_DYNAMIC_STATE_FRONT_FACE,
       VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY,  VK_DYNAMIC_STATE_PRIMITIVE_RESTART_ENABLE,
@@ -13253,13 +11147,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     kEdsFuncionZ,
     kEdsEstencil,
     kEdsEstencilOps,
-    kEdsMezclaActiva,   
-    kEdsEcuacion,       
-    kEdsMascara,        
-    kEdsTodo,           
+    kEdsMezclaActiva,
+    kEdsEcuacion,
+    kEdsMascara,
+    kEdsTodo,
     kEdsN
   };
-  PFN_vkCmdSetCullMode set_cara_ = nullptr;   
+  PFN_vkCmdSetCullMode set_cara_ = nullptr;
   PFN_vkCmdSetFrontFace set_frente_ = nullptr;
   PFN_vkCmdSetPrimitiveTopology set_topologia_ = nullptr;
   PFN_vkCmdSetPrimitiveRestartEnable set_reinicio_ = nullptr;
@@ -13269,28 +11163,26 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   PFN_vkCmdSetDepthCompareOp set_funcion_z_ = nullptr;
   PFN_vkCmdSetStencilTestEnable set_estencil_ = nullptr;
   PFN_vkCmdSetStencilOp set_estencil_ops_ = nullptr;
-  bool eds12_disponible_ = false;   
-  bool eds_apagado_ = false;        
+  bool eds12_disponible_ = false;
+  bool eds_apagado_ = false;
   bool eds_modo_anotado_ = false;
-  uint32_t eds_modo_ = 0;           
-  bool eds_valido_ = false;         
+  uint32_t eds_modo_ = 0;
+  bool eds_valido_ = false;
   EstadoEds eds_grabado_{};
-  ClavePipeline eds_clave_{};       
-  uint64_t eds_dibujos_ = 0;        
-  uint64_t eds_repetidos_ = 0;      
-  uint64_t eds_comprobables_ = 0;   
+  ClavePipeline eds_clave_{};
+  uint64_t eds_dibujos_ = 0;
+  uint64_t eds_repetidos_ = 0;
+  uint64_t eds_comprobables_ = 0;
   uint64_t eds_comprobados_ = 0;
   uint64_t eds_dibujos_previos_ = 0;
   uint64_t eds_repetidos_previos_ = 0;
   uint64_t eds_fotogramas_previos_ = 0;
-  std::array<uint64_t, kEdsN> eds_llamadas_{};     
-  std::array<uint64_t, 4> pipelines_por_modo_{};   
+  std::array<uint64_t, kEdsN> eds_llamadas_{};
+  std::array<uint64_t, 4> pipelines_por_modo_{};
   std::chrono::steady_clock::time_point eds_informe_{};
-   
   static constexpr VkDynamicState kDinamicosEds3[3] = {VK_DYNAMIC_STATE_COLOR_BLEND_ENABLE_EXT,
                                                        VK_DYNAMIC_STATE_COLOR_BLEND_EQUATION_EXT,
                                                        VK_DYNAMIC_STATE_COLOR_WRITE_MASK_EXT};
-   
   static constexpr VkBlendFactor kFactoresMezcla[32] = {
       VK_BLEND_FACTOR_ZERO,
       VK_BLEND_FACTOR_ONE,
@@ -13313,10 +11205,9 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   PFN_vkCmdSetColorBlendEnableEXT set_mezcla_activa_ = nullptr;
   PFN_vkCmdSetColorBlendEquationEXT set_ecuacion_ = nullptr;
   PFN_vkCmdSetColorWriteMaskEXT set_mascara_ = nullptr;
-  bool eds3_disponible_ = false;   
+  bool eds3_disponible_ = false;
   std::unordered_map<uint64_t, VkRenderPass> pases_;
   std::unordered_map<uint64_t, VkFramebuffer> framebuffers_;
-   
 
   std::unordered_map<uint64_t, std::array<VkImageView, 5>> framebuffers_vistas_;
   std::vector<VkFramebuffer> fb_retirados_;
@@ -13324,11 +11215,10 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t fb_vistas_olvidadas_ = 0;
   uint64_t fb_olvidados_ = 0;
   std::unordered_map<uint64_t, Textura> texturas_;
-   
 
   std::unordered_multimap<uint64_t, uint64_t> vivas_por_contenido_;
   uint64_t contenidos_distintos_ = 0;
-  int32_t diag_reutilizar_ = -1;   
+  int32_t diag_reutilizar_ = -1;
   uint64_t reutilizar_nuevas_ = 0;
   uint64_t reutilizar_coinciden_ = 0;
   uint64_t reutilizar_frias_ = 0;
@@ -13339,15 +11229,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint32_t reutilizar_detalles_ = 0;
   std::chrono::steady_clock::time_point informe_reutilizar_{};
   std::unordered_map<uint64_t, Vista> vistas_;
-   
-
 
   std::unordered_map<VkImage, std::vector<uint64_t>> vistas_por_imagen_;
   std::unordered_map<uint32_t, std::pair<VkSampler, uint32_t>> samplers_;
-   
   uint32_t aniso_vistos_ = 0;
-  bool aniso_anotado_ = false;   
-  uint32_t diag_mip_minimo_ = 0;   
+  bool aniso_anotado_ = false;
+  uint32_t diag_mip_minimo_ = 0;
 
   int32_t sombras_sesgo_constante_ = 0;
   int32_t sombras_sesgo_pendiente_ = 0;
@@ -13358,35 +11245,33 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   std::vector<uint8_t> temporal_;
   std::vector<uint32_t, SinInicializar<uint32_t>> indices_;
   std::vector<uint32_t, SinInicializar<uint32_t>> convertidos_;
-  std::vector<uint16_t, SinInicializar<uint16_t>> indices16_;   
+  std::vector<uint16_t, SinInicializar<uint16_t>> indices16_;
 
-  int32_t indices_neon_ = -1;   
+  int32_t indices_neon_ = -1;
   uint64_t indices_neon_dibujos_ = 0;
   uint64_t indices_neon_comprobados_ = 0;
   std::vector<uint16_t, SinInicializar<uint16_t>> indices_neon_prueba_;
-   
   bool estado_grabado_ = false;
   uint64_t push_grabado_[3] = {};
   VkViewport viewport_grabado_{};
   VkRect2D tijera_grabada_{};
   float mezcla_grabada_[4] = {};
-  float sesgo_grabado_[2] = {};   
+  float sesgo_grabado_[2] = {};
   float sesgo_avisado_[2] = {};
   uint32_t avisos_sesgo_ = 0;
-  std::string omitir_texto_;   
+  std::string omitir_texto_;
   std::unordered_set<uint32_t> omitir_ps_;
-  uint32_t stencil_grabado_[2] = {};   
+  uint32_t stencil_grabado_[2] = {};
   bool stencil_grabado_valido_ = false;
   VkIndexType tipo_indices_grabado_ = VK_INDEX_TYPE_MAX_ENUM;
-   
   uint32_t compartidas_previas_[kPalabrasCompartidas] = {};
-  uint64_t compartidas_miradas_ = 0;     
+  uint64_t compartidas_miradas_ = 0;
   uint64_t compartidas_cambiadas_ = 0;
   VkDeviceSize compartidas_offset_ = 0;
   uint64_t compartidas_epoca_ = UINT64_MAX;
 
   EntradaVertices entrada_;
-  const EntradaVertices* entrada_actual_ = &entrada_;   
+  const EntradaVertices* entrada_actual_ = &entrada_;
   std::unordered_map<uint64_t, EntradaVertices> entradas_cache_;
   uint64_t entradas_cache_aciertos_ = 0;
   const EntradaShader* entrada_vs_ = nullptr;
@@ -13403,26 +11288,22 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint32_t constantes_ps_bytes_ = 0;
 
   bool pase_activo_ = false;
-   
   bool oclusion_abierta_ = false;
-   
   static constexpr uint64_t kTestigoCada = 32;
   bool medir_visibilidad_ = false;
   bool testigo_pendiente_ = false;
   uint64_t testigo_siguiente_ = 0;
   uint32_t consulta_oclusion_ = UINT32_MAX;
   uint32_t categoria_pase_ = kGpuOtros;
-  bool enviado_tras_sombras_ = false;         
+  bool enviado_tras_sombras_ = false;
 
   std::string diag_omitir_ps_texto_;
   bool diag_vertices_repetidos_ = false;
   bool diag_estadisticas_dibujo_ = false;
   uint32_t tijera_prueba_ = 0;
   std::array<VkBuffer, 16> bufers_vertices_{};
-   
   std::unordered_map<uint32_t, uint32_t> alto_util_;
   bool area_util_ = true;
-   
   uint32_t alto_color_pase_ = UINT32_MAX;
   uint32_t pitch_pase_guardia_ = 0;
   uint64_t dibujos_bajo_color_ = 0;
@@ -13430,68 +11311,58 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint32_t dibujos_bajo_color_fila_ = 0;
   uint32_t dibujos_bajo_color_pitch_ = 0;
   uint32_t dibujos_bajo_color_alto_ = 0;
-   
-  bool encuadre_cache_ = true;              
-  bool encuadre_cache_apagada_ = false;     
+  bool encuadre_cache_ = true;
+  bool encuadre_cache_apagada_ = false;
   bool encuadre_valido_ = false;
   uint64_t encuadre_generacion_ = 0;
   uint64_t encuadre_pase_serie_ = 0;
-  uint64_t pase_serie_ = 0;                 
+  uint64_t pase_serie_ = 0;
   VkViewport encuadre_viewport_{};
   VkRect2D encuadre_tijera_{};
   float encuadre_ndc_[4] = {};
   uint32_t encuadre_vacio_ = 0;
-  uint64_t encuadre_aciertos_ = 0;          
+  uint64_t encuadre_aciertos_ = 0;
   uint64_t encuadre_comprobados_ = 0;
   uint64_t encuadre_aciertos_informe_ = 0;
   uint64_t encuadre_calculos_informe_ = 0;
   static constexpr uint64_t kEncuadresAComprobar = 200000;
-  bool alto_util_memo_activo_ = true;       
+  bool alto_util_memo_activo_ = true;
   bool alto_util_memo_apagado_ = false;
-  uint32_t* alto_util_memo_ = nullptr;      
+  uint32_t* alto_util_memo_ = nullptr;
   uint32_t alto_util_memo_pitch_ = 0;
   uint64_t alto_util_memo_aciertos_ = 0;
   uint64_t alto_util_memo_aciertos_previos_ = 0;
   static constexpr uint64_t kAltoUtilAComprobar = 200000;
-  bool clave_pase_rapida_ = true;           
+  bool clave_pase_rapida_ = true;
   bool clave_pase_rapida_apagada_ = false;
-  uint64_t pase_claves_[5] = {};            
+  uint64_t pase_claves_[5] = {};
   bool pase_claves_validas_ = false;
   uint64_t claves_pase_rapidas_ = 0;
   uint64_t claves_pase_rapidas_previas_ = 0;
   static constexpr uint64_t kClavesPaseAComprobar = 200000;
-  bool cvars_por_fotograma_ = true;         
+  bool cvars_por_fotograma_ = true;
   bool ps_solo_alfa_fotograma_ = true;
   bool sin_ps_sin_color_fotograma_ = true;
   std::chrono::steady_clock::time_point minucias_informe_{};
   bool sin_vegetacion_ = false;
-   
   uint64_t dibujos_vegetacion_pronto_ = 0;
-   
-  bool vegetacion_calculada_ = false;   
-  bool vegetacion_anillo_ = false;      
+  bool vegetacion_calculada_ = false;
+  bool vegetacion_anillo_ = false;
   uint16_t vegetacion_banderas_ = 0;
   DetalleVegetacion vegetacion_detalle_;
-   
-
-
-
-
-
-
 
   enum : uint32_t {
-    kCieloPorMezcla = 0,   
-    kCieloPorSinZ,         
-    kCieloPorFinDePase,    
-    kCieloPorOtroCielo,    
+    kCieloPorMezcla = 0,
+    kCieloPorSinZ,
+    kCieloPorFinDePase,
+    kCieloPorOtroCielo,
     kCieloMotivos
   };
   struct CieloAplazado {
     VkPipeline pipeline = VK_NULL_HANDLE;
-    VkBuffer bufer = VK_NULL_HANDLE;    
+    VkBuffer bufer = VK_NULL_HANDLE;
     bool usa_ubo = false;
-    uint64_t push[3] = {};              
+    uint64_t push[3] = {};
     std::array<uint32_t, 3> offsets_ubo{};
     uint32_t ranura_ubo = 0;
     VkViewport viewport{};
@@ -13499,7 +11370,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     float mezcla[4] = {};
     float sesgo[2] = {};
     bool con_estencil = false;
-    uint32_t stencil[2] = {};           
+    uint32_t stencil[2] = {};
     uint32_t n_enlaces = 0;
     std::array<VkDeviceSize, 16> offsets_vertices{};
     bool con_indices = false;
@@ -13507,41 +11378,23 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     uint32_t indices = 0;
     uint32_t primer_indice = 0;
     uint32_t vmin = 0;
-    uint32_t cuenta = 0;                
-    uint32_t ps_mas_uno = 0;            
+    uint32_t cuenta = 0;
+    uint32_t ps_mas_uno = 0;
     uint32_t categoria = 0;
-    uint64_t dibujos_al_aplazar = 0;    
-    uint32_t eds_modo = 0;   
-    EstadoEds eds{};         
+    uint64_t dibujos_al_aplazar = 0;
+    uint32_t eds_modo = 0;
+    EstadoEds eds{};
   };
   CieloAplazado cielo_{};
   bool cielo_pendiente_ = false;
-  bool cielo_aplazado_ = true;   
+  bool cielo_aplazado_ = true;
   bool cielo_anotado_ = false;
   uint64_t dibujos_en_pase_ = 0;
   uint64_t cielo_vistos_ = 0;
   uint64_t cielo_vistos_previos_ = 0;
-   
-
 
   uint64_t cielo_candidatos_ = 0;
   uint64_t cielo_candidatos_previos_ = 0;
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   enum : uint32_t { kCieloMirando = 0, kCieloAplazando = 1, kCieloDescartado = 2 };
   uint32_t cielo_guardia_ = kCieloMirando;
@@ -13559,37 +11412,35 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t cielo_posicion_suma_ = 0;
   uint64_t cielo_posicion_suma_previa_ = 0;
   uint64_t cielo_posicion_max_ = 0;
-   
   std::array<VkDeviceSize, 16> offsets_grabados_{};
   uint32_t enlaces_grabados_ = 0;
   uint64_t enlaces_ahorrados_ = 0;
-   
-  bool vertices_base_cero_ = true;            
-  bool vertices_base_cero_apagado_ = false;   
-  uint64_t base_cero_comprobados_ = 0;        
-  uint64_t base_cero_dibujos_ = 0;            
-  uint64_t base_cero_total_ = 0;              
+  bool vertices_base_cero_ = true;
+  bool vertices_base_cero_apagado_ = false;
+  uint64_t base_cero_comprobados_ = 0;
+  uint64_t base_cero_dibujos_ = 0;
+  uint64_t base_cero_total_ = 0;
   uint64_t base_cero_varios_enlaces_ = 0;
-  uint64_t base_cero_desalineados_ = 0;       
-  uint64_t base_cero_enlaces_grabados_ = 0;   
+  uint64_t base_cero_desalineados_ = 0;
+  uint64_t base_cero_enlaces_grabados_ = 0;
   std::chrono::steady_clock::time_point base_cero_informe_{};
   static constexpr uint64_t kBaseCeroAComprobar = 200000;
-  std::array<uint64_t, 19> sub_ns_{};   
+  std::array<uint64_t, 19> sub_ns_{};
   std::array<uint64_t, 19> sub_n_{};
   uint64_t sub_muestras_ = 0;
   std::chrono::steady_clock::time_point sub_siguiente_{};
-  uint64_t envios_tras_sombras_ = 0;          
+  uint64_t envios_tras_sombras_ = 0;
   uint32_t estadisticas_pase_ = UINT32_MAX;
-  uint32_t avisos_oclusion_dibujo_ = 0;   
+  uint32_t avisos_oclusion_dibujo_ = 0;
   std::chrono::steady_clock::time_point ultimo_aviso_oclusion_dibujo_{};
   VkCommandBuffer pase_comandos_ = VK_NULL_HANDLE;
   uint64_t pase_clave_ = 0;
   uint64_t pase_generacion_ = UINT64_MAX;
   uint32_t pase_ancho_ = 0;
   uint32_t pase_alto_ = 0;
-  float pase_escala_ = 1.0f;   
-  uint64_t borrados_profundidad_en_pase_ = 0;   
-  std::chrono::steady_clock::time_point inicio_pase_{};   
+  float pase_escala_ = 1.0f;
+  uint64_t borrados_profundidad_en_pase_ = 0;
+  std::chrono::steady_clock::time_point inicio_pase_{};
   uint32_t pase_formatos_[5] = {};
   VkRenderPass pase_rp_ = VK_NULL_HANDLE;
   VkFramebuffer pase_framebuffer_ = VK_NULL_HANDLE;
@@ -13605,54 +11456,51 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint32_t avisos_swizzle_ = 0;
   std::unordered_set<uint64_t> diagnosticados_;
   uint64_t dibujados_ = 0;
-  uint64_t dibujados_cronometrados_ = 0;   
+  uint64_t dibujados_cronometrados_ = 0;
   const bool diag_cpu_detallada_ = REXCVAR_GET(nfsmw_nativo_diag_cpu_detallada);
   uint32_t cronometro_contador_ = 0;
-  bool cronometrar_ = false;   
+  bool cronometrar_ = false;
 
   uint64_t cubos_refrescados_ = 0;
   uint64_t cubos_refrescados_previos_ = 0;
   uint64_t fotograma_informe_cubos_ = 0;
   std::chrono::steady_clock::time_point informe_cubos_{};
   uint64_t rechazados_ = 0;
-   
 
   std::array<uint64_t, kEtapasDibujo> etapas_ns_{};
   std::unordered_map<uint32_t, uint64_t> causas_;
   uint32_t ultima_causa_ = 0;
-  uint32_t entrada_causa_ = 0;   
+  uint32_t entrada_causa_ = 0;
   uint64_t subidas_textura_ = 0;
   uint64_t megas_bytes_ = 0;
-  uint64_t bytes_texturas_ = 0;   
-  int32_t texturas_mb_max_ = 0;    
-
+  uint64_t bytes_texturas_ = 0;
+  int32_t texturas_mb_max_ = 0;
 
   PoolTexturas pool_texturas_;
-   
   struct PeticionEnlace {
     VkImage imagen = VK_NULL_HANDLE;
     VkDeviceMemory memoria = VK_NULL_HANDLE;
     VkDeviceSize offset = 0;
-    VkResult resultado = VK_NOT_READY;   
-    uint64_t ns = 0;                     
+    VkResult resultado = VK_NOT_READY;
+    uint64_t ns = 0;
   };
-  struct TexturaEnVuelo {   
+  struct TexturaEnVuelo {
     Textura* textura = nullptr;
     uint64_t ticket = 0;
-    VkImage imagen = VK_NULL_HANDLE;   
+    VkImage imagen = VK_NULL_HANDLE;
     VkResult resultado = VK_NOT_READY;
-    VkFormat formato = VK_FORMAT_UNDEFINED;   
+    VkFormat formato = VK_FORMAT_UNDEFINED;
     uint32_t ancho = 0;
     uint32_t alto = 0;
     uint32_t capas = 1;
     uint32_t fondo = 0;
     uint32_t niveles = 1;
-    bool copia = false;   
+    bool copia = false;
     VkDeviceSize copia_offset = 0;
     uint64_t copia_epoca = 0;
     VkCommandBuffer copia_comandos = VK_NULL_HANDLE;
   };
-  struct VistaEnVuelo {   
+  struct VistaEnVuelo {
     uint64_t clave = 0;
     VkImage imagen = VK_NULL_HANDLE;
     VkFormat formato = VK_FORMAT_UNDEFINED;
@@ -13661,7 +11509,7 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     uint32_t monton = 0;
     uint32_t ranura = 0;
   };
-  static constexpr uint64_t kColaEnlaces = 256;   
+  static constexpr uint64_t kColaEnlaces = 256;
   static constexpr uint64_t kEnlacesAComprobar = 64;
   static constexpr int32_t kEnlacesSinDecidir = -1;
   static constexpr int32_t kEnlacesApagado = 0;
@@ -13669,20 +11517,20 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   static constexpr int32_t kEnlacesAplicando = 2;
   std::array<PeticionEnlace, kColaEnlaces> cola_enlaces_{};
   std::mutex enlaces_mutex_;
-  std::condition_variable enlaces_cv_;          
-  std::condition_variable enlaces_hechos_cv_;   
-  uint64_t enlaces_pedidos_ = 0;        
-  uint64_t enlaces_hechos_ = 0;         
-  uint64_t enlaces_recogidos_ = 0;      
-  bool enlaces_durmiendo_ = false;      
-  bool enlaces_esperando_ = false;      
-  bool enlaces_parar_ = false;          
-  bool enlaces_prioridad_ok_ = true;    
-  uint64_t ns_enlaces_hilo_ = 0;        
-  uint64_t ns_enlace_peor_ = 0;         
-  uint64_t enlaces_cola_llena_ = 0;     
+  std::condition_variable enlaces_cv_;
+  std::condition_variable enlaces_hechos_cv_;
+  uint64_t enlaces_pedidos_ = 0;
+  uint64_t enlaces_hechos_ = 0;
+  uint64_t enlaces_recogidos_ = 0;
+  bool enlaces_durmiendo_ = false;
+  bool enlaces_esperando_ = false;
+  bool enlaces_parar_ = false;
+  bool enlaces_prioridad_ok_ = true;
+  uint64_t ns_enlaces_hilo_ = 0;
+  uint64_t ns_enlace_peor_ = 0;
+  uint64_t enlaces_cola_llena_ = 0;
   std::thread enlaces_hilo_;
-  int32_t enlaces_prioridad_ = 0x2D;   
+  int32_t enlaces_prioridad_ = 0x2D;
 
   int32_t enlaces_fase_ = kEnlacesSinDecidir;
   bool enlaces_atascado_ = false;
@@ -13698,7 +11546,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t copias_aplazadas_ = 0;
   uint64_t ranuras_perdidas_ = 0;
   uint64_t ns_espera_enlaces_total_ = 0;
-   
   std::chrono::steady_clock::time_point informe_enlaces_{};
   uint64_t enlaces_hilo_informe_ = 0;
   uint64_t esperas_enlaces_informe_ = 0;
@@ -13711,30 +11558,27 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t ns_enlaces_hilo_previo_ = 0;
   uint64_t cola_llena_previa_ = 0;
   uint32_t informes_sin_compensar_ = 0;
-   
-  std::array<TrabajoHuella, kColaHuellas> cola_huellas_{};   
+  std::array<TrabajoHuella, kColaHuellas> cola_huellas_{};
   std::mutex huellas_mutex_;
-  std::condition_variable huellas_cv_;          
-  std::condition_variable huellas_hechos_cv_;   
-  uint64_t huellas_publicados_ = 0;    
-  uint64_t huellas_tomados_ = 0;       
-  uint64_t huellas_hechos_ = 0;        
-  bool huellas_durmiendo_ = false;     
-  bool huellas_esperando_ = false;     
-  bool huellas_parar_ = false;         
-  bool huellas_prioridad_ok_ = true;   
-  bool huellas_nucleo_ok_ = true;      
-  int huellas_nucleo_real_ = -1;       
+  std::condition_variable huellas_cv_;
+  std::condition_variable huellas_hechos_cv_;
+  uint64_t huellas_publicados_ = 0;
+  uint64_t huellas_tomados_ = 0;
+  uint64_t huellas_hechos_ = 0;
+  bool huellas_durmiendo_ = false;
+  bool huellas_esperando_ = false;
+  bool huellas_parar_ = false;
+  bool huellas_prioridad_ok_ = true;
+  bool huellas_nucleo_ok_ = true;
+  int huellas_nucleo_real_ = -1;
   std::thread huellas_hilo_;
-  int32_t huellas_prioridad_ = 0x2E;   
+  int32_t huellas_prioridad_ = 0x2E;
   int32_t huellas_nucleo_pedido_ = -2;
-  int32_t huellas_nucleo_ = -1;        
-
+  int32_t huellas_nucleo_ = -1;
 
   std::unique_ptr<uint8_t[]> instantaneas_;
   std::unique_ptr<LecturaHuella[]> lecturas_huella_;
   uint64_t instantaneas_bytes_ = 0;
-   
   int32_t huellas_fase_ = kHuellasSinDecidir;
   uint64_t huellas_recogidos_ = 0;
   uint64_t instantaneas_usado_ = 0;
@@ -13761,7 +11605,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t huellas_sin_comparar_ = 0;
   uint64_t huellas_descartadas_ = 0;
   uint64_t huellas_resubidas_ = 0;
-   
   std::chrono::steady_clock::time_point informe_huellas_{};
   uint64_t huellas_planeadas_informe_ = 0;
   uint64_t huellas_comparacion_informe_ = 0;
@@ -13777,14 +11620,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t esperas_huellas_informe_ = 0;
   uint64_t huellas_sin_sitio_informe_ = 0;
   uint32_t informes_sin_compensar_huellas_ = 0;
-  int32_t prueba_sin_memoria_cada_ = 0;   
+  int32_t prueba_sin_memoria_cada_ = 0;
   uint64_t reservas_de_textura_ = 0;
-  bool soltando_por_falta_de_memoria_ = false;   
+  bool soltando_por_falta_de_memoria_ = false;
   uint64_t soltadas_poco_a_poco_ = 0;
   uint64_t aviso_goteo_ = 0;
   uint64_t intento_expulsion_ = 0;
   uint64_t texturas_soltadas_ = 0;
-   
 
   uint64_t texturas_creadas_ = 0;
   uint64_t creadas_en_direccion_vista_ = 0;
@@ -13792,9 +11634,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   std::unordered_map<uint32_t, uint32_t> creadas_por_direccion_;
   std::unordered_map<uint64_t, uint64_t> clave_por_forma_;
   std::unordered_map<uint64_t, std::array<uint32_t, 5>> palabras_por_forma_;
-  uint64_t claves_incoherentes_ = 0;   
+  uint64_t claves_incoherentes_ = 0;
   uint32_t avisos_otra_clave_ = 0;
-   
   uint64_t pases_empezados_ = 0;
   uint64_t envios_llenos_ = 0;
   uint64_t ns_envios_llenos_ = 0;
@@ -13817,41 +11658,35 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   bool alternancia_ps_anotada_ = false;
   bool alternancia_solo_alfa_anotada_ = false;
   bool inv_tamano_tex_ = false;
-  bool pcf_barato_ = false;                     
-  bool pase_coches_sombra_ = false;             
-  bool sin_desenfoque_fotograma_ = true;        
-  bool mip_puntual_prueba_ = false;             
+  bool pcf_barato_ = false;
+  bool pase_coches_sombra_ = false;
+  bool sin_desenfoque_fotograma_ = true;
+  bool mip_puntual_prueba_ = false;
 
   DedupeVertices dedupe_;
   bool dedupe_activo_ = true;
-  uint32_t dedupe_sinc_vista_ = 0;   
-  std::set<uint64_t> avisos_invtam_resuelta_;   
+  uint32_t dedupe_sinc_vista_ = 0;
+  std::set<uint64_t> avisos_invtam_resuelta_;
   bool alternancia_tijera_anotada_ = false;
   std::unordered_map<const EntradaShader*, VkShaderModule> modulos_solo_alfa_;
-   
   std::unordered_map<const EntradaShader*, VkShaderModule> modulos_z_temprana_;
-   
   std::unordered_map<uint64_t, VkShaderModule> modulos_vs_podados_;
   uint64_t vs_podados_creados_ = 0;
-  uint64_t dibujos_ps_inutil_ = 0;      
-  uint64_t dibujos_ps_necesario_ = 0;   
+  uint64_t dibujos_ps_inutil_ = 0;
+  uint64_t dibujos_ps_necesario_ = 0;
   uint64_t sombras_alfa_activa_ = 0;
   uint64_t escena_con_descarte_ = 0;
-  uint64_t escena_sin_descarte_ = 0;    
-   
-
-
-
+  uint64_t escena_sin_descarte_ = 0;
 
   enum : uint32_t {
-    kZPuesta = 0,        
-    kZEscribeZ,          
-    kZEstencil,          
-    kZOclusion,          
-    kZYaTemprano,        
-    kInvisibleMezcla,    
-    kInvisibleAlfa,      
-    kInvisibleSoloColor,   
+    kZPuesta = 0,
+    kZEscribeZ,
+    kZEstencil,
+    kZOclusion,
+    kZYaTemprano,
+    kInvisibleMezcla,
+    kInvisibleAlfa,
+    kInvisibleSoloColor,
     kZCuentas
   };
   std::array<uint64_t, kZCuentas> cuentas_z_{};
@@ -13864,14 +11699,12 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   bool z_temprana_ = true;
   bool alternancia_z_anotada_ = false;
   bool saltar_invisibles_ = true;
-  uint64_t sombras_alfa_apagada_ = 0;   
+  uint64_t sombras_alfa_apagada_ = 0;
   std::array<uint64_t, kGpuCategorias> triangulos_por_categoria_{};
   std::array<uint64_t, kGpuCategorias> pases_por_categoria_{};
   uint64_t ns_render_pass_ = 0;
-   
   std::chrono::steady_clock::time_point inicio_sombras_ = std::chrono::steady_clock::now();
   bool sombras_omitidas_ = false;
-   
   struct VerticesVistos {
     uint64_t fotograma = UINT64_MAX;
     uint64_t huella = 0;
@@ -13880,7 +11713,6 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   uint64_t bytes_repetidos_fotograma_ = 0;
   uint64_t bytes_iguales_anterior_ = 0;
   uint64_t ns_hash_vertices_ = 0;
-   
   struct CacheSampler {
     std::array<uint32_t, 6> fetch{};
     uint64_t fotograma = UINT64_MAX;
@@ -13888,37 +11720,27 @@ class DibujosVulkanImpl final : public DibujosVulkan {
     uint32_t ranura = 0;
     uint32_t monton = 0;
     uint32_t sampler = 0;
-    uint64_t valido_hasta = 0;   
-    uint32_t ancho = 0;   
+    uint64_t valido_hasta = 0;
+    uint32_t ancho = 0;
     uint32_t alto = 0;
   };
-  bool cache_entre_fotogramas_ = true;   
-  bool mipmaps_ = true;                  
-  bool diag_mips_ = false;               
+  bool cache_entre_fotogramas_ = true;
+  bool mipmaps_ = true;
+  bool diag_mips_ = false;
   uint64_t mips_revisadas_ = 0;
   uint64_t mips_raras_ = 0;
-  uint64_t niveles_mip_subidos_ = 0;     
+  uint64_t niveles_mip_subidos_ = 0;
   std::array<CacheSampler, 16> cache_samplers_{};
-   
-
-
-   
-
-
-
-
-
-
 
   std::array<CacheSampler, 4096> cache_fetch_{};
   uint64_t samplers_cache_fetch_ = 0;
-  uint64_t fetch_fallos_choque_ = 0;       
-  uint64_t fetch_fallos_vacia_ = 0;        
-  uint64_t fetch_fallos_generacion_ = 0;   
-  uint64_t fetch_fallos_caducada_ = 0;     
+  uint64_t fetch_fallos_choque_ = 0;
+  uint64_t fetch_fallos_vacia_ = 0;
+  uint64_t fetch_fallos_generacion_ = 0;
+  uint64_t fetch_fallos_caducada_ = 0;
   std::array<uint64_t, 6> fetch_informe_previos_{};
   std::chrono::steady_clock::time_point fetch_informe_{};
-  uint64_t generacion_texturas_ = 0;   
+  uint64_t generacion_texturas_ = 0;
 
   using FnCrearCachePipelines = VkResult(VKAPI_PTR*)(VkDevice, const VkPipelineCacheCreateInfo*,
                                                      const VkAllocationCallbacks*,
@@ -13931,9 +11753,8 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   VkPipelineCache cache_pipelines_ = VK_NULL_HANDLE;
   uint32_t pipelines_sin_guardar_ = 0;
   uint32_t guardados_cache_ = 0;
-  size_t bytes_cache_guardados_ = 0;   
+  size_t bytes_cache_guardados_ = 0;
   std::chrono::steady_clock::time_point cache_guardada_{};
-   
 
   std::thread escritor_cache_;
   std::mutex escritor_mutex_;
@@ -13941,24 +11762,20 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   std::vector<uint8_t> escritor_datos_;
   bool escritor_pendiente_ = false;
   bool escritor_parar_ = false;
-   
-
 
   std::vector<uint8_t> escrito_cache_;
   std::vector<uint8_t> escrito_lista_;
   std::vector<uint8_t> lista_leida_;
-  bool ficheros_viejos_ = false;   
-  uint64_t ns_pipelines_ = 0;   
+  bool ficheros_viejos_ = false;
+  uint64_t ns_pipelines_ = 0;
   std::unordered_set<uint32_t> avisados_;
-   
 
-
-  std::vector<RegistroPipeline> lista_archivo_;          
-  std::vector<uint8_t> estado_lista_;                    
-  std::unordered_map<uint64_t, size_t> indice_lista_;    
-  std::vector<RegistroPipeline> lista_sesion_;           
+  std::vector<RegistroPipeline> lista_archivo_;
+  std::vector<uint8_t> estado_lista_;
+  std::unordered_map<uint64_t, size_t> indice_lista_;
+  std::vector<RegistroPipeline> lista_sesion_;
   uint32_t lista_sin_guardar_ = 0;
-  std::vector<uint8_t> escritor_lista_;                  
+  std::vector<uint8_t> escritor_lista_;
   std::thread precalentado_hilo_;
   const ShadersNativos* biblioteca_precalentado_ = nullptr;
   uint32_t precalentado_eds_ = 0;
@@ -13977,13 +11794,13 @@ class DibujosVulkanImpl final : public DibujosVulkan {
   std::atomic<uint32_t> precalentado_otro_modo_{0};
   std::atomic<uint32_t> precalentado_fallidos_{0};
   std::atomic<int32_t> precalentado_prioridad_{-1};
-  uint32_t precalentado_contados_ = 0;   
+  uint32_t precalentado_contados_ = 0;
   uint64_t anillo_precalentados_ = 0, anillo_precalentados_lentos_ = 0, ns_anillo_precalentados_ = 0;
   uint64_t anillo_de_lista_ = 0, ns_anillo_de_lista_ = 0;
   uint64_t anillo_nuevos_ = 0, ns_anillo_nuevos_ = 0, anillo_a_lista_ = 0;
 };
 
-}   
+}
 
 std::unique_ptr<DibujosVulkan> DibujosVulkan::Crear(const VulkanDevice* dispositivo,
                                                     rex::memory::Memory* memoria,
@@ -14000,4 +11817,4 @@ std::unique_ptr<DibujosVulkan> DibujosVulkan::Crear(const VulkanDevice* disposit
   return dibujos;
 }
 
-}   
+}

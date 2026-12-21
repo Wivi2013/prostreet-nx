@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <cstring>
@@ -68,41 +67,22 @@ u32 NtAllocateVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_si
       "NtAllocateVirtualMemory", "base={:#x} size={:#x} type={:#x} protect={:#x} debug={}",
       input_base, input_size, (uint32_t)alloc_type, (uint32_t)protect_bits, (uint32_t)debug_memory);
 
-   
-
-
-
-
-
-
   assert_not_null(base_addr_ptr);
   assert_not_null(region_size_ptr);
-
-   
-
 
   if ((uint32_t)debug_memory != 0)
     REXKRNL_WARN("attmpted allocation to devkit memory area (debug_memory={})",
                  (uint32_t)debug_memory);
 
-   
-
-
-
-
-   
   if (!base_addr_ptr || !region_size_ptr || !*region_size_ptr) {
     return X_STATUS_INVALID_PARAMETER;
   }
-   
   if (!(alloc_type & (X_MEM_COMMIT | X_MEM_RESET | X_MEM_RESERVE))) {
     return X_STATUS_INVALID_PARAMETER;
   }
-   
   if (alloc_type & X_MEM_RESET && (alloc_type & ~X_MEM_RESET)) {
     return X_STATUS_INVALID_PARAMETER;
   }
-   
   if (protect_bits & (X_PAGE_EXECUTE | X_PAGE_EXECUTE_READ | X_PAGE_EXECUTE_READWRITE |
                       X_PAGE_EXECUTE_WRITECOPY)) {
     REXKRNL_WARN("Game setting EXECUTE bit on allocation");
@@ -110,30 +90,24 @@ u32 NtAllocateVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_si
 
   uint32_t page_size;
   if (*base_addr_ptr != 0) {
-     
     auto heap = REX_KERNEL_MEMORY()->LookupHeap(*base_addr_ptr);
     if (!heap || heap->heap_type() != memory::HeapType::kGuestVirtual) {
       return X_STATUS_INVALID_PARAMETER;
     }
     page_size = heap->page_size();
   } else {
-     
     page_size = 4 * 1024;
     if (alloc_type & X_MEM_LARGE_PAGES) {
       page_size = 64 * 1024;
     }
   }
 
-   
   uint32_t adjusted_base = *base_addr_ptr - (*base_addr_ptr % page_size);
-   
   uint32_t adjusted_size =
       int32_t(*region_size_ptr) < 0 ? -int32_t(region_size_ptr.value()) : region_size_ptr.value();
-   
 
   adjusted_size = rex::round_up(adjusted_size, adjusted_base ? page_size : 64 * 1024);
 
-   
   uint32_t allocation_type = 0;
   if (alloc_type & X_MEM_RESERVE) {
     allocation_type |= memory::kMemoryAllocationReserve;
@@ -157,7 +131,6 @@ u32 NtAllocateVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_si
       return X_STATUS_INVALID_PARAMETER;
     }
     if (heap->page_size() != page_size) {
-       
       return X_STATUS_ACCESS_DENIED;
     }
     was_commited = heap->QueryRegionInfo(adjusted_base, &prev_alloc_info) &&
@@ -172,11 +145,9 @@ u32 NtAllocateVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_si
     heap->Alloc(adjusted_size, page_size, allocation_type, protect, top_down, &address);
   }
   if (!address) {
-     
     return X_STATUS_NO_MEMORY;
   }
 
-   
   if (address && !(alloc_type & X_MEM_NOZERO)) {
     if (alloc_type & X_MEM_COMMIT) {
       if (!(protect & memory::kMemoryProtectWrite)) {
@@ -191,7 +162,6 @@ u32 NtAllocateVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_si
       }
     }
   }
-   
 
   *base_addr_ptr = address;
   *region_size_ptr = adjusted_size;
@@ -202,15 +172,12 @@ u32 NtAllocateVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_si
 
 u32 NtProtectVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_size_ptr,
                                  u32 protect_bits, mapped_u32 old_protect, u32 debug_memory) {
-   
   assert_true(debug_memory == 0);
 
-   
   if (!base_addr_ptr || !region_size_ptr || !*region_size_ptr) {
     return X_STATUS_INVALID_PARAMETER;
   }
 
-   
   if (protect_bits & (X_PAGE_EXECUTE | X_PAGE_EXECUTE_READ | X_PAGE_EXECUTE_READWRITE |
                       X_PAGE_EXECUTE_WRITECOPY)) {
     REXKRNL_WARN("Game setting EXECUTE bit on protect");
@@ -221,20 +188,16 @@ u32 NtProtectVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_siz
   if (heap->heap_type() != memory::HeapType::kGuestVirtual) {
     return X_STATUS_INVALID_PARAMETER;
   }
-   
   uint32_t adjusted_base = *base_addr_ptr - (*base_addr_ptr % heap->page_size());
   uint32_t adjusted_size = rex::round_up(*region_size_ptr, heap->page_size());
   uint32_t protect = FromXdkProtectFlags(protect_bits);
 
   uint32_t tmp_old_protect = 0;
 
-   
-
   if (!heap->Protect(adjusted_base, adjusted_size, protect, &tmp_old_protect)) {
     return X_STATUS_ACCESS_DENIED;
   }
 
-   
   *base_addr_ptr = adjusted_base;
   *region_size_ptr = adjusted_size;
 
@@ -252,15 +215,7 @@ u32 NtFreeVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_size_p
   REXKRNL_IMPORT_TRACE("NtFreeVirtualMemory", "base={:#x} size={:#x} type={:#x} debug={}",
                        base_addr_value, region_size_value, (uint32_t)free_type,
                        (uint32_t)debug_memory);
-   
 
-   
-
-
-
-
-
-   
   assert_true(debug_memory == 0);
 
   if (!base_addr_value) {
@@ -273,7 +228,6 @@ u32 NtFreeVirtualMemory_entry(mapped_u32 base_addr_ptr, mapped_u32 region_size_p
   }
   bool result = false;
   if (free_type == X_MEM_DECOMMIT) {
-     
     assert_not_zero(region_size_value);
 
     region_size_value = rex::round_up(region_size_value, heap->page_size());
@@ -324,9 +278,6 @@ u32 NtQueryVirtualMemory_entry(u32 base_address,
   memory_basic_information_ptr->allocation_protect =
       ToXdkProtectFlags(alloc_info.allocation_protect);
   memory_basic_information_ptr->region_size = alloc_info.region_size;
-   
-
-
 
   uint32_t x_state;
   if (alloc_info.state & memory::kMemoryAllocationCommit) {
@@ -351,22 +302,10 @@ u32 MmAllocatePhysicalMemoryEx_entry(u32 flags, u32 region_size, u32 protect_bit
                        (uint32_t)flags, (uint32_t)region_size, (uint32_t)protect_bits,
                        (uint32_t)min_addr_range, (uint32_t)max_addr_range, (uint32_t)alignment);
 
-   
   if (!(protect_bits & (X_PAGE_READONLY | X_PAGE_READWRITE))) {
     REXKRNL_ERROR("MmAllocatePhysicalMemoryEx: bad protection bits");
     return 0;
   }
-
-   
-
-
-
-
-
-
-   
-
-
 
   uint32_t page_size = 4 * 1024;
   if (protect_bits & X_MEM_LARGE_PAGES) {
@@ -375,7 +314,6 @@ u32 MmAllocatePhysicalMemoryEx_entry(u32 flags, u32 region_size, u32 protect_bit
     page_size = 16 * 1024 * 1024;
   }
 
-   
   uint32_t adjusted_size = rex::round_up(region_size, page_size);
   uint32_t adjusted_alignment = rex::round_up(alignment, page_size);
 
@@ -384,12 +322,8 @@ u32 MmAllocatePhysicalMemoryEx_entry(u32 flags, u32 region_size, u32 protect_bit
   bool top_down = true;
   auto heap =
       static_cast<memory::PhysicalHeap*>(REX_KERNEL_MEMORY()->LookupHeapByType(true, page_size));
-   
   uint32_t heap_base = heap->heap_base();
   uint32_t heap_physical_address_offset = heap->GetPhysicalAddress(heap_base);
-   
-
-
 
   uint32_t heap_min_addr = rex::sat_sub(min_addr_range, heap_physical_address_offset);
   uint32_t heap_max_addr = rex::sat_sub(max_addr_range, heap_physical_address_offset);
@@ -399,7 +333,6 @@ u32 MmAllocatePhysicalMemoryEx_entry(u32 flags, u32 region_size, u32 protect_bit
   uint32_t base_address;
   if (!heap->AllocRange(heap_min_addr, heap_max_addr, adjusted_size, adjusted_alignment,
                         allocation_type, protect, top_down, &base_address)) {
-     
     return 0;
   }
   REXKRNL_IMPORT_RESULT("MmAllocatePhysicalMemoryEx", "addr={:#x}", base_address);
@@ -463,7 +396,6 @@ u32 MmQueryAllocationSize_entry(mapped_void base_address) {
   return size;
 }
 
- 
 struct X_MM_QUERY_STATISTICS_SECTION {
   rex::be<uint32_t> available_pages;
   rex::be<uint32_t> total_virtual_memory_bytes;
@@ -499,16 +431,11 @@ u32 MmQueryStatistics_entry(ppc_ptr_t<X_MM_QUERY_STATISTICS_RESULT> stats_ptr) {
     return X_STATUS_BUFFER_TOO_SMALL;
   }
 
-   
   stats_ptr.Zero();
-
-   
-
-
 
   stats_ptr->size = size;
 
-  stats_ptr->total_physical_pages = 0x00020000;   
+  stats_ptr->total_physical_pages = 0x00020000;
   stats_ptr->kernel_pages = 0x00000100;
 
   uint32_t reserved_pages = 0;
@@ -530,7 +457,7 @@ u32 MmQueryStatistics_entry(ppc_ptr_t<X_MM_QUERY_STATISTICS_RESULT> stats_ptr) {
       stats_ptr->total_physical_pages - stats_ptr->kernel_pages - used_pages;
   stats_ptr->title.total_virtual_memory_bytes = 0x2FFE0000;
   stats_ptr->title.reserved_virtual_memory_bytes = reserved_pages_bytes;
-  stats_ptr->title.physical_pages = 0x00001000;   
+  stats_ptr->title.physical_pages = 0x00001000;
   stats_ptr->title.pool_pages = 0x00000010;
   stats_ptr->title.stack_pages = 0x00000100;
   stats_ptr->title.image_pages = 0x00000100;
@@ -556,9 +483,7 @@ u32 MmQueryStatistics_entry(ppc_ptr_t<X_MM_QUERY_STATISTICS_RESULT> stats_ptr) {
   return X_STATUS_SUCCESS;
 }
 
- 
 u32 MmGetPhysicalAddress_entry(u32 base_address) {
-   
   uint32_t physical_address = REX_KERNEL_MEMORY()->GetPhysicalAddress(base_address);
   assert_true(physical_address != UINT32_MAX);
   if (physical_address == UINT32_MAX) {
@@ -570,8 +495,6 @@ u32 MmGetPhysicalAddress_entry(u32 base_address) {
 }
 
 u32 MmMapIoSpace_entry(u32 unk0, mapped_void src_address, u32 size, u32 flags) {
-   
-
 
   assert_true(unk0 == 2);
   assert_true(size == 0x40);
@@ -596,7 +519,7 @@ u32 ExAllocatePoolTypeWithTag_entry(u32 size, u32 tag, u32 zero) {
     if (!addr)
       return 0;
     auto header = REX_KERNEL_MEMORY()->TranslateVirtual<X_POOL_ALLOC_HEADER*>(addr);
-    header->unk_2 = 170;   
+    header->unk_2 = 170;
     header->tag = (uint32_t)tag;
     return addr + sizeof(X_POOL_ALLOC_HEADER);
   } else {
@@ -605,17 +528,15 @@ u32 ExAllocatePoolTypeWithTag_entry(u32 size, u32 tag, u32 zero) {
 }
 
 u32 ExAllocatePool_entry(u32 size) {
-  const uint32_t none = 0x656E6F4E;   
+  const uint32_t none = 0x656E6F4E;
   return ExAllocatePoolTypeWithTag_entry(size, none, 0);
 }
 
 void ExFreePool_entry(mapped_void base_address) {
   uint32_t addr = base_address.guest_address();
   if ((addr & (4096 - 1)) == 0) {
-     
     REX_KERNEL_MEMORY()->SystemHeapFree(addr);
   } else {
-     
     REX_KERNEL_MEMORY()->SystemHeapFree(addr - sizeof(X_POOL_ALLOC_HEADER));
   }
 }
@@ -634,14 +555,13 @@ u32 KeGetImagePageTableEntry_entry(mapped_void address) {
 }
 
 u32 KeLockL2_entry() {
-   
   return 0;
 }
 
 void KeUnlockL2_entry() {}
 
 u32 MmCreateKernelStack_entry(u32 stack_size, u32 r4) {
-  assert_zero(r4);   
+  assert_zero(r4);
 
   auto stack_size_aligned = (stack_size + 0xFFF) & 0xFFFFF000;
   uint32_t stack_alignment = (stack_size & 0xF000) ? 0x1000 : 0x10000;
@@ -657,7 +577,6 @@ u32 MmCreateKernelStack_entry(u32 stack_size, u32 r4) {
 }
 
 u32 MmDeleteKernelStack_entry(mapped_void stack_base, mapped_void stack_end) {
-   
   if (REX_KERNEL_STATE()->memory()->LookupHeap(0x70000000)->Release(stack_end.guest_address())) {
     return X_STATUS_SUCCESS;
   }
@@ -723,7 +642,7 @@ u32 NtFreeEncryptedMemory_entry(u32 region_type, mapped_u32 base_address_ptr) {
   return X_STATUS_SUCCESS;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__NtAllocateVirtualMemory, rex::kernel::xboxkrnl::NtAllocateVirtualMemory_entry)
 REX_EXPORT(__imp__NtProtectVirtualMemory, rex::kernel::xboxkrnl::NtProtectVirtualMemory_entry)

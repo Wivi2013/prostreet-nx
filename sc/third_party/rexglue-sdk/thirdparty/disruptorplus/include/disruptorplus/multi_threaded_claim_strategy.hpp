@@ -12,51 +12,11 @@
 
 namespace disruptorplus
 {
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     template<typename WaitStrategy>
     class multi_threaded_claim_strategy
     {
     public:
-    
-         
-
-
-
-
-
-
-
-
 
         multi_threaded_claim_strategy(
             size_t bufferSize,
@@ -68,81 +28,25 @@ namespace disruptorplus
             , m_published(new std::atomic<sequence_t>[bufferSize])
             , m_nextClaimable(0)
         {
-             
             assert(m_bufferSize > 0 && (m_bufferSize & (m_bufferSize - 1)) == 0);
-            
-             
 
             for (sequence_t i = 0; i < bufferSize; ++i)
             {
                 m_published[i].store(static_cast<sequence_t>(i - bufferSize), std::memory_order_relaxed);
             }
         }
-        
-         
-
-
 
         size_t buffer_size() const { return m_bufferSize; }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         void add_claim_barrier(sequence_barrier<WaitStrategy>& barrier)
         {
             m_claimBarrier.add(barrier);
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         void add_claim_barrier(sequence_barrier_group<WaitStrategy>& barrier)
         {
             m_claimBarrier.add(barrier);
         }
-        
-         
-
-
-
-
-
-
-
-
 
         sequence_t claim_one()
         {
@@ -151,21 +55,6 @@ namespace disruptorplus
                 static_cast<sequence_t>(sequence - m_bufferSize));
             return sequence;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         sequence_range claim(size_t count)
         {
@@ -176,31 +65,11 @@ namespace disruptorplus
                 static_cast<sequence_t>(range.last() - m_bufferSize));
             return range;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         bool try_claim(size_t count, sequence_range& range)
         {
             sequence_t published =
                 static_cast<sequence_t>(m_claimBarrier.last_published() + m_bufferSize);
-            
             sequence_t sequence = m_nextClaimable.load(std::memory_order_relaxed);
             do
             {
@@ -215,36 +84,9 @@ namespace disruptorplus
                 static_cast<sequence_t>(sequence + count),
                 std::memory_order_relaxed,
                 std::memory_order_relaxed));
-                
             range = sequence_range(sequence, count);
             return true;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<class Rep, class Period>
         bool try_claim_for(
@@ -257,33 +99,6 @@ namespace disruptorplus
                 range,
                 std::chrono::high_resolution_clock::now() + timeout);
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<class Clock, class Duration>
         bool try_claim_until(
@@ -293,7 +108,6 @@ namespace disruptorplus
         {
             sequence_t published =
                 static_cast<sequence_t>(m_claimBarrier.last_published() + m_bufferSize);
-            
             sequence_t sequence = m_nextClaimable.load(std::memory_order_relaxed);
             size_t reducedCount;
             do
@@ -308,7 +122,6 @@ namespace disruptorplus
                     diff = difference(published, sequence);
                     if (diff < 0)
                     {
-                         
                         return false;
                     }
                 }
@@ -318,65 +131,15 @@ namespace disruptorplus
                 static_cast<sequence_t>(sequence + reducedCount),
                 std::memory_order_relaxed,
                 std::memory_order_relaxed));
-                
             range = sequence_range(sequence, reducedCount);
-            
             return true;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         void publish(sequence_t sequence)
         {
             set_published(sequence);
             m_waitStrategy.signal_all_when_blocking();
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         void publish(const sequence_range& range)
         {
@@ -386,18 +149,6 @@ namespace disruptorplus
             }
             m_waitStrategy.signal_all_when_blocking();
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
 
         sequence_t last_published_after(sequence_t lastKnownPublished) const
         {
@@ -409,34 +160,12 @@ namespace disruptorplus
             }
             return lastKnownPublished;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         sequence_t wait_until_published(
             sequence_t sequence,
             sequence_t lastKnownPublished) const
         {
             assert(difference(sequence, lastKnownPublished) > 0);
-            
             for (sequence_t seq = lastKnownPublished + 1;
                  difference(seq, sequence) <= 0;
                  ++seq)
@@ -450,28 +179,6 @@ namespace disruptorplus
             }
             return last_published_after(sequence);
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<typename Rep, typename Period>
         sequence_t wait_until_published(
@@ -484,29 +191,6 @@ namespace disruptorplus
                 lastKnownPublished,
                 std::chrono::high_resolution_clock::now() + timeout);
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<typename Clock, typename Duration>
         sequence_t wait_until_published(
@@ -515,7 +199,6 @@ namespace disruptorplus
             const std::chrono::time_point<Clock, Duration>& timeoutTime) const
         {
             assert(difference(sequence, lastKnownPublished) > 0);
-            
             for (sequence_t seq = lastKnownPublished + 1;
                  difference(seq, sequence) <= 0;
                  ++seq)
@@ -528,44 +211,32 @@ namespace disruptorplus
                         m_waitStrategy.wait_until_published(seq, 1, sequences, timeoutTime);
                     if (difference(result, seq) < 0)
                     {
-                         
                         return seq - 1;
                     }
                 }
             }
             return last_published_after(sequence);
         }
-        
     private:
-    
         bool is_published(sequence_t sequence) const
         {
             return m_published[sequence & m_indexMask].load(std::memory_order_acquire) == sequence;
         }
-        
         void set_published(sequence_t sequence)
         {
             auto& entry = m_published[sequence & m_indexMask];
             assert(entry.load(std::memory_order_relaxed) == static_cast<sequence_t>(sequence - m_bufferSize));
             entry.store(sequence, std::memory_order_release);
         }
-    
         const sequence_t m_indexMask;
         const size_t m_bufferSize;
-        
         WaitStrategy& m_waitStrategy;
-        
         sequence_barrier_group<WaitStrategy> m_claimBarrier;
-        
         const std::unique_ptr<std::atomic<sequence_t>[]> m_published;
-
-         
-
 
         uint8_t m_pad0[CacheLineSize - sizeof(sequence_t)];
         std::atomic<sequence_t> m_nextClaimable;
         uint8_t m_pad1[CacheLineSize - sizeof(sequence_t)];
-        
     };
 }
 

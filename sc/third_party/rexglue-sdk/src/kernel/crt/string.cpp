@@ -20,10 +20,6 @@
 
 namespace rex::kernel::crt {
 
- 
-
-
-
 static int native_strncmp(const char* s1, const char* s2, size_t n) {
   return std::strncmp(s1, s2, n);
 }
@@ -48,7 +44,6 @@ static char* native_strrchr(const char* s, int c) {
 }
 
 static char* native_strtok(char* s, const char* delim) {
-   
   static char* context = nullptr;
 #if REX_PLATFORM_WIN32
   return strtok_s(s, delim, &context);
@@ -70,27 +65,22 @@ static int native_strcpy_s(char* dst, size_t dstsz, const char* src) {
   return strcpy_s(dst, dstsz, src);
 #else
   if (!dst || !src || dstsz == 0)
-    return 22;   
+    return 22;
   const size_t src_len = std::strlen(src);
   if (src_len + 1 > dstsz) {
     dst[0] = '\0';
-    return 34;   
+    return 34;
   }
   std::memcpy(dst, src, src_len + 1);
   return 0;
 #endif
 }
 
- 
-
-
-
 static int native_lstrlenA(const char* s) {
   return s ? static_cast<int>(std::strlen(s)) : 0;
 }
 
 static char* native_lstrcpyA(char* dst, const char* src) {
-   
 #if REX_PLATFORM_WIN32
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
@@ -109,7 +99,6 @@ static char* native_lstrcpynA(char* dst, const char* src, int maxlen) {
 }
 
 static char* native_lstrcatA(char* dst, const char* src) {
-   
 #if REX_PLATFORM_WIN32
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
@@ -123,10 +112,6 @@ static int native_lstrcmpiA(const char* s1, const char* s2) {
   return strcasecmp(s1, s2);
 #endif
 }
-
- 
-
-
 
 static uint32_t native_wcslen(const int16_t* str) {
   const int16_t* last = str;
@@ -158,7 +143,7 @@ static uint32_t native_wcsncmp(const int16_t* lhs, const int16_t* rhs, int count
 static uint32_t native_wcscoll(const int16_t* lhs, const int16_t* rhs) {
   if (lhs && rhs)
     return native_wcscmp(lhs, rhs);
-  return 22;   
+  return 22;
 }
 
 static int16_t* native_wcschr(const int16_t* str, int16_t ch) {
@@ -198,7 +183,7 @@ static int16_t* native_wcsncpy(int16_t* dest, const int16_t* src, int count) {
 
 static uint32_t native_wcsncpy_s(int16_t* dst, size_t dstsz, const int16_t* src, size_t count) {
   if (!dst || !src || dstsz == 0)
-    return 22;   
+    return 22;
 
   size_t i = 0;
 
@@ -211,7 +196,7 @@ static uint32_t native_wcsncpy_s(int16_t* dst, size_t dstsz, const int16_t* src,
     dst[dstsz - 1] = 0;
 
   if (i < count && src[i] != 0)
-    return 34;   
+    return 34;
 
   return 0;
 }
@@ -236,7 +221,7 @@ static int16_t* native_wcsstr(const int16_t* dest, const int16_t* src) {
   return 0;
 }
 
-}   
+}
 
 REX_HOOK(rexcrt_strncmp, rex::kernel::crt::native_strncmp)
 REX_HOOK(rexcrt_strncpy, rex::kernel::crt::native_strncpy)

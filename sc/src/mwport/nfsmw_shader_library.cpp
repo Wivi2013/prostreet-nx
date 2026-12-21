@@ -5,12 +5,6 @@
 #include <cstring>
 #include <fstream>
 #include <stdexcept>
- 
-
-
-
-
-
 
 #if defined(XXH_IMPLEM_13a8737387)
 #error "xxhash.h ya se ha incluido con su implementacion antes de este punto: XXH_FORCE_MEMORY_ACCESS 0 llegaria tarde"
@@ -69,7 +63,6 @@ void Validar(Shader& s) {
          "Longitud del contenedor fuera de limites");
   const uint32_t firma = BE(s.original.data());
 #if defined(NFSPS_MWPORT)
-   
   Exigir((firma & ~0x21u) == 0x102A1100, "Firma de contenedor desconocida");
   const uint32_t virtuales = BE(s.original.data() + 4);
   const uint32_t fisicos = BE(s.original.data() + 8);
@@ -88,12 +81,11 @@ void Validar(Shader& s) {
          "Longitud SPIR-V fuera de limites");
   Exigir(s.spirv[0] == 0x07230203 && s.spirv[4] == 0,
          "Cabecera SPIR-V incorrecta");
-   
   bool entrada = false;
   for (size_t i = 5; i < s.spirv.size();) {
     const uint32_t palabras = s.spirv[i] >> 16, op = s.spirv[i] & 65535;
     Exigir(palabras && palabras <= s.spirv.size() - i, "Instruccion SPIR-V truncada");
-    if (op == 15) {   
+    if (op == 15) {
       Exigir(!entrada && palabras >= 5 && s.spirv[i+1] == (s.vertices ? 0u : 4u) &&
                  s.spirv[i+3] == 0x6e69616d && s.spirv[i+4] == 0,
              "La etapa o la entrada main de SPIR-V no coincide con el contenedor");
@@ -108,7 +100,7 @@ bool Menor(const Shader& a, const Shader& b) {
   if (a.huella != b.huella) return a.huella < b.huella;
   return a.original < b.original;
 }
-}   
+}
 
 void BibliotecaShaders::Cargar(std::span<const uint8_t> archivo) {
   Exigir(archivo.size() >= 24 && archivo.size() <= kMaxArchivo,
@@ -132,7 +124,6 @@ void BibliotecaShaders::Cargar(std::span<const uint8_t> archivo) {
     Shader s;
     auto datos = l.Tomar(original);
     s.original.assign(datos.begin(), datos.end());
-     
     Lector codigo{l.Tomar(size_t(palabras) * 4)};
     s.spirv.reserve(palabras);
     for (uint32_t j = 0; j < palabras; ++j) s.spirv.push_back(codigo.U32());
@@ -161,7 +152,6 @@ const Shader* BibliotecaShaders::Buscar(std::span<const uint8_t> original) const
   const uint64_t huella = XXH3_64bits(original.data(), original.size());
   auto it = std::lower_bound(shaders_.begin(), shaders_.end(), huella,
       [](const Shader& s, uint64_t h) { return s.huella < h; });
-   
   for (; it != shaders_.end() && it->huella == huella; ++it)
     if (it->original.size() == original.size() &&
         std::equal(original.begin(), original.end(), it->original.begin())) return &*it;
@@ -195,4 +185,4 @@ std::vector<uint8_t> EmpaquetarShaders(std::vector<Shader> shaders) {
   archivo.insert(archivo.end(), cuerpo.begin(), cuerpo.end());
   return archivo;
 }
-}   
+}

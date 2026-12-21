@@ -25,7 +25,6 @@ XSymbolicLink::~XSymbolicLink() {}
 void XSymbolicLink::Initialize(const std::string_view path, const std::string_view target) {
   path_ = std::string(path);
   target_ = std::string(target);
-   
 }
 
 bool XSymbolicLink::Save(stream::ByteStream* stream) {
@@ -53,4 +52,4 @@ object_ref<XSymbolicLink> XSymbolicLink::Restore(KernelState* kernel_state,
   return object_ref<XSymbolicLink>(symlink);
 }
 
-}   
+}

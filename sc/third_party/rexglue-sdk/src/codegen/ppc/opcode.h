@@ -15,486 +15,418 @@
 
 namespace rex::codegen::ppc {
 
- 
-
-
 enum class InstrFormat : uint8_t {
   kUnknown = 0,
-  kI,     
-  kB,     
-  kD,     
-  kDS,    
-  kX,     
-  kXL,    
-  kXFX,   
-  kXO,    
-  kM,     
-  kMD,    
-  kA,     
-  kVXR,   
+  kI,
+  kB,
+  kD,
+  kDS,
+  kX,
+  kXL,
+  kXFX,
+  kXO,
+  kM,
+  kMD,
+  kA,
+  kVXR,
 };
-
- 
-
-
 
 enum class Opcode : uint16_t {
   kUnknown = 0,
 
-   
-  b,        
-  ba,       
-  bl,       
-  bla,      
-  bc,       
-  bca,      
-  bcl,      
-  bcla,     
-  bclr,     
-  bclrl,    
-  bcctr,    
-  bcctrl,   
+  b,
+  ba,
+  bl,
+  bla,
+  bc,
+  bca,
+  bcl,
+  bcla,
+  bclr,
+  bclrl,
+  bcctr,
+  bcctrl,
 
-   
-  lbz,    
-  lbzu,   
-  lbzx,   
-  lhz,    
-  lhzu,   
-  lhzx,   
-  lha,    
-  lhax,   
-  lwz,    
-  lwzu,   
-  lwzx,   
-  ld,     
-  ldu,    
-  ldx,    
+  lbz,
+  lbzu,
+  lbzx,
+  lhz,
+  lhzu,
+  lhzx,
+  lha,
+  lhax,
+  lwz,
+  lwzu,
+  lwzx,
+  ld,
+  ldu,
+  ldx,
 
-   
-  stb,    
-  stbu,   
-  stbx,   
-  sth,    
-  sthu,   
-  sthx,   
-  stw,    
-  stwu,   
-  stwx,   
-  std,    
-  stdu,   
-  stdx,   
+  stb,
+  stbu,
+  stbx,
+  sth,
+  sthu,
+  sthx,
+  stw,
+  stwu,
+  stwx,
+  std,
+  stdu,
+  stdx,
 
-   
-  add,      
-  addi,     
-  addis,    
-  addic,    
-  addic_,   
-  subf,     
-  subfic,   
-  neg,      
-  ori,      
-  oris,     
-  xori,     
-  xoris,    
-  andi_,    
-  andis_,   
-  mulli,    
+  add,
+  addi,
+  addis,
+  addic,
+  addic_,
+  subf,
+  subfic,
+  neg,
+  ori,
+  oris,
+  xori,
+  xoris,
+  andi_,
+  andis_,
+  mulli,
 
-   
-  mullw,    
-  mulhw,    
-  mulhwu,   
-  divw,     
-  divwu,    
+  mullw,
+  mulhw,
+  mulhwu,
+  divw,
+  divwu,
 
-   
-  and_,   
-  or_,    
-  xor_,   
-  nand,   
-  nor,    
-  andc,   
-  orc,    
-  eqv,    
+  and_,
+  or_,
+  xor_,
+  nand,
+  nor,
+  andc,
+  orc,
+  eqv,
 
-   
-  slw,      
-  srw,      
-  sraw,     
-  srawi,    
-  rlwinm,   
-  rlwnm,    
-  cntlzw,   
+  slw,
+  srw,
+  sraw,
+  srawi,
+  rlwinm,
+  rlwnm,
+  cntlzw,
 
-   
-  extsb,   
-  extsh,   
+  extsb,
+  extsh,
 
-   
-  cmp,     
-  cmpi,    
-  cmpl,    
-  cmpli,   
+  cmp,
+  cmpi,
+  cmpl,
+  cmpli,
 
-   
-  mfspr,   
-  mtspr,   
-  mfcr,    
-  mtcr,    
+  mfspr,
+  mtspr,
+  mfcr,
+  mtcr,
 
-   
-  mflr,    
-  mtlr,    
-  mfctr,   
-  mtctr,   
+  mflr,
+  mtlr,
+  mfctr,
+  mtctr,
 
-   
-  sync,    
-  isync,   
+  sync,
+  isync,
 
-   
-  sc,   
+  sc,
 
-   
-  tw,    
-  twi,   
+  tw,
+  twi,
 
-   
-  mr,   
+  mr,
 
-   
-  nop,   
+  nop,
 
-   
-  li,    
-  lis,   
+  li,
+  lis,
 
-   
+  lfs,
+  lfsu,
+  lfsx,
+  lfd,
+  lfdu,
+  lfdx,
+  stfs,
+  stfsu,
+  stfsx,
+  stfd,
+  stfdu,
+  stfdx,
 
+  fadd,
+  fadds,
+  fsub,
+  fsubs,
+  fmul,
+  fmuls,
+  fdiv,
+  fdivs,
+  fsqrt,
+  fsqrts,
+  fre,
+  fres,
+  frsqrte,
+  frsqrtes,
 
+  fmadd,
+  fmadds,
+  fmsub,
+  fmsubs,
+  fnmadd,
+  fnmadds,
+  fnmsub,
+  fnmsubs,
 
-   
-  lfs,     
-  lfsu,    
-  lfsx,    
-  lfd,     
-  lfdu,    
-  lfdx,    
-  stfs,    
-  stfsu,   
-  stfsx,   
-  stfd,    
-  stfdu,   
-  stfdx,   
+  frsp,
+  fctiw,
+  fctiwz,
+  fcfid,
+  fctid,
+  fctidz,
 
-   
-  fadd,       
-  fadds,      
-  fsub,       
-  fsubs,      
-  fmul,       
-  fmuls,      
-  fdiv,       
-  fdivs,      
-  fsqrt,      
-  fsqrts,     
-  fre,        
-  fres,       
-  frsqrte,    
-  frsqrtes,   
+  fmr,
+  fabs,
+  fnabs,
+  fneg,
+  fsel,
 
-   
-  fmadd,     
-  fmadds,    
-  fmsub,     
-  fmsubs,    
-  fnmadd,    
-  fnmadds,   
-  fnmsub,    
-  fnmsubs,   
+  fcmpu,
+  fcmpo,
 
-   
-  frsp,     
-  fctiw,    
-  fctiwz,   
-  fcfid,    
-  fctid,    
-  fctidz,   
+  mffs,
+  mtfsf,
+  mtfsfi,
+  mtfsb0,
+  mtfsb1,
 
-   
-  fmr,     
-  fabs,    
-  fnabs,   
-  fneg,    
-  fsel,    
+  lvx,
+  lvxl,
+  stvx,
+  stvxl,
+  lvlx,
+  lvrx,
+  stvlx,
+  stvrx,
+  lvsl,
+  lvsr,
 
-   
-  fcmpu,   
-  fcmpo,   
+  lvx128,
+  stvx128,
+  lvlx128,
+  lvrx128,
+  stvlx128,
+  stvrx128,
+  lvlxl128,
+  lvrxl128,
+  stvlxl128,
+  stvrxl128,
+  lvsl128,
+  lvsr128,
+  lvewx128,
+  lvxl128,
+  stvewx128,
+  stvxl128,
+  vsldoi128,
 
-   
-  mffs,     
-  mtfsf,    
-  mtfsfi,   
-  mtfsb0,   
-  mtfsb1,   
+  vaddfp,
+  vsubfp,
+  vmaddfp,
+  vnmsubfp,
+  vmulfp128,
+  vrsqrtefp,
+  vrefp,
+  vlogfp,
+  vexptefp,
+  vmaxfp,
+  vminfp,
 
-   
+  vaddfp128,
+  vsubfp128,
+  vmaddfp128,
+  vmaddcfp128,
+  vnmsubfp128,
+  vmaxfp128,
+  vminfp128,
+  vrefp128,
+  vrsqrtefp128,
+  vexptefp128,
+  vlogefp128,
 
+  vdot3fp128,
+  vdot4fp128,
+  vmsum3fp128,
+  vmsum4fp128,
 
+  vaddubm,
+  vadduhm,
+  vadduwm,
+  vsububm,
+  vsubuhm,
+  vsubuwm,
+  vmuloub,
+  vmulouh,
+  vmulouw,
+  vmuleub,
+  vmuleuh,
+  vmuleuw,
+  vavgub,
+  vavguh,
+  vavguw,
 
-   
-  lvx,     
-  lvxl,    
-  stvx,    
-  stvxl,   
-  lvlx,    
-  lvrx,    
-  stvlx,   
-  stvrx,   
-  lvsl,    
-  lvsr,    
+  vand,
+  vandc,
+  vor,
+  vorc,
+  vxor,
+  vnor,
+  vsel,
 
-   
-  lvx128,      
-  stvx128,     
-  lvlx128,     
-  lvrx128,     
-  stvlx128,    
-  stvrx128,    
-  lvlxl128,    
-  lvrxl128,    
-  stvlxl128,   
-  stvrxl128,   
-  lvsl128,     
-  lvsr128,     
-  lvewx128,    
-  lvxl128,     
-  stvewx128,   
-  stvxl128,    
-  vsldoi128,   
+  vand128,
+  vandc128,
+  vor128,
+  vxor128,
+  vnor128,
+  vsel128,
+  vslo128,
+  vsro128,
 
-   
-  vaddfp,      
-  vsubfp,      
-  vmaddfp,     
-  vnmsubfp,    
-  vmulfp128,   
-  vrsqrtefp,   
-  vrefp,       
-  vlogfp,      
-  vexptefp,    
-  vmaxfp,      
-  vminfp,      
+  vcmpeqfp,
+  vcmpgefp,
+  vcmpgtfp,
+  vcmpbfp,
+  vcmpeqfp_,
+  vcmpgefp_,
+  vcmpgtfp_,
 
-   
-  vaddfp128,      
-  vsubfp128,      
-  vmaddfp128,     
-  vmaddcfp128,    
-  vnmsubfp128,    
-  vmaxfp128,      
-  vminfp128,      
-  vrefp128,       
-  vrsqrtefp128,   
-  vexptefp128,    
-  vlogefp128,     
+  vcmpequb,
+  vcmpequh,
+  vcmpequw,
+  vcmpgtub,
+  vcmpgtuh,
+  vcmpgtuw,
+  vcmpgtsb,
+  vcmpgtsh,
+  vcmpgtsw,
 
-   
-  vdot3fp128,    
-  vdot4fp128,    
-  vmsum3fp128,   
-  vmsum4fp128,   
+  vcmpeqfp128,
+  vcmpgefp128,
+  vcmpgtfp128,
+  vcmpbfp128,
+  vcmpequw128,
 
-   
-  vaddubm,   
-  vadduhm,   
-  vadduwm,   
-  vsububm,   
-  vsubuhm,   
-  vsubuwm,   
-  vmuloub,   
-  vmulouh,   
-  vmulouw,   
-  vmuleub,   
-  vmuleuh,   
-  vmuleuw,   
-  vavgub,    
-  vavguh,    
-  vavguw,    
+  vperm,
+  vperm128,
+  vmrghb,
+  vmrghh,
+  vmrghw,
+  vmrglb,
+  vmrglh,
+  vmrglw,
 
-   
-  vand,    
-  vandc,   
-  vor,     
-  vorc,    
-  vxor,    
-  vnor,    
-  vsel,    
+  vmrghw128,
+  vmrglw128,
+  vpermwi128,
 
-   
-  vand128,    
-  vandc128,   
-  vor128,     
-  vxor128,    
-  vnor128,    
-  vsel128,    
-  vslo128,    
-  vsro128,    
+  vpkuhum,
+  vpkuwum,
+  vpkuhus,
+  vpkuwus,
+  vpkshus,
+  vpkswus,
+  vpkshss,
+  vpkswss,
+  vupkhsb,
+  vupkhsh,
+  vupklsb,
+  vupklsh,
 
-   
-  vcmpeqfp,    
-  vcmpgefp,    
-  vcmpgtfp,    
-  vcmpbfp,     
-  vcmpeqfp_,   
-  vcmpgefp_,   
-  vcmpgtfp_,   
+  vpkshss128,
+  vpkshus128,
+  vpkswss128,
+  vpkswus128,
+  vpkuhum128,
+  vpkuhus128,
+  vpkuwum128,
+  vpkuwus128,
+  vupkhsb128,
+  vupklsb128,
 
-   
-  vcmpequb,   
-  vcmpequh,   
-  vcmpequw,   
-  vcmpgtub,   
-  vcmpgtuh,   
-  vcmpgtuw,   
-  vcmpgtsb,   
-  vcmpgtsh,   
-  vcmpgtsw,   
+  vspltb,
+  vsplth,
+  vspltw,
+  vspltisb,
+  vspltish,
+  vspltisw,
 
-   
-  vcmpeqfp128,   
-  vcmpgefp128,   
-  vcmpgtfp128,   
-  vcmpbfp128,    
-  vcmpequw128,   
+  vspltw128,
+  vspltisw128,
 
-   
-  vperm,      
-  vperm128,   
-  vmrghb,     
-  vmrghh,     
-  vmrghw,     
-  vmrglb,     
-  vmrglh,     
-  vmrglw,     
+  vslb,
+  vslh,
+  vslw,
+  vsrb,
+  vsrh,
+  vsrw,
+  vsrab,
+  vsrah,
+  vsraw,
+  vrlb,
+  vrlh,
+  vrlw,
+  vsl,
+  vsr,
+  vslo,
+  vsro,
 
-   
-  vmrghw128,    
-  vmrglw128,    
-  vpermwi128,   
+  vcfux,
+  vcfsx,
+  vctuxs,
+  vctsxs,
+  vrfin,
+  vrfiz,
+  vrfip,
+  vrfim,
 
-   
-  vpkuhum,   
-  vpkuwum,   
-  vpkuhus,   
-  vpkuwus,   
-  vpkshus,   
-  vpkswus,   
-  vpkshss,   
-  vpkswss,   
-  vupkhsb,   
-  vupkhsh,   
-  vupklsb,   
-  vupklsh,   
+  vcfpsxws128,
+  vcfpuxws128,
+  vcsxwfp128,
+  vcuxwfp128,
+  vrfim128,
+  vrfin128,
+  vrfip128,
+  vrfiz128,
 
-   
-  vpkshss128,   
-  vpkshus128,   
-  vpkswss128,   
-  vpkswus128,   
-  vpkuhum128,   
-  vpkuhus128,   
-  vpkuwum128,   
-  vpkuwus128,   
-  vupkhsb128,   
-  vupklsb128,   
+  vmrgow128,
+  vmrgew128,
+  vrlw128,
+  vslw128,
+  vsrw128,
+  vsraw128,
+  vupkd3d128,
+  vpkd3d128,
+  vrlimi128,
 
-   
-  vspltb,     
-  vsplth,     
-  vspltw,     
-  vspltisb,   
-  vspltish,   
-  vspltisw,   
-
-   
-  vspltw128,     
-  vspltisw128,   
-
-   
-  vslb,    
-  vslh,    
-  vslw,    
-  vsrb,    
-  vsrh,    
-  vsrw,    
-  vsrab,   
-  vsrah,   
-  vsraw,   
-  vrlb,    
-  vrlh,    
-  vrlw,    
-  vsl,     
-  vsr,     
-  vslo,    
-  vsro,    
-
-   
-  vcfux,    
-  vcfsx,    
-  vctuxs,   
-  vctsxs,   
-  vrfin,    
-  vrfiz,    
-  vrfip,    
-  vrfim,    
-
-   
-  vcfpsxws128,   
-  vcfpuxws128,   
-  vcsxwfp128,    
-  vcuxwfp128,    
-  vrfim128,      
-  vrfin128,      
-  vrfip128,      
-  vrfiz128,      
-
-   
-  vmrgow128,    
-  vmrgew128,    
-  vrlw128,      
-  vslw128,      
-  vsrw128,      
-  vsraw128,     
-  vupkd3d128,   
-  vpkd3d128,    
-  vrlimi128,    
-
-   
-  mfvscr,   
-  mtvscr,   
+  mfvscr,
+  mtvscr,
 };
-
- 
-
 
 enum class OpcodeGroup : uint8_t {
-  kGeneral,   
-  kBranch,    
-  kMemory,    
-  kSpecial,   
-  kSync,      
-  kSystem,    
-  kFloat,     
-  kVector,    
+  kGeneral,
+  kBranch,
+  kMemory,
+  kSpecial,
+  kSync,
+  kSystem,
+  kFloat,
+  kVector,
 };
-
- 
-
-
 
 inline bool is_branch_instruction(Opcode op) {
   switch (op) {
@@ -516,10 +448,6 @@ inline bool is_branch_instruction(Opcode op) {
   }
 }
 
- 
-
-
-
 inline bool is_unconditional_branch(Opcode op) {
   switch (op) {
     case Opcode::b:
@@ -531,10 +459,6 @@ inline bool is_unconditional_branch(Opcode op) {
       return false;
   }
 }
-
- 
-
-
 
 inline bool is_terminator_instruction(Opcode op) {
   switch (op) {
@@ -550,40 +474,27 @@ inline bool is_terminator_instruction(Opcode op) {
     case Opcode::bclrl:
     case Opcode::bcctr:
     case Opcode::bcctrl:
-    case Opcode::sc:    
-    case Opcode::tw:    
-    case Opcode::twi:   
+    case Opcode::sc:
+    case Opcode::tw:
+    case Opcode::twi:
       return true;
     default:
       return false;
   }
 }
 
- 
-
-
 struct OpcodeInfo {
   Opcode opcode;
   InstrFormat format;
   OpcodeGroup group;
   const char* name;
-  uint32_t primary_opcode;    
-  uint32_t extended_opcode;   
-  bool has_extended;          
+  uint32_t primary_opcode;
+  uint32_t extended_opcode;
+  bool has_extended;
 };
-
- 
-
-
-
 
 Opcode lookup_opcode(uint32_t code);
 
- 
-
-
-
-
 const OpcodeInfo& get_opcode_info(Opcode opcode);
 
-}   
+}

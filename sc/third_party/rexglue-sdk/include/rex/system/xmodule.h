@@ -21,40 +21,37 @@ namespace rex::system {
 
 constexpr memory::fourcc_t kModuleSaveSignature = memory::make_fourcc("XMOD");
 
- 
-
 struct X_LDR_DATA_TABLE_ENTRY {
-  X_LIST_ENTRY in_load_order_links;             
-  X_LIST_ENTRY in_memory_order_links;           
-  X_LIST_ENTRY in_initialization_order_links;   
+  X_LIST_ENTRY in_load_order_links;
+  X_LIST_ENTRY in_memory_order_links;
+  X_LIST_ENTRY in_initialization_order_links;
 
-  rex::be<uint32_t> dll_base;     
-  rex::be<uint32_t> image_base;   
-  rex::be<uint32_t> image_size;   
+  rex::be<uint32_t> dll_base;
+  rex::be<uint32_t> image_base;
+  rex::be<uint32_t> image_size;
 
-  X_UNICODE_STRING full_dll_name;   
-  X_UNICODE_STRING base_dll_name;   
+  X_UNICODE_STRING full_dll_name;
+  X_UNICODE_STRING base_dll_name;
 
-  rex::be<uint32_t> flags;               
-  rex::be<uint32_t> full_image_size;     
-  rex::be<uint32_t> entry_point;         
-  rex::be<uint16_t> load_count;          
-  rex::be<uint16_t> module_index;        
-  rex::be<uint32_t> dll_base_original;   
-  rex::be<uint32_t> checksum;            
-  rex::be<uint32_t> load_flags;          
-  rex::be<uint32_t> time_date_stamp;     
-  rex::be<uint32_t> loaded_imports;      
-  rex::be<uint32_t> xex_header_base;     
+  rex::be<uint32_t> flags;
+  rex::be<uint32_t> full_image_size;
+  rex::be<uint32_t> entry_point;
+  rex::be<uint16_t> load_count;
+  rex::be<uint16_t> module_index;
+  rex::be<uint32_t> dll_base_original;
+  rex::be<uint32_t> checksum;
+  rex::be<uint32_t> load_flags;
+  rex::be<uint32_t> time_date_stamp;
+  rex::be<uint32_t> loaded_imports;
+  rex::be<uint32_t> xex_header_base;
 
-  rex::be<uint32_t> closure_root;       
-  rex::be<uint32_t> traversal_parent;   
+  rex::be<uint32_t> closure_root;
+  rex::be<uint32_t> traversal_parent;
 };
 
 class XModule : public XObject {
  public:
   enum class ModuleType {
-     
     kKernelModule = 0,
     kUserModule = 1,
   };
@@ -91,7 +88,7 @@ class XModule : public XObject {
 
   rex::runtime::Module* processor_module_;
 
-  uint32_t hmodule_ptr_;   
+  uint32_t hmodule_ptr_;
 };
 
-}   
+}

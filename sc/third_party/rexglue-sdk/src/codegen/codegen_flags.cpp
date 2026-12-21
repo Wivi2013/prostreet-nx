@@ -11,12 +11,6 @@
 
 #include <rex/cvar.h>
 
- 
-
- 
-
-
-
 REXCVAR_DEFINE_UINT32(max_file_size_bytes, 1048576, "Codegen",
                       "Target source file size in bytes; sets how many recomp files a project "
                       "is split into, chosen once and then persisted")
@@ -27,10 +21,6 @@ REXCVAR_DEFINE_UINT32(progress_log_frequency, 100, "Codegen",
                       "Log progress every N functions")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly)
     .range(1, 100000);
-
- 
-
-
 
 REXCVAR_DEFINE_UINT32(max_discovery_iterations, 1000, "Codegen",
                       "Max iterations for function discovery convergence")
@@ -67,10 +57,6 @@ REXCVAR_DEFINE_UINT32(max_seh_scope_entries, 100, "Codegen",
     .lifecycle(rex::cvar::Lifecycle::kInitOnly)
     .range(1, 100000);
 
- 
-
-
-
 REXCVAR_DEFINE_UINT32(backward_scan_limit, 64, "Codegen",
                       "Max instructions to scan backward for jump table patterns")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly)
@@ -85,5 +71,3 @@ REXCVAR_DEFINE_UINT32(max_blocks_per_function, 10000, "Codegen",
                       "Safety limit on blocks per function")
     .lifecycle(rex::cvar::Lifecycle::kInitOnly)
     .range(1, 1000000);
-
- 

@@ -52,7 +52,6 @@ bool XSemaphore::Save(stream::ByteStream* stream) {
     return false;
   }
 
-   
   uint32_t free_count = 0;
   while (rex::thread::Wait(semaphore_.get(), false, std::chrono::milliseconds(0)) ==
          rex::thread::WaitResult::kSuccess) {
@@ -61,7 +60,6 @@ bool XSemaphore::Save(stream::ByteStream* stream) {
 
   REXSYS_DEBUG("XSemaphore {:08X} (count {}/{})", handle(), free_count, maximum_count_);
 
-   
   semaphore_->Release(free_count, nullptr);
 
   stream->Write(maximum_count_);
@@ -88,4 +86,4 @@ object_ref<XSemaphore> XSemaphore::Restore(KernelState* kernel_state, stream::By
   return object_ref<XSemaphore>(sem);
 }
 
-}   
+}

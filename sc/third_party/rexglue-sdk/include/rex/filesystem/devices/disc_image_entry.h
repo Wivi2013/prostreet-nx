@@ -49,4 +49,4 @@ class DiscImageEntry : public Entry {
   size_t data_size_;
 };
 
-}   
+}

@@ -27,7 +27,6 @@ XamApp::XamApp(KernelState* kernel_state) : App(kernel_state, 0xFE) {}
 
 X_HRESULT XamApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
                                       uint32_t buffer_length) {
-   
   auto buffer = memory_->TranslateVirtual(buffer_ptr);
   switch (message) {
     case 0x0002000E: {
@@ -72,9 +71,9 @@ X_HRESULT XamApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
     case 0x00020021: {
       struct message_data {
         char unk_00[64];
-        rex::be<uint32_t> unk_40;   
-        rex::be<uint32_t> unk_44;   
-        rex::be<uint32_t> unk_48;   
+        rex::be<uint32_t> unk_40;
+        rex::be<uint32_t> unk_44;
+        rex::be<uint32_t> unk_48;
       }* data = reinterpret_cast<message_data*>(buffer);
       assert_true(buffer_length == sizeof(message_data));
       auto unk = memory_->TranslateVirtual<rex::be<uint32_t>*>(data->unk_44);
@@ -89,8 +88,8 @@ X_HRESULT XamApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
     }
     case 0x00022005: {
       struct message_data {
-        rex::be<uint32_t> unk_00;   
-        rex::be<uint32_t> unk_04;   
+        rex::be<uint32_t> unk_00;
+        rex::be<uint32_t> unk_04;
       }* data = reinterpret_cast<message_data*>(buffer);
       assert_true(buffer_length == sizeof(message_data));
       auto unk = memory_->TranslateVirtual<rex::be<uint32_t>*>(data->unk_00);
@@ -107,7 +106,7 @@ X_HRESULT XamApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
   return X_E_FAIL;
 }
 
-}   
-}   
-}   
-}   
+}
+}
+}
+}

@@ -62,17 +62,9 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
   descriptor_set_allocate_info.pSetLayouts = &descriptor_set_layout;
   VkDescriptorSet descriptor_set;
 
-   
-
-
   bool dedicated_descriptor_pool_needed = false;
   for (uint32_t i = 0; i < descriptor_type_count; ++i) {
     const VkDescriptorPoolSize& descriptor_count_for_type = descriptor_counts[i];
-     
-
-
-
-
 
     dedicated_descriptor_pool_needed = true;
     for (uint32_t j = 0; j < descriptor_pool_size_count_; ++j) {
@@ -81,13 +73,11 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
         continue;
       }
       if (descriptor_count_for_type.descriptorCount <= descriptor_pool_size.descriptorCount) {
-         
         dedicated_descriptor_pool_needed = false;
       }
       break;
     }
     if (dedicated_descriptor_pool_needed) {
-       
       break;
     }
   }
@@ -121,8 +111,6 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
     return descriptor_set;
   }
 
-   
-
   if (page_usable_latest_.pool != VK_NULL_HANDLE) {
     assert_not_zero(page_usable_latest_.descriptor_sets_remaining);
     bool allocate_from_latest_page = true;
@@ -154,7 +142,6 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
       if (dfn.vkAllocateDescriptorSets(device, &descriptor_set_allocate_info, &descriptor_set) !=
           VK_SUCCESS) {
         descriptor_set = VK_NULL_HANDLE;
-         
 
         latest_page_becomes_full = true;
       }
@@ -183,28 +170,20 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
     }
   }
 
-   
-
   uint32_t max_descriptors_per_type = descriptor_counts[0].descriptorCount;
   for (uint32_t i = 1; i < descriptor_type_count; ++i) {
     max_descriptors_per_type =
         std::max(max_descriptors_per_type, descriptor_counts[i].descriptorCount);
   }
 
-   
-
-
   auto page_usable_it_next = pages_usable_.rbegin();
   while (page_usable_it_next != pages_usable_.rend()) {
     auto page_usable_it = page_usable_it_next;
     ++page_usable_it_next;
     if (page_usable_it->first < max_descriptors_per_type) {
-       
 
       break;
     }
-     
-
 
     bool map_page_has_sufficient_space = true;
     bool map_page_becomes_full = page_usable_it->second.descriptor_sets_remaining == 1;
@@ -231,25 +210,16 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
       }
     }
     if (!map_page_has_sufficient_space) {
-       
-
 
       continue;
     }
-     
-
-
-
-
 
     Page map_page = std::move(page_usable_it->second);
-     
     pages_usable_.erase(std::next(page_usable_it).base());
     descriptor_set_allocate_info.descriptorPool = map_page.pool;
     if (dfn.vkAllocateDescriptorSets(device, &descriptor_set_allocate_info, &descriptor_set) !=
         VK_SUCCESS) {
       descriptor_set = VK_NULL_HANDLE;
-       
 
       map_page_becomes_full = true;
     }
@@ -269,10 +239,8 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
               descriptor_count_for_type.descriptorCount;
         }
       }
-       
 
       if (page_usable_latest_.pool != VK_NULL_HANDLE) {
-         
 
         uint32_t latest_page_max_descriptors_remaining =
             page_usable_latest_.descriptors_remaining[0].descriptorCount;
@@ -292,8 +260,6 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
     }
   }
 
-   
-
   bool new_page_becomes_full = descriptor_sets_per_page_ == 1;
   for (uint32_t i = 0; !new_page_becomes_full && i < descriptor_type_count; ++i) {
     const VkDescriptorPoolSize& descriptor_count_for_type = descriptor_counts[i];
@@ -311,8 +277,6 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
       }
     }
   }
-   
-
 
   VkDescriptorPoolCreateInfo new_descriptor_pool_create_info;
   new_descriptor_pool_create_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
@@ -343,10 +307,8 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
   if (new_page_becomes_full) {
     pages_full_.push_back(new_descriptor_pool);
   } else {
-     
 
     if (page_usable_latest_.pool != VK_NULL_HANDLE) {
-       
 
       uint32_t latest_page_max_descriptors_remaining =
           page_usable_latest_.descriptors_remaining[0].descriptorCount;
@@ -379,6 +341,6 @@ VkDescriptorSet LinkedTypeDescriptorSetAllocator::Allocate(
   return descriptor_set;
 }
 
-}   
-}   
-}   
+}
+}
+}

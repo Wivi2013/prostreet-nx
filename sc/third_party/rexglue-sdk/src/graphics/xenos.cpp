@@ -18,23 +18,10 @@
 namespace rex::graphics {
 namespace xenos {
 
- 
-
-
-
-
-
 float PWLGammaToLinear(float gamma) {
-   
 
   gamma = rex::saturate(gamma);
   float scale, offset;
-   
-
-
-
-
-
 
   if (gamma >= 96.0f / 255.0f) {
     if (gamma >= 192.0f / 255.0f) {
@@ -51,31 +38,20 @@ float PWLGammaToLinear(float gamma) {
     } else {
       scale = 1.0f / 1024.0f;
       offset = 0.0f;
-       
 
     }
   }
-   
-
 
   float linear = gamma * ((255.0f * 1024.0f) * scale) + offset;
-   
 
   linear += std::trunc(linear * scale);
   linear *= 1.0f / 1023.0f;
-   
   return linear;
 }
 
 float LinearToPWLGamma(float linear) {
   linear = rex::saturate(linear);
   float scale, offset;
-   
-
-
-
-
-
 
   if (linear >= 128.0f / 1023.0f) {
     if (linear >= 512.0f / 1023.0f) {
@@ -94,16 +70,9 @@ float LinearToPWLGamma(float linear) {
       offset = 0.0f;
     }
   }
-   
-
-
-
-
 
   return std::trunc(linear * scale) * (1.0f / 255.0f) + offset;
 }
-
- 
 
 float Float7e3To32(uint32_t f10) {
   f10 &= 0x3FF;
@@ -113,7 +82,6 @@ float Float7e3To32(uint32_t f10) {
   uint32_t mantissa = f10 & 0x7F;
   uint32_t exponent = f10 >> 7;
   if (!exponent) {
-     
 
     uint32_t mantissa_lzcnt = rex::lzcnt(mantissa) - (32 - 8);
     exponent = uint32_t(1 - int32_t(mantissa_lzcnt));
@@ -122,27 +90,19 @@ float Float7e3To32(uint32_t f10) {
   return rex::memory::Reinterpret<float>(uint32_t(((exponent + 124) << 23) | (mantissa << 16)));
 }
 
- 
-
-
-
 uint32_t Float32To20e4(float f32, bool round_to_nearest_even) {
   if (!(f32 > 0.0f)) {
-     
     return 0;
   }
   auto f32u32 = rex::memory::Reinterpret<uint32_t>(f32);
   if (f32u32 >= 0x3FFFFFF8) {
-     
     return 0xFFFFFF;
   }
   if (f32u32 < 0x38800000) {
-     
 
     uint32_t shift = std::min(uint32_t(113 - (f32u32 >> 23)), uint32_t(24));
     f32u32 = (0x800000 | (f32u32 & 0x7FFFFF)) >> shift;
   } else {
-     
     f32u32 += 0xC8000000u;
   }
   if (round_to_nearest_even) {
@@ -159,7 +119,6 @@ float Float20e4To32(uint32_t f24) {
   uint32_t mantissa = f24 & 0xFFFFF;
   uint32_t exponent = f24 >> 20;
   if (!exponent) {
-     
 
     uint32_t mantissa_lzcnt = rex::lzcnt(mantissa) - (32 - 21);
     exponent = uint32_t(1 - int32_t(mantissa_lzcnt));
@@ -210,5 +169,5 @@ const char* GetDepthRenderTargetFormatName(DepthRenderTargetFormat format) {
   }
 }
 
-}   
-}   
+}
+}

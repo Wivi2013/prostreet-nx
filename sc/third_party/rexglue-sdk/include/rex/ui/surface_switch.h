@@ -10,7 +10,6 @@
 
 #include <rex/ui/surface.h>
 
- 
 struct NWindow;
 
 namespace rex::ui {
@@ -25,8 +24,6 @@ class ViNWindowSurface final : public Surface {
   NWindow* window() const { return window_; }
 
  protected:
-   
-
 
   bool GetSizeImpl(uint32_t& width_out, uint32_t& height_out) const override;
 
@@ -35,4 +32,4 @@ class ViNWindowSurface final : public Surface {
   const Window& owner_;
 };
 
-}   
+}

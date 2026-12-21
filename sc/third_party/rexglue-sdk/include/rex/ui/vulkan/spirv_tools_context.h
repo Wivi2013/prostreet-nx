@@ -48,6 +48,6 @@ class SpirvToolsContext {
   spv_context context_ = nullptr;
 };
 
-}   
-}   
-}   
+}
+}
+}

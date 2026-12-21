@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <cstring>
@@ -33,39 +32,6 @@ namespace rex::kernel::xboxkrnl {
 using namespace rex::system;
 
 using rex::audio::XMA_CONTEXT_DATA;
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 u32 XMACreateContext_entry(mapped_u32 context_out_ptr) {
   REXKRNL_NOISY_DEBUG("XMACreateContext called!");
@@ -127,14 +93,12 @@ struct XMA_CONTEXT_INIT {
 static_assert_size(XMA_CONTEXT_INIT, 56);
 
 u32 XMAInitializeContext_entry(mapped_void context_ptr, ppc_ptr_t<XMA_CONTEXT_INIT> context_init) {
-   
 
   uint32_t input_buffer_0_guest_ptr = context_init->input_buffer_0_ptr;
   uint32_t input_buffer_0_physical_address = 0;
   if (input_buffer_0_guest_ptr) {
     input_buffer_0_physical_address =
         REX_KERNEL_MEMORY()->GetPhysicalAddress(input_buffer_0_guest_ptr);
-     
     assert_true(input_buffer_0_physical_address != UINT32_MAX);
     if (input_buffer_0_physical_address == UINT32_MAX) {
       REXKRNL_ERROR("XMAInitializeContext: Invalid input buffer 0 virtual address {:08X}",
@@ -177,7 +141,6 @@ u32 XMAInitializeContext_entry(mapped_void context_ptr, ppc_ptr_t<XMA_CONTEXT_IN
   context.output_buffer_ptr = output_buffer_physical_address;
   context.output_buffer_block_count = context_init->output_buffer_block_count;
 
-   
   context.subframe_decode_count = context_init->subframe_decode_count;
   context.is_stereo = context_init->channel_count >= 1;
   context.sample_rate = context_init->sample_rate;
@@ -226,7 +189,6 @@ u32 XMASetInputBuffer0_entry(mapped_void context_ptr, mapped_void buffer, u32 pa
       REX_KERNEL_MEMORY()->GetPhysicalAddress(buffer.guest_address());
   assert_true(buffer_physical_address != UINT32_MAX);
   if (buffer_physical_address == UINT32_MAX) {
-     
     REXKRNL_ERROR("XMASetInputBuffer0: Invalid buffer virtual address {:08X}",
                   buffer.guest_address());
     return X_E_FALSE;
@@ -243,7 +205,6 @@ u32 XMASetInputBuffer0_entry(mapped_void context_ptr, mapped_void buffer, u32 pa
 }
 
 u32 XMAIsInputBuffer0Valid_entry(mapped_void context_ptr) {
-   
   return (XMA_CONTEXT_DATA::LoadWord(context_ptr, 0) >> 20) & 1;
 }
 
@@ -260,7 +221,6 @@ u32 XMASetInputBuffer1_entry(mapped_void context_ptr, mapped_void buffer, u32 pa
       REX_KERNEL_MEMORY()->GetPhysicalAddress(buffer.guest_address());
   assert_true(buffer_physical_address != UINT32_MAX);
   if (buffer_physical_address == UINT32_MAX) {
-     
     REXKRNL_ERROR("XMASetInputBuffer1: Invalid buffer virtual address {:08X}",
                   buffer.guest_address());
     return X_E_FALSE;
@@ -300,104 +260,26 @@ u32 XMASetOutputBufferValid_entry(mapped_void context_ptr) {
   return 0;
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace {
 
- 
 constexpr size_t kXmaReadOffsetWord = 9;
 constexpr unsigned kXmaReadOffsetShift = 0;
-
- 
-
-
-
 
 constexpr size_t kXmaWriteOffsetWord = 0;
 constexpr unsigned kXmaWriteOffsetShift = 27;
 
 constexpr u32 kXmaOffsetMask = 0x1F;
 
- 
-
-
-
 constexpr u32 XmaProbeWord(unsigned shift) { return kXmaOffsetMask << shift; }
 
 inline u32 XmaContextField(const void* context_ptr, size_t word, unsigned shift) {
-   
   return (XMA_CONTEXT_DATA::LoadWord(context_ptr, word) >> shift) & kXmaOffsetMask;
 }
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 constexpr unsigned kVueltasEnVacio = 32;
 constexpr auto kDormir = std::chrono::microseconds(50);
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 struct EstadoSondeo {
   const void* contexto = nullptr;
@@ -421,7 +303,7 @@ void FrenarSondeo(const void* context_ptr, u32 valor, bool es_lectura) {
   }
   if (valor != ultimo) {
     ultimo = valor;
-    e.vueltas = 0;   
+    e.vueltas = 0;
     return;
   }
   if (++e.vueltas >= kVueltasEnVacio) {
@@ -432,7 +314,7 @@ void FrenarSondeo(const void* context_ptr, u32 valor, bool es_lectura) {
 inline void FrenarSondeo(const void*, u32, bool) {}
 #endif
 
-}   
+}
 
 u32 XMAGetOutputBufferReadOffset_entry(mapped_void context_ptr) {
   const u32 valor = XmaContextField(context_ptr, kXmaReadOffsetWord, kXmaReadOffsetShift);
@@ -453,11 +335,6 @@ u32 XMAGetOutputBufferWriteOffset_entry(mapped_void context_ptr) {
   FrenarSondeo(context_ptr, valor, false);
   return valor;
 }
-
- 
-
-
-
 
 namespace {
 
@@ -481,7 +358,7 @@ struct XmaOffsetCheck {
 
 const XmaOffsetCheck g_xma_offset_check;
 
-}   
+}
 
 u32 XMAGetPacketMetadata_entry(mapped_void context_ptr) {
   return (XMA_CONTEXT_DATA::LoadWord(context_ptr, 4) >> 26) & 0x1F;
@@ -517,7 +394,7 @@ u32 XMABlockWhileInUse_entry(mapped_void context_ptr) {
   return 0;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__XMACreateContext, rex::kernel::xboxkrnl::XMACreateContext_entry)
 REX_EXPORT(__imp__XMAReleaseContext, rex::kernel::xboxkrnl::XMAReleaseContext_entry)

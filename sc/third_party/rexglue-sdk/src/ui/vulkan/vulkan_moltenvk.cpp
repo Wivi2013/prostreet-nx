@@ -165,7 +165,7 @@ std::vector<fs::path> CollectSdkRoots() {
   return roots;
 }
 
-}   
+}
 
 MacOSVulkanRuntimePaths DetectMacOSVulkanRuntimePaths() {
   MacOSVulkanRuntimePaths paths;
@@ -209,6 +209,6 @@ void ConfigureMacOSVulkanEnvironment(const MacOSVulkanRuntimePaths& paths) {
   }
 }
 
-}   
+}
 
-#endif   
+#endif

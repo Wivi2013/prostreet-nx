@@ -26,7 +26,7 @@ class XgiApp : public system::xam::App {
                                 uint32_t buffer_length) override;
 };
 
-}   
-}   
-}   
-}   
+}
+}
+}
+}

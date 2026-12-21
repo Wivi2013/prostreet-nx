@@ -52,8 +52,6 @@ inline uint32_t ChooseHostMemoryType(const VulkanDevice::MemoryTypes& memory_typ
                                      uint32_t supported_types, const bool is_readback) {
   supported_types &= memory_types.host_visible;
   uint32_t memory_type;
-   
-
 
   if (rex::bit_scan_forward(
           supported_types & (is_readback ? memory_types.host_cached : ~memory_types.host_cached),
@@ -87,11 +85,6 @@ inline uint32_t ChooseMemoryType(const VulkanDevice::MemoryTypes& memory_types,
   }
 }
 
- 
-
-
-
-
 void FlushMappedMemoryRange(const VulkanDevice* vulkan_device, VkDeviceMemory memory,
                             uint32_t memory_type, VkDeviceSize offset = 0,
                             VkDeviceSize memory_size = VK_WHOLE_SIZE,
@@ -119,9 +112,6 @@ inline VkImageSubresourceRange InitializeSubresourceRange(
   return range;
 }
 
- 
-
-
 bool CreateDedicatedAllocationBuffer(const VulkanDevice* vulkan_device, VkDeviceSize size,
                                      VkBufferUsageFlags usage, MemoryPurpose memory_purpose,
                                      VkBuffer& buffer_out, VkDeviceMemory& memory_out,
@@ -133,8 +123,6 @@ bool CreateDedicatedAllocationImage(const VulkanDevice* vulkan_device,
                                     MemoryPurpose memory_purpose, VkImage& image_out,
                                     VkDeviceMemory& memory_out, uint32_t* memory_type_out = nullptr,
                                     VkDeviceSize* memory_size_out = nullptr);
-
- 
 
 inline VkShaderModule CreateShaderModule(const VulkanDevice* const vulkan_device,
                                          const uint32_t* const code, const size_t code_size_bytes) {
@@ -161,7 +149,7 @@ VkPipeline CreateComputePipeline(const VulkanDevice* vulkan_device, VkPipelineLa
                                  const VkSpecializationInfo* specialization_info = nullptr,
                                  const char* entry_point = "main");
 
-}   
-}   
-}   
-}   
+}
+}
+}
+}

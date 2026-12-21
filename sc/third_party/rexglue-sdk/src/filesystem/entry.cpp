@@ -52,8 +52,6 @@ bool Entry::is_read_only() const {
 
 Entry* Entry::GetChild(const std::string_view name) {
   auto global_lock = global_critical_region_.Acquire();
-   
-
 
   auto it = std::find_if(children_.cbegin(), children_.cend(), [&](const auto& child) {
     return child->name().size() == name.size() && rex::string::utf8_equal_case(child->name(), name);
@@ -65,12 +63,10 @@ Entry* Entry::GetChild(const std::string_view name) {
 }
 
 Entry* Entry::ResolvePath(const std::string_view path) {
-   
   Entry* entry = this;
   for (auto& part : rex::string::utf8_split_path(path)) {
     entry = entry->GetChild(part);
     if (!entry) {
-       
       return nullptr;
     }
   }
@@ -96,7 +92,6 @@ Entry* Entry::CreateEntry(const std::string_view name, uint32_t attributes) {
     return nullptr;
   }
   if (GetChild(name)) {
-     
     return nullptr;
   }
   auto entry = CreateEntryInternal(name, attributes);
@@ -104,7 +99,6 @@ Entry* Entry::CreateEntry(const std::string_view name, uint32_t attributes) {
     return nullptr;
   }
   children_.push_back(std::move(entry));
-   
   Touch();
   return children_.back().get();
 }
@@ -136,11 +130,9 @@ bool Entry::Delete() {
 }
 
 X_STATUS Entry::Rename(const std::filesystem::path& file_path) {
-   
   const std::string path_str = rex::path_to_utf8(file_path);
   std::vector<std::string_view> path_parts = rex::string::utf8_split_path(path_str);
   if (!path_parts.empty()) {
-     
     path_parts.erase(path_parts.begin());
   }
 
@@ -157,7 +149,6 @@ X_STATUS Entry::Rename(const std::filesystem::path& file_path) {
 }
 
 void Entry::Touch() {
-   
 }
 
-}   
+}

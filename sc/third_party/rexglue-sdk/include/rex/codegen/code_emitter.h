@@ -18,64 +18,26 @@
 
 namespace rex::codegen {
 
- 
 struct RecompilerConfig;
 
- 
-
-
-
-
-
-
-
 enum class CsrState {
-  Unknown,   
-  Fpu,       
-  Vmx        
+  Unknown,
+  Fpu,
+  Vmx
 };
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 class CodeEmitter {
  public:
   virtual ~CodeEmitter() = default;
 
-   
-
-
-
-   
   virtual void indent() = 0;
 
-   
   virtual void dedent() = 0;
 
-   
   virtual std::string_view indentString() const = 0;
 
-   
-
-
-
-   
   virtual void raw(std::string_view text) = 0;
 
-   
   template <typename... Args>
   void line(fmt::format_string<Args...> fmt, Args&&... args) {
     raw(indentString());
@@ -83,10 +45,8 @@ class CodeEmitter {
     raw("\n");
   }
 
-   
   void blankLine() { raw("\n"); }
 
-   
   void comment(std::string_view text) {
     raw(indentString());
     raw("// ");
@@ -94,30 +54,17 @@ class CodeEmitter {
     raw("\n");
   }
 
-   
-
-
-
-   
   CsrState csrState() const { return csrState_; }
 
-   
   void setCsrState(CsrState state) { csrState_ = state; }
 
-   
   virtual void ensureCsrState(CsrState required);
 
-   
   void resetCsrState() { csrState_ = CsrState::Unknown; }
 
  protected:
   CsrState csrState_ = CsrState::Unknown;
 };
-
- 
-
-
-
 
 class StringEmitter : public CodeEmitter {
  public:
@@ -138,13 +85,10 @@ class StringEmitter : public CodeEmitter {
 
   void raw(std::string_view text) override { buffer_.append(text); }
 
-   
   const std::string& str() const { return buffer_; }
 
-   
   void clear() { buffer_.clear(); }
 
-   
   std::string take() { return std::move(buffer_); }
 
  private:
@@ -156,4 +100,4 @@ class StringEmitter : public CodeEmitter {
   int indentWidth_ = 4;
 };
 
-}   
+}

@@ -31,11 +31,8 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
   uint32_t used_result_components = instr.result.GetUsedResultComponents();
   uint32_t needed_words =
       xenos::GetVertexFormatNeededWords(instr.attributes.data_format, used_result_components);
-   
 
   if (!needed_words && instr.is_mini_fetch) {
-     
-
 
     StoreResult(instr.result, spv::NoResult);
     return;
@@ -47,33 +44,23 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
 
   spv::Id address;
   if (instr.is_mini_fetch) {
-     
     address = builder_->createLoad(var_main_vfetch_address_, spv::NoPrecision);
   } else {
-     
 
     id_vector_temp_.clear();
-     
     id_vector_temp_.push_back(const_int_0_);
-     
     id_vector_temp_.push_back(builder_->makeIntConstant(int(fetch_constant_word_0_index >> 2)));
-     
     id_vector_temp_.push_back(builder_->makeIntConstant(int(fetch_constant_word_0_index & 3)));
     spv::Id fetch_constant_word_0 =
         builder_->createLoad(builder_->createAccessChain(spv::StorageClassUniform,
                                                          uniform_fetch_constants_, id_vector_temp_),
                              spv::NoPrecision);
-     
-
-
 
     address = builder_->createUnaryOp(
         spv::OpBitcast, type_int_,
         builder_->createBinOp(spv::OpShiftRightLogical, type_uint_, fetch_constant_word_0,
                               builder_->makeUintConstant(2)));
     if (instr.attributes.stride) {
-       
-
 
       spv::Id index =
           GetOperandComponents(LoadOperandStorage(instr.operands[0]), instr.operands[0], 0b0001);
@@ -91,18 +78,15 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
       }
       address = builder_->createBinOp(spv::OpIAdd, type_int_, address, index);
     }
-     
     builder_->createStore(address, var_main_vfetch_address_);
   }
 
   if (!needed_words) {
-     
 
     StoreResult(instr.result, spv::NoResult);
     return;
   }
 
-   
   unsigned int word_composite_indices[4] = {};
   spv::Id word_composite_constituents[4];
   uint32_t word_count = 0;
@@ -111,7 +95,6 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
   while (rex::bit_scan_forward(words_remaining, &word_index)) {
     words_remaining &= ~(1 << word_index);
     spv::Id word_address = address;
-     
 
     int32_t word_offset = instr.attributes.offset + word_index;
     if (word_offset) {
@@ -119,16 +102,11 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
                                            builder_->makeIntConstant(int(word_offset)));
     }
     word_composite_indices[word_index] = word_count;
-     
-
-
 
     word_composite_constituents[word_count++] = LoadUint32FromSharedMemory(word_address);
   }
   spv::Id words;
   if (word_count > 1) {
-     
-
 
     id_vector_temp_.clear();
     id_vector_temp_.insert(id_vector_temp_.cend(), word_composite_constituents,
@@ -138,15 +116,10 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
     words = word_composite_constituents[0];
   }
 
-   
-
   uint32_t fetch_constant_word_1_index = fetch_constant_word_0_index + 1;
   id_vector_temp_.clear();
-   
   id_vector_temp_.push_back(const_int_0_);
-   
   id_vector_temp_.push_back(builder_->makeIntConstant(int(fetch_constant_word_1_index >> 2)));
-   
   id_vector_temp_.push_back(builder_->makeIntConstant(int(fetch_constant_word_1_index & 3)));
   spv::Id fetch_constant_word_1 =
       builder_->createLoad(builder_->createAccessChain(spv::StorageClassUniform,
@@ -158,12 +131,9 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
 
   spv::Id result = spv::NoResult;
 
-   
   uint32_t used_format_components =
       used_result_components &
       ((1 << xenos::GetVertexFormatComponentCount(instr.attributes.data_format)) - 1);
-   
-
 
   assert_not_zero(used_format_components);
   uint32_t used_format_component_count = rex::bit_count(used_format_components);
@@ -215,8 +185,6 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
 
     case xenos::VertexFormat::k_16_16_FLOAT:
     case xenos::VertexFormat::k_16_16_16_16_FLOAT: {
-       
-
 
       spv::Id word_needed_component_values[2] = {};
       for (uint32_t i = 0; i < 2; ++i) {
@@ -233,7 +201,6 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
         word = builder_->createUnaryBuiltinCall(type_float2_, ext_inst_glsl_std_450_,
                                                 GLSLstd450UnpackHalf2x16, word);
         if (word_needed_components != 0b11) {
-           
           word = builder_->createCompositeExtract(word, type_float_,
                                                   (word_needed_components & 0b01) ? 0 : 1);
         }
@@ -244,8 +211,6 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
       } else if (word_needed_component_values[0] == spv::NoResult) {
         result = word_needed_component_values[1];
       } else {
-         
-
 
         std::unique_ptr<spv::Instruction> composite_construct_op =
             std::make_unique<spv::Instruction>(builder_->getUniqueId(), result_type,
@@ -275,7 +240,6 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
               result = builder_->createNoContractionBinOp(
                   spv::OpVectorTimesScalar, result_type, result,
                   builder_->makeFloatConstant(1.0f / 2147483647.0f));
-               
 
               break;
             case xenos::SignedRepeatingFractionMode::kNoZero: {
@@ -317,9 +281,7 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
 
   if (format_is_packed) {
     assert_true(result == spv::NoResult);
-     
     if (instr.attributes.is_signed) {
-       
 
       words = builder_->createUnaryOp(spv::OpBitcast, type_int_vectors_[word_count - 1], words);
     }
@@ -327,7 +289,6 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
     spv::Id extracted_components[4] = {};
     uint32_t extracted_component_count = 0;
     unsigned int extraction_word_current_index = UINT_MAX;
-     
     spv::Id extraction_word_current = words;
     for (uint32_t i = 0; i < 4; ++i) {
       if (!(used_format_components & (1 << i))) {
@@ -352,7 +313,6 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
           builder_->makeIntConstant(extraction_width));
       ++extracted_component_count;
     }
-     
     assert_true(extracted_component_count == used_format_component_count);
     if (used_format_component_count > 1) {
       id_vector_temp_.clear();
@@ -365,16 +325,13 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
     } else {
       result = extracted_components[0];
     }
-     
     result = builder_->createUnaryOp(
         instr.attributes.is_signed ? spv::OpConvertSToF : spv::OpConvertUToF, result_type, result);
-     
     if (!instr.attributes.is_integer) {
       float packed_scales[4];
       bool packed_scales_same = true;
       for (uint32_t i = 0; i < used_format_component_count; ++i) {
         int extracted_width = extracted_widths[i];
-         
 
         assert_true(extracted_width >= 2);
         packed_scales_same &= extracted_width != extracted_widths[0];
@@ -411,7 +368,6 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
       if (instr.attributes.is_signed) {
         switch (instr.attributes.signed_rf_mode) {
           case xenos::SignedRepeatingFractionMode::kZeroClampMinusOne: {
-             
 
             spv::Id const_minus_1 = builder_->makeFloatConstant(-1.0f);
             if (used_format_component_count > 1) {
@@ -441,19 +397,14 @@ void SpirvShaderTranslator::ProcessVertexFetchInstruction(
   }
 
   if (result != spv::NoResult) {
-     
     if (instr.attributes.exp_adjust) {
       result = builder_->createNoContractionBinOp(
           spv::OpVectorTimesScalar, builder_->getTypeId(result), result,
           builder_->makeFloatConstant(std::ldexp(1.0f, instr.attributes.exp_adjust)));
     }
 
-     
-
     uint32_t used_missing_components = used_result_components & ~used_format_components;
     if (used_missing_components) {
-       
-
 
       std::unique_ptr<spv::Instruction> composite_construct_op = std::make_unique<spv::Instruction>(
           builder_->getUniqueId(), type_float_vectors_[rex::bit_count(used_result_components) - 1],
@@ -474,7 +425,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
 
   EnsureBuildPointAvailable();
 
-   
   switch (instr.opcode) {
     case ucode::FetchOpcode::kSetTextureLod:
       builder_->createStore(
@@ -495,14 +445,12 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
       break;
   }
 
-   
   uint32_t used_result_components = instr.result.GetUsedResultComponents();
   uint32_t used_result_nonzero_components = instr.GetNonZeroResultComponents();
   switch (instr.opcode) {
     case ucode::FetchOpcode::kTextureFetch:
       break;
     case ucode::FetchOpcode::kGetTextureBorderColorFrac:
-       
 
       assert_always();
       EmitTranslationError("getBCF is unimplemented", false);
@@ -513,16 +461,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
     case ucode::FetchOpcode::kGetTextureGradients:
       break;
     case ucode::FetchOpcode::kGetTextureWeights:
-       
-
-
-
-
-
-
-
-
-
 
       used_result_nonzero_components &= ~uint32_t(0b1000);
       break;
@@ -533,7 +471,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
   }
   uint32_t used_result_component_count = rex::bit_count(used_result_components);
   if (!used_result_nonzero_components) {
-     
 
     if (used_result_components) {
       StoreResult(instr.result, const_float_vectors_0_[used_result_component_count - 1]);
@@ -544,7 +481,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
   spv::Id result[] = {const_float_0_, const_float_0_, const_float_0_, const_float_0_};
 
   if (instr.opcode == ucode::FetchOpcode::kGetTextureGradients) {
-     
     spv::Id operand_0_storage = LoadOperandStorage(instr.operands[0]);
     bool derivative_function_x_used = (used_result_nonzero_components & 0b0011) != 0;
     bool derivative_function_y_used = (used_result_nonzero_components & 0b1100) != 0;
@@ -573,9 +509,7 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           (derivative_component_index & 0b10) ? derivative_function_y : derivative_function_x);
     }
   } else {
-     
 
-     
     bool use_computed_lod = instr.attributes.use_computed_lod &&
                             (is_pixel_shader() || instr.attributes.use_register_gradients);
     if (instr.opcode == ucode::FetchOpcode::kGetTextureComputedLod &&
@@ -599,18 +533,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
     spv::Id image_3d_signed = spv::NoResult;
     if (instr.opcode != ucode::FetchOpcode::kGetTextureWeights) {
       bool bindings_set_up = true;
-       
-
-
-
-
-
-
-
-
-
-
-
 
       size_t sampler_index = FindOrAddSamplerBinding(
           fetch_constant_index, instr.attributes.mag_filter, instr.attributes.min_filter,
@@ -640,7 +562,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
         }
       }
       if (!bindings_set_up) {
-         
         StoreResult(instr.result, const_float_vectors_0_[used_result_component_count - 1]);
         return;
       }
@@ -665,39 +586,14 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
       }
     }
 
-     
-
-
-
-
-
-
     float offset_values[3] = {};
-     
     if (instr.opcode != ucode::FetchOpcode::kGetTextureComputedLod) {
-       
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
       const float kRoundingOffset = 1.5f / 1024.0f;
       switch (instr.dimension) {
         case xenos::FetchOpDimension::k1D:
           offset_values[0] = instr.attributes.offset_x + kRoundingOffset;
           if (instr.opcode == ucode::FetchOpcode::kGetTextureWeights) {
-             
-
 
             offset_values[0] -= 0.5f;
           }
@@ -721,16 +617,12 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           }
           break;
         case xenos::FetchOpDimension::kCube:
-           
 
           offset_values[0] = instr.attributes.offset_x + kRoundingOffset;
           offset_values[1] = instr.attributes.offset_y + kRoundingOffset;
           if (instr.opcode == ucode::FetchOpcode::kGetTextureWeights) {
             offset_values[0] -= 0.5f;
             offset_values[1] -= 0.5f;
-             
-
-
 
           } else {
             offset_values[2] = instr.attributes.offset_z;
@@ -745,28 +637,9 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
       }
     }
 
-     
-
-
-
-
-
-
-
-     
-
-
-
-
     uint32_t size_needed_components = 0b000;
     bool data_is_3d_needed = false;
     if (instr.opcode == ucode::FetchOpcode::kGetTextureWeights) {
-       
-
-
-
-
-
 
       if (!instr.attributes.unnormalized_coordinates) {
         switch (instr.dimension) {
@@ -783,7 +656,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
         }
       }
     } else {
-       
 
       size_needed_components |= offsets_not_zero;
       switch (instr.dimension) {
@@ -798,14 +670,11 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           }
           break;
         case xenos::FetchOpDimension::k3DOrStacked:
-           
 
           data_is_3d_needed = true;
           if (instr.attributes.unnormalized_coordinates) {
-             
             size_needed_components |= 0b0111;
           } else {
-             
             size_needed_components |= 0b0100;
           }
           break;
@@ -813,19 +682,16 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           if (instr.attributes.unnormalized_coordinates) {
             size_needed_components |= 0b0011;
           }
-           
           size_needed_components &= 0b0011;
           break;
       }
     }
     if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked && size_needed_components) {
-       
 
       data_is_3d_needed = true;
     }
     spv::Id data_is_3d = spv::NoResult;
     if (data_is_3d_needed) {
-       
 
       id_vector_temp_.clear();
       id_vector_temp_.push_back(const_int_0_);
@@ -846,7 +712,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
     }
     spv::Id size[3] = {};
     if (size_needed_components) {
-       
       id_vector_temp_.clear();
       id_vector_temp_.push_back(const_int_0_);
       id_vector_temp_.push_back(
@@ -930,27 +795,17 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
         while (rex::bit_scan_forward(size_remaining_components, &size_component_index)) {
           size_remaining_components &= ~(UINT32_C(1) << size_component_index);
           spv::Id& size_component_ref = size[size_component_index];
-           
           size_component_ref = builder_->createBinOp(spv::OpIAdd, type_uint_, size_component_ref,
                                                      builder_->makeUintConstant(1));
-           
           size_component_ref =
               builder_->createUnaryOp(spv::OpConvertUToF, type_float_, size_component_ref);
         }
       }
     }
 
-     
-
-
-
-
-
-
     assert_false(instr.opcode == ucode::FetchOpcode::kGetTextureWeights &&
                  (used_result_nonzero_components & 0b1000));
 
-     
     uint32_t coordinates_needed_components =
         instr.opcode == ucode::FetchOpcode::kGetTextureWeights
             ? used_result_nonzero_components
@@ -1032,15 +887,11 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
         }
       }
 
-       
-
-
       uint32_t coordinates_remaining_components = coordinates_needed_components;
       uint32_t coordinate_component_index;
       while (rex::bit_scan_forward(coordinates_remaining_components, &coordinate_component_index)) {
         coordinates_remaining_components &= ~(UINT32_C(1) << coordinate_component_index);
         spv::Id result_component = coordinates[coordinate_component_index];
-         
         if (!instr.attributes.unnormalized_coordinates) {
           spv::Id size_component = size[coordinate_component_index];
           assert_true(size_component != spv::NoResult);
@@ -1053,15 +904,12 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
               builder_->createNoContractionBinOp(spv::OpFAdd, type_float_, result_component,
                                                  builder_->makeFloatConstant(component_offset));
         }
-         
         result_component = builder_->createUnaryBuiltinCall(type_float_, ext_inst_glsl_std_450_,
                                                             GLSLstd450Fract, result_component);
         result[coordinate_component_index] = result_component;
       }
     } else {
-       
 
-       
       for (uint32_t i = 0; i <= uint32_t(instr.dimension != xenos::FetchOpDimension::k1D); ++i) {
         spv::Id& coordinate_ref = coordinates[i];
         spv::Id component_offset =
@@ -1100,7 +948,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
             offset_values[2] ? builder_->makeFloatConstant(offset_values[2]) : spv::NoResult;
         spv::Id z_size = size[2];
         if (instr.attributes.unnormalized_coordinates) {
-           
           if (z_offset != spv::NoResult) {
             z_coordinate_ref = builder_->createNoContractionBinOp(spv::OpFAdd, type_float_,
                                                                   z_coordinate_ref, z_offset);
@@ -1117,7 +964,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           if_data_is_3d.makeEndIf();
           z_coordinate_ref = if_data_is_3d.createMergePhi(z_3d, z_coordinate_ref);
         } else {
-           
 
           spv::Block& block_dimension_head = *builder_->getBuildPoint();
           spv::Block& block_dimension_merge = builder_->makeNewBlock();
@@ -1130,7 +976,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           builder_->createConditionalBranch(
               data_is_3d, block_dimension_3d ? block_dimension_3d : &block_dimension_merge,
               &block_dimension_stacked);
-           
           spv::Id z_3d = z_coordinate_ref;
           if (block_dimension_3d) {
             builder_->setBuildPoint(block_dimension_3d);
@@ -1143,7 +988,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
             }
             builder_->createBranch(&block_dimension_merge);
           }
-           
           builder_->setBuildPoint(&block_dimension_stacked);
           spv::Id z_stacked = z_coordinate_ref;
           assert_true(z_size != spv::NoResult);
@@ -1154,7 +998,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                 builder_->createNoContractionBinOp(spv::OpFAdd, type_float_, z_stacked, z_offset);
           }
           builder_->createBranch(&block_dimension_merge);
-           
           builder_->setBuildPoint(&block_dimension_merge);
           {
             std::unique_ptr<spv::Instruction> z_phi_op = std::make_unique<spv::Instruction>(
@@ -1169,7 +1012,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           }
         }
       } else if (instr.dimension == xenos::FetchOpDimension::kCube) {
-         
 
         spv::Id const_float_2 = builder_->makeFloatConstant(2.0f);
         spv::Id const_float_minus_3 = builder_->makeFloatConstant(-3.0f);
@@ -1180,8 +1022,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                                                  const_float_2),
               const_float_minus_3);
         }
-         
-
 
         spv::Id face = coordinates[2];
         if (offset_values[2]) {
@@ -1193,7 +1033,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                                     builder_->createTriBuiltinCall(
                                         type_float_, ext_inst_glsl_std_450_, GLSLstd450NClamp, face,
                                         const_float_0_, builder_->makeFloatConstant(5.0f)));
-         
         spv::Id const_uint_1 = builder_->makeUintConstant(1);
         spv::Id face_axis =
             builder_->createBinOp(spv::OpShiftRightLogical, type_uint_, face, const_uint_1);
@@ -1204,7 +1043,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
         spv::Id face_sign = builder_->createTriOp(spv::OpSelect, type_float_, face_is_negative,
                                                   builder_->makeFloatConstant(-1.0f),
                                                   builder_->makeFloatConstant(1.0f));
-         
         spv::Id sc_negated =
             builder_->createNoContractionUnaryOp(spv::OpFNegate, type_float_, coordinates[0]);
         spv::Id tc_negated =
@@ -1219,7 +1057,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           std::unique_ptr<spv::Instruction> ma_switch_op =
               std::make_unique<spv::Instruction>(spv::OpSwitch);
           ma_switch_op->addIdOperand(face_axis);
-           
           ma_switch_op->addIdOperand(block_ma_z.getId());
           ma_switch_op->addImmediateOperand(0);
           ma_switch_op->addIdOperand(block_ma_x.getId());
@@ -1230,25 +1067,21 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
         block_ma_x.addPredecessor(&block_ma_head);
         block_ma_y.addPredecessor(&block_ma_head);
         block_ma_z.addPredecessor(&block_ma_head);
-         
         builder_->setBuildPoint(&block_ma_x);
         spv::Id ma_x_y = tc_negated;
         spv::Id ma_x_z = builder_->createTriOp(spv::OpSelect, type_float_, face_is_negative,
                                                coordinates[0], sc_negated);
         builder_->createBranch(&block_ma_merge);
-         
         builder_->setBuildPoint(&block_ma_y);
         spv::Id ma_y_x = coordinates[0];
         spv::Id ma_y_z = builder_->createTriOp(spv::OpSelect, type_float_, face_is_negative,
                                                tc_negated, coordinates[1]);
         builder_->createBranch(&block_ma_merge);
-         
         builder_->setBuildPoint(&block_ma_z);
         spv::Id ma_z_x = builder_->createTriOp(spv::OpSelect, type_float_, face_is_negative,
                                                sc_negated, coordinates[0]);
         spv::Id ma_z_y = tc_negated;
         builder_->createBranch(&block_ma_merge);
-         
         builder_->setBuildPoint(&block_ma_merge);
         {
           std::unique_ptr<spv::Instruction> x_phi_op =
@@ -1292,8 +1125,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
       id_vector_temp_.push_back(builder_->makeIntConstant(kSystemConstantTextureSwizzledSigns));
       id_vector_temp_.push_back(builder_->makeIntConstant(fetch_constant_index >> 4));
       id_vector_temp_.push_back(builder_->makeIntConstant((fetch_constant_index >> 2) & 3));
-       
-
 
       spv::Id swizzled_signs_word = builder_->createLoad(
           builder_->createAccessChain(spv::StorageClassUniform, uniform_system_constants_,
@@ -1304,9 +1135,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
       spv::Builder::TextureParameters texture_parameters = {};
 
       if (instr.opcode == ucode::FetchOpcode::kGetTextureComputedLod) {
-         
-
-         
 
         spv::Id swizzled_signs_all_signed = builder_->createBinOp(
             spv::OpIEqual, type_bool_,
@@ -1315,18 +1143,12 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                                   builder_->makeUintConstant(8)),
             builder_->makeUintConstant(uint32_t(xenos::TextureSign::kSigned) * 0b01010101));
 
-         
-
-
-
         if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
-           
           assert_true(data_is_3d != spv::NoResult);
           SpirvBuilder::IfBuilder if_data_is_3d(data_is_3d, spv::SelectionControlDontFlattenMask,
                                                 *builder_);
           spv::Id lod_3d;
           {
-             
             id_vector_temp_.clear();
             for (uint32_t i = 0; i < 3; ++i) {
               id_vector_temp_.push_back(coordinates[i]);
@@ -1339,7 +1161,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           if_data_is_3d.makeBeginElse();
           spv::Id lod_stacked;
           {
-             
             id_vector_temp_.clear();
             for (uint32_t i = 0; i < 2; ++i) {
               id_vector_temp_.push_back(coordinates[i]);
@@ -1366,10 +1187,7 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                               image_2d_array_or_cube_signed, sampler, swizzled_signs_all_signed);
         }
       } else {
-         
         assert_true(instr.opcode == ucode::FetchOpcode::kTextureFetch);
-
-         
 
         spv::Id swizzled_signs[4] = {};
         spv::Id result_is_signed[4] = {};
@@ -1408,9 +1226,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
         spv::Id is_any_unsigned =
             builder_->createUnaryOp(spv::OpLogicalNot, type_bool_, is_all_signed);
 
-         
-
-
         id_vector_temp_.clear();
         id_vector_temp_.push_back(const_int_0_);
         id_vector_temp_.push_back(
@@ -1424,10 +1239,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
         spv::Id fetch_constant_word_4_signed =
             builder_->createUnaryOp(spv::OpBitcast, type_int_, fetch_constant_word_4);
 
-         
-
-
-
         spv::Id lod = builder_->createNoContractionBinOp(
             spv::OpFMul, type_float_,
             builder_->createUnaryOp(
@@ -1436,28 +1247,19 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                                       fetch_constant_word_4_signed, builder_->makeUintConstant(12),
                                       builder_->makeUintConstant(10))),
             builder_->makeFloatConstant(1.0f / 32.0f));
-         
         if (instr.attributes.use_register_lod) {
           lod = builder_->createNoContractionBinOp(
               spv::OpFAdd, type_float_,
               builder_->createLoad(var_main_tfetch_lod_, spv::NoPrecision), lod);
         }
-         
         if (instr.attributes.lod_bias) {
           lod = builder_->createNoContractionBinOp(
               spv::OpFAdd, type_float_, lod,
               builder_->makeFloatConstant(instr.attributes.lod_bias));
         }
 
-         
-
-
-
         spv::Id gradients_h = spv::NoResult, gradients_v = spv::NoResult;
         if (use_computed_lod) {
-           
-
-
 
           spv::Id lod_gradient_scale = builder_->createUnaryBuiltinCall(
               type_float_, ext_inst_glsl_std_450_, GLSLstd450Exp2, lod);
@@ -1466,7 +1268,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
               spv::Id gradient_h_1d, gradient_v_1d;
               if (instr.attributes.use_register_gradients) {
                 id_vector_temp_.clear();
-                 
                 id_vector_temp_.push_back(const_int_0_);
                 gradient_h_1d = builder_->createLoad(
                     builder_->createAccessChain(spv::StorageClassFunction,
@@ -1477,7 +1278,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                                                 var_main_tfetch_gradients_v_, id_vector_temp_),
                     spv::NoPrecision);
                 if (instr.attributes.unnormalized_coordinates) {
-                   
                   assert_true(size[0] != spv::NoResult);
                   gradient_h_1d = builder_->createNoContractionBinOp(spv::OpFDiv, type_float_,
                                                                      gradient_h_1d, size[0]);
@@ -1495,7 +1295,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                                                                  gradient_h_1d, lod_gradient_scale);
               gradient_v_1d = builder_->createNoContractionBinOp(spv::OpFMul, type_float_,
                                                                  gradient_v_1d, lod_gradient_scale);
-               
 
               id_vector_temp_.clear();
               id_vector_temp_.push_back(gradient_h_1d);
@@ -1515,7 +1314,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                   spv::Id register_gradient_y =
                       builder_->createCompositeExtract(register_gradient_3d, type_float_, 1);
                   if (instr.attributes.unnormalized_coordinates) {
-                     
                     assert_true(size[0] != spv::NoResult);
                     register_gradient_x = builder_->createNoContractionBinOp(
                         spv::OpFDiv, type_float_, register_gradient_x, size[0]);
@@ -1552,7 +1350,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                 gradients_h = builder_->createLoad(var_main_tfetch_gradients_h_, spv::NoPrecision);
                 gradients_v = builder_->createLoad(var_main_tfetch_gradients_v_, spv::NoPrecision);
                 if (instr.attributes.unnormalized_coordinates) {
-                   
                   for (uint32_t i = 0; i < 2; ++i) {
                     spv::Id& gradient_ref = i ? gradients_v : gradients_h;
                     id_vector_temp_.clear();
@@ -1586,9 +1383,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
             } break;
             case xenos::FetchOpDimension::kCube: {
               if (instr.attributes.use_register_gradients) {
-                 
-
-
 
                 gradients_h = builder_->createLoad(var_main_tfetch_gradients_h_, spv::NoPrecision);
                 gradients_v = builder_->createLoad(var_main_tfetch_gradients_v_, spv::NoPrecision);
@@ -1613,7 +1407,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           }
         }
 
-         
         spv::ImageOperandsMask image_operands_mask =
             use_computed_lod ? spv::ImageOperandsGradMask : spv::ImageOperandsLodMask;
         spv::Id sample_result_unsigned, sample_result_signed;
@@ -1621,17 +1414,12 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           texture_parameters.lod = lod;
         }
         if (instr.dimension == xenos::FetchOpDimension::k3DOrStacked) {
-           
-
-
-
 
           assert_true(data_is_3d != spv::NoResult);
           SpirvBuilder::IfBuilder if_data_is_3d(data_is_3d, spv::SelectionControlDontFlattenMask,
                                                 *builder_);
           spv::Id sample_result_unsigned_3d, sample_result_signed_3d;
           {
-             
             if (use_computed_lod) {
               texture_parameters.gradX = gradients_h;
               texture_parameters.gradY = gradients_v;
@@ -1649,9 +1437,7 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           if_data_is_3d.makeBeginElse();
           spv::Id sample_result_unsigned_stacked, sample_result_signed_stacked;
           {
-             
             if (use_computed_lod) {
-               
               uint_vector_temp_.clear();
               uint_vector_temp_.push_back(0);
               uint_vector_temp_.push_back(1);
@@ -1660,7 +1446,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
               texture_parameters.gradY = builder_->createRvalueSwizzle(
                   spv::NoPrecision, type_float2_, gradients_v, uint_vector_temp_);
             }
-             
             bool vol_mag_filter_is_fetch_const =
                 instr.attributes.vol_mag_filter == xenos::TextureFilter::kUseFetchConst;
             bool vol_min_filter_is_fetch_const =
@@ -1673,23 +1458,19 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
             if (use_computed_lod &&
                 (vol_mag_filter_is_fetch_const || vol_min_filter_is_fetch_const ||
                  vol_mag_filter_is_linear != vol_min_filter_is_linear)) {
-               
 
               spv::Id layer_max_gradient = builder_->createBinBuiltinCall(
                   type_float_, ext_inst_glsl_std_450_, GLSLstd450NMax,
                   builder_->createCompositeExtract(gradients_h, type_float_, 2),
                   builder_->createCompositeExtract(gradients_v, type_float_, 2));
               if (!instr.attributes.unnormalized_coordinates) {
-                 
                 assert_true(size[2] != spv::NoResult);
                 layer_max_gradient = builder_->createNoContractionBinOp(
                     spv::OpFMul, type_float_, layer_max_gradient, size[2]);
               }
-               
               spv::Id is_minifying_z =
                   builder_->createBinOp(spv::OpFOrdLessThan, type_bool_, layer_max_gradient,
                                         builder_->makeFloatConstant(1.0f));
-               
 
               spv::Id vol_mag_filter_is_linear_loaded =
                   vol_mag_filter_is_fetch_const
@@ -1713,10 +1494,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                   spv::OpSelect, type_bool_, is_minifying_z, vol_min_filter_is_linear_loaded,
                   vol_mag_filter_is_linear_loaded);
             } else {
-               
-
-
-
 
               if (vol_mag_filter_is_fetch_const) {
                 vol_filter_is_linear = builder_->createBinOp(
@@ -1727,13 +1504,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
               }
             }
             spv::Id layer_coordinate = coordinates[2];
-             
-
-
-
-
-
-
 
             if (vol_filter_is_linear != spv::NoResult) {
               layer_coordinate = builder_->createTriOp(
@@ -1745,12 +1515,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
               layer_coordinate = builder_->createNoContractionBinOp(
                   spv::OpFSub, type_float_, layer_coordinate, builder_->makeFloatConstant(0.5f));
             }
-             
-
-
-
-
-
 
             spv::Id layer_0_coordinate = builder_->createUnaryBuiltinCall(
                 type_float_, ext_inst_glsl_std_450_, GLSLstd450Floor, layer_coordinate);
@@ -1763,8 +1527,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
             SampleTexture(texture_parameters, image_operands_mask, image_2d_array_or_cube_unsigned,
                           image_2d_array_or_cube_signed, sampler, is_any_unsigned, is_any_signed,
                           sample_result_unsigned_stacked, sample_result_signed_stacked);
-             
-
 
             if (vol_filter_is_linear != spv::NoResult || vol_mag_filter_is_linear) {
               spv::Block& block_z_head = *builder_->getBuildPoint();
@@ -1797,7 +1559,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                             sample_result_signed_stacked_filtered, layer_lerp_factor,
                             sample_result_unsigned_stacked, sample_result_signed_stacked);
               if (vol_filter_is_linear != spv::NoResult) {
-                 
 
                 spv::Block& block_z_linear_end = *builder_->getBuildPoint();
                 builder_->createBranch(&block_z_merge);
@@ -1852,19 +1613,11 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                         sample_result_unsigned, sample_result_signed);
         }
 
-         
-
-
-
-
-
-
         if (!features_.image_view_format_swizzle) {
           id_vector_temp_.clear();
           id_vector_temp_.push_back(builder_->makeIntConstant(kSystemConstantTextureSwizzles));
           id_vector_temp_.push_back(builder_->makeIntConstant(fetch_constant_index >> 3));
           id_vector_temp_.push_back(builder_->makeIntConstant((fetch_constant_index >> 1) & 3));
-           
           spv::Id swizzle_word = builder_->createLoad(
               builder_->createAccessChain(spv::StorageClassUniform, uniform_system_constants_,
                                           id_vector_temp_),
@@ -1882,7 +1635,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                 builder_->createBinOp(spv::OpBitwiseAnd, type_uint_, swizzle_word,
                                       builder_->makeUintConstant(swizzle_bit_0_value)),
                 const_uint_0_);
-             
             spv::Id swizzle_bit_2 = builder_->createBinOp(
                 spv::OpINotEqual, type_bool_,
                 builder_->createBinOp(spv::OpBitwiseAnd, type_uint_, swizzle_word,
@@ -1892,7 +1644,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                 swizzle_bit_2, spv::SelectionControlDontFlattenMask, *builder_);
             spv::Id swizzle_result_constant;
             {
-               
 
               swizzle_result_constant = builder_->createTriOp(
                   spv::OpSelect, type_float_, swizzle_bit_0, const_float_1, const_float_0_);
@@ -1900,15 +1651,12 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
             if_swizzle_constant.makeBeginElse();
             spv::Id swizzle_result_component;
             {
-               
-
 
               spv::Id swizzle_sample_result = builder_->createTriOp(
                   spv::OpSelect, type_float4_,
                   builder_->smearScalar(spv::NoPrecision, result_is_signed[result_component_index],
                                         type_bool4_),
                   sample_result_signed, sample_result_unsigned);
-               
               spv::Id swizzle_x_or_y = builder_->createTriOp(
                   spv::OpSelect, type_float_, swizzle_bit_0,
                   builder_->createCompositeExtract(swizzle_sample_result, type_float_, 1),
@@ -1917,7 +1665,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                   spv::OpSelect, type_float_, swizzle_bit_0,
                   builder_->createCompositeExtract(swizzle_sample_result, type_float_, 3),
                   builder_->createCompositeExtract(swizzle_sample_result, type_float_, 2));
-               
               spv::Id swizzle_bit_1 = builder_->createBinOp(
                   spv::OpINotEqual, type_bool_,
                   builder_->createBinOp(spv::OpBitwiseAnd, type_uint_, swizzle_word,
@@ -1927,15 +1674,10 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                   spv::OpSelect, type_float_, swizzle_bit_1, swizzle_z_or_w, swizzle_x_or_y);
             }
             if_swizzle_constant.makeEndIf();
-             
             result[result_component_index] = if_swizzle_constant.createMergePhi(
                 swizzle_result_constant, swizzle_result_component);
           }
         }
-
-         
-
-
 
         spv::Id const_float_2 = builder_->makeFloatConstant(2.0f);
         spv::Id const_float_minus_1 = builder_->makeFloatConstant(-1.0f);
@@ -1960,9 +1702,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
               std::unique_ptr<spv::Instruction> sign_switch_op =
                   std::make_unique<spv::Instruction>(spv::OpSwitch);
               sign_switch_op->addIdOperand(swizzled_signs[result_component_index]);
-               
-
-
 
               sign_switch_op->addIdOperand(block_sign_merge.getId());
               if (block_sign_signed) {
@@ -1981,7 +1720,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
             block_sign_unsigned_biased.addPredecessor(&block_sign_head);
             block_sign_gamma_start.addPredecessor(&block_sign_head);
             block_sign_merge.addPredecessor(&block_sign_head);
-             
             spv::Id sample_result_component_signed = sample_result_component_unsigned;
             if (block_sign_signed) {
               builder_->setBuildPoint(block_sign_signed);
@@ -1989,7 +1727,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                   sample_result_signed, type_float_, result_component_index);
               builder_->createBranch(&block_sign_merge);
             }
-             
             builder_->setBuildPoint(&block_sign_unsigned_biased);
             spv::Id sample_result_component_unsigned_biased = builder_->createNoContractionBinOp(
                 spv::OpFMul, type_float_, sample_result_component_unsigned, const_float_2);
@@ -1997,18 +1734,13 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
                 spv::OpFAdd, type_float_, sample_result_component_unsigned_biased,
                 const_float_minus_1);
             builder_->createBranch(&block_sign_merge);
-             
             builder_->setBuildPoint(&block_sign_gamma_start);
-             
-
 
             spv::Id sample_result_component_gamma =
                 PWLGammaToLinear(sample_result_component_unsigned, false);
-             
 
             spv::Block& block_sign_gamma_end = *builder_->getBuildPoint();
             builder_->createBranch(&block_sign_merge);
-             
             builder_->setBuildPoint(&block_sign_merge);
             {
               std::unique_ptr<spv::Instruction> sign_phi_op = std::make_unique<spv::Instruction>(
@@ -2029,8 +1761,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
           }
         }
 
-         
-
         spv::Id result_exponent_bias = builder_->createBinBuiltinCall(
             type_float_, ext_inst_glsl_std_450_, GLSLstd450Ldexp, const_float_1_,
             builder_->createTriOp(spv::OpBitFieldSExtract, type_int_, fetch_constant_word_4_signed,
@@ -2048,7 +1778,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
     }
   }
 
-   
   spv::Id result_vector;
   if (used_result_component_count > 1) {
     id_vector_temp_.clear();
@@ -2071,7 +1800,6 @@ void SpirvShaderTranslator::ProcessTextureFetchInstruction(
 size_t SpirvShaderTranslator::FindOrAddTextureBinding(uint32_t fetch_constant,
                                                       xenos::FetchOpDimension dimension,
                                                       bool is_signed) {
-   
 
   if (dimension == xenos::FetchOpDimension::k1D) {
     dimension = xenos::FetchOpDimension::k2D;
@@ -2083,7 +1811,6 @@ size_t SpirvShaderTranslator::FindOrAddTextureBinding(uint32_t fetch_constant,
       return i;
     }
   }
-   
 
   size_t new_texture_binding_index = texture_bindings_.size();
   TextureBinding& new_texture_binding = texture_bindings_.emplace_back();
@@ -2132,7 +1859,6 @@ size_t SpirvShaderTranslator::FindOrAddSamplerBinding(uint32_t fetch_constant,
                                                       xenos::TextureFilter mip_filter,
                                                       xenos::AnisoFilter aniso_filter) {
   if (aniso_filter != xenos::AnisoFilter::kUseFetchConst) {
-     
     aniso_filter = std::min(aniso_filter, xenos::AnisoFilter::kMax_16_1);
   }
   for (size_t i = 0; i < sampler_bindings_.size(); ++i) {
@@ -2143,7 +1869,6 @@ size_t SpirvShaderTranslator::FindOrAddSamplerBinding(uint32_t fetch_constant,
       return i;
     }
   }
-   
 
   size_t new_sampler_binding_index = sampler_bindings_.size();
   SamplerBinding& new_sampler_binding = sampler_bindings_.emplace_back();
@@ -2169,7 +1894,6 @@ size_t SpirvShaderTranslator::FindOrAddSamplerBinding(uint32_t fetch_constant,
   builder_->addDecoration(
       new_sampler_binding.variable, spv::DecorationDescriptorSet,
       int(is_vertex_shader() ? kDescriptorSetTexturesVertex : kDescriptorSetTexturesPixel));
-   
 
   if (features_.spirv_version >= spv::Spv_1_4) {
     main_interface_.push_back(new_sampler_binding.variable);
@@ -2190,7 +1914,6 @@ void SpirvShaderTranslator::SampleTexture(spv::Builder::TextureParameters& textu
     spv::Id sign_result;
     {
       spv::Id image = i ? image_signed : image_unsigned;
-       
       texture_parameters.sampler = builder_->createBinOp(
           spv::OpSampledImage, builder_->makeSampledImageType(builder_->getTypeId(image)), image,
           sampler);
@@ -2211,7 +1934,6 @@ void SpirvShaderTranslator::SampleTexture(spv::Builder::TextureParameters& textu
       }
     }
     sign_if.makeEndIf();
-     
 
     (i ? result_signed_out : result_unsigned_out) =
         sign_if.createMergePhi(sign_result, const_float4_0_);
@@ -2221,7 +1943,6 @@ void SpirvShaderTranslator::SampleTexture(spv::Builder::TextureParameters& textu
 spv::Id SpirvShaderTranslator::QueryTextureLod(spv::Builder::TextureParameters& texture_parameters,
                                                spv::Id image_unsigned, spv::Id image_signed,
                                                spv::Id sampler, spv::Id is_all_signed) {
-   
   SpirvBuilder::IfBuilder if_signed(is_all_signed, spv::SelectionControlDontFlattenMask, *builder_);
   spv::Id lod_signed;
   {
@@ -2246,4 +1967,4 @@ spv::Id SpirvShaderTranslator::QueryTextureLod(spv::Builder::TextureParameters& 
   return if_signed.createMergePhi(lod_signed, lod_unsigned);
 }
 
-}   
+}

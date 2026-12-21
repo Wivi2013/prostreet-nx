@@ -37,7 +37,6 @@ u32 XamFeatureEnabled_entry(u32 unk) {
   return 0;
 }
 
- 
 uint8_t schema_bin[] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x2C, 0x00, 0x00, 0x00, 0x2C, 0x00, 0x00, 0x00, 0x2C, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00,
@@ -55,7 +54,6 @@ u32 XamGetOnlineSchema_entry() {
     memory::store_and_swap<uint32_t>(schema + 4, sizeof(schema_bin));
   }
 
-   
   return schema_guest;
 }
 
@@ -76,10 +74,8 @@ static SYSTEMTIME xeGetLocalSystemTime(uint64_t filetime) {
 void XamFormatDateString_entry(u32 unk, u64 filetime, mapped_void output_buffer, u32 output_count) {
   std::memset(output_buffer, 0, output_count * sizeof(char16_t));
 
- 
 #if REX_PLATFORM_WIN32
   auto st = xeGetLocalSystemTime(filetime);
-   
   auto str = fmt::format(u"{:02d}/{:02d}/{}", st.wMonth, st.wDay, st.wYear);
   rex::string::copy_and_swap_truncating(output_buffer.as<char16_t*>(), str, output_count);
 #else
@@ -90,10 +86,8 @@ void XamFormatDateString_entry(u32 unk, u64 filetime, mapped_void output_buffer,
 void XamFormatTimeString_entry(u32 unk, u64 filetime, mapped_void output_buffer, u32 output_count) {
   std::memset(output_buffer, 0, output_count * sizeof(char16_t));
 
- 
 #if REX_PLATFORM_WIN32
   auto st = xeGetLocalSystemTime(filetime);
-   
   auto str = fmt::format(u"{:02d}:{:02d}", st.wHour, st.wMinute);
   rex::string::copy_and_swap_truncating(output_buffer.as<char16_t*>(), str, output_count);
 #else
@@ -124,20 +118,12 @@ u32 XamBuildResourceLocator_entry(u64 module, mapped_wstring container, mapped_w
 
 u32 XamBuildGamercardResourceLocator_entry(mapped_wstring filename, mapped_void buffer_ptr,
                                            u32 buffer_count) {
-   
-
-
-
-
-   
-
 
   return keXamBuildResourceLocator(0, u"gamercrd", filename.value(), buffer_ptr, buffer_count);
 }
 
 u32 XamBuildSharedSystemResourceLocator_entry(mapped_wstring filename, mapped_void buffer_ptr,
                                               u32 buffer_count) {
-   
   return keXamBuildResourceLocator(0, u"shrdres", filename.value(), buffer_ptr, buffer_count);
 }
 
@@ -152,23 +138,14 @@ u32 XamBuildXamResourceLocator_entry(mapped_wstring filename, mapped_void buffer
 }
 
 u32 XamGetSystemVersion_entry() {
-   
-
-
-
 
   return 0;
 }
 
 void XCustomRegisterDynamicActions_entry() {
-   
 }
 
 u32 XGetAVPack_entry() {
-   
-
-
-
 
   REXKRNL_IMPORT_RESULT("XGetAVPack", "6");
   return 6;
@@ -185,21 +162,17 @@ u32 XGetGameRegion_entry() {
 u32 XGetLanguage_entry() {
   auto desired_language = XLanguage::kEnglish;
 
-   
-
   uint32_t game_region = XEX_REGION_NTSCU;
   if (game_region & XEX_REGION_NTSCU) {
     desired_language = XLanguage::kEnglish;
   } else if (game_region & XEX_REGION_NTSCJ) {
     desired_language = XLanguage::kJapanese;
   }
-   
 
   return uint32_t(desired_language);
 }
 
 u32 XamGetCurrentTitleId_entry() {
-   
 
   auto module = REX_KERNEL_STATE()->GetExecutableModule();
   if (module) {
@@ -266,7 +239,6 @@ void XamLoaderLaunchTitle_entry(mapped_string raw_name_ptr, u32 flags) {
   auto& loader_data = xam->loader_data();
   loader_data.launch_flags = flags;
 
-   
   if (raw_name_ptr) {
     auto path = raw_name_ptr.value();
     if (path.empty()) {
@@ -284,19 +256,15 @@ void XamLoaderLaunchTitle_entry(mapped_string raw_name_ptr, u32 flags) {
     assert_always("Game requested exit to dashboard via XamLoaderLaunchTitle");
   }
 
-   
   REX_KERNEL_STATE()->TerminateTitle();
 }
 
 void XamLoaderTerminateTitle_entry() {
-   
   REX_KERNEL_STATE()->TerminateTitle();
 }
 
 u32 XamAlloc_entry(u32 unk, u32 size, mapped_u32 out_ptr) {
   assert_true(unk == 0);
-
-   
 
   uint32_t ptr = REX_KERNEL_MEMORY()->SystemHeapAlloc(size);
   *out_ptr = ptr;
@@ -316,22 +284,20 @@ u32 XamQueryLiveHiveW_entry(mapped_wstring name, mapped_void out_buf, u32 out_si
 }
 
 u32 XamLoaderGetDvdTrayState_entry(mapped_u32 out_state) {
-   
   if (out_state)
     *out_state = 1;
   return X_STATUS_SUCCESS;
 }
 
 u32 XamSwapDisc_entry(u32 disc_number) {
-   
 
   REXKRNL_DEBUG("XamSwapDisc({}) - stub, returning success", (uint32_t)disc_number);
   return X_STATUS_SUCCESS;
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamFeatureEnabled, rex::kernel::xam::XamFeatureEnabled_entry)
 REX_EXPORT(__imp__XamGetOnlineSchema, rex::kernel::xam::XamGetOnlineSchema_entry)

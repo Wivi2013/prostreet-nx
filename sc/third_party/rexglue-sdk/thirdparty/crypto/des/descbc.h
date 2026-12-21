@@ -31,4 +31,4 @@ private:
     ui64 last_block;
 };
 
-#endif  
+#endif

@@ -31,7 +31,6 @@ namespace xam {
 using namespace rex::system;
 using namespace rex::system::xam;
 
- 
 uint32_t xeXamEnumerate(uint32_t handle, uint32_t flags, mapped_void buffer_ptr,
                         uint32_t buffer_size, uint32_t* items_returned, uint32_t overlapped_ptr) {
   assert_true(flags == 0);
@@ -94,8 +93,6 @@ u32 XamGetPrivateEnumStructureFromHandle_entry(u32 handle, mapped_u32 out_object
     return X_STATUS_INVALID_HANDLE;
   }
 
-   
-
   e->RetainHandle();
 
   if (out_object_ptr.guest_address()) {
@@ -105,9 +102,9 @@ u32 XamGetPrivateEnumStructureFromHandle_entry(u32 handle, mapped_u32 out_object
   return X_STATUS_SUCCESS;
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamEnumerate, rex::kernel::xam::XamEnumerate_entry)
 REX_EXPORT(__imp__XamCreateEnumeratorHandle, rex::kernel::xam::XamCreateEnumeratorHandle_entry)

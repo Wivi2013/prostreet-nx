@@ -1,9 +1,5 @@
-
 #include <stdint.h>
 #include <stdio.h>
-
- 
-
 
 static uint8_t SBOX[256] = {
     0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
@@ -27,8 +23,6 @@ static uint8_t SBOX2[256];
 static uint8_t SBOX3[256];
 
 static const uint8_t CONX = 0X1B;
-
- 
 
 static uint32_t T1[256];
 static uint32_t T2[256];
@@ -88,7 +82,6 @@ void print_tables() {
         }
     }
     printf("\n\n");
-   
     printf("T4:\n");
     for ( i = 0; i < 256; ++i ) {
         printf("0x%8x, ", T4[i]);
@@ -96,11 +89,9 @@ void print_tables() {
             printf("\n");
         }
     }
-      
 }
 
 void generate_tables() {
-      
     int i;
     for (i = 0; i < 256; ++i ) {
         T1[i] = ((uint32_t)SBOX3[i]<<24) ^ ((uint32_t)SBOX[i]<<16)

@@ -9,7 +9,6 @@
 * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
 */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <algorithm>
@@ -43,14 +42,13 @@ extern "C" {
 namespace rex::kernel::xboxkrnl {
 
 typedef struct {
-  uint8_t S[256];   
-  uint8_t i;        
-  uint8_t j;        
+  uint8_t S[256];
+  uint8_t i;
+  uint8_t j;
 } XECRYPT_RC4_STATE;
 static_assert_size(XECRYPT_RC4_STATE, 0x102);
 
 void XeCryptRc4Key_entry(ppc_ptr_t<XECRYPT_RC4_STATE> rc4_ctx, mapped_void key, u32 key_size) {
-   
   rc4_ctx->i = rc4_ctx->j = 0;
   for (uint32_t x = 0; x < 0x100; x++) {
     rc4_ctx->S[x] = (uint8_t)x;
@@ -66,7 +64,6 @@ void XeCryptRc4Key_entry(ppc_ptr_t<XECRYPT_RC4_STATE> rc4_ctx, mapped_void key, 
 }
 
 void XeCryptRc4Ecb_entry(ppc_ptr_t<XECRYPT_RC4_STATE> rc4_ctx, mapped_void data, u32 size) {
-   
   for (uint32_t idx = 0; idx < size; idx++) {
     rc4_ctx->i = (rc4_ctx->i + 1) % 0x100;
     rc4_ctx->j = (rc4_ctx->j + rc4_ctx->S[rc4_ctx->i]) % 0x100;
@@ -87,9 +84,9 @@ void XeCryptRc4_entry(mapped_void key, u32 key_size, mapped_void data, u32 size)
 }
 
 typedef struct {
-  rex::be<uint32_t> count;      
-  rex::be<uint32_t> state[5];   
-  uint8_t buffer[64];           
+  rex::be<uint32_t> count;
+  rex::be<uint32_t> state[5];
+  uint8_t buffer[64];
 } XECRYPT_SHA_STATE;
 static_assert_size(XECRYPT_SHA_STATE, 0x58);
 
@@ -158,11 +155,10 @@ void XeCryptSha_entry(mapped_void input_1, u32 input_1_size, mapped_void input_2
   std::copy_n(digest, std::min<size_t>(rex::countof(digest), output_size), output.as<uint8_t*>());
 }
 
- 
 typedef struct {
-  rex::be<uint32_t> count;      
-  rex::be<uint32_t> state[8];   
-  uint8_t buffer[64];           
+  rex::be<uint32_t> count;
+  rex::be<uint32_t> state[8];
+  uint8_t buffer[64];
 } XECRYPT_SHA256_STATE;
 
 void XeCryptSha256Init_entry(ppc_ptr_t<XECRYPT_SHA256_STATE> sha_state) {
@@ -206,24 +202,21 @@ void XeCryptSha256Final_entry(ppc_ptr_t<XECRYPT_SHA256_STATE> sha_state, ppc_ptr
   std::copy(std::begin(hash), std::end(hash), sha_state->buffer);
 }
 
- 
 void XeCryptBnQw_SwapDwQwLeBe_entry(ppc_ptr_t<uint64_t> qw_inp, ppc_ptr_t<uint64_t> qw_out,
                                     u32 size) {
   memory::copy_and_swap<uint64_t>(qw_out, qw_inp, size);
 }
 
 typedef struct {
-  rex::be<uint32_t> size;   
+  rex::be<uint32_t> size;
   rex::be<uint32_t> public_exponent;
   rex::be<uint64_t> pad_8;
 
-   
 } XECRYPT_RSA;
 static_assert_size(XECRYPT_RSA, 0x10);
 
 u32 XeCryptBnQwNeRsaPubCrypt_entry(ppc_ptr_t<uint64_t> qw_a, ppc_ptr_t<uint64_t> qw_b,
                                    ppc_ptr_t<XECRYPT_RSA> rsa) {
-   
 #if !REX_PLATFORM_WIN32
   REXKRNL_ERROR(
       "XeCryptBnQwNeRsaPubCrypt called but no implementation available for "
@@ -233,7 +226,6 @@ u32 XeCryptBnQwNeRsaPubCrypt_entry(ppc_ptr_t<uint64_t> qw_a, ppc_ptr_t<uint64_t>
 #else
   uint32_t modulus_size = rsa->size * 8;
 
-   
   ULONG key_size = sizeof(BCRYPT_RSAKEY_BLOB) + sizeof(uint32_t) + modulus_size;
   auto key_buf = std::make_unique<uint8_t[]>(key_size);
   auto* key_header = reinterpret_cast<BCRYPT_RSAKEY_BLOB*>(key_buf.get());
@@ -244,11 +236,8 @@ u32 XeCryptBnQwNeRsaPubCrypt_entry(ppc_ptr_t<uint64_t> qw_a, ppc_ptr_t<uint64_t>
   key_header->cbModulus = modulus_size;
   key_header->cbPrime1 = key_header->cbPrime2 = 0;
 
-   
   uint32_t* key_exponent = reinterpret_cast<uint32_t*>(&key_header[1]);
   *key_exponent = rsa->public_exponent.value;
-
-   
 
   uint64_t* key_modulus = reinterpret_cast<uint64_t*>(&key_exponent[1]);
   uint64_t* xecrypt_modulus = reinterpret_cast<uint64_t*>(&rsa[1]);
@@ -283,13 +272,10 @@ u32 XeCryptBnQwNeRsaPubCrypt_entry(ppc_ptr_t<uint64_t> qw_a, ppc_ptr_t<uint64_t>
     return 0;
   }
 
-   
   uint64_t* output = qw_b;
   uint8_t* output_bytes = reinterpret_cast<uint8_t*>(output);
   memory::copy_and_swap<uint64_t>(output, qw_a, rsa->size);
   std::reverse(output_bytes, output_bytes + modulus_size);
-
-   
 
   ULONG result_size = 0;
   status = BCryptEncrypt(hKey, output_bytes, modulus_size, nullptr, nullptr, 0, output_bytes,
@@ -300,7 +286,6 @@ u32 XeCryptBnQwNeRsaPubCrypt_entry(ppc_ptr_t<uint64_t> qw_a, ppc_ptr_t<uint64_t>
   if (!BCRYPT_SUCCESS(status)) {
     REXKRNL_ERROR("XeCryptBnQwNeRsaPubCrypt: BCryptEncrypt failed with status {:#X}!", status);
   } else {
-     
     std::reverse(output_bytes, output_bytes + modulus_size);
     memory::copy_and_swap(output, output, rsa->size);
   }
@@ -322,7 +307,6 @@ u32 XeCryptBnQwNeRsaPubCrypt_entry(ppc_ptr_t<uint64_t> qw_a, ppc_ptr_t<uint64_t>
 #endif
 
 u32 XeCryptBnDwLePkcs1Verify_entry(mapped_void hash, mapped_void sig, u32 size) {
-   
   return 1;
 }
 
@@ -334,7 +318,6 @@ struct XECRYPT_DES_STATE {
   uint32_t keytab[16][2];
 };
 
- 
 void XeCryptDesParity_entry(mapped_void inp, u32 inp_size, mapped_void out_ptr) {
   DES::set_parity(inp, inp_size, out_ptr);
 }
@@ -347,7 +330,6 @@ void XeCryptDes3Key_entry(ppc_ptr_t<XECRYPT_DES3_STATE> state_ptr, mapped_u64 ke
   DES3 des3(key[0], key[1], key[2]);
   DES* des = des3.getDES();
 
-   
   for (int i = 0; i < 3; i++) {
     std::memcpy(state_ptr->des_state[i].keytab, des[i].get_sub_key(), 128);
   }
@@ -370,7 +352,6 @@ void XeCryptDes3Cbc_entry(ppc_ptr_t<XECRYPT_DES3_STATE> state_ptr, mapped_u64 in
   DES3 des3((ui64*)state_ptr->des_state[0].keytab, (ui64*)state_ptr->des_state[1].keytab,
             (ui64*)state_ptr->des_state[2].keytab);
 
-   
   assert_true(inp_size % 8 == 0);
 
   uint64_t last_block = *feed;
@@ -389,8 +370,8 @@ void XeCryptDes3Cbc_entry(ppc_ptr_t<XECRYPT_DES3_STATE> state_ptr, mapped_u64 in
 }
 
 struct XECRYPT_AES_STATE {
-  uint8_t keytabenc[11][4][4];   
-  uint8_t keytabdec[11][4][4];   
+  uint8_t keytabenc[11][4][4];
+  uint8_t keytabdec[11][4][4];
 };
 static_assert_size(XECRYPT_AES_STATE, 0x160);
 
@@ -400,10 +381,8 @@ static inline uint8_t xeXeCryptAesMul2(uint8_t a) {
 
 void XeCryptAesKey_entry(ppc_ptr_t<XECRYPT_AES_STATE> state_ptr, mapped_void key) {
   aes_key_schedule_128(key, reinterpret_cast<uint8_t*>(state_ptr->keytabenc));
-   
 
   std::memcpy(state_ptr->keytabdec[0], state_ptr->keytabenc[10], 16);
-   
   for (uint32_t i = 1; i < 10; ++i) {
     const uint8_t* enc = reinterpret_cast<const uint8_t*>(state_ptr->keytabenc[10 - i]);
     uint8_t* dec = reinterpret_cast<uint8_t*>(state_ptr->keytabdec[i]);
@@ -458,7 +437,6 @@ void XeCryptAesKey_entry(ppc_ptr_t<XECRYPT_AES_STATE> state_ptr, mapped_void key
     dec[15] ^= t ^ v;
   }
   std::memcpy(state_ptr->keytabdec[10], state_ptr->keytabenc[0], 16);
-   
 }
 
 void XeCryptAesEcb_entry(ppc_ptr_t<XECRYPT_AES_STATE> state_ptr, mapped_void inp_ptr,
@@ -489,7 +467,6 @@ void XeCryptAesCbc_entry(ppc_ptr_t<XECRYPT_AES_STATE> state_ptr, mapped_void inp
     }
   } else {
     for (uint32_t i = 0; i < inp_size; i += 16) {
-       
       uint8_t tmp[16];
       std::memcpy(tmp, inp, 16);
       aes_decrypt_128(keytab, inp, out);
@@ -514,8 +491,6 @@ void XeCryptHmacSha_entry(mapped_void key, u32 key_size_in, mapped_void inp_1, u
   std::memset(kpad_i, 0x36, 0x40);
   std::memset(kpad_o, 0x5C, 0x40);
 
-   
-
   if (key_size > 0x40) {
     sha1::SHA1 sha_key;
     sha_key.processBytes(key, key_size);
@@ -531,7 +506,6 @@ void XeCryptHmacSha_entry(mapped_void key, u32 key_size_in, mapped_void inp_1, u
     kpad_o[i] = tmp_key[i] ^ 0x5C;
   }
 
-   
   sha.processBytes(kpad_i, 0x40);
 
   if (inp_1_size) {
@@ -550,7 +524,6 @@ void XeCryptHmacSha_entry(mapped_void key, u32 key_size_in, mapped_void inp_1, u
   sha.finalize(digest);
   sha.reset();
 
-   
   sha.processBytes(kpad_o, 0x40);
   sha.processBytes(digest, 0x14);
   sha.finalize(digest);
@@ -558,10 +531,6 @@ void XeCryptHmacSha_entry(mapped_void key, u32 key_size_in, mapped_void inp_1, u
   std::memcpy(out, digest, std::min((uint32_t)out_size, 0x14u));
 }
 
- 
-
-
- 
 static const uint8_t key19[] = {0xE1, 0xBC, 0x15, 0x9C, 0x73, 0xB1, 0xEA, 0xE9,
                                 0xAB, 0x31, 0x70, 0xF3, 0xAD, 0x47, 0xEB, 0xF3};
 
@@ -590,14 +559,12 @@ u32 XeKeysAesCbcUsingKey_entry(mapped_void obscured_key, mapped_void inp_ptr, u3
                                mapped_void out_ptr, mapped_void feed_ptr, u32 encrypt) {
   uint8_t key[16];
 
-   
   XECRYPT_AES_STATE aes;
   XeCryptAesKey_entry(ppc_ptr_t<XECRYPT_AES_STATE>::from_host(&aes),
                       mapped_void::from_host((void*)xe_key_obfuscation_key));
   XeCryptAesEcb_entry(ppc_ptr_t<XECRYPT_AES_STATE>::from_host(&aes), obscured_key,
                       mapped_void::from_host(key), 0);
 
-   
   XeCryptAesKey_entry(ppc_ptr_t<XECRYPT_AES_STATE>::from_host(&aes), mapped_void::from_host(key));
   XeCryptAesCbc_entry(ppc_ptr_t<XECRYPT_AES_STATE>::from_host(&aes), inp_ptr, inp_size, out_ptr,
                       feed_ptr, encrypt);
@@ -606,8 +573,6 @@ u32 XeKeysAesCbcUsingKey_entry(mapped_void obscured_key, mapped_void inp_ptr, u3
 }
 
 u32 XeKeysObscureKey_entry(mapped_void input, mapped_void output) {
-   
-
 
   XECRYPT_AES_STATE aes;
   XeCryptAesKey_entry(ppc_ptr_t<XECRYPT_AES_STATE>::from_host(&aes),
@@ -626,7 +591,6 @@ u32 XeKeysHmacShaUsingKey_entry(mapped_void obscured_key, mapped_void inp_1, u32
 
   uint8_t key[16];
 
-   
   XECRYPT_AES_STATE aes;
   XeCryptAesKey_entry(ppc_ptr_t<XECRYPT_AES_STATE>::from_host(&aes),
                       mapped_void::from_host((void*)xe_key_obfuscation_key));
@@ -640,13 +604,13 @@ u32 XeKeysHmacShaUsingKey_entry(mapped_void obscured_key, mapped_void inp_1, u32
 
 u32 XeKeysConsolePrivateKeySign_entry(mapped_void hash, mapped_void signature) {
   REXKRNL_DEBUG("XeKeysConsolePrivateKeySign - stub");
-  return 0;   
+  return 0;
 }
 
 u32 XeKeysConsoleSignatureVerification_entry(mapped_void hash, mapped_void signature,
                                              mapped_void pubkey) {
   REXKRNL_DEBUG("XeKeysConsoleSignatureVerification - stub");
-  return 0;   
+  return 0;
 }
 
 REX_EXPORT_STUB(__imp__XeKeysGetConsoleCertificate);
@@ -777,7 +741,7 @@ REX_EXPORT_STUB(__imp__XeCryptEccEcdhExponentiate);
 REX_EXPORT_STUB(__imp__XeCryptEccEcdsaGenerateSignature);
 REX_EXPORT_STUB(__imp__XeCryptEccEcdsaVerifySignature);
 
-}   
+}
 
 REX_EXPORT(__imp__XeCryptRc4Key, rex::kernel::xboxkrnl::XeCryptRc4Key_entry)
 REX_EXPORT(__imp__XeCryptRc4Ecb, rex::kernel::xboxkrnl::XeCryptRc4Ecb_entry)

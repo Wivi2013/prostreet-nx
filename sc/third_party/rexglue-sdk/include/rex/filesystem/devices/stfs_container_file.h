@@ -37,4 +37,4 @@ class StfsContainerFile : public File {
   StfsContainerEntry* entry_;
 };
 
-}   
+}

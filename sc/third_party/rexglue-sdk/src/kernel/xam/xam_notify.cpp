@@ -33,7 +33,6 @@ uint32_t xeXamNotifyCreateListener(uint64_t mask, uint32_t is_system, uint32_t m
   auto listener = object_ref<XNotifyListener>(new XNotifyListener(REX_KERNEL_STATE()));
   listener->Initialize(mask, max_version);
 
-   
   uint32_t handle = listener->handle();
 
   REXKRNL_DEBUG(
@@ -51,7 +50,6 @@ u32 XamNotifyCreateListenerInternal_entry(u64 mask, u32 is_system, u32 max_versi
   return xeXamNotifyCreateListener(mask, is_system, max_version);
 }
 
- 
 u32 XNotifyGetNext_entry(u32 handle, u32 match_id, mapped_u32 id_ptr, mapped_u32 param_ptr) {
   if (param_ptr) {
     *param_ptr = 0;
@@ -62,7 +60,6 @@ u32 XNotifyGetNext_entry(u32 handle, u32 match_id, mapped_u32 id_ptr, mapped_u32
   }
   *id_ptr = 0;
 
-   
   auto listener = REX_KERNEL_OBJECTS()->LookupObject<XNotifyListener>(handle);
   if (!listener) {
     return 0;
@@ -72,17 +69,13 @@ u32 XNotifyGetNext_entry(u32 handle, u32 match_id, mapped_u32 id_ptr, mapped_u32
   uint32_t id = 0;
   uint32_t param = 0;
   if (match_id) {
-     
     id = match_id;
     dequeued = listener->DequeueNotification(match_id, &param);
   } else {
-     
     dequeued = listener->DequeueNotification(&id, &param);
   }
 
   *id_ptr = dequeued ? id : 0;
-   
-
 
   if (param_ptr) {
     *param_ptr = dequeued ? param : 0;
@@ -96,17 +89,15 @@ u32 XNotifyGetNext_entry(u32 handle, u32 match_id, mapped_u32 id_ptr, mapped_u32
 }
 
 u32 XNotifyDelayUI_entry(u32 delay_ms) {
-   
   return 0;
 }
 
 void XNotifyPositionUI_entry(u32 position) {
-   
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamNotifyCreateListener, rex::kernel::xam::XamNotifyCreateListener_entry)
 REX_EXPORT(__imp__XamNotifyCreateListenerInternal,

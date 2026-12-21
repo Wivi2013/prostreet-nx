@@ -36,14 +36,11 @@ class VulkanSharedMemory : public SharedMemory {
   void EndSubmission();
 
   enum class Usage {
-     
     kRead,
-     
     kGuestDrawReadWrite,
     kComputeWrite,
     kTransferDestination,
   };
-   
 
   void Use(Usage usage, std::pair<uint32_t, uint32_t> written_range = {});
 
@@ -64,7 +61,6 @@ class VulkanSharedMemory : public SharedMemory {
 
   VkBuffer buffer_ = VK_NULL_HANDLE;
   uint32_t buffer_memory_type_;
-   
   std::vector<VkDeviceMemory> buffer_memory_;
 
   Usage last_usage_;
@@ -74,4 +70,4 @@ class VulkanSharedMemory : public SharedMemory {
   std::vector<VkBufferCopy> upload_regions_;
 };
 
-}   
+}

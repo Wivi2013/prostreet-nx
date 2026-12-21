@@ -24,7 +24,6 @@
 
 #include <switch.h>
 
- 
 extern "C" void RexSwitchPerfAdd(unsigned id, u64 value);
 extern "C" void RexSwitchPerfMax(unsigned id, u64 value);
 
@@ -39,26 +38,11 @@ REXCVAR_DEFINE_INT32(audio_switch_tramas_en_cola, 10, "Audio",
                      "(colchon; 10 = 53 ms, 6 hasta la build 105). Mas cola deja esperar al juego sin cortar la "
                      "salida, a cambio de latencia: nfsmw_audio_esperar_servidor_ms espera hasta 30 ms; se lee "
                      "al abrir el audio");
- 
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(audio_switch_cadencia_360, true, "Audio",
                     "Pump like the Xbox 360: frame requests not yet served by the game count towards the queue "
                     "target, so a late game is never sent extra requests and never renders a catch-up burst. "
                     "false = previous pump (counts only delivered frames)");
- 
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(audio_switch_saltar_silencio_insertado, false, "Audio",
                     "Do not queue an all-zero frame the game submits right after a frame with sound (its sound "
@@ -74,32 +58,21 @@ namespace rex::audio::nx {
 
 namespace {
 
- 
-
-
 constexpr uint32_t kFramesPerBuffer = 4;
 constexpr uint32_t kBufferCount = 3;
 constexpr uint32_t kBufferSamples = kFramesPerBuffer * SwitchAudioDriver::kChannelSamples;
 constexpr uint32_t kBufferBytes = kBufferSamples * 2 * sizeof(s16);
- 
 constexpr uint32_t kBufferAllocBytes = (kBufferBytes + 0xFFF) & ~0xFFFu;
-
- 
 
 constexpr int kOutputThreadPriority = 0x2B;
 constexpr size_t kOutputThreadStack = 0x10000;
- 
 constexpr u64 kWaitTimeoutNs = 100'000'000;
- 
-
 
 constexpr u64 kPumpIntervalNs = 1'000'000'000ull * SwitchAudioDriver::kChannelSamples / 48000;
 constexpr size_t kTargetQueuedFrames = 6;
 constexpr size_t kMinQueuedFrames = 2;
 
-}   
-
- 
+}
 
 SwitchAudioDriver::SwitchAudioDriver(memory::Memory* memory, rex::thread::Semaphore* semaphore)
     : AudioDriver(memory), semaphore_(semaphore) {}
@@ -117,7 +90,6 @@ SwitchAudioDriver::~SwitchAudioDriver() {
 }
 
 void SwitchAudioDriver::SubmitFrame(uint32_t frame_ptr) {
-   
 
   const auto input_frame = memory_->TranslateVirtual<float*>(frame_ptr);
   float* output_frame;
@@ -131,7 +103,6 @@ void SwitchAudioDriver::SubmitFrame(uint32_t frame_ptr) {
     }
   }
   std::memcpy(output_frame, input_frame, kFrameSamples * sizeof(float));
-   
   bool zero = true;
   for (uint32_t i = 0; i < kFrameSamples; ++i) {
     if (std::bit_cast<uint32_t>(output_frame[i]) & 0xFFFFFF7Fu) {
@@ -139,7 +110,6 @@ void SwitchAudioDriver::SubmitFrame(uint32_t frame_ptr) {
       break;
     }
   }
-   
   uint32_t pending = pending_.load(std::memory_order_relaxed);
   while (pending && !pending_.compare_exchange_weak(pending, pending - 1, std::memory_order_relaxed)) {
   }
@@ -150,7 +120,7 @@ void SwitchAudioDriver::SubmitFrame(uint32_t frame_ptr) {
   constexpr size_t kMinQueuedToSkip = 5;
   if (skip_enabled && zero && sound_before_ && skip_run_ < kMaxSkippedZeroFrames &&
       frames_queued_.size() >= kMinQueuedToSkip) {
-    frames_unused_.push(output_frame);   
+    frames_unused_.push(output_frame);
     ++skip_run_;
     skipped_.fetch_add(1, std::memory_order_relaxed);
   } else {
@@ -158,7 +128,6 @@ void SwitchAudioDriver::SubmitFrame(uint32_t frame_ptr) {
     sound_before_ = !zero;
     skip_run_ = 0;
   }
-   
   burst_ = (last_submit_tick_ && now - last_submit_tick_ < armNsToTicks(1'000'000ull)) ? burst_ + 1 : 1;
   if (last_submit_tick_) {
     const uint32_t interval_us = uint32_t(std::min<u64>(armTicksToNs(now - last_submit_tick_) / 1000, UINT32_MAX));
@@ -199,7 +168,6 @@ bool SwitchAudioDriver::MixFrameInto(float* stereo_out, const StereoFold& fold, 
     std::lock_guard<std::mutex> guard(frames_mutex_);
     frames_unused_.push(frame);
   }
-   
 
   if (release) {
     auto released = semaphore_->Release(1, nullptr);
@@ -214,7 +182,6 @@ size_t SwitchAudioDriver::QueuedFrames() {
 }
 
 void SwitchAudioDriver::RequestFrame() {
-   
   if (semaphore_->Release(1, nullptr)) {
     pending_.fetch_add(1, std::memory_order_relaxed);
   }
@@ -241,17 +208,15 @@ void SwitchAudioDriver::TakeGameStats(uint32_t& submitted, uint32_t& zero, uint3
   longest_interval_us = max_interval_us_.exchange(0, std::memory_order_relaxed);
 }
 
- 
-
 struct SwitchAudioSystem::Output {
   Thread thread{};
   bool thread_created = false;
   std::atomic<bool> running{false};
-  bool pump = false;   
-  bool cadencia_360 = false;   
-  size_t tramas_en_cola = kTargetQueuedFrames;   
-  u64 esperar_ticks = 0;                         
-  u64 pump_interval = 0, pump_deadline = 0;      
+  bool pump = false;
+  bool cadencia_360 = false;
+  size_t tramas_en_cola = kTargetQueuedFrames;
+  u64 esperar_ticks = 0;
+  u64 pump_interval = 0, pump_deadline = 0;
 
   u64 waits = 0, waits_complete = 0, waits_timed_out = 0, waited_ticks = 0, worst_wait_ticks = 0;
   u64 frames_missing = 0, buffers_filled = 0, report_tick = 0;
@@ -278,7 +243,6 @@ X_STATUS SwitchAudioSystem::CreateDriver([[maybe_unused]] size_t index,
                                          rex::thread::Semaphore* semaphore,
                                          AudioDriver** out_driver) {
   assert_not_null(out_driver);
-   
 
   if (!output_ && !StartOutput()) {
     return X_STATUS_UNSUCCESSFUL;
@@ -402,7 +366,6 @@ void SwitchAudioSystem::StopOutput() {
 void SwitchAudioSystem::FillAndAppend(size_t buffer_index) {
   Output& output = *output_;
   output.mix.fill(0.0f);
-   
   const StereoFold fold = GetStereoFold();
   const float gain = GetOutputGain();
   uint32_t frames_mixed = 0;
@@ -415,7 +378,6 @@ void SwitchAudioSystem::FillAndAppend(size_t buffer_index) {
     for (uint32_t frame = 0; frame < kFramesPerBuffer; ++frame) {
       float* out = output.mix.data() + frame * SwitchAudioDriver::kChannelSamples * 2;
       for (SwitchAudioDriver* driver : drivers_) {
-         
 
         if (driver->MixFrameInto(out, fold, gain, !output.pump)) {
           ++frames_mixed;
@@ -430,7 +392,6 @@ void SwitchAudioSystem::FillAndAppend(size_t buffer_index) {
   ++output.buffers_filled;
   s16* samples = output.samples[buffer_index];
   bool pcm_nonzero = false;
-   
   float pico = 0.0f;
   uint32_t saturadas = 0;
   if (REXCVAR_GET(audio_mute)) {
@@ -474,7 +435,7 @@ void SwitchAudioSystem::PumpTick() {
         driver->RequestFrame();
       }
       if (ahead + 2 < output_->tramas_en_cola) {
-        driver->RequestFrame();   
+        driver->RequestFrame();
       }
       continue;
     }
@@ -483,17 +444,10 @@ void SwitchAudioSystem::PumpTick() {
       driver->RequestFrame();
     }
     if (queued < kMinQueuedFrames) {
-      driver->RequestFrame();   
+      driver->RequestFrame();
     }
   }
 }
-
- 
-
-
-
-
-
 
 void SwitchAudioSystem::WaitForLateFrames() {
   Output& output = *output_;
@@ -533,7 +487,6 @@ void SwitchAudioSystem::WaitForLateFrames() {
   }
 }
 
- 
 void SwitchAudioSystem::ReportOutput() {
   Output& output = *output_;
   const u64 now = armGetSystemTick();
@@ -591,16 +544,15 @@ void SwitchAudioSystem::OutputThreadMain() {
         PumpTick();
         output.pump_deadline += output.pump_interval;
         if (now >= output.pump_deadline) {
-          output.pump_deadline = now + output.pump_interval;   
+          output.pump_deadline = now + output.pump_interval;
         }
         continue;
       }
-      timeout_ns = armTicksToNs(output.pump_deadline - now);   
+      timeout_ns = armTicksToNs(output.pump_deadline - now);
     }
     AudioOutBuffer* released = nullptr;
     u32 released_count = 0;
     Result rc = audoutWaitPlayFinish(&released, &released_count, timeout_ns);
-     
 
     while (R_SUCCEEDED(rc) && released && released_count) {
       const ptrdiff_t index = released - output.buffers.data();
@@ -616,4 +568,4 @@ void SwitchAudioSystem::OutputThreadMain() {
   }
 }
 
-}   
+}

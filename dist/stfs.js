@@ -1,6 +1,3 @@
-// Xbox 360 STFS packages (CON/LIVE/PIRS): header facts, and file extraction for title updates.
-// Port of tools/install_dlc.py (Stfs).
-
 const BLOCK = 0x1000;
 const HASHES_PER_TABLE = 0xAA;
 const LEVEL_BASES = [0xAA, 0x70E4, 0x4AF768];

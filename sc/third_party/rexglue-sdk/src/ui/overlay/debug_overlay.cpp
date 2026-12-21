@@ -26,9 +26,8 @@
 namespace rex::ui {
 
 namespace {
- 
 std::atomic<int> g_debug_overlays{0};
-}   
+}
 
 bool DebugOverlayAbierto() { return g_debug_overlays.load(std::memory_order_relaxed) > 0; }
 
@@ -38,9 +37,6 @@ DebugOverlayDialog::DebugOverlayDialog(ImGuiDrawer* imgui_drawer, FrameStatsProv
 }
 
 DebugOverlayDialog::~DebugOverlayDialog() { g_debug_overlays.fetch_sub(1, std::memory_order_relaxed); }
-
- 
-
 
 void DebugOverlayDialog::PositionBeforeBegin(ImGuiIO& io) {
   if (io.DisplaySize.x <= 0.0f || io.DisplaySize.y <= 0.0f) {
@@ -60,7 +56,6 @@ void DebugOverlayDialog::PositionBeforeBegin(ImGuiIO& io) {
       }
     }
   }
-   
   if (io.DisplaySize.x != display_w_ || io.DisplaySize.y != display_h_) {
     display_w_ = io.DisplaySize.x;
     display_h_ = io.DisplaySize.y;
@@ -72,7 +67,6 @@ void DebugOverlayDialog::PositionBeforeBegin(ImGuiIO& io) {
   const float dy = analog(ImGuiKey_GamepadRStickDown) - analog(ImGuiKey_GamepadRStickUp);
   moved_by_stick_ = false;
   if (lr && position_known_ && (dx != 0.0f || dy != 0.0f)) {
-     
     const float paso = 0.8f * io.DisplaySize.y * io.DeltaTime;
     position_x_ += dx * paso / io.DisplaySize.x;
     position_y_ += dy * paso / io.DisplaySize.y;
@@ -93,29 +87,25 @@ void DebugOverlayDialog::PositionAfterBegin(ImGuiIO& io) {
   if (io.DisplaySize.x <= 0.0f || io.DisplaySize.y <= 0.0f) {
     return;
   }
-   
   const ImVec2 pos = ImGui::GetWindowPos();
   const ImVec2 size = ImGui::GetWindowSize();
   const float x = std::clamp(pos.x, 0.0f, std::max(0.0f, io.DisplaySize.x - size.x));
   const float y = std::clamp(pos.y, 0.0f, std::max(0.0f, io.DisplaySize.y - size.y));
   const bool fuera = x != pos.x || y != pos.y;
   if (!position_known_) {
-     
     position_x_ = saved_x_ = x / io.DisplaySize.x;
     position_y_ = saved_y_ = y / io.DisplaySize.y;
     position_known_ = true;
     position_apply_ = fuera;
     return;
   }
-   
-
 
   const bool arrastrada = !moved_by_stick_ && (std::abs(x - position_x_ * io.DisplaySize.x) > 1.0f ||
                                                std::abs(y - position_y_ * io.DisplaySize.y) > 1.0f);
   if (fuera || arrastrada) {
     position_x_ = x / io.DisplaySize.x;
     position_y_ = y / io.DisplaySize.y;
-    position_apply_ = fuera;   
+    position_apply_ = fuera;
   }
   if (arrastrada) {
     last_move_time_ = ImGui::GetTime();
@@ -124,7 +114,6 @@ void DebugOverlayDialog::PositionAfterBegin(ImGuiIO& io) {
       (std::abs(position_x_ - saved_x_) > 1e-3f || std::abs(position_y_ - saved_y_) > 1e-3f)) {
     std::ofstream f(position_file_, std::ios::trunc);
     f << std::fixed << std::setprecision(4) << position_x_ << ' ' << position_y_ << '\n';
-     
     saved_x_ = position_x_;
     saved_y_ = position_y_;
   }
@@ -141,8 +130,6 @@ void DebugOverlayDialog::OnDraw(ImGuiIO& io) {
   ImGui::SetNextWindowSize(ImVec2(220, 60), ImGuiCond_FirstUseEver);
 #endif
   ImGui::SetNextWindowBgAlpha(0.5f);
-   
-
 
   if (ImGui::Begin("Debug##overlay", nullptr,
                    ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoNavInputs |
@@ -159,7 +146,6 @@ void DebugOverlayDialog::OnDraw(ImGuiIO& io) {
 #ifdef REXGLUE_ENABLE_PERF_COUNTERS
     ImGui::Separator();
 
-     
     auto ft_us = rex::perf::GetSnapshotCounter(rex::perf::CounterId::kFrameTimeUs);
     float ft_ms = static_cast<float>(ft_us) / 1000.0f;
     frame_time_history_[frame_history_idx_] = ft_ms;
@@ -168,13 +154,11 @@ void DebugOverlayDialog::OnDraw(ImGuiIO& io) {
                      static_cast<int>(frame_history_idx_), "Frame (ms)", 0.0f, 50.0f,
                      ImVec2(200, 40));
 
-     
     ImGui::Text("Draw: %" PRId64 "  Stalls: %" PRId64 "  Verts: %" PRId64,
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kDrawCalls),
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kCommandBufferStalls),
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kVerticesProcessed));
 
-     
     ImGui::Text("XMA: %" PRId64 "  Lat: %.1fms  BufQ: %" PRId64,
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kXmaFramesDecoded),
                 static_cast<float>(
@@ -182,18 +166,15 @@ void DebugOverlayDialog::OnDraw(ImGuiIO& io) {
                     1000.0f,
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kBufferQueueDepth));
 
-     
     ImGui::Text("Dispatch: %" PRId64 "  IRQ: %" PRId64,
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kFunctionsDispatched),
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kInterruptDispatches));
 
-     
     ImGui::Text("Threads: %" PRId64 "  APC: %" PRId64 "  Contention: %" PRId64,
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kActiveThreads),
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kApcQueueDepth),
                 rex::perf::GetSnapshotCounter(rex::perf::CounterId::kCriticalRegionContentions));
 
-     
     auto tex_h = rex::perf::GetSnapshotCounter(rex::perf::CounterId::kTextureCacheHits);
     auto tex_m = rex::perf::GetSnapshotCounter(rex::perf::CounterId::kTextureCacheMisses);
     auto pip_h = rex::perf::GetSnapshotCounter(rex::perf::CounterId::kPipelineCacheHits);
@@ -204,7 +185,6 @@ void DebugOverlayDialog::OnDraw(ImGuiIO& io) {
   }
   ImGui::End();
 
-   
   auto text_size = ImGui::CalcTextSize(REXGLUE_BUILD_STAMP);
   float padding = ImGui::GetStyle().WindowPadding.x * 2.0f;
   float bottom_offset = io.DisplaySize.y * 0.03f;
@@ -222,4 +202,4 @@ void DebugOverlayDialog::OnDraw(ImGuiIO& io) {
   ImGui::PopStyleColor();
 }
 
-}   
+}

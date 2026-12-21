@@ -11,17 +11,12 @@
 
 #pragma once
 
- 
 #include <rex/logging/types.h>
 
- 
 #include <rex/logging/api.h>
 
- 
 #include <rex/logging/macros.h>
 
- 
 #include <rex/logging/assert.h>
 
- 
 #include <rex/logging/format.h>

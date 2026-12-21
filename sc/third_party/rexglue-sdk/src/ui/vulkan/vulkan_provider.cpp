@@ -165,6 +165,6 @@ std::unique_ptr<ImmediateDrawer> VulkanProvider::CreateImmediateDrawer() {
   return VulkanImmediateDrawer::Create(vulkan_device(), ui_samplers());
 }
 
-}   
-}   
-}   
+}
+}
+}

@@ -19,13 +19,11 @@
 #include <rex/input/xinput/xinput_input_driver.h>
 #include <rex/logging.h>
 #include <rex/ui/virtual_key.h>
-#include <xinput.h>   
+#include <xinput.h>
 
 namespace {
 
 constexpr uint32_t kXinputSlotCount = 4;
-
- 
 
 constexpr rex::input::DeviceId DeviceForSlot(uint32_t slot) {
   return static_cast<rex::input::DeviceId>(0x58490000ull | slot);
@@ -40,7 +38,6 @@ bool SlotForDevice(rex::input::DeviceId id, uint32_t* out_slot) {
   return true;
 }
 
- 
 constexpr uint64_t SKIP_INVALID_CONTROLLER_TIME = 1100;
 uint64_t last_invalid_time[kXinputSlotCount];
 
@@ -61,7 +58,7 @@ void set_skip(uint32_t user_index) {
   last_invalid_time[user_index] = rex::chrono::Clock::QueryHostUptimeMillis();
 }
 
-}   
+}
 
 namespace rex::input::xinput {
 
@@ -94,21 +91,16 @@ X_STATUS XinputInputDriver::Setup() {
     return X_STATUS_DLL_NOT_FOUND;
   }
 
-   
-
   auto const XInputGetStateEx = (LPCSTR)100;
 
-   
   auto xigc = GetProcAddress(module, "XInputGetCapabilities");
   auto xigs = GetProcAddress(module, "XInputGetState");
   auto xigsEx = GetProcAddress(module, XInputGetStateEx);
   auto xigk = GetProcAddress(module, "XInputGetKeystroke");
   auto xiss = GetProcAddress(module, "XInputSetState");
 
-   
   auto xie = GetProcAddress(module, "XInputEnable");
 
-   
   if (!xigc || !xigs || !xigk || !xiss) {
     FreeLibrary(module);
     return X_STATUS_PROCEDURE_NOT_FOUND;
@@ -196,13 +188,10 @@ X_RESULT XinputInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state
     return skipper;
   }
 
-   
   struct {
     XINPUT_STATE state;
     unsigned int dwPaddingReserved;
   } native_state;
-
-   
 
   auto xigs = REXCVAR_GET(guide_button) ? (decltype(&XInputGetState))XInputGetStateEx_
                                         : (decltype(&XInputGetState))XInputGetState_;
@@ -249,18 +238,11 @@ X_RESULT XinputInputDriver::SetDeviceVibration(DeviceId id, X_INPUT_VIBRATION* v
 
 X_RESULT XinputInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
                                                X_INPUT_KEYSTROKE* out_keystroke) {
-   
 
   uint32_t user_index = 0;
   if (!SlotForDevice(id, &user_index)) {
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
-
-   
-
-
-
-
 
   XINPUT_CAPABILITIES caps;
   auto xigc = (decltype(&XInputGetCapabilities))XInputGetCapabilities_;
@@ -281,9 +263,7 @@ X_RESULT XinputInputDriver::GetDeviceKeystroke(DeviceId id, uint32_t flags,
   out_keystroke->flags = native_keystroke.Flags;
   out_keystroke->user_index = native_keystroke.UserIndex;
   out_keystroke->hid_code = native_keystroke.HidCode;
-   
-
 
   return result;
 }
-}   
+}

@@ -29,30 +29,25 @@
 
 namespace rex::codegen::ppc {
 struct Instruction;
-}   
+}
 
 namespace rex::runtime {
 class ExportResolver;
-}   
+}
 
 namespace rex::codegen {
 
- 
 class FunctionGraph;
 class FunctionNode;
 class BinaryView;
 struct RecompilerConfig;
 
- 
-
 struct EmitContext {
   const BinaryView& binary;
   const RecompilerConfig& config;
   const FunctionGraph& graph;
-  uint32_t entryPoint = 0;                       
-  runtime::ExportResolver* resolver = nullptr;   
-
-   
+  uint32_t entryPoint = 0;
+  runtime::ExportResolver* resolver = nullptr;
 
   std::unordered_set<std::string>* referenced = nullptr;
 
@@ -62,108 +57,83 @@ struct EmitContext {
   }
 };
 
- 
-
-
-
-
-
 enum class FunctionAuthority : uint8_t {
-  GAP_FILL = 0,     
-  DISCOVERED = 1,   
-  VTABLE = 2,       
-  HELPER = 3,       
-  PDATA = 4,        
-  CONFIG = 5,       
-  IMPORT = 6,       
+  GAP_FILL = 0,
+  DISCOVERED = 1,
+  VTABLE = 2,
+  HELPER = 3,
+  PDATA = 4,
+  CONFIG = 5,
+  IMPORT = 6,
 };
 
- 
-
-
 enum class TargetKind {
-  InternalLabel,   
-  Function,        
-  Import,          
-  Unknown,         
+  InternalLabel,
+  Function,
+  Import,
+  Unknown,
 };
 
 const char* AuthorityName(FunctionAuthority auth);
 
- 
-
-
 enum class FunctionState : uint8_t {
-  kRegistered,   
-  kDiscovered,   
-  kSealed,       
+  kRegistered,
+  kDiscovered,
+  kSealed,
 };
 
- 
-constexpr FunctionState PENDING = FunctionState::kRegistered;   
-constexpr FunctionState SEALED = FunctionState::kSealed;        
-
- 
-
-
+constexpr FunctionState PENDING = FunctionState::kRegistered;
+constexpr FunctionState SEALED = FunctionState::kSealed;
 
 struct SehScope {
-  uint32_t tryStart;   
-  uint32_t tryEnd;     
-  uint32_t handler;    
-  uint32_t filter;     
+  uint32_t tryStart;
+  uint32_t tryEnd;
+  uint32_t handler;
+  uint32_t filter;
 };
 
 struct SehExceptionInfo {
-  uint32_t handlerThunk;     
-  uint32_t scopeTableAddr;   
+  uint32_t handlerThunk;
+  uint32_t scopeTableAddr;
   std::vector<SehScope> scopes;
-  uint32_t frameSize = 0;       
-  uint32_t restoreHelper = 0;   
+  uint32_t frameSize = 0;
+  uint32_t restoreHelper = 0;
 };
-
- 
-
-
 
 constexpr uint32_t CXX_EH_MAGIC = 0x19930522;
 
 struct CxxUnwindEntry {
-  int32_t toState;   
-  uint32_t action;   
+  int32_t toState;
+  uint32_t action;
 };
 
 struct CxxIPStateEntry {
-  uint32_t ip;     
-  int32_t state;   
+  uint32_t ip;
+  int32_t state;
 };
 
 struct CxxCatchHandler {
-  uint32_t adjectives;            
-  uint32_t typeDescriptor;        
-  int32_t catchObjDisplacement;   
-  uint32_t handlerAddress;        
+  uint32_t adjectives;
+  uint32_t typeDescriptor;
+  int32_t catchObjDisplacement;
+  uint32_t handlerAddress;
 };
 
 struct CxxTryBlock {
-  int32_t tryLow;      
-  int32_t tryHigh;     
-  int32_t catchHigh;   
+  int32_t tryLow;
+  int32_t tryHigh;
+  int32_t catchHigh;
   std::vector<CxxCatchHandler> handlers;
 };
 
 struct CxxExceptionInfo {
-  uint32_t handlerThunk;   
-  uint32_t funcInfoAddr;   
-  uint32_t maxState;       
+  uint32_t handlerThunk;
+  uint32_t funcInfoAddr;
+  uint32_t maxState;
   std::vector<CxxUnwindEntry> unwindMap;
   std::vector<CxxTryBlock> tryBlocks;
   std::vector<CxxIPStateEntry> ipToStateMap;
 };
-
- 
-
-
 
 struct ExceptionInfo {
   std::variant<std::monostate, SehExceptionInfo, CxxExceptionInfo> data;
@@ -183,9 +153,6 @@ struct ExceptionInfo {
     return 0;
   }
 };
-
- 
-
 
 struct CallTarget {
   struct ToFunction {
@@ -218,18 +185,10 @@ struct CallTarget {
   static CallTarget unresolved(uint32_t addr) { return {Unresolved{addr}}; }
 };
 
- 
-
-
-
 struct CallEdge {
-  uint32_t site;       
-  CallTarget target;   
+  uint32_t site;
+  CallTarget target;
 };
-
- 
-
-
 
 struct Block {
   uint32_t base;
@@ -239,51 +198,30 @@ struct Block {
   bool contains(uint32_t addr) const { return addr >= base && addr < end(); }
 };
 
- 
-
-
-
 struct JumpTable {
-  uint32_t bctrAddress;            
-  uint32_t tableAddress;           
-  uint8_t indexRegister;           
-  std::vector<uint32_t> targets;   
+  uint32_t bctrAddress;
+  uint32_t tableAddress;
+  uint8_t indexRegister;
+  std::vector<uint32_t> targets;
 };
 
- 
-
-
-
 struct FunctionAnalysis {
-   
   enum class CsrRequirement : uint8_t { None, Fpu, Vmx };
 
-   
   bool usesCtr = false;
   bool usesXer = false;
   bool usesCr = false;
   bool usesFpscr = false;
 
-   
   CsrRequirement csrRequirement = CsrRequirement::None;
 };
 
- 
-
-
-
 struct UnresolvedJump {
-  uint32_t site;        
-  uint32_t target;      
-  bool isCall;          
-  bool isConditional;   
+  uint32_t site;
+  uint32_t target;
+  bool isCall;
+  bool isConditional;
 };
-
- 
-
-
-
-
 
 struct CodeBuffer {
   std::vector<uint8_t> data;
@@ -301,4 +239,4 @@ struct CodeBuffer {
   }
 };
 
-}   
+}

@@ -11,7 +11,7 @@
 
 #include <algorithm>
 #include <atomic>
-#include <chrono>   
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cmath>
@@ -48,8 +48,6 @@
 #endif
 #if REX_PLATFORM_SWITCH
 #include <rex/ui/surface_switch.h>
- 
-
 
 extern "C" {
 #include <switch/types.h>
@@ -61,53 +59,18 @@ extern "C" {
 REXCVAR_DEFINE_BOOL(present_render_pass_clear, true, "UI/Presenter",
                     "Clear render pass during presentation");
 
- 
-
-
-
 REXCVAR_DEFINE_BOOL(present_esperar_adquisicion_en_cpu, false, "UI/Presenter",
                     "Esperar la imagen de la cadena de intercambio en la CPU (fence) en vez de con un semaforo en el "
                     "pintado, para no parar el canal de la GPU (prueba de FPS en la Switch)")
     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
 
 #if REX_PLATFORM_SWITCH
- 
 #define REX_VULKAN_ALLOW_UNSYNCED_PRESENT_DEFAULT false
- 
 #define REX_VULKAN_ALLOW_PRESENT_MODE_IMMEDIATE_DEFAULT true
 #else
 #define REX_VULKAN_ALLOW_UNSYNCED_PRESENT_DEFAULT true
 #define REX_VULKAN_ALLOW_PRESENT_MODE_IMMEDIATE_DEFAULT REX_VULKAN_ALLOW_UNSYNCED_PRESENT_DEFAULT
 #endif
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 REXCVAR_DEFINE_BOOL(vulkan_allow_present_mode_immediate,
                     REX_VULKAN_ALLOW_PRESENT_MODE_IMMEDIATE_DEFAULT, "UI/Vulkan",
@@ -125,78 +88,12 @@ REXCVAR_DEFINE_BOOL(vulkan_allow_present_mode_fifo_relaxed, true, "UI/Vulkan",
 #define REX_PRESENT_PERFIL_PINTADO_DEFAULT false
 #endif
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_BOOL(present_perfil_pintado, REX_PRESENT_PERFIL_PINTADO_DEFAULT, "UI/Presenter",
                     "Medir trozo a trozo el tiempo que el hilo que pinta pasa dentro de "
                     "PaintAndPresent (espera al envio antiguo, reset del pool, adquisicion, buzon, "
                     "grabacion, candados de la cola, vkQueueSubmit y vkQueuePresentKHR) y volcarlo "
                     "cada 600 fotogramas. Apagado no cuesta nada")
     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
 
 REXCVAR_DEFINE_BOOL(present_refresco_sellado_perezoso, false, "UI/Presenter",
                     "Quitar el vkQueueSubmit vacio que se hacia en cada refresco de la salida del "
@@ -230,8 +127,6 @@ VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL FfxVkGetDeviceProcAddrCompat(VkDevice d
     return proc;
   }
 
-   
-
   if (!std::strcmp(p_name, "vkGetBufferMemoryRequirements2KHR")) {
     return get_device_proc_addr(device, "vkGetBufferMemoryRequirements2");
   }
@@ -248,10 +143,9 @@ VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL FfxVkGetDeviceProcAddrCompat(VkDevice d
   return nullptr;
 }
 
-}   
-#endif   
+}
+#endif
 
- 
 namespace shaders {
 #include "../shaders/vulkan_spirv/guest_output_bilinear_dither_ps.h"
 #include "../shaders/vulkan_spirv/guest_output_bilinear_ps.h"
@@ -265,70 +159,46 @@ namespace shaders {
 #include "../shaders/vulkan_spirv/guest_output_ffx_fsr_rcas_ps.h"
 #endif
 #include "../shaders/vulkan_spirv/guest_output_triangle_strip_rect_vs.h"
-}   
+}
 
 namespace {
 
- 
-
 enum TrozoPintado : size_t {
-  kTrozoEsperaEnvioAntiguo,   
-  kTrozoResetPool,            
-  kTrozoAdquirir,             
-  kTrozoBuzon,                
-   
+  kTrozoEsperaEnvioAntiguo,
+  kTrozoResetPool,
+  kTrozoAdquirir,
+  kTrozoBuzon,
 
+  kTrozoGrabarDescriptor,
+  kTrozoGrabarIntermedias,
 
+  kTrozoGrabarTuberia,
+  kTrozoGrabarEfectos,
+  kTrozoGrabar,
+  kTrozoPrepararEnvio,
+  kTrozoCandadoEnvio,
+  kTrozoEnviar,
+  kTrozoCandadoPresentar,
+  kTrozoPresentar,
+  kTrozoAnticipar,
+  kTrozoCierre,
+  kTrozosDePintar,
 
-
-  kTrozoGrabarDescriptor,     
-  kTrozoGrabarIntermedias,    
-   
-
-
-
-
-  kTrozoGrabarTuberia,        
-  kTrozoGrabarEfectos,        
-  kTrozoGrabar,               
-  kTrozoPrepararEnvio,        
-  kTrozoCandadoEnvio,         
-  kTrozoEnviar,               
-  kTrozoCandadoPresentar,     
-  kTrozoPresentar,            
-  kTrozoAnticipar,            
-  kTrozoCierre,               
-  kTrozosDePintar,            
-
-   
-
-
-
-
-  kTrozoRefrescoCandado = kTrozosDePintar,   
-  kTrozoRefrescoEnviar,                      
+  kTrozoRefrescoCandado = kTrozosDePintar,
+  kTrozoRefrescoEnviar,
   kTrozosPintado,
 };
-
- 
 
 uint64_t g_pintado_ns[kTrozosPintado] = {};
 uint64_t g_pintado_ns_peor[kTrozosPintado] = {};
 uint64_t g_pintado_fotogramas = 0;
- 
-
-
 
 uint64_t g_pintado_tuberias_rehechas = 0;
-
- 
 
 bool PerfilPintadoActivo() {
   static const bool activo = REXCVAR_GET(present_perfil_pintado);
   return activo;
 }
-
- 
 
 bool SelladoPerezosoActivo() {
   static const bool activo = REXCVAR_GET(present_refresco_sellado_perezoso);
@@ -344,7 +214,6 @@ uint64_t PintadoAhora() {
                       .count());
 }
 
- 
 uint64_t PintadoTramo(size_t trozo, uint64_t desde) {
   if (!PerfilPintadoActivo()) {
     return 0;
@@ -402,7 +271,7 @@ void PintadoVolcarSiToca(uint32_t envios_en_vuelo) {
   g_pintado_tuberias_rehechas = 0;
 }
 
-}   
+}
 
 VulkanPresenter::PaintContext::Submission::~Submission() {
   const VulkanDevice::Functions& dfn = vulkan_device_->functions();
@@ -445,7 +314,6 @@ bool VulkanPresenter::PaintContext::Submission::Initialize() {
         "semaphore");
     return false;
   }
-   
   VkFenceCreateInfo fence_create_info;
   fence_create_info.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
   fence_create_info.pNext = nullptr;
@@ -485,37 +353,12 @@ bool VulkanPresenter::PaintContext::Submission::Initialize() {
 }
 
 VulkanPresenter::~VulkanPresenter() {
-   
-
-
-
-
-
-
 
   ShutdownPaintThread();
 
-   
-
-
-
-
-
-
-
-
   paint_context_.DestroySwapchainAndVulkanSurface();
 
-   
-
-
-
   ui_submission_tracker_.Shutdown();
-   
-
-
-
-
 
   SellarRefrescosYEsperar();
   guest_output_image_refresher_submission_tracker_.Shutdown();
@@ -783,7 +626,6 @@ bool VulkanPresenter::CaptureGuestOutput(RawImage& image_out) {
       assert_true(guest_output_images_[guest_output_mailbox_index].ever_successfully_refreshed);
       guest_output_image = guest_output_images_[guest_output_mailbox_index].image;
     }
-     
 
   }
   if (!guest_output_image) {
@@ -879,7 +721,6 @@ bool VulkanPresenter::CaptureGuestOutput(RawImage& image_out) {
     dfn.vkCmdCopyImageToBuffer(command_buffer, guest_output_image->image(),
                                VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, buffer, 1, &buffer_image_copy);
 
-     
     VkBufferMemoryBarrier buffer_memory_barrier;
     buffer_memory_barrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
     buffer_memory_barrier.pNext = nullptr;
@@ -953,7 +794,6 @@ bool VulkanPresenter::CaptureGuestOutput(RawImage& image_out) {
     dfn.vkDestroyCommandPool(device, command_pool, nullptr);
   }
 
-   
   dfn.vkDestroyBuffer(device, buffer, nullptr);
 
   void* mapping;
@@ -972,7 +812,6 @@ bool VulkanPresenter::CaptureGuestOutput(RawImage& image_out) {
     image_out_pixels[i] = Packed10bpcRGBTo8bpcBytes(reinterpret_cast<const uint32_t*>(mapping)[i]);
   }
 
-   
   dfn.vkFreeMemory(device, buffer_memory, nullptr);
 
   return true;
@@ -994,7 +833,6 @@ VkCommandBuffer VulkanPresenter::AcquireUISetupCommandBufferFromUIThread() {
   command_buffer_begin_info.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
   command_buffer_begin_info.pInheritanceInfo = nullptr;
 
-   
   if (!paint_context_.ui_setup_command_buffers.empty()) {
     uint64_t submission_index_completed = ui_submission_tracker_.UpdateAndGetCompletedSubmission();
     for (size_t i = 0; i < paint_context_.ui_setup_command_buffers.size(); ++i) {
@@ -1021,7 +859,6 @@ VkCommandBuffer VulkanPresenter::AcquireUISetupCommandBufferFromUIThread() {
     }
   }
 
-   
   VkCommandPoolCreateInfo command_pool_create_info;
   command_pool_create_info.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
   command_pool_create_info.pNext = nullptr;
@@ -1072,14 +909,6 @@ VulkanPresenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_su
 
   VkFormat new_swapchain_format;
 
-   
-
-
-
-
-
-
-
   if (paint_context_.vulkan_surface != VK_NULL_HANDLE) {
     VkSwapchainKHR old_swapchain = paint_context_.PrepareForSwapchainRetirement();
     bool surface_unusable;
@@ -1087,23 +916,17 @@ VulkanPresenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_su
         vulkan_device_, paint_context_.vulkan_surface, new_surface_width, new_surface_height,
         old_swapchain, paint_context_.present_queue_family, new_swapchain_format,
         paint_context_.swapchain_extent, paint_context_.swapchain_is_fifo, surface_unusable);
-     
     if (old_swapchain != VK_NULL_HANDLE) {
       dfn.vkDestroySwapchainKHR(device, old_swapchain, nullptr);
     }
     if (paint_context_.swapchain == VK_NULL_HANDLE) {
-       
       paint_context_.DestroySwapchainAndVulkanSurface();
     }
   }
 
-   
-
   if (paint_context_.swapchain == VK_NULL_HANDLE) {
-     
     assert_true(paint_context_.vulkan_surface == VK_NULL_HANDLE);
     Surface::TypeIndex surface_type = new_surface.GetType();
-     
 
     if (!(GetSupportedSurfaceTypes() & (Surface::TypeFlags(1) << surface_type))) {
       REXLOG_ERROR(
@@ -1178,8 +1001,6 @@ VulkanPresenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_su
 #if REX_PLATFORM_SWITCH
       case Surface::kTypeIndex_ViNWindow: {
         auto& vi_surface = static_cast<const ViNWindowSurface&>(new_surface);
-         
-
 
         Result dimensions_result =
             nwindowSetDimensions(vi_surface.window(), new_surface_width, new_surface_height);
@@ -1213,21 +1034,14 @@ VulkanPresenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_su
         VK_NULL_HANDLE, paint_context_.present_queue_family, new_swapchain_format,
         paint_context_.swapchain_extent, paint_context_.swapchain_is_fifo, surface_unusable);
     if (paint_context_.swapchain == VK_NULL_HANDLE) {
-       
 
       ifn.vkDestroySurfaceKHR(instance, paint_context_.vulkan_surface, nullptr);
       paint_context_.vulkan_surface = VK_NULL_HANDLE;
       return surface_unusable ? SurfacePaintConnectResult::kFailureSurfaceUnusable
                               : SurfacePaintConnectResult::kFailure;
     }
-     
   }
 
-   
-
-
-
-   
   if (paint_context_.swapchain_render_pass_format != new_swapchain_format) {
     util::DestroyAndNullHandle(dfn.vkDestroyRenderPass, device,
                                paint_context_.swapchain_render_pass);
@@ -1256,11 +1070,9 @@ VulkanPresenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_su
     VkSubpassDependency render_pass_dependencies[2];
     render_pass_dependencies[0].srcSubpass = VK_SUBPASS_EXTERNAL;
     render_pass_dependencies[0].dstSubpass = 0;
-     
     render_pass_dependencies[0].srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
     render_pass_dependencies[0].dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
     render_pass_dependencies[0].srcAccessMask = VK_ACCESS_MEMORY_READ_BIT;
-     
 
     render_pass_dependencies[0].dstAccessMask =
         VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
@@ -1268,7 +1080,6 @@ VulkanPresenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_su
     render_pass_dependencies[1].srcSubpass = 0;
     render_pass_dependencies[1].dstSubpass = VK_SUBPASS_EXTERNAL;
     render_pass_dependencies[1].srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-     
     render_pass_dependencies[1].dstStageMask = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
     render_pass_dependencies[1].srcAccessMask =
         VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
@@ -1299,22 +1110,18 @@ VulkanPresenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_su
         render_pass_attachment.loadOp == VK_ATTACHMENT_LOAD_OP_CLEAR;
   }
 
-   
-
-
   {
     VkSemaphoreCreateInfo info{};
     info.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
     for (VkSemaphore& sem : paint_context_.semaforos_anticipados) {
       if (sem == VK_NULL_HANDLE && dfn.vkCreateSemaphore(device, &info, nullptr, &sem) != VK_SUCCESS) {
-        sem = VK_NULL_HANDLE;   
+        sem = VK_NULL_HANDLE;
       }
     }
     paint_context_.anticipada_valida = false;
     paint_context_.anticipado_siguiente = 0;
   }
 
-   
   paint_context_.swapchain_images.clear();
   VkResult swapchain_images_get_result;
   for (;;) {
@@ -1323,7 +1130,6 @@ VulkanPresenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_su
     swapchain_images_get_result = dfn.vkGetSwapchainImagesKHR(
         device, paint_context_.swapchain, &swapchain_image_count,
         swapchain_images_were_empty ? nullptr : paint_context_.swapchain_images.data());
-     
 
     if (swapchain_images_get_result == VK_SUCCESS || swapchain_images_get_result == VK_INCOMPLETE) {
       paint_context_.swapchain_images.resize(swapchain_image_count);
@@ -1341,7 +1147,6 @@ VulkanPresenter::ConnectOrReconnectPaintingToSurfaceFromUIThread(Surface& new_su
     return SurfacePaintConnectResult::kFailure;
   }
 
-   
   assert_true(paint_context_.swapchain_framebuffers.empty());
   paint_context_.swapchain_framebuffers.reserve(paint_context_.swapchain_images.size());
   VkImageViewCreateInfo image_view_create_info;
@@ -1399,18 +1204,9 @@ void VulkanPresenter::DisconnectPaintingFromSurfaceFromUIThreadImpl() {
 
 void VulkanPresenter::SellarRefrescosYEsperar() {
   if (!refrescos_sin_sellar_.exchange(false, std::memory_order_relaxed)) {
-     
 
     return;
   }
-   
-
-
-
-
-
-
-
 
   const VulkanDevice::Functions& dfn = vulkan_device_->functions();
   uint64_t perfil = PintadoAhora();
@@ -1423,8 +1219,6 @@ void VulkanPresenter::SellarRefrescosYEsperar() {
       perfil = PintadoTramo(kTrozoRefrescoCandado, perfil);
       if (dfn.vkQueueSubmit(queue_acquisition.queue(), 0, nullptr, fence_acqusition.fence()) !=
           VK_SUCCESS) {
-         
-
 
         REXLOG_ERROR("VulkanPresenter: Failed to submit the guest output refresh sealing fence");
         fence_acqusition.SubmissionSucceededSignalFailed();
@@ -1432,7 +1226,6 @@ void VulkanPresenter::SellarRefrescosYEsperar() {
     }
     PintadoTramo(kTrozoRefrescoEnviar, perfil);
   }
-   
 
   guest_output_image_refresher_submission_tracker_.AwaitAllSubmissionsCompletion();
 }
@@ -1445,7 +1238,6 @@ bool VulkanPresenter::RefreshGuestOutputImpl(
   VkExtent2D max_framebuffer_extent = util::GetMax2DFramebufferExtent(vulkan_device_->properties());
   if (frontbuffer_width > max_framebuffer_extent.width ||
       frontbuffer_height > max_framebuffer_extent.height) {
-     
 
     return false;
   }
@@ -1454,11 +1246,6 @@ bool VulkanPresenter::RefreshGuestOutputImpl(
   if (image_instance.image && (image_instance.image->extent().width != frontbuffer_width ||
                                image_instance.image->extent().height != frontbuffer_height)) {
     if (SelladoPerezosoActivo()) {
-       
-
-
-
-
 
       SellarRefrescosYEsperar();
     } else {
@@ -1483,30 +1270,15 @@ bool VulkanPresenter::RefreshGuestOutputImpl(
   if (refresher_succeeded) {
     image_instance.ever_successfully_refreshed = true;
   }
-   
-
-
 
   if (SelladoPerezosoActivo()) {
-     
-
-
-
-
-
 
     refrescos_sin_sellar_.store(true, std::memory_order_relaxed);
   } else {
     image_instance.last_refresher_submission =
         guest_output_image_refresher_submission_tracker_.GetCurrentSubmission();
-     
-
-
-
 
     const VulkanDevice::Functions& dfn = vulkan_device_->functions();
-     
-
 
     uint64_t perfil = PintadoAhora();
     VulkanSubmissionTracker::FenceAcquisition fence_acqusition(
@@ -1535,33 +1307,16 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
   const VulkanDevice::Functions& dfn = vulkan_device->functions();
   const VkDevice device = vulkan_device->device();
 
-   
   VkSurfaceCapabilitiesKHR surface_capabilities;
   if (ifn.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physical_device, surface,
                                                     &surface_capabilities) != VK_SUCCESS) {
     REXLOG_ERROR("VulkanPresenter: Failed to get Vulkan surface capabilities");
-     
     return VK_NULL_HANDLE;
   }
-
-   
-
-
-
-
-
-
-
-
-
-
 
   VkExtent2D max_framebuffer_extent = util::GetMax2DFramebufferExtent(vulkan_device->properties());
   VkExtent2D image_extent;
 #if REX_PLATFORM_SWITCH
-   
-
-
 
   image_extent.width = std::min(width, max_framebuffer_extent.width);
   image_extent.height = std::min(height, max_framebuffer_extent.height);
@@ -1579,11 +1334,9 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     return VK_NULL_HANDLE;
   }
 
-   
   uint32_t queue_family_index_present = UINT32_MAX;
   const std::vector<VulkanDevice::QueueFamily>& queue_families = vulkan_device->queue_families();
   VkBool32 queue_family_present_supported;
-   
 
   uint32_t queue_family_index_graphics_compute = vulkan_device->queue_family_graphics_compute();
   const VulkanDevice::QueueFamily& queue_family_graphics_compute =
@@ -1608,12 +1361,10 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     }
   }
   if (queue_family_index_present == UINT32_MAX) {
-     
 
     return VK_NULL_HANDLE;
   }
 
-   
   if (!(surface_capabilities.supportedTransforms &
         (VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR | VK_SURFACE_TRANSFORM_INHERIT_BIT_KHR))) {
     REXLOG_ERROR(
@@ -1622,7 +1373,6 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     return VK_NULL_HANDLE;
   }
 
-   
   std::vector<VkSurfaceFormatKHR> surface_formats;
   VkResult surface_formats_get_result;
   for (;;) {
@@ -1631,7 +1381,6 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     surface_formats_get_result = ifn.vkGetPhysicalDeviceSurfaceFormatsKHR(
         physical_device, surface, &surface_format_count,
         surface_formats_were_empty ? nullptr : surface_formats.data());
-     
 
     if (surface_formats_get_result == VK_SUCCESS || surface_formats_get_result == VK_INCOMPLETE) {
       surface_formats.resize(surface_format_count);
@@ -1644,28 +1393,22 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     }
   }
   if (surface_formats_get_result != VK_SUCCESS) {
-     
 
     surface_formats.clear();
   }
 #if REX_PLATFORM_ANDROID || REX_PLATFORM_SWITCH
-   
   static const VkFormat kFormat8888Primary = VK_FORMAT_R8G8B8A8_UNORM;
   static const VkFormat kFormat8888Secondary = VK_FORMAT_B8G8R8A8_UNORM;
 #else
-   
   static const VkFormat kFormat8888Primary = VK_FORMAT_B8G8R8A8_UNORM;
   static const VkFormat kFormat8888Secondary = VK_FORMAT_R8G8B8A8_UNORM;
 #endif
   VkSurfaceFormatKHR image_format;
   if (surface_formats.empty() ||
       (surface_formats.size() == 1 || surface_formats[0].format == VK_FORMAT_UNDEFINED)) {
-     
     image_format.format = kFormat8888Primary;
     image_format.colorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
   } else {
-     
-
 
     auto format_8888_primary_it = surface_formats.cend();
     auto format_8888_secondary_it = surface_formats.cend();
@@ -1681,11 +1424,9 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
       auto& preferred_8888_it =
           it->format == kFormat8888Primary ? format_8888_primary_it : format_8888_secondary_it;
       if (preferred_8888_it == surface_formats.cend()) {
-         
         preferred_8888_it = it;
         continue;
       }
-       
 
       if (it->colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR &&
           preferred_8888_it->colorSpace != VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
@@ -1694,7 +1435,6 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     }
     if (format_8888_primary_it != surface_formats.cend() &&
         format_8888_secondary_it != surface_formats.cend()) {
-       
 
       if (format_8888_primary_it->colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR ||
           format_8888_secondary_it->colorSpace != VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
@@ -1703,21 +1443,16 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
         image_format = *format_8888_secondary_it;
       }
     } else if (format_8888_primary_it != surface_formats.cend()) {
-       
       image_format = *format_8888_primary_it;
     } else if (format_8888_secondary_it != surface_formats.cend()) {
-       
       image_format = *format_8888_secondary_it;
     } else if (any_non_8888_srgb_it != surface_formats.cend()) {
-       
       image_format = *any_non_8888_srgb_it;
     } else {
-       
       image_format = surface_formats.front();
     }
   }
 
-   
   std::vector<VkPresentModeKHR> present_modes;
   VkResult present_modes_get_result;
   for (;;) {
@@ -1726,7 +1461,6 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     present_modes_get_result = ifn.vkGetPhysicalDeviceSurfacePresentModesKHR(
         physical_device, surface, &present_mode_count,
         present_modes_were_empty ? nullptr : present_modes.data());
-     
 
     if (present_modes_get_result == VK_SUCCESS || present_modes_get_result == VK_INCOMPLETE) {
       present_modes.resize(present_mode_count);
@@ -1739,31 +1473,14 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     }
   }
   if (present_modes_get_result != VK_SUCCESS) {
-     
     present_modes.clear();
   }
 
-   
   VkSwapchainCreateInfoKHR swapchain_create_info;
   swapchain_create_info.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
   swapchain_create_info.pNext = nullptr;
   swapchain_create_info.flags = 0;
   swapchain_create_info.surface = surface;
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   swapchain_create_info.minImageCount =
       std::max(kSubmissionCount + 1, surface_capabilities.minImageCount);
@@ -1778,12 +1495,6 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
   swapchain_create_info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
   uint32_t swapchain_queue_family_indices[2];
   if (queue_family_index_graphics_compute != queue_family_index_present) {
-     
-
-
-
-
-
 
     swapchain_queue_family_indices[0] = queue_family_index_graphics_compute;
     swapchain_queue_family_indices[1] = queue_family_index_present;
@@ -1799,8 +1510,6 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
       (surface_capabilities.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR)
           ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR
           : VK_SURFACE_TRANSFORM_INHERIT_BIT_KHR;
-   
-
 
   if (surface_capabilities.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR) {
     swapchain_create_info.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
@@ -1810,7 +1519,6 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     uint32_t composite_alpha_shift;
     if (!rex::bit_scan_forward(uint32_t(surface_capabilities.supportedCompositeAlpha),
                                &composite_alpha_shift)) {
-       
       REXLOG_ERROR(
           "VulkanPresenter: The surface doesn't support any composite alpha "
           "mode");
@@ -1819,31 +1527,22 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     swapchain_create_info.compositeAlpha =
         VkCompositeAlphaFlagBitsKHR(uint32_t(1) << composite_alpha_shift);
   }
-   
-
-
-
 
   if (REXCVAR_GET(vulkan_allow_present_mode_immediate) &&
       std::find(present_modes.cbegin(), present_modes.cend(), VK_PRESENT_MODE_IMMEDIATE_KHR) !=
           present_modes.cend()) {
-     
-
 
     swapchain_create_info.presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
   } else if (REXCVAR_GET(vulkan_allow_present_mode_mailbox) &&
              std::find(present_modes.cbegin(), present_modes.cend(), VK_PRESENT_MODE_MAILBOX_KHR) !=
                  present_modes.cend()) {
-     
     swapchain_create_info.presentMode = VK_PRESENT_MODE_MAILBOX_KHR;
   } else if (REXCVAR_GET(vulkan_allow_present_mode_fifo_relaxed) &&
              std::find(present_modes.cbegin(), present_modes.cend(),
                        VK_PRESENT_MODE_FIFO_RELAXED_KHR) != present_modes.cend()) {
-     
 
     swapchain_create_info.presentMode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
   } else {
-     
     swapchain_create_info.presentMode = VK_PRESENT_MODE_FIFO_KHR;
   }
   swapchain_create_info.clipped = VK_TRUE;
@@ -1853,7 +1552,6 @@ VkSwapchainKHR VulkanPresenter::PaintContext::CreateSwapchainForVulkanSurface(
     REXLOG_ERROR("VulkanPresenter: Failed to create a swapchain");
     return VK_NULL_HANDLE;
   }
-   
 
   const char* nombre_modo = "desconocido";
   switch (swapchain_create_info.presentMode) {
@@ -1902,14 +1600,12 @@ VkSwapchainKHR VulkanPresenter::PaintContext::PrepareForSwapchainRetirement() {
   swapchain_images.clear();
   swapchain_extent.width = 0;
   swapchain_extent.height = 0;
-   
   VkSwapchainKHR old_swapchain = swapchain;
   swapchain = nullptr;
   return old_swapchain;
 }
 
 void VulkanPresenter::PaintContext::DestroySwapchainAndVulkanSurface() {
-   
   for (VkSemaphore& sem : semaforos_anticipados) {
     if (sem != VK_NULL_HANDLE) {
       vulkan_device->functions().vkDestroySemaphore(vulkan_device->device(), sem, nullptr);
@@ -2000,10 +1696,7 @@ bool VulkanPresenter::GuestOutputImage::Initialize() {
 }
 
 Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_drawers) {
-   
   uint64_t perfil = PintadoAhora();
-
-   
 
   uint64_t current_paint_submission_index =
       paint_context_.submission_tracker.GetCurrentSubmission();
@@ -2039,7 +1732,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
         "drawing to the swapchain");
     return PaintResult::kNotPresented;
   }
-   
 
   perfil = PintadoTramo(kTrozoResetPool, perfil);
 
@@ -2052,7 +1744,7 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
   const VkFence acquire_fence = paint_submission.acquire_fence();
   {
     static std::atomic<bool> anotado{false};
-    if (!anotado.exchange(true)) {   
+    if (!anotado.exchange(true)) {
       REXLOG_INFO("[presentador] adquisicion esperada en la CPU (present_esperar_adquisicion_en_cpu) = {}",
                   adquisicion_en_cpu ? "SI" : "no");
     }
@@ -2060,7 +1752,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
   uint32_t swapchain_image_index;
   VkResult acquire_result = VK_SUCCESS;
   if (paint_context_.anticipada_valida && !adquisicion_en_cpu) {
-     
     swapchain_image_index = paint_context_.imagen_anticipada;
     acquire_semaphore = paint_context_.semaforo_anticipado;
     paint_context_.anticipada_valida = false;
@@ -2083,7 +1774,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
     case VK_ERROR_OUT_OF_DATE_KHR:
     case VK_ERROR_SURFACE_LOST_KHR:
     case VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT:
-       
 
       REXLOG_INFO(
           "VulkanPresenter: Presentation to the swapchain image has been "
@@ -2094,7 +1784,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
       return PaintResult::kNotPresented;
   }
   if (adquisicion_en_cpu) {
-     
     const auto antes = std::chrono::steady_clock::now();
     dfn.vkWaitForFences(device, 1, &acquire_fence, VK_TRUE, UINT64_MAX);
     dfn.vkResetFences(device, 1, &acquire_fence);
@@ -2111,8 +1800,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
     }
   }
   perfil = PintadoTramo(kTrozoAdquirir, perfil);
-
-   
 
   assert_not_zero(paint_context_.swapchain_extent.width);
   assert_not_zero(paint_context_.swapchain_extent.height);
@@ -2156,9 +1843,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
       assert_true(guest_output_images_[guest_output_mailbox_index].ever_successfully_refreshed);
       guest_output_image = guest_output_images_[guest_output_mailbox_index].image;
     }
-     
-
-
 
   }
   perfil = PintadoTramo(kTrozoBuzon, perfil);
@@ -2171,12 +1855,9 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
         paint_context_.swapchain_extent.height, max_framebuffer_extent.width,
         max_framebuffer_extent.height, guest_output_paint_config);
     if (guest_output_flow.effect_count) {
-       
-
 
       size_t guest_output_image_paint_ref_index = SIZE_MAX;
       size_t guest_output_image_paint_ref_new_index = SIZE_MAX;
-       
 
       for (size_t i = 0; i < paint_context_.guest_output_image_paint_refs.size(); ++i) {
         const std::pair<uint64_t, std::shared_ptr<GuestOutputImage>>& guest_output_image_paint_ref =
@@ -2191,9 +1872,7 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
         }
       }
       if (guest_output_image_paint_ref_index == SIZE_MAX) {
-         
         if (guest_output_image_paint_ref_new_index == SIZE_MAX) {
-           
           guest_output_image_paint_ref_new_index = 0;
           for (size_t i = 1; i < paint_context_.guest_output_image_paint_refs.size(); ++i) {
             if (paint_context_.guest_output_image_paint_refs[i].first <
@@ -2202,18 +1881,15 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
               guest_output_image_paint_ref_new_index = i;
             }
           }
-           
 
           paint_context_.submission_tracker.AwaitSubmissionCompletion(
               paint_context_.guest_output_image_paint_refs[guest_output_image_paint_ref_new_index]
                   .first);
         }
         guest_output_image_paint_ref_index = guest_output_image_paint_ref_new_index;
-         
 
         paint_context_.guest_output_image_paint_refs[guest_output_image_paint_ref_index] =
             std::make_pair(uint64_t(0), guest_output_image);
-         
         VkDescriptorImageInfo guest_output_image_descriptor_image_info;
         guest_output_image_descriptor_image_info.sampler = VK_NULL_HANDLE;
         guest_output_image_descriptor_image_info.imageView = guest_output_image->view();
@@ -2237,8 +1913,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
       }
       perfil = PintadoTramo(kTrozoGrabarDescriptor, perfil);
 
-       
-
       for (size_t i = 0; i < kMaxGuestOutputPaintEffects - 1; ++i) {
         std::pair<uint32_t, uint32_t> intermediate_needed_size(0, 0);
         if (i + 1 < guest_output_flow.effect_count) {
@@ -2251,7 +1925,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
         if (intermediate_current_extent.width != intermediate_needed_size.first ||
             intermediate_current_extent.height != intermediate_needed_size.second) {
           if (intermediate_needed_size.first && intermediate_needed_size.second) {
-             
 
             if (intermediate_image_ptr_ref) {
               paint_context_.submission_tracker.AwaitSubmissionCompletion(
@@ -2260,16 +1933,13 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
               util::DestroyAndNullHandle(dfn.vkDestroyFramebuffer, device,
                                          paint_context_.guest_output_intermediate_framebuffers[i]);
             }
-             
             intermediate_image_ptr_ref = GuestOutputImage::Create(
                 vulkan_device_, intermediate_needed_size.first, intermediate_needed_size.second);
             if (!intermediate_image_ptr_ref) {
-               
 
               guest_output_flow.effect_count = 0;
               continue;
             }
-             
             VkImageView intermediate_framebuffer_attachment = intermediate_image_ptr_ref->view();
             VkFramebufferCreateInfo intermediate_framebuffer_create_info;
             intermediate_framebuffer_create_info.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
@@ -2289,12 +1959,10 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
               REXLOG_ERROR(
                   "VulkanPresenter: Failed to create a guest output "
                   "intermediate framebuffer");
-               
 
               guest_output_flow.effect_count = 0;
               continue;
             }
-             
             VkDescriptorImageInfo intermediate_descriptor_image_info;
             intermediate_descriptor_image_info.sampler = VK_NULL_HANDLE;
             intermediate_descriptor_image_info.imageView = intermediate_image_ptr_ref->view();
@@ -2315,7 +1983,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
             intermediate_descriptor_write.pTexelBufferView = nullptr;
             dfn.vkUpdateDescriptorSets(device, 1, &intermediate_descriptor_write, 0, nullptr);
           } else {
-             
             if (intermediate_image_ptr_ref &&
                 paint_context_.submission_tracker.UpdateAndGetCompletedSubmission() >=
                     paint_context_.guest_output_intermediate_image_last_submission) {
@@ -2329,7 +1996,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
       perfil = PintadoTramo(kTrozoGrabarIntermedias, perfil);
 
       if (guest_output_flow.effect_count) {
-         
 
         for (size_t i = 0; i + 1 < guest_output_flow.effect_count; ++i) {
           if (paint_context_.guest_output_paint_pipelines[size_t(guest_output_flow.effects[i])]
@@ -2339,7 +2005,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
           }
         }
         if (guest_output_flow.effect_count) {
-           
 
           GuestOutputPaintEffect swapchain_effect =
               guest_output_flow.effects[guest_output_flow.effect_count - 1];
@@ -2361,15 +2026,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
             if (swapchain_effect_pipeline.swapchain_pipeline == VK_NULL_HANDLE) {
               guest_output_flow.effect_count = 0;
             } else {
-               
-
-
-
-
-
-
-
-
 
               swapchain_effect_pipeline.swapchain_format =
                   paint_context_.swapchain_render_pass_format;
@@ -2381,7 +2037,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
       perfil = PintadoTramo(kTrozoGrabarTuberia, perfil);
 
       if (guest_output_flow.effect_count) {
-         
         paint_context_.guest_output_image_paint_refs[guest_output_image_paint_ref_index].first =
             current_paint_submission_index;
         paint_context_.guest_output_image_paint_last_submission = current_paint_submission_index;
@@ -2422,7 +2077,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
             }
             effect_rect_size = std::make_pair(paint_context_.swapchain_extent.width,
                                               paint_context_.swapchain_extent.height);
-             
 
             guest_output_flow.effect_output_sizes[i] = effect_rect_size;
             guest_output_flow.output_x = 0;
@@ -2606,7 +2260,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
           dfn.vkCmdDraw(draw_command_buffer, 4, 1, 0, 0);
 
           if (is_final_effect) {
-             
 
             if (swapchain_image_clear_needed && guest_output_flow.letterbox_clear_rectangle_count) {
               VkClearRect
@@ -2633,17 +2286,12 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
             }
             swapchain_image_clear_needed = false;
           } else {
-             
             dfn.vkCmdEndRenderPass(draw_command_buffer);
           }
         }
       }
     }
   }
-
-   
-
-
 
   perfil = PintadoTramo(kTrozoGrabarEfectos, perfil);
 
@@ -2659,8 +2307,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
       guest_output_image_paint_ref.second.reset();
     }
   }
-
-   
 
   if (!swapchain_image_pass_begun) {
     dfn.vkCmdBeginRenderPass(draw_command_buffer, &swapchain_render_pass_begin_info,
@@ -2679,7 +2325,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
   }
 
   if (execute_ui_drawers) {
-     
     VulkanUIDrawContext ui_draw_context(
         *this, paint_context_.swapchain_extent.width, paint_context_.swapchain_extent.height,
         draw_command_buffer, ui_submission_tracker_.GetCurrentSubmission(),
@@ -2696,7 +2341,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
   VkPipelineStageFlags acquire_semaphore_wait_stage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
   VkCommandBuffer command_buffers[2];
   uint32_t command_buffer_count = 0;
-   
 
   size_t ui_setup_command_buffer_index =
       execute_ui_drawers ? paint_context_.ui_setup_command_buffer_current_index : SIZE_MAX;
@@ -2705,9 +2349,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
         paint_context_.ui_setup_command_buffers[ui_setup_command_buffer_index];
     dfn.vkEndCommandBuffer(ui_setup_command_buffer.command_buffer);
     command_buffers[command_buffer_count++] = ui_setup_command_buffer.command_buffer;
-     
-
-
 
     paint_context_.ui_setup_command_buffer_current_index = SIZE_MAX;
   }
@@ -2716,7 +2357,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
   VkSubmitInfo submit_info;
   submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
   submit_info.pNext = nullptr;
-   
   submit_info.waitSemaphoreCount = adquisicion_en_cpu ? 0 : 1;
   submit_info.pWaitSemaphores = adquisicion_en_cpu ? nullptr : &acquire_semaphore;
   submit_info.pWaitDstStageMask = adquisicion_en_cpu ? nullptr : &acquire_semaphore_wait_stage;
@@ -2727,7 +2367,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
   {
     VulkanSubmissionTracker::FenceAcquisition fence_acqusition(
         paint_context_.submission_tracker.AcquireFenceToAdvanceSubmission());
-     
 
     VulkanSubmissionTracker::FenceAcquisition ui_fence_acquisition;
     if (execute_ui_drawers) {
@@ -2753,16 +2392,10 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
       fence_acqusition.SubmissionFailedOrDropped();
       ui_fence_acquisition.SubmissionFailedOrDropped();
       if (ui_setup_command_buffer_index != SIZE_MAX) {
-         
-
-
-
 
         paint_context_.ui_setup_command_buffers[ui_setup_command_buffer_index]
             .last_usage_submission_index = 0;
       }
-       
-
 
       return PaintResult::kNotPresentedConnectionOutdated;
     }
@@ -2786,16 +2419,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
     present_result = dfn.vkQueuePresentKHR(queue_acquisition.queue(), &present_info);
     perfil = PintadoTramo(kTrozoPresentar, perfil);
   }
-   
-
-
-
-
-
-
-
-
-
 
   if ((present_result == VK_SUCCESS || present_result == VK_SUBOPTIMAL_KHR) && !adquisicion_en_cpu &&
       !paint_context_.anticipada_valida) {
@@ -2812,7 +2435,6 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
         paint_context_.anticipado_siguiente =
             (ranura + 1) % uint32_t(paint_context_.semaforos_anticipados.size());
       }
-       
 
     }
   }
@@ -2843,18 +2465,14 @@ Presenter::PaintResult VulkanPresenter::PaintAndPresentImpl(bool execute_ui_draw
     case VK_ERROR_OUT_OF_DATE_KHR:
     case VK_ERROR_SURFACE_LOST_KHR:
     case VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT:
-       
 
       REXLOG_INFO(
           "VulkanPresenter: Presentation to the swapchain image has been "
           "dropped as the swapchain or the surface has become outdated");
-       
 
       return PaintResult::kNotPresentedConnectionOutdated;
     default:
       REXLOG_ERROR("VulkanPresenter: Failed to present the swapchain image");
-       
-
 
       return PaintResult::kNotPresentedConnectionOutdated;
   }
@@ -3010,7 +2628,6 @@ bool VulkanPresenter::InitializeSurfaceIndependent() {
         break;
 #endif
       default:
-         
         continue;
     }
     if (dfn.vkCreateShaderModule(device, &shader_module_create_info, nullptr,
@@ -3076,17 +2693,12 @@ bool VulkanPresenter::InitializeSurfaceIndependent() {
     return false;
   }
 
-   
-
   for (size_t i = 0; i < paint_context_.submissions.size(); ++i) {
     paint_context_.submissions[i] = PaintContext::Submission::Create(vulkan_device_);
     if (!paint_context_.submissions[i]) {
       return false;
     }
   }
-
-   
-
 
   for (size_t i = 0; i < size_t(GuestOutputPaintEffect::kCount); ++i) {
     if (!CanGuestOutputPaintEffectBeIntermediate(GuestOutputPaintEffect(i)) ||
@@ -3102,13 +2714,10 @@ bool VulkanPresenter::InitializeSurfaceIndependent() {
         guest_output_paint_intermediate_pipeline;
   }
 
-   
   VkDescriptorPoolSize guest_output_paint_descriptor_pool_sizes[2];
   guest_output_paint_descriptor_pool_sizes[0].type = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
   guest_output_paint_descriptor_pool_sizes[0].descriptorCount =
       PaintContext::kGuestOutputDescriptorSetCount;
-   
-
 
   guest_output_paint_descriptor_pool_sizes[1].type = VK_DESCRIPTOR_TYPE_SAMPLER;
   guest_output_paint_descriptor_pool_sizes[1].descriptorCount =
@@ -3249,6 +2858,6 @@ VkPipeline VulkanPresenter::CreateGuestOutputPaintPipeline(GuestOutputPaintEffec
   return pipeline;
 }
 
-}   
-}   
-}   
+}
+}
+}

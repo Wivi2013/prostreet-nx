@@ -30,42 +30,26 @@ std::filesystem::path to_path(const std::u16string_view source);
 
 namespace filesystem {
 
- 
 std::filesystem::path GetExecutablePath();
 
- 
 std::filesystem::path GetExecutableFolder();
 
- 
 std::filesystem::path GetUserFolder();
-
- 
-
 
 bool CreateParentFolder(const std::filesystem::path& path);
 
- 
 bool CreateEmptyFile(const std::filesystem::path& path);
-
- 
 
 FILE* OpenFile(const std::filesystem::path& path, const std::string_view mode);
 
- 
 bool Seek(FILE* file, int64_t offset, int origin);
 
- 
 int64_t Tell(FILE* file);
-
- 
-
 
 bool TruncateStdioFile(FILE* file, uint64_t length);
 
 struct FileAccess {
-   
   static const uint32_t kGenericRead = 0x80000000;
-   
   static const uint32_t kGenericWrite = 0x40000000;
   static const uint32_t kGenericExecute = 0x20000000;
   static const uint32_t kGenericAll = 0x10000000;
@@ -76,7 +60,6 @@ struct FileAccess {
 
 class FileHandle {
  public:
-   
 
   static std::unique_ptr<FileHandle> OpenExisting(const std::filesystem::path& path,
                                                   uint32_t desired_access,
@@ -86,22 +69,14 @@ class FileHandle {
 
   const std::filesystem::path& path() const { return path_; }
 
-   
-
-
   virtual bool Read(size_t file_offset, void* buffer, size_t buffer_length,
                     size_t* out_bytes_read) = 0;
-
-   
-
 
   virtual bool Write(size_t file_offset, const void* buffer, size_t buffer_length,
                      size_t* out_bytes_written) = 0;
 
-   
   virtual bool SetLength(size_t length) = 0;
 
-   
   virtual void Flush() = 0;
 
  protected:
@@ -131,7 +106,7 @@ void AndroidInitialize();
 void AndroidShutdown();
 bool IsAndroidContentUri(const std::string_view source);
 int OpenAndroidContentFileDescriptor(const std::string_view uri, const char* mode);
-#endif   
+#endif
 
-}   
-}   
+}
+}

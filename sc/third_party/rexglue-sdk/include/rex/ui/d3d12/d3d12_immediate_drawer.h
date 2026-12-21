@@ -117,7 +117,6 @@ class D3D12ImmediateDrawer final : public ImmediateDrawer {
   D3D12_CPU_DESCRIPTOR_HANDLE sampler_heap_cpu_start_;
   D3D12_GPU_DESCRIPTOR_HANDLE sampler_heap_gpu_start_;
 
-   
   std::vector<D3D12ImmediateTexture*> textures_;
 
   struct PendingTextureUpload {
@@ -142,10 +141,7 @@ class D3D12ImmediateDrawer final : public ImmediateDrawer {
   std::unique_ptr<D3D12UploadBufferPool> vertex_buffer_pool_;
   std::unique_ptr<D3D12DescriptorHeapPool> texture_descriptor_pool_;
 
-   
-
   UINT64 last_paint_submission_index_ = 0;
-   
 
   UINT64 last_completed_submission_index_ = 0;
 
@@ -158,4 +154,4 @@ class D3D12ImmediateDrawer final : public ImmediateDrawer {
   SamplerIndex current_sampler_index_;
 };
 
-}   
+}

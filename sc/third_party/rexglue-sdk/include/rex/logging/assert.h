@@ -16,11 +16,6 @@
 #include <cassert>
 #include <cstdlib>
 
- 
-
-
-
- 
 #define REX_FATAL(fmt, ...)                                     \
   do {                                                          \
     REXLOG_CRITICAL("[FATAL] " fmt __VA_OPT__(, ) __VA_ARGS__); \
@@ -29,7 +24,6 @@
     std::abort();                                               \
   } while (0)
 
- 
 #define REX_FATAL_CAT(cat, fmt, ...)                                     \
   do {                                                                   \
     REXLOG_CAT_CRITICAL(cat, "[FATAL] " fmt __VA_OPT__(, ) __VA_ARGS__); \
@@ -38,7 +32,6 @@
     std::abort();                                                        \
   } while (0)
 
- 
 #define REX_FATAL_FN(fmt, ...)                                                    \
   do {                                                                            \
     REXLOG_CRITICAL("[FATAL] {}: " fmt, __FUNCTION__ __VA_OPT__(, ) __VA_ARGS__); \
@@ -47,7 +40,6 @@
     std::abort();                                                                 \
   } while (0)
 
- 
 #define REX_FATAL_IF(cond, fmt, ...)                                \
   do {                                                              \
     if (!(cond)) {                                                  \
@@ -59,11 +51,6 @@
     }                                                               \
   } while (0)
 
- 
-
-
-
- 
 #define REX_ASSERT(cond, msg)                                \
   do {                                                       \
     if (!(cond)) {                                           \
@@ -72,7 +59,6 @@
     }                                                        \
   } while (0)
 
- 
 #define REX_ASSERT_RET(cond, msg, retval)                    \
   do {                                                       \
     if (!(cond)) {                                           \
@@ -81,7 +67,6 @@
     }                                                        \
   } while (0)
 
- 
 #define REX_ASSERT_RET_VOID(cond, msg)                       \
   do {                                                       \
     if (!(cond)) {                                           \

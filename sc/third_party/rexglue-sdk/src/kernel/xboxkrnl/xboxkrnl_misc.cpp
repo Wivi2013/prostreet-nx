@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <rex/kernel/xboxkrnl/private.h>
@@ -23,10 +22,9 @@
 namespace rex::kernel::xboxkrnl {
 
 void KeEnableFpuExceptions_entry(u32 enabled) {
-   
 }
 
-}   
+}
 
 REX_EXPORT(__imp__KeEnableFpuExceptions, rex::kernel::xboxkrnl::KeEnableFpuExceptions_entry)
 

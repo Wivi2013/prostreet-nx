@@ -58,7 +58,6 @@ void AchievementsOverlayDialog::OnDraw(ImGuiIO& io) {
     }
     const int total_count = static_cast<int>(achievements.size());
 
-     
     ImGui::PushStyleColor(ImGuiCol_Text, style.header_text);
     ImGui::Text("%d / %d unlocked", unlocked_count, total_count);
     ImGui::PopStyleColor();
@@ -74,7 +73,6 @@ void AchievementsOverlayDialog::OnDraw(ImGuiIO& io) {
     ImGui::Separator();
     ImGui::Spacing();
 
-     
     ImGui::BeginChild("##achlist", ImVec2(0.0f, 0.0f), false);
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
 
@@ -84,8 +82,6 @@ void AchievementsOverlayDialog::OnDraw(ImGuiIO& io) {
 
       ImGui::PushID(static_cast<int>(a.id));
 
-       
-
       draw_list->ChannelsSplit(2);
       draw_list->ChannelsSetCurrent(1);
 
@@ -93,7 +89,6 @@ void AchievementsOverlayDialog::OnDraw(ImGuiIO& io) {
       const float pad = 4.0f;
       ImGui::Dummy(ImVec2(0.0f, pad * 0.5f));
 
-       
       ImmediateTexture* icon = GetIcon(a);
       if (icon) {
         ImVec4 tint = is_unlocked ? style.unlocked_icon_tint : style.locked_icon_tint;
@@ -105,7 +100,6 @@ void AchievementsOverlayDialog::OnDraw(ImGuiIO& io) {
       }
       ImGui::SameLine();
 
-       
       ImGui::BeginGroup();
       const char* marker = is_unlocked ? "[*]" : "[ ]";
       const ImVec4& title_color = is_unlocked ? style.unlocked_title : style.locked_title;
@@ -123,7 +117,6 @@ void AchievementsOverlayDialog::OnDraw(ImGuiIO& io) {
       ImGui::Dummy(ImVec2(0.0f, pad * 0.5f));
       const float row_end_y = ImGui::GetCursorScreenPos().y;
 
-       
       if (is_unlocked) {
         draw_list->ChannelsSetCurrent(0);
         const float x0 = ImGui::GetWindowPos().x + 2.0f;
@@ -143,4 +136,4 @@ void AchievementsOverlayDialog::OnDraw(ImGuiIO& io) {
   ImGui::PopStyleVar(2);
 }
 
-}   
+}

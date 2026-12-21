@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <rex/kernel/xboxkrnl/private.h>
@@ -22,28 +21,16 @@
 namespace rex::kernel::xboxkrnl {
 
 u32 HidReadKeys_entry(u32 unk1, u32 unk2, u32 unk3) {
-   
-
-
-
-
-
-
-
-
 
   return 0xC000009D;
 }
 
 u32 HidGetCapabilities_entry(u32 unk1, u32 caps_ptr) {
-   
-
 
   return X_STATUS_UNSUCCESSFUL;
 }
 
 u32 HidGetLastInputTime_entry(mapped_u32 time_ptr) {
-   
 
   if (time_ptr) {
     *time_ptr = 0;
@@ -52,19 +39,17 @@ u32 HidGetLastInputTime_entry(mapped_u32 time_ptr) {
 }
 
 u32 HidReadMouseChanges_entry(u32 unk1, u32 unk2) {
-   
 
   return X_STATUS_UNSUCCESSFUL;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__HidReadKeys, rex::kernel::xboxkrnl::HidReadKeys_entry)
 REX_EXPORT(__imp__HidGetCapabilities, rex::kernel::xboxkrnl::HidGetCapabilities_entry)
 REX_EXPORT(__imp__HidGetLastInputTime, rex::kernel::xboxkrnl::HidGetLastInputTime_entry)
 REX_EXPORT(__imp__HidReadMouseChanges, rex::kernel::xboxkrnl::HidReadMouseChanges_entry)
 
- 
 REX_EXPORT_STUB(__imp__XInputdGetCapabilities);
 REX_EXPORT_STUB(__imp__XInputdReadState);
 REX_EXPORT_STUB(__imp__XInputdWriteState);
@@ -98,7 +83,6 @@ REX_EXPORT_STUB(__imp__XInputdGetFailedConnectionOrBind);
 REX_EXPORT_STUB(__imp__XInputdSetFailedConnectionOrBindCallback);
 REX_EXPORT_STUB(__imp__XInputdSetMinMaxAuthDelay);
 
- 
 REX_EXPORT_STUB(__imp__DrvSetSysReqCallback);
 REX_EXPORT_STUB(__imp__DrvSetUserBindingCallback);
 REX_EXPORT_STUB(__imp__DrvSetContentStorageCallback);

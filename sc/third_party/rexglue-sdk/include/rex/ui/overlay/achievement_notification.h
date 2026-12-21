@@ -19,11 +19,10 @@ class AchievementNotificationDialog : public ImGuiDialog {
  public:
   ~AchievementNotificationDialog() override = default;
 
-   
   virtual void Push(const rex::system::AchievementEvent& event) = 0;
 
  protected:
   explicit AchievementNotificationDialog(ImGuiDrawer* drawer) : ImGuiDialog(drawer) {}
 };
 
-}   
+}

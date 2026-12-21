@@ -23,37 +23,28 @@ using namespace rex::system;
 
 XLiveBaseApp::XLiveBaseApp(KernelState* kernel_state) : App(kernel_state, 0xFC) {}
 
- 
-
 X_HRESULT XLiveBaseApp::DispatchMessageSync(uint32_t message, uint32_t buffer_ptr,
                                             uint32_t buffer_length) {
-   
   auto buffer = memory_->TranslateVirtual(buffer_ptr);
   switch (message) {
     case 0x00058004: {
-       
       assert_true(!buffer_length || buffer_length == 4);
       REXKRNL_DEBUG("XLiveBaseGetLogonId({:08X})", buffer_ptr);
-      memory::store_and_swap<uint32_t>(buffer + 0, 1);   
+      memory::store_and_swap<uint32_t>(buffer + 0, 1);
       return X_E_SUCCESS;
     }
     case 0x00058006: {
       assert_true(!buffer_length || buffer_length == 4);
       REXKRNL_DEBUG("XLiveBaseGetNatType({:08X})", buffer_ptr);
-      memory::store_and_swap<uint32_t>(buffer + 0, 1);   
+      memory::store_and_swap<uint32_t>(buffer + 0, 1);
       return X_E_SUCCESS;
     }
     case 0x00058007: {
-       
-
 
       REXKRNL_DEBUG("CXLiveLogon::GetServiceInfo({:08X}, {:08X})", buffer_ptr, buffer_length);
-      return 0x80151802;   
+      return 0x80151802;
     }
     case 0x00058020: {
-       
-
-
 
       REXKRNL_DEBUG("CXLiveFriends::Enumerate({:08X}, {:08X}) unimplemented", buffer_ptr,
                     buffer_length);
@@ -67,8 +58,6 @@ X_HRESULT XLiveBaseApp::DispatchMessageSync(uint32_t message, uint32_t buffer_pt
       return X_E_FAIL;
     }
     case 0x00058046: {
-       
-
 
       REXKRNL_DEBUG("XLiveBaseUnk58046({:08X}, {:08X}) unimplemented", buffer_ptr, buffer_length);
       return X_E_SUCCESS;
@@ -85,7 +74,7 @@ X_HRESULT XLiveBaseApp::DispatchMessageSync(uint32_t message, uint32_t buffer_pt
   return X_E_FAIL;
 }
 
-}   
-}   
-}   
-}   
+}
+}
+}
+}

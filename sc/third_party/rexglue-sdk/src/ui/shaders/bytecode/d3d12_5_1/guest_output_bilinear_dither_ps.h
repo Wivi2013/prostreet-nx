@@ -1,41 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
@@ -311,8 +274,7 @@ bfi r0.y, l(4), l(4), r0.y, l(0)
 bfi r0.x, l(4), l(0), r0.x, r0.y
 add_sat o0.xyz, r1.xyzx, icb[r0.x + 0].xxxx
 mov o0.w, l(1.000000)
-ret 
- 
+ret
 #endif
 
 const BYTE guest_output_bilinear_dither_ps[] = {

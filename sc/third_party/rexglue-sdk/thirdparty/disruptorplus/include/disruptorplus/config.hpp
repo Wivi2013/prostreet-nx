@@ -5,13 +5,6 @@
 
 namespace disruptorplus
 {
-     
-
-
-
-
-
-
 
     const size_t CacheLineSize = 64;
 }

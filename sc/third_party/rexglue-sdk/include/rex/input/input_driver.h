@@ -33,8 +33,6 @@ class InputDriver {
 
   virtual X_STATUS Setup() = 0;
 
-   
-
   virtual void EnumerateDevices(std::vector<DeviceInfo>& out) = 0;
 
   virtual X_RESULT GetDeviceState(DeviceId id, X_INPUT_STATE* out_state) = 0;
@@ -65,4 +63,4 @@ class InputDriver {
   std::function<bool()> is_active_callback_ = nullptr;
 };
 
-}   
+}

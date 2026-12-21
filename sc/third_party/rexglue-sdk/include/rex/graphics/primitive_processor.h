@@ -32,8 +32,6 @@
 #include <rex/platform.h>
 
 #if REX_ARCH_AMD64
- 
-
 
 #include <tmmintrin.h>
 #define XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE 16
@@ -42,80 +40,21 @@
 #define XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE 16
 #else
 #define XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE 0
-#endif   
-
- 
-
-
-
+#endif
 
 REXCVAR_DECLARE(bool, ignore_32bit_vertex_index_support);
 
 namespace rex::graphics {
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class PrimitiveProcessor {
  public:
   enum ProcessedIndexBufferType {
-     
     kNone,
-     
-
-
 
     kGuestDMA,
-     
-
 
     kHostConverted,
-     
     kHostBuiltinForAuto,
-     
 
     kHostBuiltinForDMA,
   };
@@ -123,14 +62,10 @@ class PrimitiveProcessor {
   struct ProcessingResult {
     xenos::PrimitiveType guest_primitive_type;
     xenos::PrimitiveType host_primitive_type;
-     
 
     Shader::HostVertexShaderType host_vertex_shader_type;
-     
-
 
     xenos::TessellationMode tessellation_mode;
-     
 
     uint32_t guest_draw_vertex_count;
     uint32_t host_draw_vertex_count;
@@ -139,12 +74,8 @@ class PrimitiveProcessor {
     uint32_t guest_index_base;
     xenos::IndexFormat host_index_format;
     xenos::Endian host_shader_index_endian;
-     
-
 
     bool host_primitive_reset_enabled;
-     
-
 
     size_t host_index_buffer_handle;
     bool IsTessellated() const {
@@ -157,7 +88,6 @@ class PrimitiveProcessor {
   bool AreFull32BitVertexIndicesUsed() const { return full_32bit_vertex_indices_used_; }
   bool IsConvertingTriangleFansToLists() const { return convert_triangle_fans_to_lists_; }
   bool IsConvertingLineLoopsToStrips() const { return convert_line_loops_to_strips_; }
-   
 
   bool IsConvertingQuadListsToTriangleLists() const {
     return convert_quad_lists_to_triangle_lists_;
@@ -165,32 +95,12 @@ class PrimitiveProcessor {
   bool IsExpandingPointSpritesInVS() const { return expand_point_sprites_in_vs_; }
   bool IsExpandingRectangleListsInVS() const { return expand_rectangle_lists_in_vs_; }
 
-   
-
   bool Process(ProcessingResult& result_out);
 
-   
   std::pair<uint32_t, uint32_t> MemoryInvalidationCallback(uint32_t physical_address_start,
                                                            uint32_t length, bool exact_range);
 
  protected:
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   static constexpr uint32_t kMinRequiredConvertedIndexBufferSize =
       sizeof(uint32_t) * (UINT16_MAX - 2) * 3 * +XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE;
@@ -199,87 +109,24 @@ class PrimitiveProcessor {
                      SharedMemory& shared_memory)
       : register_file_(register_file), memory_(memory), shared_memory_(shared_memory) {}
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   bool InitializeCommon(bool full_32bit_vertex_indices_supported, bool triangle_fans_supported,
                         bool line_loops_supported, bool quad_lists_supported,
                         bool point_sprites_supported_without_vs_expansion,
                         bool rectangle_lists_supported_without_vs_expansion);
-   
-
-
-
-
 
   virtual bool InitializeBuiltinIndexBuffer(size_t size_bytes,
                                             std::function<void(void*)> fill_callback) = 0;
-   
 
   void ShutdownCommon();
-
-   
-
 
   void ClearPerFrameCache();
 
   static constexpr size_t GetBuiltinIndexBufferOffsetBytes(size_t handle) {
-     
     return handle;
   }
 
-   
-
   static ptrdiff_t GetSimdCoalignmentOffset(const void* host_index_ptr, uint32_t guest_index_base) {
 #if XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE
-     
-
-
-
-
-
-
-
-
-
-
-
-
 
     return ptrdiff_t((guest_index_base - reinterpret_cast<uintptr_t>(host_index_ptr)) &
                      (XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE - 1));
@@ -288,11 +135,6 @@ class PrimitiveProcessor {
 #endif
   }
 
-   
-
-
-
-
   virtual void* RequestHostConvertedIndexBufferForCurrentFrame(
       xenos::IndexFormat format, uint32_t index_count, bool coalign_for_simd,
       uint32_t coalignment_original_address, size_t& backend_handle_out) = 0;
@@ -300,7 +142,6 @@ class PrimitiveProcessor {
  private:
 #if XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE
 #if REX_ARCH_AMD64
-   
   using SimdVectorU16 = __m128i;
   using SimdVectorU32 = __m128i;
   static SimdVectorU16 ReplicateU16(uint16_t value) { return _mm_set1_epi16(int16_t(value)); }
@@ -318,7 +159,6 @@ class PrimitiveProcessor {
     _mm_storeu_si128(reinterpret_cast<__m128i*>(dest), source);
   }
 #elif REX_ARCH_ARM64
-   
   using SimdVectorU16 = uint16x8_t;
   using SimdVectorU32 = uint32x4_t;
   static SimdVectorU16 ReplicateU16(uint16_t value) { return vdupq_n_u16(value); }
@@ -347,7 +187,7 @@ class PrimitiveProcessor {
   }
 #else
 #error SIMD vector types and constant loads not specified.
-#endif   
+#endif
   static_assert(sizeof(SimdVectorU16) == XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE,
                 "XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE must reflect the vector size "
                 "actually used");
@@ -356,7 +196,7 @@ class PrimitiveProcessor {
                 "actually used");
   static constexpr uint32_t kSimdVectorU16Elements = sizeof(SimdVectorU16) / sizeof(uint16_t);
   static constexpr uint32_t kSimdVectorU32Elements = sizeof(SimdVectorU32) / sizeof(uint32_t);
-#endif   
+#endif
 
   static bool IsResetUsed(const uint16_t* source, uint32_t count,
                           uint16_t reset_index_guest_endian);
@@ -368,27 +208,14 @@ class PrimitiveProcessor {
                           uint32_t low_bits_mask_guest_endian);
   static void ReplaceResetIndex16To16(uint16_t* dest, const uint16_t* source, uint32_t count,
                                       uint16_t reset_index_guest_endian);
-   
-
 
   static void ReplaceResetIndex16To24(uint32_t* dest, const uint16_t* source, uint32_t count,
                                       uint16_t reset_index_guest_endian);
-   
-
-
-
-
-
-
-
-
-
 
   template <xenos::Endian HostSwap>
   static void ReplaceResetIndex32To24(uint32_t* dest, const uint32_t* source, uint32_t count,
                                       uint32_t reset_index_guest_endian,
                                       uint32_t low_bits_mask_guest_endian) {
-     
 #if XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE
     while (count &&
            (reinterpret_cast<uintptr_t>(source) & (XE_GPU_PRIMITIVE_PROCESSOR_SIMD_SIZE - 1))) {
@@ -407,11 +234,9 @@ class PrimitiveProcessor {
                                           int32_t(xenos::GpuSwap(uint32_t(0x07060504), HostSwap)),
                                           int32_t(xenos::GpuSwap(uint32_t(0x03020100), HostSwap)));
       }
-#endif   
+#endif
       while (count >= kSimdVectorU32Elements) {
         count -= kSimdVectorU32Elements;
-         
-
 
         SimdVectorU32 source_simd = LoadAlignedVectorU32(source);
         source += kSimdVectorU32Elements;
@@ -435,21 +260,17 @@ class PrimitiveProcessor {
         }
 #else
 #error SIMD ReplaceResetIndex32To24 not implemented.
-#endif   
+#endif
         StoreUnalignedVectorU32(dest, result_simd);
         dest += kSimdVectorU32Elements;
       }
     }
-#endif   
+#endif
     while (count--) {
       uint32_t index = *(source++) & low_bits_mask_guest_endian;
       *(dest++) = index != reset_index_guest_endian ? xenos::GpuSwap(index, HostSwap) : UINT32_MAX;
     }
   }
-
-   
-
-
 
   struct PassthroughIndexTransform {
     uint16_t operator()(uint16_t index) const { return index; }
@@ -475,20 +296,8 @@ class PrimitiveProcessor {
   };
 
   static constexpr uint32_t GetTwoTriangleStripIndexCount(uint32_t strip_count) {
-     
     return 4 * strip_count + (std::max(strip_count, UINT32_C(1)) - 1);
   }
-
-   
-
-
-
-
-
-
-
-
-
 
   static constexpr uint32_t GetTriangleFanListIndexCount(uint32_t fan_index_count) {
     return fan_index_count > 2 ? (fan_index_count - 2) * 3 : 0;
@@ -497,7 +306,6 @@ class PrimitiveProcessor {
   static void TriangleFanToList(Index* dest, const Index* source, uint32_t source_index_count,
                                 const IndexTransform& index_transform) {
     if (source_index_count <= 2) {
-       
       return;
     }
     Index index_first = index_transform(source[0]);
@@ -512,9 +320,6 @@ class PrimitiveProcessor {
   }
 
   static constexpr uint32_t GetLineLoopStripIndexCount(uint32_t loop_index_count) {
-     
-
-
 
     return loop_index_count > 1 ? loop_index_count + 1 : 0;
   }
@@ -522,7 +327,6 @@ class PrimitiveProcessor {
   static void LineLoopToStrip(Index* dest, const Index* source, uint32_t source_index_count,
                               const IndexTransform& index_transform) {
     if (source_index_count <= 1) {
-       
       return;
     }
     Index index_first = index_transform(source[0]);
@@ -537,8 +341,6 @@ class PrimitiveProcessor {
   static void LineLoopToStrip(uint32_t* dest, const uint32_t* source, uint32_t source_index_count,
                               const PassthroughIndexTransform& index_transform);
 
-   
-
   static constexpr uint32_t GetQuadListTriangleListIndexCount(uint32_t quad_list_index_count) {
     return (quad_list_index_count / 4) * 6;
   }
@@ -547,25 +349,17 @@ class PrimitiveProcessor {
                                      const IndexTransform& index_transform) {
     uint32_t quad_count = source_index_count / 4;
     for (uint32_t i = 0; i < quad_count; ++i) {
-       
 
       Index common_index_0 = index_transform(*(source++));
       *(dest++) = common_index_0;
       *(dest++) = index_transform(*(source++));
       Index common_index_2 = index_transform(*(source++));
       *(dest++) = common_index_2;
-       
       *(dest++) = common_index_0;
       *(dest++) = common_index_2;
       *(dest++) = index_transform(*(source++));
     }
   }
-
-   
-
-
-
-
 
   struct SinglePrimitiveRange {
     SinglePrimitiveRange(uint32_t guest_offset, uint32_t guest_index_count,
@@ -634,17 +428,11 @@ class PrimitiveProcessor {
   bool expand_point_sprites_in_vs_ = false;
   bool expand_rectangle_lists_in_vs_ = false;
 
-   
   size_t builtin_ib_offset_two_triangle_strips_ = SIZE_MAX;
   size_t builtin_ib_offset_triangle_fans_to_lists_ = SIZE_MAX;
   size_t builtin_ib_offset_quad_lists_to_triangle_lists_ = SIZE_MAX;
 
   std::deque<SinglePrimitiveRange> single_primitive_ranges_;
-
-   
-
-   
-
 
   static constexpr uint32_t kCacheBucketSizeBytesLog2 = 18;
   static constexpr uint32_t kCacheBucketSizeBytes = uint32_t(1) << kCacheBucketSizeBytesLog2;
@@ -654,17 +442,15 @@ class PrimitiveProcessor {
   union CacheKey {
     uint64_t key;
     struct {
-      uint32_t base;                   
-      uint32_t count : 16;             
-      xenos::IndexFormat format : 1;   
-      xenos::Endian endian : 2;        
-      uint32_t is_reset_enabled : 1;   
+      uint32_t base;
+      uint32_t count : 16;
+      xenos::IndexFormat format : 1;
+      xenos::Endian endian : 2;
+      uint32_t is_reset_enabled : 1;
 
-      xenos::PrimitiveType conversion_guest_primitive_type : 6;   
+      xenos::PrimitiveType conversion_guest_primitive_type : 6;
 
-
-
-      uint32_t non_vertex_32bit_dma_to_24bit : 1;   
+      uint32_t non_vertex_32bit_dma_to_24bit : 1;
     };
 
     CacheKey() : key(0) { static_assert_size(*this, sizeof(key)); }
@@ -672,8 +458,6 @@ class PrimitiveProcessor {
              bool is_reset_enabled,
              xenos::PrimitiveType conversion_guest_primitive_type = xenos::PrimitiveType::kNone,
              bool non_vertex_32bit_dma_to_24bit = false) {
-       
-
 
       key = 0;
       this->base = base;
@@ -694,9 +478,6 @@ class PrimitiveProcessor {
       return count * (format == xenos::IndexFormat::kInt16 ? sizeof(uint16_t) : sizeof(uint32_t));
     }
   };
-
-   
-
 
   struct CachedResult {
     uint32_t host_draw_vertex_count;
@@ -729,28 +510,6 @@ class PrimitiveProcessor {
     uint32_t GetBucketCount() const { return GetBucketCount(key); }
   };
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   class CacheTransaction final {
    public:
     CacheTransaction(PrimitiveProcessor& processor, CacheKey key);
@@ -758,7 +517,6 @@ class PrimitiveProcessor {
       return result_type_ == ResultType::kExisting ? &result_ : nullptr;
     }
     void SetNewResult(const CachedResult& new_result) {
-       
       assert_true(result_type_ != ResultType::kExisting);
       result_ = new_result;
       result_type_ = ResultType::kNewSet;
@@ -767,9 +525,6 @@ class PrimitiveProcessor {
 
    private:
     PrimitiveProcessor& processor_;
-     
-
-
 
     CacheKey key_;
     CachedResult result_;
@@ -786,28 +541,16 @@ class PrimitiveProcessor {
   void* memory_invalidation_callback_handle_ = nullptr;
 
   std::mutex cache_mutex_;
-   
   std::unordered_map<CacheKey, size_t, CacheKey::Hasher> cache_map_;
-   
   uint32_t cache_primitive_reset_index_ = 0;
-   
-
-
-
 
   uint32_t cache_currently_processing_base_ = 0;
-   
 
   uint32_t cache_currently_processing_size_bytes_ = 0;
-   
   size_t cache_bucket_free_first_entry_ = SIZE_MAX;
-   
   uint64_t cache_buckets_non_empty_l1_[(kCacheBucketCount + 63) / 64] = {};
-   
-
 
   uint64_t cache_buckets_non_empty_l2_[(kCacheBucketCount + (64 * 64 - 1)) / (64 * 64)] = {};
-   
   void UpdateCacheBucketsNonEmptyL2(
       uint32_t bucket_index_div_64,
       [[maybe_unused]] const std::lock_guard<std::mutex>& cache_lock) {
@@ -820,14 +563,10 @@ class PrimitiveProcessor {
       cache_buckets_non_empty_l2_ref &= ~cache_buckets_non_empty_l2_bit;
     }
   }
-   
-
-
-
 
   size_t cache_bucket_first_entries_[kCacheBucketCount];
   static std::pair<uint32_t, uint32_t> MemoryInvalidationCallbackThunk(
       void* context_ptr, uint32_t physical_address_start, uint32_t length, bool exact_range);
 };
 
-}   
+}

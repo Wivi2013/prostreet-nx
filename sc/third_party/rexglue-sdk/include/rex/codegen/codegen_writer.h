@@ -25,29 +25,18 @@ class Runtime;
 
 namespace rex::codegen {
 
- 
 bool IsGeneratedOutputName(std::string_view filename, std::string_view projectName);
 
 class CodegenWriter {
  public:
   CodegenWriter(CodegenContext& ctx, Runtime* runtime = nullptr);
 
-   
   bool write(bool force);
-
-   
-
-
 
   const std::vector<std::string>& deletedFiles() const { return deletedFiles_; }
 
-   
-
-
-
   const std::vector<std::string>& writtenFiles() const { return writtenFiles_; }
 
-   
   const std::vector<std::string>& unchangedFiles() const { return unchangedFiles_; }
 
  private:
@@ -74,7 +63,6 @@ class CodegenWriter {
   void SaveCurrentOutData(std::string_view name);
   bool FlushPendingWrites();
 
-   
   FunctionGraph& graph();
   const FunctionGraph& graph() const;
   const BinaryView& binary() const;
@@ -84,4 +72,4 @@ class CodegenWriter {
   const AnalysisState& analysisState() const;
 };
 
-}   
+}

@@ -15,14 +15,7 @@
 namespace rex {
 namespace ui {
 
- 
-
-
-
-
-
-
 int32_t FloatToD3D11Fixed16p8(float f32);
 
-}   
-}   
+}
+}

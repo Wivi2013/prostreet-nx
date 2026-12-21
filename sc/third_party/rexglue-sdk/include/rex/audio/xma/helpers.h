@@ -9,8 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
-
 #pragma once
 
 #include <stdint.h>
@@ -19,12 +17,10 @@ namespace rex::audio::xma {
 
 static constexpr uint32_t kMaxFrameLength = 0x7FFF;
 
- 
 inline uint8_t GetPacketFrameCount(const uint8_t* packet) {
   return packet[0] >> 2;
 }
 
- 
 inline uint32_t GetPacketFrameOffset(const uint8_t* packet) {
   uint32_t val =
       static_cast<uint16_t>(((packet[0] & 0x3) << 13) | (packet[1] << 5) | (packet[2] >> 3));
@@ -43,4 +39,4 @@ inline uint8_t GetPacketSkipCount(const uint8_t* packet) {
   return packet[3];
 }
 
-}   
+}

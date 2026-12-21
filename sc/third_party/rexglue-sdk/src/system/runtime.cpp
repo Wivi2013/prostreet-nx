@@ -16,8 +16,8 @@
 #include <rex/filesystem/vfs.h>
 #include <rex/logging.h>
 #include <rex/perf/counter.h>
-#include <rex/ppc/context.h>           
-#include <rex/platform/exceptions.h>   
+#include <rex/ppc/context.h>
+#include <rex/platform/exceptions.h>
 #include <rex/kernel/crt/heap.h>
 #include <rex/runtime.h>
 #include <rex/system/export_resolver.h>
@@ -36,7 +36,6 @@ REXCVAR_DEFINE_STRING(metadata_root, "", "Runtime", "Override metadata path");
 
 namespace rex {
 
- 
 Runtime* Runtime::instance_ = nullptr;
 
 Runtime* Runtime::instance() {
@@ -101,22 +100,18 @@ X_STATUS Runtime::Setup(RuntimeConfig config) {
     return status;
   };
 
-   
   rex::initialize_seh();
 
-   
   chrono::Clock::set_guest_tick_frequency(50000000);
   chrono::Clock::set_guest_system_time_base(chrono::Clock::QueryHostSystemTime());
   chrono::Clock::set_guest_time_scalar(1.0);
 
-   
   thread::EnableAffinityConfiguration();
 
   tool_mode_ = config.tool_mode;
   required_executable_patch_ = std::move(config.required_executable_patch);
   expected_executable_version_ = config.expected_executable_version;
 
-   
   memory_ = std::make_unique<memory::Memory>();
   if (!memory_->Initialize()) {
     return fail(X_STATUS_UNSUCCESSFUL, "memory init failed");
@@ -127,13 +122,10 @@ X_STATUS Runtime::Setup(RuntimeConfig config) {
   function_dispatcher_ =
       std::make_unique<runtime::FunctionDispatcher>(memory_.get(), export_resolver_.get());
 
-   
   file_system_ = std::make_unique<rex::filesystem::VirtualFileSystem>();
 
-   
   kernel_state_ = std::make_unique<system::KernelState>(this);
 
-   
   if (config.input_factory) {
     input_system_ = config.input_factory(tool_mode_);
     if (input_system_) {
@@ -148,12 +140,10 @@ X_STATUS Runtime::Setup(RuntimeConfig config) {
     }
   }
 
-   
   if (config.kernel_init) {
     config.kernel_init(this, kernel_state_.get());
   }
 
-   
   if (config.audio_factory) {
     audio_system_ = config.audio_factory(function_dispatcher_.get());
     if (audio_system_) {
@@ -168,19 +158,16 @@ X_STATUS Runtime::Setup(RuntimeConfig config) {
     }
   }
 
-   
   if (!SetupVfs()) {
     return fail(X_STATUS_UNSUCCESSFUL, "VFS setup failed");
   }
 
-   
   if (tool_mode_) {
     REXSYS_DEBUG("Runtime initialized in tool mode (no GPU)");
     setup_complete_ = true;
     return X_STATUS_SUCCESS;
   }
 
-   
   if (config.graphics) {
     graphics_system_ = std::move(config.graphics);
     bool with_presentation = (app_context_ != nullptr);
@@ -305,7 +292,6 @@ bool Runtime::SetupVfs() {
     return false;
   }
 
-   
   auto mount_path = "\\Device\\Harddisk0\\Partition1";
   auto device = std::make_unique<rex::filesystem::HostPathDevice>(
       mount_path, abs_game_root, !REXCVAR_GET(allow_game_relative_writes));
@@ -319,12 +305,10 @@ bool Runtime::SetupVfs() {
   }
   REXSYS_DEBUG("  Mounted {} at {}", abs_game_root.string(), mount_path);
 
-   
   file_system_->RegisterSymbolicLink("game:", mount_path);
   file_system_->RegisterSymbolicLink("d:", mount_path);
   REXSYS_DEBUG("  Registered symbolic links: game:, d:");
 
-   
   if (!update_data_root_.empty()) {
     auto abs_update_root = update_data_root_;
 #if REX_PLATFORM_SWITCH
@@ -343,12 +327,6 @@ bool Runtime::SetupVfs() {
     }
   }
 
-   
-
-
-
-
-
   auto null_paths = {std::string("\\Partition0"), std::string("\\Cache0"), std::string("\\Cache1")};
   auto null_device =
       std::make_unique<rex::filesystem::NullDevice>("\\Device\\Harddisk0", null_paths);
@@ -356,10 +334,6 @@ bool Runtime::SetupVfs() {
     file_system_->RegisterDevice(std::move(null_device));
     REXSYS_DEBUG("  Registered NullDevice for \\Device\\Harddisk0\\{{Partition0,Cache0,Cache1}}");
   }
-
-   
-
-
 
   return true;
 }
@@ -414,4 +388,4 @@ system::object_ref<system::XThread> Runtime::LaunchModule() {
   return thread;
 }
 
-}   
+}

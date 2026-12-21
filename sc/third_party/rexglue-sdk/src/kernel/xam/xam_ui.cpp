@@ -34,24 +34,6 @@ namespace kernel {
 namespace xam {
 using namespace rex::system;
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 extern std::atomic<int> xam_dialogs_shown_;
 
 class XamDialog : public rex::ui::ImGuiDialog {
@@ -77,7 +59,6 @@ template <typename T>
 X_RESULT xeXamDispatchDialog(T* dialog, std::function<X_RESULT(T*)> close_callback,
                              uint32_t overlapped) {
   auto pre = []() {
-     
     REX_KERNEL_STATE()->BroadcastNotification(0x9, true);
   };
   auto run = [dialog, close_callback]() -> X_RESULT {
@@ -94,12 +75,10 @@ X_RESULT xeXamDispatchDialog(T* dialog, std::function<X_RESULT(T*)> close_callba
     } else {
       delete dialog;
     }
-     
     return result;
   };
   auto post = []() {
     rex::thread::Sleep(std::chrono::milliseconds(100));
-     
     REX_KERNEL_STATE()->BroadcastNotification(0x9, false);
   };
   if (!overlapped) {
@@ -118,7 +97,6 @@ X_RESULT xeXamDispatchDialogEx(T* dialog,
                                std::function<X_RESULT(T*, uint32_t&, uint32_t&)> close_callback,
                                uint32_t overlapped) {
   auto pre = []() {
-     
     REX_KERNEL_STATE()->BroadcastNotification(0x9, true);
   };
   auto run = [dialog, close_callback](uint32_t& extended_error, uint32_t& length) -> X_RESULT {
@@ -136,12 +114,10 @@ X_RESULT xeXamDispatchDialogEx(T* dialog,
     } else {
       delete dialog;
     }
-     
     return result;
   };
   auto post = []() {
     rex::thread::Sleep(std::chrono::milliseconds(100));
-     
     REX_KERNEL_STATE()->BroadcastNotification(0x9, false);
   };
   if (!overlapped) {
@@ -149,7 +125,6 @@ X_RESULT xeXamDispatchDialogEx(T* dialog,
     uint32_t extended_error, length;
     auto result = run(extended_error, length);
     post();
-     
     return result;
   } else {
     REX_KERNEL_STATE()->CompleteOverlappedDeferredEx(run, overlapped, pre, post);
@@ -160,13 +135,11 @@ X_RESULT xeXamDispatchDialogEx(T* dialog,
 X_RESULT xeXamDispatchHeadless(std::function<X_RESULT()> run_callback, uint32_t overlapped) {
   auto pre = []() {
     REXKRNL_DEBUG("xeXamDispatchHeadless: Broadcasting XN_SYS_UI = true");
-     
     REX_KERNEL_STATE()->BroadcastNotification(0x9, true);
   };
   auto post = []() {
     rex::thread::Sleep(std::chrono::milliseconds(100));
     REXKRNL_DEBUG("xeXamDispatchHeadless: Broadcasting XN_SYS_UI = false");
-     
     REX_KERNEL_STATE()->BroadcastNotification(0x9, false);
   };
   if (!overlapped) {
@@ -183,12 +156,10 @@ X_RESULT xeXamDispatchHeadless(std::function<X_RESULT()> run_callback, uint32_t 
 X_RESULT xeXamDispatchHeadlessEx(std::function<X_RESULT(uint32_t&, uint32_t&)> run_callback,
                                  uint32_t overlapped) {
   auto pre = []() {
-     
     REX_KERNEL_STATE()->BroadcastNotification(0x9, true);
   };
   auto post = []() {
     rex::thread::Sleep(std::chrono::milliseconds(100));
-     
     REX_KERNEL_STATE()->BroadcastNotification(0x9, false);
   };
   if (!overlapped) {
@@ -196,7 +167,6 @@ X_RESULT xeXamDispatchHeadlessEx(std::function<X_RESULT(uint32_t&, uint32_t&)> r
     uint32_t extended_error, length;
     auto result = run_callback(extended_error, length);
     post();
-     
     return result;
   } else {
     REX_KERNEL_STATE()->CompleteOverlappedDeferredEx(run_callback, overlapped, pre, post);
@@ -264,7 +234,6 @@ class MessageBoxDialog : public XamDialog {
   uint32_t chosen_button_ = 0;
 };
 
- 
 u32 XamShowMessageBoxUI_entry(u32 user_index, mapped_wstring title_ptr, mapped_wstring text_ptr,
                               u32 button_count, mapped_u32 button_ptrs, u32 active_button,
                               u32 flags, mapped_u32 result_ptr, mapped_void overlapped) {
@@ -278,7 +247,7 @@ u32 XamShowMessageBoxUI_entry(u32 user_index, mapped_wstring title_ptr, mapped_w
     title = rex::string::to_utf8(rex::memory::load_and_swap<std::u16string>(
         REX_KERNEL_MEMORY()->TranslateVirtual(title_ptr.guest_address())));
   } else {
-    title = "";   
+    title = "";
   }
   std::string text_str = text_ptr
                              ? rex::string::to_utf8(rex::memory::load_and_swap<std::u16string>(
@@ -295,26 +264,20 @@ u32 XamShowMessageBoxUI_entry(u32 user_index, mapped_wstring title_ptr, mapped_w
 
   X_RESULT result;
   if (REXCVAR_GET(headless)) {
-     
     auto run = [result_ptr, active_button]() -> X_RESULT {
       *result_ptr = static_cast<uint32_t>(active_button);
       return X_ERROR_SUCCESS;
     };
     result = xeXamDispatchHeadless(run, overlapped.guest_address());
   } else {
-     
     switch (flags & 0xF) {
       case 0:
-         
         break;
       case 1:
-         
         break;
       case 2:
-         
         break;
       case 3:
-         
         break;
     }
     auto close = [result_ptr](MessageBoxDialog* dialog) -> X_RESULT {
@@ -328,7 +291,6 @@ u32 XamShowMessageBoxUI_entry(u32 user_index, mapped_wstring title_ptr, mapped_w
           new MessageBoxDialog(imgui_drawer, title, text_str, buttons, active_button), close,
           overlapped.guest_address());
     } else {
-       
       auto run = [result_ptr, active_button]() -> X_RESULT {
         *result_ptr = static_cast<uint32_t>(active_button);
         return X_ERROR_SUCCESS;
@@ -417,7 +379,6 @@ class KeyboardInputDialog : public XamDialog {
   bool cancelled_ = true;
 };
 
- 
 u32 XamShowKeyboardUI_entry(u32 user_index, u32 flags, mapped_wstring default_text,
                             mapped_wstring title, mapped_wstring description, mapped_wstring buffer,
                             u32 buffer_length, mapped_void overlapped) {
@@ -436,7 +397,6 @@ u32 XamShowKeyboardUI_entry(u32 user_index, u32 flags, mapped_wstring default_te
   X_RESULT result;
   if (REXCVAR_GET(headless)) {
     auto run = [default_text, buffer, buffer_length, buffer_size]() -> X_RESULT {
-       
       if (!default_text) {
         std::memset(buffer, 0, buffer_size);
       } else {
@@ -453,7 +413,6 @@ u32 XamShowKeyboardUI_entry(u32 user_index, u32 flags, mapped_wstring default_te
         length = 0;
         return X_ERROR_SUCCESS;
       } else {
-         
         auto text = rex::string::to_utf16(dialog->text());
         rex::string::copy_and_swap_truncating(buffer, text, buffer_length);
         extended_error = X_ERROR_SUCCESS;
@@ -464,7 +423,6 @@ u32 XamShowKeyboardUI_entry(u32 user_index, u32 flags, mapped_wstring default_te
     const Runtime* emulator = REX_KERNEL_STATE()->emulator();
     ui::ImGuiDrawer* imgui_drawer = emulator->imgui_drawer();
 
-     
     std::string title_str = title
                                 ? rex::string::to_utf8(rex::memory::load_and_swap<std::u16string>(
                                       REX_KERNEL_MEMORY()->TranslateVirtual(title.guest_address())))
@@ -479,13 +437,12 @@ u32 XamShowKeyboardUI_entry(u32 user_index, u32 flags, mapped_wstring default_te
                      : "";
 
     if (imgui_drawer) {
-      uint32_t buffer_length_safe = buffer_length + 1;   
+      uint32_t buffer_length_safe = buffer_length + 1;
       result = xeXamDispatchDialogEx<KeyboardInputDialog>(
           new KeyboardInputDialog(imgui_drawer, title_str, desc_str, def_text_str,
                                   buffer_length_safe),
           close, overlapped.guest_address());
     } else {
-       
       auto run = [default_text, buffer, buffer_length, buffer_size]() -> X_RESULT {
         if (!default_text) {
           std::memset(buffer, 0, buffer_size);
@@ -509,7 +466,6 @@ u32 XamShowDeviceSelectorUI_entry(u32 user_index, u32 content_type, u32 content_
                 overlapped.guest_address());
   return xeXamDispatchHeadless(
       [device_id_ptr]() -> X_RESULT {
-         
         *device_id_ptr = 0x00000001;
         return X_ERROR_SUCCESS;
       },
@@ -530,14 +486,12 @@ void XamShowDirtyDiscErrorUI_entry(u32 user_index) {
                              {"OK"}, 0),
         [](MessageBoxDialog*) -> X_RESULT { return X_ERROR_SUCCESS; }, 0);
   } else {
-     
     REXKRNL_ERROR("===========================================");
     REXKRNL_ERROR("FATAL: Disc Read Error (no UI to display)");
     REXKRNL_ERROR("Check that all game content files are present");
     REXKRNL_ERROR("Missing files or bad mounts cause this error");
     REXKRNL_ERROR("===========================================");
   }
-   
 
   exit(1);
 }
@@ -551,7 +505,6 @@ u32 XamShowCommunitySessionsUI_entry(u32 r3, u32 r4) {
 }
 
 uint32_t XamShowMessageBoxUIEx_entry() {
-   
   static bool warned = false;
   if (!warned) {
     REXKRNL_WARN("[STUB] XamShowMessageBoxUIEx - not implemented");
@@ -560,9 +513,9 @@ uint32_t XamShowMessageBoxUIEx_entry() {
   return 0;
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamIsUIActive, rex::kernel::xam::XamIsUIActive_entry)
 REX_EXPORT(__imp__XamShowMessageBoxUI, rex::kernel::xam::XamShowMessageBoxUI_entry)

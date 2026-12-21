@@ -1,5 +1,3 @@
-// Streams a ZIP made on the page to the browser's own download, for browsers that cannot save to a chosen file.
-// The page sends the bytes through a MessageChannel; nothing leaves the device.
 const pending = new Map();
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -10,7 +8,7 @@ self.addEventListener('message', (event) => {
   if (!data || data.type !== 'stream' || !event.ports[0]) return;
   const port = event.ports[0];
   let waiting = null;
-  const queue = [];  // an end or error that came while nothing was waiting
+  const queue = [];
   const serve = (w, m) => {
     if (m.type === 'chunk') w.controller.enqueue(new Uint8Array(m.buffer));
     else if (m.type === 'end') w.controller.close();

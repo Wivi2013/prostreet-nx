@@ -21,51 +21,28 @@
 
 namespace rex::codegen {
 
- 
-
-
-
-
 struct BinaryConfig {
   RecompilerConfig recompiler;
   std::string guestPath;
 };
 
- 
-
-
-
 std::string CanonicalizeModuleGuestPath(std::string_view path, std::string_view project_name = {});
-
- 
-
 
 struct ManifestConfig {
   std::string projectName;
-  std::optional<std::string> sdkVersion;   
-  std::filesystem::path manifestPath;      
-  std::optional<std::string> gameRoot;     
+  std::optional<std::string> sdkVersion;
+  std::filesystem::path manifestPath;
+  std::optional<std::string> gameRoot;
 
-  std::filesystem::path manifestDir;       
-  BinaryConfig entrypoint;                 
-  std::vector<BinaryConfig> modules;       
-
-   
-
+  std::filesystem::path manifestDir;
+  BinaryConfig entrypoint;
+  std::vector<BinaryConfig> modules;
 
   static std::optional<ManifestConfig> Load(const std::filesystem::path& path);
 
-   
-
-
   static bool IsManifest(const std::filesystem::path& path);
-
-   
-
-
-
 
   static bool WriteSdkVersionStamp(const std::filesystem::path& path, std::string_view version);
 };
 
-}   
+}

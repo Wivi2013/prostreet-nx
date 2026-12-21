@@ -92,7 +92,6 @@ uint64_t SpirvShaderTranslator::GetDefaultPixelShaderModification(
 std::vector<uint8_t> SpirvShaderTranslator::CreateDepthOnlyFragmentShader(
     Modification::DepthStencilMode depth_stencil_mode) {
   is_depth_only_fragment_shader_ = true;
-   
 
   Shader shader(xenos::ShaderType::kPixel, 0, nullptr, 0);
   string::StringBuffer instruction_disassembly_buffer;
@@ -172,7 +171,6 @@ uint32_t SpirvShaderTranslator::GetModificationRegisterCount() const {
 }
 
 void SpirvShaderTranslator::StartTranslation() {
-   
   builder_ = std::make_unique<SpirvBuilder>(features_.spirv_version, (kSpirvMagicToolId << 16) | 1,
                                             nullptr);
 
@@ -239,7 +237,6 @@ void SpirvShaderTranslator::StartTranslation() {
   id_vector_temp_.push_back(const_float_1_);
   const_float2_0_1_ = builder_->makeCompositeConstant(type_float2_, id_vector_temp_);
 
-   
   struct SystemConstant {
     const char* name;
     size_t offset;
@@ -338,14 +335,11 @@ void SpirvShaderTranslator::StartTranslation() {
   bool memexport_used = IsMemoryExportUsed();
 
   if (!is_depth_only_fragment_shader_) {
-     
     uint32_t float_constant_count = current_shader().constant_register_map().float_count;
     if (float_constant_count) {
       id_vector_temp_.clear();
       id_vector_temp_.push_back(builder_->makeArrayType(
           type_float4_, builder_->makeUintConstant(float_constant_count), sizeof(float) * 4));
-       
-
 
       builder_->addDecoration(id_vector_temp_.back(), spv::DecorationArrayStride,
                               sizeof(float) * 4);
@@ -366,17 +360,11 @@ void SpirvShaderTranslator::StartTranslation() {
       }
     }
 
-     
-
-
-
     id_vector_temp_.clear();
-     
     id_vector_temp_.push_back(
         builder_->makeArrayType(type_uint4_, builder_->makeUintConstant(2), sizeof(uint32_t) * 4));
     builder_->addDecoration(id_vector_temp_.back(), spv::DecorationArrayStride,
                             sizeof(uint32_t) * 4);
-     
     id_vector_temp_.push_back(
         builder_->makeArrayType(type_uint4_, builder_->makeUintConstant(8), sizeof(uint32_t) * 4));
     builder_->addDecoration(id_vector_temp_.back(), spv::DecorationArrayStride,
@@ -400,8 +388,6 @@ void SpirvShaderTranslator::StartTranslation() {
       main_interface_.push_back(uniform_bool_loop_constants_);
     }
 
-     
-
     id_vector_temp_.clear();
     id_vector_temp_.push_back(builder_->makeArrayType(
         type_uint4_, builder_->makeUintConstant(32 * 6 / 4), sizeof(uint32_t) * 4));
@@ -422,11 +408,8 @@ void SpirvShaderTranslator::StartTranslation() {
       main_interface_.push_back(uniform_fetch_constants_);
     }
 
-     
-
     id_vector_temp_.clear();
     id_vector_temp_.push_back(builder_->makeRuntimeArray(type_uint_));
-     
     builder_->addDecoration(id_vector_temp_.back(), spv::DecorationArrayStride, sizeof(uint32_t));
     spv::Id type_shared_memory = builder_->makeStructType(id_vector_temp_, "XeSharedMemory");
     builder_->addMemberName(type_shared_memory, 0, "shared_memory");
@@ -462,7 +445,6 @@ void SpirvShaderTranslator::StartTranslation() {
     StartFragmentShaderBeforeMain();
   }
 
-   
   std::vector<spv::Id> main_param_types;
   std::vector<std::vector<spv::Decoration>> main_precisions;
   spv::Block* function_main_entry;
@@ -470,7 +452,6 @@ void SpirvShaderTranslator::StartTranslation() {
       builder_->makeFunctionEntry(spv::NoPrecision, type_void_, "main", main_param_types,
                                   main_precisions, &function_main_entry);
 
-   
   id_vector_temp_.clear();
   id_vector_temp_.push_back(builder_->makeIntConstant(kSystemConstantFlags));
   main_system_constant_flags_ =
@@ -479,7 +460,6 @@ void SpirvShaderTranslator::StartTranslation() {
                            spv::NoPrecision);
 
   if (!is_depth_only_fragment_shader_) {
-     
 
     var_main_predicate_ =
         builder_->createVariable(spv::NoPrecision, spv::StorageClassFunction, type_bool_,
@@ -519,9 +499,6 @@ void SpirvShaderTranslator::StartTranslation() {
       var_main_rectangle_guest_vertex_index_ =
           builder_->createVariable(spv::NoPrecision, spv::StorageClassFunction, type_uint_,
                                    "xe_var_rectangle_guest_vertex_index", const_uint_0_);
-       
-
-
 
       spv::Id type_rectangle_per_vertex_array =
           builder_->makeArrayType(type_float4_, builder_->makeUintConstant(3), 0);
@@ -573,8 +550,6 @@ void SpirvShaderTranslator::StartTranslation() {
     }
   }
 
-   
-
   if (is_vertex_shader()) {
     StartVertexOrTessEvalShaderInMain();
   } else if (is_pixel_shader()) {
@@ -585,34 +560,24 @@ void SpirvShaderTranslator::StartTranslation() {
     return;
   }
 
-   
   spv::Block& main_loop_pre_header = *builder_->getBuildPoint();
   main_loop_header_ = &builder_->makeNewBlock();
   spv::Block& main_loop_body = builder_->makeNewBlock();
-   
-
-
 
   main_loop_continue_ = new spv::Block(builder_->getUniqueId(), *function_main_);
   main_loop_merge_ = new spv::Block(builder_->getUniqueId(), *function_main_);
   main_loop_exit_ = main_loop_merge_;
   if (IsSpirvRectangleListVertexLoopEnabled()) {
-     
 
     main_loop_exit_ = new spv::Block(builder_->getUniqueId(), *function_main_);
   }
   builder_->createBranch(main_loop_header_);
 
-   
-
   bool has_main_switch = !current_shader().label_addresses().empty();
-
-   
 
   builder_->setBuildPoint(main_loop_header_);
   spv::Id main_loop_pc_current = spv::NoResult;
   if (has_main_switch) {
-     
     id_vector_temp_.clear();
     id_vector_temp_.push_back(const_int_0_);
     id_vector_temp_.push_back(main_loop_pre_header.getId());
@@ -626,10 +591,8 @@ void SpirvShaderTranslator::StartTranslation() {
                             uint_vector_temp_);
   builder_->createBranch(&main_loop_body);
 
-   
   builder_->setBuildPoint(&main_loop_body);
   if (has_main_switch) {
-     
 
     main_switch_header_ = builder_->getBuildPoint();
     main_switch_merge_ = new spv::Block(builder_->getUniqueId(), *function_main_);
@@ -637,14 +600,11 @@ void SpirvShaderTranslator::StartTranslation() {
     main_switch_op_ = std::make_unique<spv::Instruction>(spv::OpSwitch);
     main_switch_op_->addIdOperand(main_loop_pc_current);
     main_switch_op_->addIdOperand(main_switch_merge_->getId());
-     
     main_switch_merge_->addPredecessor(main_switch_header_);
-     
 
     spv::Block* main_switch_case_0_block = new spv::Block(builder_->getUniqueId(), *function_main_);
     main_switch_op_->addImmediateOperand(0);
     main_switch_op_->addIdOperand(main_switch_case_0_block->getId());
-     
 
     main_switch_case_0_block->addPredecessor(main_switch_header_);
     function_main_->addBlock(main_switch_case_0_block);
@@ -655,37 +615,24 @@ void SpirvShaderTranslator::StartTranslation() {
 std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
   bool rectangle_vertex_loop = IsSpirvRectangleListVertexLoopEnabled();
   if (!is_depth_only_fragment_shader_) {
-     
     CloseExecConditionals();
     bool has_main_switch = !current_shader().label_addresses().empty();
-     
-
 
     if (!builder_->getBuildPoint()->isTerminated()) {
       builder_->createBranch(has_main_switch ? main_switch_merge_ : main_loop_merge_);
     }
     if (has_main_switch) {
-       
       builder_->setBuildPoint(main_switch_header_);
       builder_->getBuildPoint()->addInstruction(std::move(main_switch_op_));
-       
-
 
       function_main_->addBlock(main_switch_merge_);
       builder_->setBuildPoint(main_switch_merge_);
       builder_->createBranch(main_loop_merge_);
     }
 
-     
-
-
     function_main_->addBlock(main_loop_continue_);
     builder_->setBuildPoint(main_loop_continue_);
     if (has_main_switch) {
-       
-
-
-
 
       if (main_switch_next_pc_phi_operands_.empty()) {
         main_switch_next_pc_phi_operands_.push_back(builder_->makeIntConstant(-1));
@@ -700,12 +647,9 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
     }
     builder_->createBranch(main_loop_header_);
 
-     
     function_main_->addBlock(main_loop_merge_);
     builder_->setBuildPoint(main_loop_merge_);
     if (rectangle_vertex_loop) {
-       
-
 
       Modification shader_modification = GetSpirvShaderModification();
       uint32_t clip_distance_count = shader_modification.GetVertexClipDistanceCount();
@@ -718,7 +662,6 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
       spv::Id rectangle_guest_vertex_index_int =
           builder_->createUnaryOp(spv::OpBitcast, type_int_, rectangle_guest_vertex_index);
 
-       
       id_vector_temp_.clear();
       id_vector_temp_.push_back(builder_->makeIntConstant(kOutputPerVertexMemberPosition));
       spv::Id rectangle_vertex_position = builder_->createLoad(
@@ -781,8 +724,6 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
         builder_->createStore(rectangle_guest_vertex_index_next,
                               var_main_rectangle_guest_vertex_index_);
 
-         
-
         builder_->createStore(builder_->makeBoolConstant(false), var_main_predicate_);
         builder_->createStore(const_uint4_0_, var_main_loop_count_);
         builder_->createStore(const_int_0_, var_main_address_register_);
@@ -813,7 +754,6 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
                                 var_main_point_size_edge_flag_kill_vertex_);
         }
         if (IsMemoryExportUsed()) {
-           
 
           ExportToMemory(current_shader().memexport_eM_potentially_written_before_end());
           builder_->createStore(const_float4_0_, var_main_memexport_address_);
@@ -826,7 +766,6 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
           builder_->createStore(const_uint_0_, var_main_memexport_data_written_);
         }
 
-         
         if (register_count()) {
           spv::Id rectangle_two_triangle_strip_vertex_index =
               builder_->createUnaryOp(spv::OpBitcast, type_uint_,
@@ -941,7 +880,6 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
         }
         builder_->createBranch(main_loop_continue_);
       }
-       
       if_not_last_guest_vertex.makeBeginElse(false);
       {
         spv::Id rectangle_host_vertex_in_primitive = builder_->createBinOp(
@@ -1138,7 +1076,6 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
     }
   }
 
-   
   ExportToMemory(current_shader().memexport_eM_potentially_written_before_end());
 
   if (is_vertex_shader() && !IsSpirvComputeShader() && !rectangle_vertex_loop) {
@@ -1147,10 +1084,8 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
     CompleteFragmentShaderInMain();
   }
 
-   
   builder_->leaveFunction();
 
-   
   spv::ExecutionModel execution_model;
   if (is_pixel_shader()) {
     execution_model = spv::ExecutionModelFragment;
@@ -1167,7 +1102,6 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
       builder_->addExecutionMode(function_main_, spv::ExecutionModeEarlyFragmentTests);
     }
     if (edram_fragment_shader_interlock_) {
-       
 
       if (features_.fragment_shader_sample_interlock) {
         builder_->addCapability(spv::CapabilityFragmentShaderSampleInterlockEXT);
@@ -1214,14 +1148,11 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
     }
   }
   if (features_.denorm_flush_to_zero_float32) {
-     
 
     builder_->addCapability(spv::CapabilityDenormFlushToZero);
     builder_->addExecutionMode(function_main_, spv::ExecutionModeDenormFlushToZero, 32);
   }
   if (features_.signed_zero_inf_nan_preserve_float32) {
-     
-
 
     builder_->addCapability(spv::CapabilitySignedZeroInfNanPreserve);
     builder_->addExecutionMode(function_main_, spv::ExecutionModeSignedZeroInfNanPreserve, 32);
@@ -1236,8 +1167,6 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
   }
 
   if (!is_depth_only_fragment_shader_) {
-     
-
 
     size_t texture_binding_count = texture_bindings_.size();
     size_t sampler_binding_count = sampler_bindings_.size();
@@ -1247,7 +1176,6 @@ std::vector<uint8_t> SpirvShaderTranslator::CompleteTranslation() {
     }
   }
 
-   
   std::vector<unsigned int> module_uints;
   builder_->dump(module_uints);
   std::vector<uint8_t> module_bytes;
@@ -1270,7 +1198,6 @@ void SpirvShaderTranslator::PostTranslation() {
     spirv_shader->texture_bindings_.reserve(texture_bindings_.size());
     for (const TextureBinding& translator_binding : texture_bindings_) {
       SpirvShader::TextureBinding& shader_binding = spirv_shader->texture_bindings_.emplace_back();
-       
       std::memset(&shader_binding, 0, sizeof(shader_binding));
       shader_binding.fetch_constant = translator_binding.fetch_constant;
       shader_binding.dimension = translator_binding.dimension;
@@ -1292,24 +1219,19 @@ void SpirvShaderTranslator::PostTranslation() {
 
 void SpirvShaderTranslator::ProcessLabel(uint32_t cf_index) {
   if (cf_index == 0) {
-     
     return;
   }
 
   assert_false(current_shader().label_addresses().empty());
 
-   
   CloseExecConditionals();
 
   spv::Function& function = builder_->getBuildPoint()->getParent();
-   
   spv::Block* new_case = new spv::Block(builder_->getUniqueId(), function);
   main_switch_op_->addImmediateOperand(cf_index);
   main_switch_op_->addIdOperand(new_case->getId());
-   
 
   new_case->addPredecessor(main_switch_header_);
-   
   if (!builder_->getBuildPoint()->isTerminated()) {
     builder_->createBranch(new_case);
   }
@@ -1323,7 +1245,6 @@ void SpirvShaderTranslator::ProcessExecInstructionBegin(const ParsedExecInstruct
 
 void SpirvShaderTranslator::ProcessExecInstructionEnd(const ParsedExecInstruction& instr) {
   if (instr.is_end) {
-     
     CloseInstructionPredication();
     if (!builder_->getBuildPoint()->isTerminated()) {
       builder_->createBranch(current_shader().label_addresses().empty() ? main_loop_merge_
@@ -1334,21 +1255,15 @@ void SpirvShaderTranslator::ProcessExecInstructionEnd(const ParsedExecInstructio
 }
 
 void SpirvShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartInstruction& instr) {
-   
 
-   
   CloseExecConditionals();
 
   EnsureBuildPointAvailable();
 
   id_vector_temp_.clear();
-   
   id_vector_temp_.push_back(builder_->makeIntConstant(1));
-   
   id_vector_temp_.push_back(builder_->makeIntConstant(int(instr.loop_constant_index >> 2)));
-   
   id_vector_temp_.push_back(builder_->makeIntConstant(int(instr.loop_constant_index & 3)));
-   
 
   spv::Id loop_constant = builder_->createLoad(
       builder_->createAccessChain(spv::StorageClassUniform, uniform_bool_loop_constants_,
@@ -1356,8 +1271,6 @@ void SpirvShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartIns
       spv::NoPrecision);
 
   spv::Id const_int_8 = builder_->makeIntConstant(8);
-
-   
 
   spv::Id loop_count_stack_old = builder_->createLoad(var_main_loop_count_, spv::NoPrecision);
   spv::Id loop_count_new = builder_->createTriOp(spv::OpBitFieldUExtract, type_uint_, loop_constant,
@@ -1370,8 +1283,6 @@ void SpirvShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartIns
   }
   builder_->createStore(builder_->createCompositeConstruct(type_uint4_, id_vector_temp_),
                         var_main_loop_count_);
-
-   
 
   spv::Id address_relative_stack_old =
       builder_->createLoad(var_main_loop_address_, spv::NoPrecision);
@@ -1394,8 +1305,6 @@ void SpirvShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartIns
   builder_->createStore(builder_->createCompositeConstruct(type_int4_, id_vector_temp_),
                         var_main_loop_address_);
 
-   
-
   spv::Block& head_block = *builder_->getBuildPoint();
   spv::Id loop_count_zero =
       builder_->createBinOp(spv::OpIEqual, type_bool_, loop_count_new, const_uint_0_);
@@ -1408,7 +1317,6 @@ void SpirvShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartIns
     branch_conditional_op->addIdOperand(loop_count_zero);
     branch_conditional_op->addIdOperand(skip_block.getId());
     branch_conditional_op->addIdOperand(body_block.getId());
-     
     branch_conditional_op->addImmediateOperand(1);
     branch_conditional_op->addImmediateOperand(2);
     head_block.addInstruction(std::move(branch_conditional_op));
@@ -1424,14 +1332,11 @@ void SpirvShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartIns
 }
 
 void SpirvShaderTranslator::ProcessLoopEndInstruction(const ParsedLoopEndInstruction& instr) {
-   
 
-   
   CloseExecConditionals();
 
   EnsureBuildPointAvailable();
 
-   
   spv::Id loop_count_stack_old = builder_->createLoad(var_main_loop_count_, spv::NoPrecision);
   spv::Id loop_count =
       builder_->createBinOp(spv::OpISub, type_uint_,
@@ -1439,12 +1344,6 @@ void SpirvShaderTranslator::ProcessLoopEndInstruction(const ParsedLoopEndInstruc
                             builder_->makeUintConstant(1));
   spv::Id address_relative_stack_old =
       builder_->createLoad(var_main_loop_address_, spv::NoPrecision);
-
-   
-
-
-
-
 
   bool break_is_true = instr.is_predicated_break && instr.predicate_condition;
   spv::Id condition = builder_->createBinOp(break_is_true ? spv::OpIEqual : spv::OpINotEqual,
@@ -1463,7 +1362,6 @@ void SpirvShaderTranslator::ProcessLoopEndInstruction(const ParsedLoopEndInstruc
     std::unique_ptr<spv::Instruction> branch_conditional_op =
         std::make_unique<spv::Instruction>(spv::OpBranchConditional);
     branch_conditional_op->addIdOperand(condition);
-     
     if (break_is_true) {
       branch_conditional_op->addIdOperand(break_block.getId());
       branch_conditional_op->addIdOperand(continue_block.getId());
@@ -1480,20 +1378,14 @@ void SpirvShaderTranslator::ProcessLoopEndInstruction(const ParsedLoopEndInstruc
   continue_block.addPredecessor(&body_block);
   break_block.addPredecessor(&body_block);
 
-   
   builder_->setBuildPoint(&continue_block);
-   
   builder_->createStore(
       builder_->createCompositeInsert(loop_count, loop_count_stack_old, type_uint4_, 0),
       var_main_loop_count_);
-   
 
   id_vector_temp_.clear();
-   
   id_vector_temp_.push_back(builder_->makeIntConstant(1));
-   
   id_vector_temp_.push_back(builder_->makeIntConstant(int(instr.loop_constant_index >> 2)));
-   
   id_vector_temp_.push_back(builder_->makeIntConstant(int(instr.loop_constant_index & 3)));
   spv::Id loop_constant = builder_->createLoad(
       builder_->createAccessChain(spv::StorageClassUniform, uniform_bool_loop_constants_,
@@ -1511,15 +1403,12 @@ void SpirvShaderTranslator::ProcessLoopEndInstruction(const ParsedLoopEndInstruc
                   builder_->makeIntConstant(16), builder_->makeIntConstant(8))),
           address_relative_stack_old, type_int4_, 0),
       var_main_loop_address_);
-   
   main_switch_next_pc_phi_operands_.push_back(
       builder_->makeIntConstant(int(instr.loop_body_address)));
   main_switch_next_pc_phi_operands_.push_back(builder_->getBuildPoint()->getId());
   builder_->createBranch(main_loop_continue_);
 
-   
   builder_->setBuildPoint(&break_block);
-   
 
   id_vector_temp_.clear();
   for (unsigned int i = 1; i < 4; ++i) {
@@ -1537,11 +1426,9 @@ void SpirvShaderTranslator::ProcessLoopEndInstruction(const ParsedLoopEndInstruc
   id_vector_temp_.push_back(const_int_0_);
   builder_->createStore(builder_->createCompositeConstruct(type_int4_, id_vector_temp_),
                         var_main_loop_address_);
-   
 }
 
 void SpirvShaderTranslator::ProcessJumpInstruction(const ParsedJumpInstruction& instr) {
-   
   ParsedExecInstruction::Type type;
   if (instr.type == ParsedJumpInstruction::Type::kConditional) {
     type = ParsedExecInstruction::Type::kConditional;
@@ -1552,14 +1439,9 @@ void SpirvShaderTranslator::ProcessJumpInstruction(const ParsedJumpInstruction& 
   }
   UpdateExecConditionals(type, instr.bool_constant_index, instr.condition);
 
-   
-
-
-
   CloseInstructionPredication();
 
   if (builder_->getBuildPoint()->isTerminated()) {
-     
     return;
   }
   main_switch_next_pc_phi_operands_.push_back(builder_->makeIntConstant(int(instr.target_address)));
@@ -1577,9 +1459,7 @@ void SpirvShaderTranslator::ProcessAllocInstruction(const ParsedAllocInstruction
 
   if (export_eM) {
     ExportToMemory(export_eM);
-     
     builder_->createStore(const_uint_0_, var_main_memexport_data_written_);
-     
     uint8_t export_eM_remaining = export_eM;
     uint32_t eM_index;
     while (rex::bit_scan_forward(export_eM_remaining, &eM_index)) {
@@ -1589,7 +1469,6 @@ void SpirvShaderTranslator::ProcessAllocInstruction(const ParsedAllocInstruction
   }
 
   if (start_memexport) {
-     
     builder_->createStore(const_float4_0_, var_main_memexport_address_);
   }
 }
@@ -1618,7 +1497,6 @@ spv::Id SpirvShaderTranslator::SpirvSmearScalarResultOrConstant(spv::Id scalar,
 uint32_t SpirvShaderTranslator::GetPsParamGenInterpolator() const {
   assert_true(is_pixel_shader());
   Modification modification = GetSpirvShaderModification();
-   
 
   return (modification.pixel.param_gen_enable &&
           modification.pixel.param_gen_interpolator < register_count())
@@ -1637,7 +1515,6 @@ void SpirvShaderTranslator::EnsureBuildPointAvailable() {
 
 void SpirvShaderTranslator::StartVertexOrTessEvalShaderBeforeMain() {
   if (IsSpirvComputeShader()) {
-     
 
     input_vertex_index_ = builder_->createVariable(spv::NoPrecision, spv::StorageClassInput,
                                                    type_uint3_, "gl_GlobalInvocationID");
@@ -1647,7 +1524,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderBeforeMain() {
     return;
   }
 
-   
   if (IsSpirvTessEvalShader()) {
     input_primitive_id_ = builder_->createVariable(spv::NoPrecision, spv::StorageClassInput,
                                                    type_int_, "gl_PrimitiveID");
@@ -1672,7 +1548,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderBeforeMain() {
 
   uint32_t output_location = 0;
 
-   
   {
     uint32_t interpolators_remaining = GetModificationInterpolatorMask();
     uint32_t interpolator_index;
@@ -1694,7 +1569,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderBeforeMain() {
   if (shader_modification.vertex.output_point_parameters) {
     if (shader_modification.vertex.host_vertex_shader_type ==
         Shader::HostVertexShaderType::kPointListAsTriangleStrip) {
-       
       output_point_coordinates_ = builder_->createVariable(
           spv::NoPrecision, spv::StorageClassOutput, type_float2_, "xe_out_point_coordinates");
       builder_->addDecoration(output_point_coordinates_, spv::DecorationLocation,
@@ -1703,9 +1577,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderBeforeMain() {
       main_interface_.push_back(output_point_coordinates_);
       ++output_location;
     } else {
-       
-
-
 
       output_point_size_ = builder_->createVariable(spv::NoPrecision, spv::StorageClassOutput,
                                                     type_float_, "xe_out_point_size");
@@ -1716,7 +1587,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderBeforeMain() {
     }
   }
 
-   
   uint32_t clip_distance_count = shader_modification.GetVertexClipDistanceCount();
   uint32_t cull_distance_count = shader_modification.GetVertexCullDistanceCount();
   std::vector<spv::Id> struct_per_vertex_members;
@@ -1775,24 +1645,17 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
   Shader::HostVertexShaderType host_vertex_shader_type =
       shader_modification.vertex.host_vertex_shader_type;
 
-   
   if (current_shader().writes_point_size_edge_flag_kill_vertex() & 0b101) {
     id_vector_temp_.clear();
-     
-
 
     id_vector_temp_.push_back(builder_->makeFloatConstant(-1.0f));
-     
     id_vector_temp_.push_back(const_float_0_);
-     
     id_vector_temp_.push_back(const_float_0_);
     var_main_point_size_edge_flag_kill_vertex_ =
         builder_->createVariable(spv::NoPrecision, spv::StorageClassFunction, type_float3_,
                                  "xe_var_point_size_edge_flag_kill_vertex",
                                  builder_->makeCompositeConstant(type_float3_, id_vector_temp_));
   }
-
-   
 
   for (uint32_t i = 0; i < register_count(); ++i) {
     id_vector_temp_.clear();
@@ -1803,7 +1666,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
   }
 
   if (!IsSpirvComputeShader()) {
-     
     uint32_t interpolators_remaining = GetModificationInterpolatorMask();
     uint32_t interpolator_index;
     while (rex::bit_scan_forward(interpolators_remaining, &interpolator_index)) {
@@ -1811,11 +1673,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
       builder_->createStore(const_float4_0_, input_output_interpolators_[interpolator_index]);
     }
   }
-
-   
-
-
-   
 
   if (IsMemoryExportUsed()) {
     spv::Id memexport_allowed_for_host_vertex_of_guest_primitive = spv::NoResult;
@@ -1827,18 +1684,14 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
                                   builder_->createLoad(input_vertex_index_, spv::NoPrecision)),
           builder_->makeUintConstant(3));
       if (host_vertex_shader_type == Shader::HostVertexShaderType::kPointListAsTriangleStrip) {
-         
         memexport_allowed_for_host_vertex_of_guest_primitive = builder_->createBinOp(
             spv::OpIEqual, type_bool_, host_vertex_in_guest_primitive, const_uint_0_);
       } else {
         if (IsSpirvRectangleListVertexLoopEnabled()) {
-           
-
 
           memexport_allowed_for_host_vertex_of_guest_primitive = builder_->createBinOp(
               spv::OpIEqual, type_bool_, host_vertex_in_guest_primitive, const_uint_0_);
         } else {
-           
 
           memexport_allowed_for_host_vertex_of_guest_primitive =
               builder_->createBinOp(spv::OpINotEqual, type_bool_, host_vertex_in_guest_primitive,
@@ -1856,7 +1709,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
     }
   }
 
-   
   if (register_count()) {
     auto store_register_component = [this](uint32_t register_index, uint32_t component,
                                            spv::Id value) {
@@ -1879,7 +1731,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
       };
       switch (shader_modification.vertex.host_vertex_shader_type) {
         case Shader::HostVertexShaderType::kTriangleDomainCPIndexed:
-           
           store_register_component(0, 0, load_tess_coord_component(2));
           store_register_component(0, 1, load_tess_coord_component(1));
           store_register_component(0, 2, load_tess_coord_component(0));
@@ -1890,7 +1741,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
           }
           break;
         case Shader::HostVertexShaderType::kTriangleDomainPatchIndexed:
-           
           store_register_component(0, 0, load_tess_coord_component(2));
           store_register_component(0, 1, load_tess_coord_component(1));
           store_register_component(0, 2, load_tess_coord_component(0));
@@ -1900,7 +1750,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
           }
           break;
         case Shader::HostVertexShaderType::kQuadDomainCPIndexed:
-           
           store_register_component(0, 0, load_tess_coord_component(0));
           store_register_component(0, 1, load_tess_coord_component(1));
           store_register_component(0, 2, load_patch_control_point_index(0));
@@ -1911,7 +1760,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
           }
           break;
         case Shader::HostVertexShaderType::kQuadDomainPatchIndexed:
-           
           store_register_component(0, 0, load_patch_control_point_index(0));
           store_register_component(0, 1, load_tess_coord_component(0));
           store_register_component(0, 2, load_tess_coord_component(1));
@@ -1988,7 +1836,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
                Shader::HostVertexShaderType::kRectangleListAsTriangleStrip)) {
         spv::Id const_uint_2 = builder_->makeUintConstant(2);
         spv::Id two_triangle_strip_vertex_index = vertex_index;
-         
         vertex_index = builder_->createBinOp(spv::OpShiftRightLogical, type_uint_,
                                              two_triangle_strip_vertex_index, const_uint_2);
         if (host_vertex_shader_type ==
@@ -1996,12 +1843,10 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
           spv::Id const_uint_3 = builder_->makeUintConstant(3);
           spv::Id guest_vertex_in_guest_primitive;
           if (IsSpirvRectangleListVertexLoopEnabled()) {
-             
 
             guest_vertex_in_guest_primitive =
                 builder_->createLoad(var_main_rectangle_guest_vertex_index_, spv::NoPrecision);
           } else {
-             
 
             spv::Id host_vertex_in_guest_primitive = builder_->createBinOp(
                 spv::OpBitwiseAnd, type_uint_, two_triangle_strip_vertex_index, const_uint_3);
@@ -2016,7 +1861,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
               builder_->createBinOp(spv::OpIMul, type_uint_, vertex_index, const_uint_3),
               guest_vertex_in_guest_primitive);
         }
-         
         spv::Id load_vertex_index = builder_->createBinOp(
             spv::OpINotEqual, type_bool_,
             builder_->createBinOp(spv::OpBitwiseAnd, type_uint_, main_system_constant_flags_,
@@ -2027,14 +1871,12 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
             load_vertex_index, spv::SelectionControlDontFlattenMask, *builder_);
         spv::Id loaded_vertex_index;
         {
-           
           spv::Id vertex_index_is_32bit = builder_->createBinOp(
               spv::OpINotEqual, type_bool_,
               builder_->createBinOp(spv::OpBitwiseAnd, type_uint_, main_system_constant_flags_,
                                     builder_->makeUintConstant(static_cast<unsigned int>(
                                         kSysFlag_ComputeOrPrimitiveVertexIndexLoad32Bit))),
               const_uint_0_);
-           
           id_vector_temp_.clear();
           id_vector_temp_.push_back(
               builder_->makeIntConstant(kSystemConstantVertexIndexLoadAddress));
@@ -2048,14 +1890,11 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
                   spv::OpShiftLeftLogical, type_uint_, vertex_index,
                   builder_->createTriOp(spv::OpSelect, type_uint_, vertex_index_is_32bit,
                                         const_uint_2, builder_->makeUintConstant(1))));
-           
-
 
           loaded_vertex_index = LoadUint32FromSharedMemory(
               builder_->createUnaryOp(spv::OpBitcast, type_int_,
                                       builder_->createBinOp(spv::OpShiftRightLogical, type_uint_,
                                                             vertex_index_address, const_uint_2)));
-           
           loaded_vertex_index = builder_->createTriOp(
               spv::OpSelect, type_uint_, vertex_index_is_32bit, loaded_vertex_index,
               builder_->createTriOp(
@@ -2065,7 +1904,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
                                                               vertex_index_address, const_uint_2),
                                         builder_->makeUintConstant(4 - 1)),
                   builder_->makeUintConstant(16)));
-           
           id_vector_temp_.clear();
           id_vector_temp_.push_back(builder_->makeIntConstant(kSystemConstantVertexIndexEndian));
           loaded_vertex_index = EndianSwap32Uint(
@@ -2076,13 +1914,9 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
                   spv::NoPrecision));
         }
         load_vertex_index_if.makeEndIf();
-         
         vertex_index = load_vertex_index_if.createMergePhi(loaded_vertex_index, vertex_index);
       } else {
         if (IsSpirvComputeShader()) {
-           
-
-
 
           spv::Id patch_index_from_invocation = builder_->createBinOp(
               spv::OpINotEqual, type_bool_,
@@ -2149,10 +1983,8 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
           load_vertex_index_if.makeEndIf();
           vertex_index = load_vertex_index_if.createMergePhi(loaded_vertex_index, vertex_index);
         } else {
-           
 
           if (!features_.full_draw_index_uint32) {
-             
             spv::Id load_vertex_index = builder_->createBinOp(
                 spv::OpINotEqual, type_bool_,
                 builder_->createBinOp(spv::OpBitwiseAnd, type_uint_, main_system_constant_flags_,
@@ -2163,7 +1995,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
                 load_vertex_index, spv::SelectionControlDontFlattenMask, *builder_);
             spv::Id loaded_vertex_index;
             {
-               
 
               id_vector_temp_.clear();
               id_vector_temp_.push_back(
@@ -2182,10 +2013,8 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
                       vertex_index)));
             }
             load_vertex_index_if.makeEndIf();
-             
             vertex_index = load_vertex_index_if.createMergePhi(loaded_vertex_index, vertex_index);
           }
-           
           id_vector_temp_.clear();
           id_vector_temp_.push_back(builder_->makeIntConstant(kSystemConstantVertexIndexEndian));
           vertex_index = EndianSwap32Uint(
@@ -2196,7 +2025,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
         }
       }
       if (IsSpirvComputeShader() && IsMemoryExportUsed()) {
-         
 
         spv::Id primitive_reset_enabled = builder_->createBinOp(
             spv::OpINotEqual, type_bool_,
@@ -2236,7 +2064,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
                                         memexport_allowed_for_non_reset_index)
                 : memexport_allowed_for_non_reset_index;
       }
-       
 
       id_vector_temp_.clear();
       id_vector_temp_.push_back(builder_->makeIntConstant(kSystemConstantVertexBaseIndex));
@@ -2267,7 +2094,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
                                                index, vertex_index_min, vertex_index_max);
         return builder_->createUnaryOp(spv::OpConvertUToF, type_float_, index);
       };
-       
 
       spv::Id vertex_index_float = remap_vertex_index_to_float(vertex_index);
       if (IsSpirvComputeShader()) {
@@ -2356,7 +2182,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
           SpirvBuilder::IfBuilder if_triangle_cp(triangle_cp_indexed,
                                                  spv::SelectionControlDontFlattenMask, *builder_);
           {
-             
 
             spv::Id cp_is_0 =
                 builder_->createBinOp(spv::OpIEqual, type_bool_, cp_in_patch, const_uint_0_);
@@ -2381,7 +2206,6 @@ void SpirvShaderTranslator::StartVertexOrTessEvalShaderInMain() {
           }
           if_triangle_cp.makeBeginElse();
           {
-             
 
             spv::Id cp_is_1 = builder_->createBinOp(spv::OpIEqual, type_bool_, cp_in_patch,
                                                     builder_->makeUintConstant(1));
@@ -2445,8 +2269,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
       builder_->createAccessChain(spv::StorageClassOutput, output_per_vertex_, id_vector_temp_);
   spv::Id guest_position = builder_->createLoad(position_ptr, spv::NoPrecision);
 
-   
-
   spv::Id position_w = builder_->createCompositeExtract(guest_position, type_float_, 3);
   spv::Id is_w_not_reciprocal = builder_->createBinOp(
       spv::OpINotEqual, type_bool_,
@@ -2461,10 +2283,7 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
 
   spv::Id position_xyz;
 
-   
-
   {
-     
 
     uint_vector_temp_.clear();
     uint_vector_temp_.push_back(0);
@@ -2484,8 +2303,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
         builder_->smearScalar(spv::NoPrecision, is_xy_divided_by_w, type_bool2_),
         guest_position_xy_mul_w, position_xy);
 
-     
-
     spv::Id position_z = builder_->createCompositeExtract(guest_position, type_float_, 2);
     spv::Id is_z_divided_by_w = builder_->createBinOp(
         spv::OpINotEqual, type_bool_,
@@ -2498,7 +2315,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
     position_z = builder_->createTriOp(spv::OpSelect, type_float_, is_z_divided_by_w,
                                        guest_position_z_mul_w, position_z);
 
-     
     {
       std::unique_ptr<spv::Instruction> composite_construct_op = std::make_unique<spv::Instruction>(
           builder_->getUniqueId(), type_float3_, spv::OpCompositeConstruct);
@@ -2511,17 +2327,13 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
 
   uint32_t clip_distance_next_component = 0;
   uint32_t cull_distance_next_component = 0;
-   
   if (shader_modification.vertex.user_clip_plane_count) {
     uint32_t output_per_vertex_member_clip_or_cull_distance =
         shader_modification.vertex.user_clip_plane_cull ? output_per_vertex_member_cull_distance_
                                                         : output_per_vertex_member_clip_distance_;
     assert_true(output_per_vertex_member_clip_or_cull_distance != UINT32_MAX);
-     
     spv::Id guest_position_formatted;
     {
-       
-
 
       std::unique_ptr<spv::Instruction> composite_construct_op = std::make_unique<spv::Instruction>(
           builder_->getUniqueId(), type_float4_, spv::OpCompositeConstruct);
@@ -2554,7 +2366,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
     }
   }
 
-   
   id_vector_temp_.clear();
   id_vector_temp_.push_back(builder_->makeIntConstant(kSystemConstantNdcScale));
   spv::Id ndc_scale =
@@ -2578,7 +2389,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
   if (current_shader().writes_point_size_edge_flag_kill_vertex() & 0b100) {
     assert_true(var_main_point_size_edge_flag_kill_vertex_ != spv::NoResult);
     id_vector_temp_.clear();
-     
     id_vector_temp_.push_back(builder_->makeIntConstant(2));
     spv::Id kill_vertex_bits = builder_->createUnaryOp(
         spv::OpBitcast, type_uint_,
@@ -2594,7 +2404,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
   }
   if (kill_vertex != spv::NoResult && shader_modification.vertex.vertex_kill_and &&
       output_per_vertex_member_cull_distance_ != UINT32_MAX) {
-     
 
     id_vector_temp_.clear();
     id_vector_temp_.push_back(
@@ -2606,7 +2415,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
         builder_->createAccessChain(spv::StorageClassOutput, output_per_vertex_, id_vector_temp_));
     ++cull_distance_next_component;
   } else if (kill_vertex != spv::NoResult) {
-     
     position_w = builder_->createTriOp(
         spv::OpSelect, type_float_, kill_vertex,
         builder_->createUnaryOp(spv::OpBitcast, type_float_,
@@ -2614,31 +2422,24 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
         position_w);
   }
 
-   
   if (output_point_size_ != spv::NoResult) {
     spv::Id point_size;
     if (current_shader().writes_point_size_edge_flag_kill_vertex() & 0b001) {
       assert_true(var_main_point_size_edge_flag_kill_vertex_ != spv::NoResult);
       id_vector_temp_.clear();
-       
       id_vector_temp_.push_back(const_int_0_);
       point_size = builder_->createLoad(
           builder_->createAccessChain(spv::StorageClassFunction,
                                       var_main_point_size_edge_flag_kill_vertex_, id_vector_temp_),
           spv::NoPrecision);
     } else {
-       
       point_size = builder_->makeFloatConstant(-1.0f);
     }
     builder_->createStore(point_size, output_point_size_);
   }
 
-   
   if (shader_modification.vertex.host_vertex_shader_type ==
       Shader::HostVertexShaderType::kPointListAsTriangleStrip) {
-     
-
-
 
     id_vector_temp_.clear();
     id_vector_temp_.push_back(builder_->makeUintConstant(0b10));
@@ -2655,8 +2456,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
             builder_->createCompositeConstruct(type_uint2_, id_vector_temp_)),
         SpirvSmearScalarResultOrConstant(const_uint_0_, type_uint2_));
 
-     
-
     id_vector_temp_.clear();
     id_vector_temp_.push_back(builder_->makeIntConstant(kSystemConstantPointConstantDiameter));
     spv::Id point_guest_diameter = builder_->createLoad(
@@ -2671,10 +2470,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
           builder_->createAccessChain(spv::StorageClassFunction,
                                       var_main_point_size_edge_flag_kill_vertex_, id_vector_temp_),
           spv::NoPrecision);
-       
-
-
-
 
       point_guest_diameter = builder_->createTriOp(
           spv::OpSelect, type_float2_,
@@ -2685,7 +2480,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
           builder_->smearScalar(spv::NoPrecision, point_vertex_diameter, type_float2_),
           point_guest_diameter);
     }
-     
 
     id_vector_temp_.clear();
     id_vector_temp_.push_back(
@@ -2696,12 +2490,10 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
             builder_->createAccessChain(spv::StorageClassUniform, uniform_system_constants_,
                                         id_vector_temp_),
             spv::NoPrecision));
-     
 
     point_radius = builder_->createNoContractionBinOp(spv::OpVectorTimesScalar, type_float2_,
                                                       point_radius, position_w);
 
-     
     uint_vector_temp_.clear();
     uint_vector_temp_.push_back(0);
     uint_vector_temp_.push_back(1);
@@ -2714,11 +2506,8 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
             builder_->createNoContractionUnaryOp(spv::OpFNegate, type_float2_, point_radius)));
     spv::Id point_position_z = builder_->createCompositeExtract(position_xyz, type_float_, 2);
 
-     
     spv::Id position;
     {
-       
-
 
       std::unique_ptr<spv::Instruction> composite_construct_op = std::make_unique<spv::Instruction>(
           builder_->getUniqueId(), type_float4_, spv::OpCompositeConstruct);
@@ -2730,7 +2519,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
     }
     builder_->createStore(position, position_ptr);
 
-     
     if (output_point_coordinates_ != spv::NoResult) {
       builder_->createStore(
           builder_->createTriOp(spv::OpSelect, type_float2_, point_vertex_positive, const_float2_1_,
@@ -2749,8 +2537,6 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
           point_recalculate_cull_distances ? output_per_vertex_member_cull_distance_
                                            : output_per_vertex_member_clip_distance_;
       assert_true(output_per_vertex_member_user_clip_distance != UINT32_MAX);
-
-       
 
       spv::Id point_position_xyz;
       {
@@ -2799,11 +2585,8 @@ void SpirvShaderTranslator::CompleteVertexOrTessEvalShaderInMain() {
       }
     }
   } else {
-     
     spv::Id position;
     {
-       
-
 
       std::unique_ptr<spv::Instruction> composite_construct_op = std::make_unique<spv::Instruction>(
           builder_->getUniqueId(), type_float4_, spv::OpCompositeConstruct);
@@ -2822,10 +2605,8 @@ void SpirvShaderTranslator::StartFragmentShaderBeforeMain() {
   if (edram_fragment_shader_interlock_) {
     builder_->addExtension("SPV_EXT_fragment_shader_interlock");
 
-     
     id_vector_temp_.clear();
     id_vector_temp_.push_back(builder_->makeRuntimeArray(type_uint_));
-     
     builder_->addDecoration(id_vector_temp_.back(), spv::DecorationArrayStride, sizeof(uint32_t));
     spv::Id type_edram = builder_->makeStructType(id_vector_temp_, "XeEdram");
     builder_->addMemberName(type_edram, 0, "edram");
@@ -2854,7 +2635,6 @@ void SpirvShaderTranslator::StartFragmentShaderBeforeMain() {
   if (!is_depth_only_fragment_shader_) {
     uint32_t input_location = 0;
 
-     
     {
       uint32_t interpolators_remaining = GetModificationInterpolatorMask();
       uint32_t interpolator_index;
@@ -2874,7 +2654,6 @@ void SpirvShaderTranslator::StartFragmentShaderBeforeMain() {
       }
     }
 
-     
     if (shader_modification.pixel.param_gen_point) {
       if (param_gen_needed) {
         input_point_coordinates_ = builder_->createVariable(
@@ -2894,10 +2673,6 @@ void SpirvShaderTranslator::StartFragmentShaderBeforeMain() {
                                     current_shader().writes_color_target(0) &&
                                     !IsExecutionModeEarlyFragmentTests();
 
-   
-
-
-
   bool memexport_resolution_scaled = current_shader().memexport_eM_written() &&
                                      (draw_resolution_scale_x_ > 1 || draw_resolution_scale_y_ > 1);
   if (edram_fragment_shader_interlock_ || param_gen_needed || memexport_resolution_scaled ||
@@ -2909,7 +2684,6 @@ void SpirvShaderTranslator::StartFragmentShaderBeforeMain() {
     main_interface_.push_back(input_fragment_coordinates_);
   }
 
-   
   if (edram_fragment_shader_interlock_ ||
       (param_gen_needed && !GetSpirvShaderModification().pixel.param_gen_point)) {
     input_front_facing_ = builder_->createVariable(spv::NoPrecision, spv::StorageClassInput,
@@ -2918,10 +2692,8 @@ void SpirvShaderTranslator::StartFragmentShaderBeforeMain() {
     main_interface_.push_back(input_front_facing_);
   }
 
-   
   if (edram_fragment_shader_interlock_ || IsSampleRate() ||
       (alpha_to_coverage_possible && features_.sample_rate_shading)) {
-     
     builder_->addCapability(spv::CapabilitySampleRateShading);
   }
   if (IsSampleRate()) {
@@ -2941,7 +2713,6 @@ void SpirvShaderTranslator::StartFragmentShaderBeforeMain() {
   }
 
   if (!edram_fragment_shader_interlock_) {
-     
     std::fill(output_or_var_fragment_data_.begin(), output_or_var_fragment_data_.end(),
               spv::NoResult);
     if (!is_depth_only_fragment_shader_) {
@@ -2961,7 +2732,6 @@ void SpirvShaderTranslator::StartFragmentShaderBeforeMain() {
         output_or_var_fragment_data_[color_target_index] = output_fragment_data_rt;
         builder_->addDecoration(output_fragment_data_rt, spv::DecorationLocation,
                                 int(color_target_index));
-         
 
         builder_->addDecoration(output_fragment_data_rt, spv::DecorationInvariant);
         main_interface_.push_back(output_fragment_data_rt);
@@ -2988,14 +2758,9 @@ void SpirvShaderTranslator::StartFragmentShaderBeforeMain() {
 }
 
 void SpirvShaderTranslator::StartFragmentShaderInMain() {
-   
-
-
-
 
   if (current_shader().kills_pixels()) {
     if (features_.demote_to_helper_invocation) {
-       
       builder_->addExtension("SPV_EXT_demote_to_helper_invocation");
       builder_->addCapability(spv::CapabilityDemoteToHelperInvocationEXT);
     } else {
@@ -3003,13 +2768,10 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
           builder_->createVariable(spv::NoPrecision, spv::StorageClassFunction, type_bool_,
                                    "xe_var_kill_pixel", builder_->makeBoolConstant(false));
     }
-     
-
 
   }
 
   if (edram_fragment_shader_interlock_) {
-     
     std::fill(output_or_var_fragment_data_.begin(), output_or_var_fragment_data_.end(),
               spv::NoResult);
     var_main_fragment_depth_ = spv::NoResult;
@@ -3048,19 +2810,11 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
     builder_->createNoResultOp(spv::OpBeginInvocationInterlockEXT);
     FSI_DepthStencilTest(msaa_samples, false);
     if (!is_depth_only_fragment_shader_) {
-       
-
-
 
       spv::Id quad_needs_execution =
           builder_->createBinOp(spv::OpINotEqual, type_bool_, main_fsi_sample_mask_, const_uint_0_);
-       
-
-
-
 
       builder_->addCapability(spv::CapabilityDerivativeControl);
-       
       quad_needs_execution = builder_->createBinOp(
           spv::OpLogicalOr, type_bool_, quad_needs_execution,
           builder_->createBinOp(
@@ -3070,7 +2824,6 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
                   builder_->createTriOp(spv::OpSelect, type_float_, quad_needs_execution,
                                         const_float_1_, const_float_0_)),
               const_float_0_));
-       
       quad_needs_execution = builder_->createBinOp(
           spv::OpLogicalOr, type_bool_, quad_needs_execution,
           builder_->createBinOp(
@@ -3096,7 +2849,6 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
   }
 
   if (current_shader().memexport_eM_written()) {
-     
     uint32_t resolution_scaled_axes =
         uint32_t(draw_resolution_scale_x_ > 1) | (uint32_t(draw_resolution_scale_y_ > 1) << 1);
     if (resolution_scaled_axes) {
@@ -3148,8 +2900,6 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
                                     builder_->makeUintConstant(uint32_t(xenos::MsaaSamples::k2X))),
               builder_->makeUintConstant(native_2x_msaa_with_attachments_ ? 1u : 3u),
               const_uint_0_));
-       
-
 
       spv::Id sample_preferred =
           builder_->createBinOp(spv::OpIEqual, type_bool_, sample_id, preferred_sample);
@@ -3162,9 +2912,6 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
   }
 
   uint32_t param_gen_interpolator = GetPsParamGenInterpolator();
-
-   
-
 
   uint32_t interpolator_mask = GetModificationInterpolatorMask();
   for (uint32_t i = 0; i < register_count(); ++i) {
@@ -3181,26 +2928,10 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
                                     id_vector_temp_));
   }
 
-   
   if (param_gen_interpolator != UINT32_MAX) {
     Modification modification = GetSpirvShaderModification();
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     spv::Id const_sign_bit = builder_->makeUintConstant(UINT32_C(1) << 31);
-     
     assert_true(input_fragment_coordinates_ != spv::NoResult);
     id_vector_temp_.clear();
     id_vector_temp_.push_back(const_int_0_);
@@ -3237,7 +2968,6 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
                   builder_->createUnaryOp(spv::OpBitcast, type_uint_, param_gen_x),
                   const_sign_bit)));
     }
-     
     id_vector_temp_.clear();
     id_vector_temp_.push_back(builder_->makeIntConstant(1));
     spv::Id param_gen_y = builder_->createUnaryBuiltinCall(
@@ -3260,12 +2990,10 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
                                 builder_->createUnaryOp(spv::OpBitcast, type_uint_, param_gen_y),
                                 const_sign_bit));
     }
-     
 
     spv::Id param_gen_z, param_gen_w;
     if (modification.pixel.param_gen_point) {
       assert_true(input_point_coordinates_ != spv::NoResult);
-       
 
       spv::Id param_gen_point_coordinates = builder_->createTriBuiltinCall(
           type_float2_, ext_inst_glsl_std_450_, GLSLstd450NClamp,
@@ -3286,7 +3014,6 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
               const_sign_bit, const_uint_0_));
       param_gen_w = const_float_0_;
     }
-     
     id_vector_temp_.clear();
     id_vector_temp_.push_back(param_gen_x);
     id_vector_temp_.push_back(param_gen_y);
@@ -3301,7 +3028,6 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
   }
 
   if (!edram_fragment_shader_interlock_) {
-     
     for (uint32_t i = 0; i < xenos::kMaxColorRenderTargets; ++i) {
       spv::Id output_fragment_data_rt = output_or_var_fragment_data_[i];
       if (output_fragment_data_rt != spv::NoResult) {
@@ -3309,7 +3035,6 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
       }
     }
     if (output_fragment_depth_ != spv::NoResult) {
-       
 
       builder_->createStore(const_float_0_, output_fragment_depth_);
     }
@@ -3318,18 +3043,14 @@ void SpirvShaderTranslator::StartFragmentShaderInMain() {
 
 void SpirvShaderTranslator::UpdateExecConditionals(ParsedExecInstruction::Type type,
                                                    uint32_t bool_constant_index, bool condition) {
-   
-
 
   if (type == ParsedExecInstruction::Type::kConditional) {
-     
 
     if (cf_exec_conditional_merge_ && cf_exec_bool_constant_or_predicate_ == bool_constant_index &&
         cf_exec_condition_ == condition) {
       return;
     }
   } else if (type == ParsedExecInstruction::Type::kPredicated) {
-     
 
     if (!cf_exec_predicate_written_ && cf_exec_conditional_merge_ &&
         cf_exec_bool_constant_or_predicate_ == kCfExecBoolConstantPredicate &&
@@ -3337,7 +3058,6 @@ void SpirvShaderTranslator::UpdateExecConditionals(ParsedExecInstruction::Type t
       return;
     }
   } else {
-     
     assert_true(type == ParsedExecInstruction::Type::kUnconditional);
     if (!cf_exec_conditional_merge_) {
       return;
@@ -3354,11 +3074,8 @@ void SpirvShaderTranslator::UpdateExecConditionals(ParsedExecInstruction::Type t
   spv::Id condition_id;
   if (type == ParsedExecInstruction::Type::kConditional) {
     id_vector_temp_.clear();
-     
     id_vector_temp_.push_back(const_int_0_);
-     
     id_vector_temp_.push_back(builder_->makeIntConstant(int(bool_constant_index >> 7)));
-     
     id_vector_temp_.push_back(builder_->makeIntConstant(int((bool_constant_index >> 5) & 3)));
     spv::Id bool_constant_scalar = builder_->createLoad(
         builder_->createAccessChain(spv::StorageClassUniform, uniform_bool_loop_constants_,
@@ -3397,15 +3114,10 @@ void SpirvShaderTranslator::UpdateInstructionPredication(bool predicated, bool c
 
   if (cf_instruction_predicate_merge_) {
     if (cf_instruction_predicate_condition_ == condition) {
-       
       return;
     }
     CloseInstructionPredication();
   }
-
-   
-
-
 
   if (!cf_exec_predicate_written_ && cf_exec_conditional_merge_ &&
       cf_exec_bool_constant_or_predicate_ == kCfExecBoolConstantPredicate &&
@@ -3440,9 +3152,7 @@ void SpirvShaderTranslator::CloseInstructionPredication() {
 }
 
 void SpirvShaderTranslator::CloseExecConditionals() {
-   
   CloseInstructionPredication();
-   
   if (cf_exec_conditional_merge_) {
     spv::Block& inner_block = *builder_->getBuildPoint();
     if (!inner_block.isTerminated()) {
@@ -3452,7 +3162,6 @@ void SpirvShaderTranslator::CloseExecConditionals() {
     builder_->setBuildPoint(cf_exec_conditional_merge_);
     cf_exec_conditional_merge_ = nullptr;
   }
-   
   cf_exec_predicate_written_ = false;
 }
 
@@ -3479,7 +3188,6 @@ spv::Id SpirvShaderTranslator::GetStorageAddressingIndex(
       base_pointer = var_main_address_register_;
       break;
     case InstructionStorageAddressingMode::kLoopRelative:
-       
       id_vector_temp_util_.clear();
       id_vector_temp_util_.push_back(const_int_0_);
       base_pointer = builder_->createAccessChain(spv::StorageClassFunction, var_main_loop_address_,
@@ -3506,7 +3214,6 @@ spv::Id SpirvShaderTranslator::LoadOperandStorage(const InstructionOperand& oper
     case InstructionStorageSource::kRegister:
       assert_true(var_main_registers_ != spv::NoResult);
       id_vector_temp_util_.clear();
-       
       id_vector_temp_util_.push_back(index);
       vec4_pointer = builder_->createAccessChain(spv::StorageClassFunction, var_main_registers_,
                                                  id_vector_temp_util_);
@@ -3514,9 +3221,7 @@ spv::Id SpirvShaderTranslator::LoadOperandStorage(const InstructionOperand& oper
     case InstructionStorageSource::kConstantFloat:
       assert_true(uniform_float_constants_ != spv::NoResult);
       id_vector_temp_util_.clear();
-       
       id_vector_temp_util_.push_back(const_int_0_);
-       
       id_vector_temp_util_.push_back(index);
       vec4_pointer = builder_->createAccessChain(spv::StorageClassUniform, uniform_float_constants_,
                                                  id_vector_temp_util_);
@@ -3620,12 +3325,10 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
       break;
     case InstructionStorageTarget::kRegister: {
       assert_true(var_main_registers_ != spv::NoResult);
-       
 
       spv::Id register_index =
           GetStorageAddressingIndex(result.storage_addressing_mode, result.storage_index);
       id_vector_temp_util_.clear();
-       
       id_vector_temp_util_.push_back(register_index);
       target_pointer = builder_->createAccessChain(spv::StorageClassFunction, var_main_registers_,
                                                    id_vector_temp_util_);
@@ -3633,7 +3336,6 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
     case InstructionStorageTarget::kInterpolator: {
       assert_true(is_vertex_shader());
       target_pointer = input_output_interpolators_[result.storage_index];
-       
     } break;
     case InstructionStorageTarget::kPosition: {
       assert_true(is_vertex_shader());
@@ -3664,12 +3366,10 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
     } break;
     case InstructionStorageTarget::kDepth: {
       assert_true(is_pixel_shader());
-       
       assert_true(used_write_mask == 0b0001);
       assert_true(current_shader().writes_depth());
       target_pointer =
           edram_fragment_shader_interlock_ ? var_main_fragment_depth_ : output_fragment_depth_;
-       
       is_clamped = true;
     } break;
     case InstructionStorageTarget::kExportAddress: {
@@ -3679,16 +3379,13 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
       if (!current_shader().memexport_eM_written()) {
         return;
       }
-       
       target_pointer = var_main_memexport_address_;
     } break;
     case InstructionStorageTarget::kExportData: {
       assert_not_zero(current_shader().memexport_eM_written() &
                       (uint8_t(1) << result.storage_index));
-       
       target_pointer = var_main_memexport_data_[result.storage_index];
       if (target_pointer != spv::NoResult) {
-         
         assert_true(var_main_memexport_data_written_ != spv::NoResult);
         builder_->createStore(
             builder_->createBinOp(
@@ -3709,8 +3406,6 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
   uint32_t constant_values;
   uint32_t constant_components = result.GetUsedConstantComponents(constant_values);
   if (value == spv::NoResult) {
-     
-
 
     constant_components = used_write_mask;
   }
@@ -3720,15 +3415,11 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
       value != spv::NoResult ? static_cast<unsigned int>(builder_->getNumComponents(value)) : 0;
 
   if (is_clamped && non_constant_components) {
-     
     value = builder_->createTriBuiltinCall(type_float_vectors_[value_num_components - 1],
                                            ext_inst_glsl_std_450_, GLSLstd450NClamp, value,
                                            const_float_vectors_0_[value_num_components - 1],
                                            const_float_vectors_1_[value_num_components - 1]);
   }
-
-   
-
 
   uint32_t used_result_components = result.GetUsedResultComponents();
   unsigned int result_unswizzled_value_components[4] = {};
@@ -3742,8 +3433,6 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
           std::min(value_component++, value_num_components - 1);
     }
   }
-
-   
 
   unsigned int result_swizzled_value_components[4] = {};
   for (uint32_t i = 0; i < 4; ++i) {
@@ -3765,28 +3454,10 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
 
   spv::Id value_to_store;
   if (target_component_mask == used_write_mask) {
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     if (!constant_components) {
       if (target_num_components > 1) {
         if (value_num_components > 1) {
-           
           bool is_identity_swizzle = target_num_components == value_num_components;
           for (uint32_t i = 0; is_identity_swizzle && i < target_num_components; ++i) {
             is_identity_swizzle &= result_swizzled_value_components[i] == i;
@@ -3802,22 +3473,18 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
                                                            uint_vector_temp_util_);
           }
         } else {
-           
           value_to_store = builder_->smearScalar(spv::NoPrecision, value, target_type);
         }
       } else {
         if (value_num_components > 1) {
-           
           value_to_store = builder_->createCompositeExtract(value, type_float_,
                                                             result_swizzled_value_components[0]);
         } else {
-           
           value_to_store = value;
         }
       }
     } else if (!non_constant_components) {
       if (target_num_components > 1) {
-         
         id_vector_temp_util_.clear();
         for (uint32_t i = 0; i < target_num_components; ++i) {
           id_vector_temp_util_.push_back((constant_values & (1 << i)) ? const_float_1_
@@ -3825,13 +3492,11 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
         }
         value_to_store = builder_->makeCompositeConstant(target_type, id_vector_temp_util_);
       } else {
-         
         value_to_store = (constant_values & 0b0001) ? const_float_1_ : const_float_0_;
       }
     } else {
       assert_true(target_num_components > 1);
       if (value_num_components > 1) {
-         
         std::unique_ptr<spv::Instruction> shuffle_op = std::make_unique<spv::Instruction>(
             builder_->getUniqueId(), target_type, spv::OpVectorShuffle);
         shuffle_op->addIdOperand(value);
@@ -3844,7 +3509,6 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
         value_to_store = shuffle_op->getResultId();
         builder_->getBuildPoint()->addInstruction(std::move(shuffle_op));
       } else {
-         
         id_vector_temp_util_.clear();
         for (uint32_t i = 0; i < target_num_components; ++i) {
           if (constant_components & (1 << i)) {
@@ -3858,15 +3522,9 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
       }
     }
   } else {
-     
-
 
     assert_true(target_num_components > 1);
     value_to_store = builder_->createLoad(target_pointer, spv::NoPrecision);
-     
-
-
-
 
     if (constant_components) {
       std::unique_ptr<spv::Instruction> shuffle_op = std::make_unique<spv::Instruction>(
@@ -3907,10 +3565,6 @@ void SpirvShaderTranslator::StoreResult(const InstructionResult& result, spv::Id
 
   if (result.storage_target == InstructionStorageTarget::kPointSizeEdgeFlagKillVertex &&
       used_write_mask & 0b001) {
-     
-
-
-
 
     spv::Id point_size =
         builder_->createUnaryOp(spv::OpBitcast, type_int_,
@@ -3968,7 +3622,6 @@ spv::Id SpirvShaderTranslator::EndianSwap32Uint(spv::Id value, spv::Id endian) {
     const_uint_16_typed = const_uint_16_scalar;
   }
 
-   
   spv::Id is_8in16 = builder_->createBinOp(
       spv::OpIEqual, type_bool_, endian,
       builder_->makeUintConstant(static_cast<unsigned int>(xenos::Endian::k8in16)));
@@ -3994,7 +3647,6 @@ spv::Id SpirvShaderTranslator::EndianSwap32Uint(spv::Id value, spv::Id endian) {
   if_8in16.makeEndIf();
   value = if_8in16.createMergePhi(swapped_8in16, value);
 
-   
   spv::Id is_16in32 = builder_->createBinOp(
       spv::OpIEqual, type_bool_, endian,
       builder_->makeUintConstant(static_cast<unsigned int>(xenos::Endian::k16in32)));
@@ -4015,7 +3667,6 @@ spv::Id SpirvShaderTranslator::EndianSwap32Uint(spv::Id value, spv::Id endian) {
 }
 
 spv::Id SpirvShaderTranslator::EndianSwap128Uint4(spv::Id value, spv::Id endian) {
-   
 
   spv::Id is_8in64 = builder_->createBinOp(
       spv::OpIEqual, type_bool_, endian,
@@ -4059,20 +3710,13 @@ spv::Id SpirvShaderTranslator::LoadUint32FromSharedMemory(spv::Id address_dwords
   uint32_t binding_count_log2 = GetSharedMemoryStorageBufferCountLog2();
 
   if (!binding_count_log2) {
-     
     id_vector_temp_.clear();
-     
     id_vector_temp_.push_back(const_int_0_);
     id_vector_temp_.push_back(address_dwords_int);
     return builder_->createLoad(
         builder_->createAccessChain(storage_class, buffers_shared_memory_, id_vector_temp_),
         spv::NoPrecision);
   }
-
-   
-
-
-
 
   uint32_t binding_address_bits = (29 - 2) - binding_count_log2;
   spv::Id binding_index =
@@ -4085,7 +3729,6 @@ spv::Id SpirvShaderTranslator::LoadUint32FromSharedMemory(spv::Id address_dwords
 
   auto value_phi_op =
       std::make_unique<spv::Instruction>(builder_->getUniqueId(), type_uint_, spv::OpPhi);
-   
   value_phi_op->addIdOperand(const_uint_0_);
   value_phi_op->addIdOperand(builder_->getBuildPoint()->getId());
 
@@ -4095,7 +3738,6 @@ spv::Id SpirvShaderTranslator::LoadUint32FromSharedMemory(spv::Id address_dwords
 
   id_vector_temp_.clear();
   id_vector_temp_.push_back(spv::NoResult);
-   
   id_vector_temp_.push_back(const_int_0_);
   id_vector_temp_.push_back(binding_address);
 
@@ -4129,7 +3771,6 @@ void SpirvShaderTranslator::StoreUint32ToSharedMemory(spv::Id value, spv::Id add
 
   auto store = [&](spv::Id pointer) {
     if (replace_mask != spv::NoResult) {
-       
 
       spv::Id const_scope_device =
           builder_->makeUintConstant(static_cast<unsigned int>(spv::ScopeDevice));
@@ -4146,19 +3787,12 @@ void SpirvShaderTranslator::StoreUint32ToSharedMemory(spv::Id value, spv::Id add
   uint32_t binding_count_log2 = GetSharedMemoryStorageBufferCountLog2();
 
   if (!binding_count_log2) {
-     
     id_vector_temp_.clear();
-     
     id_vector_temp_.push_back(const_int_0_);
     id_vector_temp_.push_back(address_dwords_int);
     store(builder_->createAccessChain(storage_class, buffers_shared_memory_, id_vector_temp_));
     return;
   }
-
-   
-
-
-
 
   uint32_t binding_address_bits = (29 - 2) - binding_count_log2;
   spv::Id binding_index =
@@ -4175,7 +3809,6 @@ void SpirvShaderTranslator::StoreUint32ToSharedMemory(spv::Id value, spv::Id add
 
   id_vector_temp_.clear();
   id_vector_temp_.push_back(spv::NoResult);
-   
   id_vector_temp_.push_back(const_int_0_);
   id_vector_temp_.push_back(binding_address);
 
@@ -4202,7 +3835,6 @@ spv::Id SpirvShaderTranslator::PWLGammaToLinear(spv::Id gamma, bool gamma_pre_sa
       SpirvSmearScalarResultOrConstant(builder_->makeFloatConstant(1.0f), value_type);
 
   if (!gamma_pre_saturated) {
-     
     gamma = builder_->createTriBuiltinCall(value_type, ext_inst_glsl_std_450_, GLSLstd450NClamp,
                                            gamma, const_vector_0, const_vector_1);
   }
@@ -4240,7 +3872,6 @@ spv::Id SpirvShaderTranslator::PWLGammaToLinear(spv::Id gamma, bool gamma_pre_sa
                                          offset_3_or_2, offset_1_or_0);
 
   spv::Op value_times_scalar_opcode = is_vector ? spv::OpVectorTimesScalar : spv::OpFMul;
-   
   spv::Id linear = builder_->createNoContractionBinOp(
       spv::OpFAdd, value_type,
       builder_->createNoContractionBinOp(
@@ -4249,13 +3880,11 @@ spv::Id SpirvShaderTranslator::PWLGammaToLinear(spv::Id gamma, bool gamma_pre_sa
                                              builder_->makeFloatConstant(255.0f * 1024.0f)),
           scale),
       offset);
-   
   linear = builder_->createNoContractionBinOp(
       spv::OpFAdd, value_type, linear,
       builder_->createUnaryBuiltinCall(
           value_type, ext_inst_glsl_std_450_, GLSLstd450Trunc,
           builder_->createNoContractionBinOp(spv::OpFMul, value_type, linear, scale)));
-   
   linear = builder_->createNoContractionBinOp(value_times_scalar_opcode, value_type, linear,
                                               builder_->makeFloatConstant(1.0f / 1023.0f));
   return linear;
@@ -4275,7 +3904,6 @@ spv::Id SpirvShaderTranslator::LinearToPWLGamma(spv::Id linear, bool linear_pre_
       SpirvSmearScalarResultOrConstant(builder_->makeFloatConstant(1.0f), value_type);
 
   if (!linear_pre_saturated) {
-     
     linear = builder_->createTriBuiltinCall(value_type, ext_inst_glsl_std_450_, GLSLstd450NClamp,
                                             linear, const_vector_0, const_vector_1);
   }
@@ -4312,7 +3940,6 @@ spv::Id SpirvShaderTranslator::LinearToPWLGamma(spv::Id linear, bool linear_pre_
   spv::Id offset = builder_->createTriOp(spv::OpSelect, value_type, is_piece_at_least_2,
                                          offset_3_or_2, offset_1_or_0);
 
-   
   return builder_->createNoContractionBinOp(
       spv::OpFAdd, value_type,
       builder_->createNoContractionBinOp(
@@ -4324,4 +3951,4 @@ spv::Id SpirvShaderTranslator::LinearToPWLGamma(spv::Id linear, bool linear_pre_
       offset);
 }
 
-}   
+}

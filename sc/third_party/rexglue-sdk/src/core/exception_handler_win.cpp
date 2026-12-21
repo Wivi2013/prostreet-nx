@@ -20,22 +20,14 @@
 
 namespace rex::arch {
 
- 
 void* veh_handle_ = nullptr;
- 
 void* vch_handle_ = nullptr;
 
- 
-
-
 constexpr size_t kMaxHandlerCount = 8;
-
- 
 
 std::pair<ExceptionHandler::Handler, void*> handlers_[kMaxHandlerCount];
 
 LONG CALLBACK ExceptionHandlerCallback(PEXCEPTION_POINTERS ex_info) {
-   
   if (ex_info->ExceptionRecord->ExceptionCode == 0x406D1388) {
     return EXCEPTION_CONTINUE_SEARCH;
   }
@@ -47,8 +39,6 @@ LONG CALLBACK ExceptionHandlerCallback(PEXCEPTION_POINTERS ex_info) {
               sizeof(thread_context.int_registers));
   std::memcpy(thread_context.xmm_registers, &ex_info->ContextRecord->Xmm0,
               sizeof(thread_context.xmm_registers));
-
-   
 
   Exception ex;
   switch (ex_info->ExceptionRecord->ExceptionCode) {
@@ -73,13 +63,11 @@ LONG CALLBACK ExceptionHandlerCallback(PEXCEPTION_POINTERS ex_info) {
                                    access_violation_operation);
     } break;
     default:
-       
       return EXCEPTION_CONTINUE_SEARCH;
   }
 
   for (size_t i = 0; i < rex::countof(handlers_) && handlers_[i].first; ++i) {
     if (handlers_[i].first(&ex, handlers_[i].second)) {
-       
       ex_info->ContextRecord->Rip = thread_context.rip;
       ex_info->ContextRecord->EFlags = thread_context.eflags;
       uint32_t modified_register_index;
@@ -106,8 +94,6 @@ void ExceptionHandler::Install(Handler fn, void* data) {
     veh_handle_ = AddVectoredExceptionHandler(1, ExceptionHandlerCallback);
 
     if (IsDebuggerPresent()) {
-       
-
 
     }
   }
@@ -153,6 +139,6 @@ void ExceptionHandler::Uninstall(Handler fn, void* data) {
   }
 }
 
-}   
+}
 
-#endif   
+#endif

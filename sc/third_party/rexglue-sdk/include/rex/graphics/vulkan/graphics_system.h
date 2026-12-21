@@ -33,4 +33,4 @@ class VulkanGraphicsSystem : public GraphicsSystem {
   std::unique_ptr<CommandProcessor> CreateCommandProcessor() override;
 };
 
-}   
+}

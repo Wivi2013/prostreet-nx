@@ -635,15 +635,13 @@ class DeferredCommandList {
 
   struct DebugMarkerHeader {
     uint32_t label_length;
-     
   };
 
   void* WriteCommand(Command command, size_t arguments_size_bytes);
 
   const D3D12CommandProcessor& command_processor_;
 
-   
   std::vector<uintmax_t> command_stream_;
 };
 
-}   
+}

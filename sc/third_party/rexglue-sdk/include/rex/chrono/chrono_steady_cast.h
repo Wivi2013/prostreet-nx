@@ -15,32 +15,16 @@
 
 #include <rex/chrono/chrono.h>
 
- 
-
-
-
-
 namespace std::chrono {
-
- 
-
 
 template <>
 struct clock_time_conversion<::rex::chrono::WinSystemClock, std::chrono::steady_clock> {
-   
   using WinSystemClock_ = ::rex::chrono::WinSystemClock;
   using steady_clock_ = std::chrono::steady_clock;
 
   template <typename Duration>
   typename WinSystemClock_::time_point operator()(
       const std::chrono::time_point<steady_clock_, Duration>& t) const {
-     
-
-
-
-
-
-
 
     std::atomic_thread_fence(std::memory_order_acq_rel);
     auto steady_now = steady_clock_::now();
@@ -70,4 +54,4 @@ struct clock_time_conversion<std::chrono::steady_clock, ::rex::chrono::WinSystem
   }
 };
 
-}   
+}

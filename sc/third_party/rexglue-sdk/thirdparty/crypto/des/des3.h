@@ -37,4 +37,4 @@ private:
     DES des[3];
 };
 
-#endif  
+#endif

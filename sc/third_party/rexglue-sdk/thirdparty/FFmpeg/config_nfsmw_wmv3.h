@@ -1,10 +1,3 @@
- 
-
-
-
-
-
-
 #undef CONFIG_WMV3_DECODER
 #define CONFIG_WMV3_DECODER 1
 #undef CONFIG_VC1_DECODER

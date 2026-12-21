@@ -16,7 +16,6 @@
 namespace rex::ui {
 
 VirtualKey TranslateSDLScancode(SDL_Scancode scancode) {
-   
   if (scancode >= SDL_SCANCODE_A && scancode <= SDL_SCANCODE_Z) {
     return VirtualKey(uint32_t(VirtualKey::kA) + (scancode - SDL_SCANCODE_A));
   }
@@ -30,7 +29,6 @@ VirtualKey TranslateSDLScancode(SDL_Scancode scancode) {
     return VirtualKey(uint32_t(VirtualKey::kF13) + (scancode - SDL_SCANCODE_F13));
   }
   if (scancode >= SDL_SCANCODE_KP_1 && scancode <= SDL_SCANCODE_KP_9) {
-     
     return VirtualKey(uint32_t(VirtualKey::kNumpad0) + 1 + (scancode - SDL_SCANCODE_KP_1));
   }
   switch (scancode) {
@@ -131,4 +129,4 @@ VirtualKey TranslateSDLScancode(SDL_Scancode scancode) {
   }
 }
 
-}   
+}

@@ -39,4 +39,4 @@ void atomic_store_release(int32_t new_value, volatile int32_t* value) {
   __atomic_store_n(value, new_value, __ATOMIC_RELEASE);
 }
 
-}   
+}

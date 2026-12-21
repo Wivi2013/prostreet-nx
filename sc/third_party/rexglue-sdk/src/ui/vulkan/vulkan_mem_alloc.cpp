@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #define VMA_IMPLEMENTATION
 #include <cstring>
 
@@ -93,6 +92,6 @@ VmaAllocator CreateVmaAllocator(const VulkanDevice* const vulkan_device,
   return allocator;
 }
 
-}   
-}   
-}   
+}
+}
+}

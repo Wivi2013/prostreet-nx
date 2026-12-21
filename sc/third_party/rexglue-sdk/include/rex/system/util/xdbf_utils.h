@@ -22,9 +22,6 @@ namespace rex {
 namespace system {
 namespace util {
 
- 
-
-
 enum class XdbfSection : uint16_t {
   kMetadata = 0x0001,
   kImage = 0x0002,
@@ -102,20 +99,13 @@ struct XdbfBlock {
   operator bool() const { return buffer != nullptr; }
 };
 
- 
-
 class XdbfWrapper {
  public:
   XdbfWrapper(const uint8_t* data, size_t data_size);
 
-   
   bool is_valid() const { return data_ != nullptr; }
 
-   
-
   XdbfBlock GetEntry(XdbfSection section, uint64_t id) const;
-
-   
 
   std::string GetStringTableEntry(XLanguage language, uint16_t string_id) const;
   std::vector<XdbfAchievementTableEntry> GetAchievements() const;
@@ -134,21 +124,17 @@ class XdbfGameData : public XdbfWrapper {
  public:
   XdbfGameData(const uint8_t* data, size_t data_size) : XdbfWrapper(data, data_size) {}
 
-   
   XLanguage GetExistingLanguage(XLanguage language_to_check) const;
 
-   
   XdbfBlock icon() const;
 
-   
   XLanguage default_language() const;
 
-   
   std::string title() const;
 
   std::string title(XLanguage language) const;
 };
 
-}   
-}   
-}   
+}
+}
+}

@@ -1,40 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
@@ -91,8 +55,7 @@ mad r0.xyz, r3.xyzx, r3.xyzx, r0.xyzx
 mul_sat r0.xyz, r1.wwww, r0.xyzx
 sqrt o0.xyz, r0.xyzx
 mov o0.w, l(1.000000)
-ret 
- 
+ret
 #endif
 
 const BYTE guest_output_ffx_cas_sharpen_ps[] = {

@@ -37,13 +37,12 @@ uint32_t current_thread_system_id() {
   return static_cast<uint32_t>(GetCurrentThreadId());
 }
 
- 
 #pragma pack(push, 8)
 struct THREADNAME_INFO {
-  DWORD dwType;       
-  LPCSTR szName;      
-  DWORD dwThreadID;   
-  DWORD dwFlags;      
+  DWORD dwType;
+  LPCSTR szName;
+  DWORD dwThreadID;
+  DWORD dwFlags;
 };
 #pragma pack(pop)
 
@@ -59,7 +58,7 @@ void raise_thread_name_exception(HANDLE thread, const std::string& name) {
   __try {
     RaiseException(0x406D1388, 0, sizeof(info) / sizeof(ULONG_PTR),
                    reinterpret_cast<ULONG_PTR*>(&info));
-  } __except (EXCEPTION_EXECUTE_HANDLER) {   
+  } __except (EXCEPTION_EXECUTE_HANDLER) {
   }
 }
 
@@ -68,7 +67,6 @@ static void set_thread_name_impl(HANDLE thread, const std::string_view name) {
   if (kernel) {
     auto func = (SetThreadDescriptionFn)GetProcAddress(kernel, "SetThreadDescription");
     if (func) {
-       
       int size_needed =
           MultiByteToWideChar(CP_UTF8, 0, name.data(), static_cast<int>(name.size()), nullptr, 0);
       std::wstring u16name(size_needed, 0);
@@ -321,7 +319,6 @@ class Win32Timer : public Win32Handle<Timer> {
   }
 
   bool Cancel() override {
-     
     std::lock_guard<std::mutex> lock(mutex_);
     callback_ = nullptr;
     return CancelWaitableTimer(handle_) ? true : false;
@@ -329,7 +326,6 @@ class Win32Timer : public Win32Handle<Timer> {
 
  private:
   static void CompletionRoutine(Win32Timer* timer, DWORD timer_low, DWORD timer_high) {
-     
     std::function<void()> callback;
     {
       std::lock_guard<std::mutex> lock(timer->mutex_);
@@ -483,4 +479,4 @@ void Thread::Exit(int exit_code) {
   ExitThread(exit_code);
 }
 
-}   
+}

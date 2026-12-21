@@ -26,7 +26,6 @@ namespace rex {
   static_assert(sizeof(type) == size, "bad definition for " #type ": must be " #size " bytes")
 
 #ifdef NDEBUG
- 
 #define rex_assert(expr) ((void)(false && (expr)))
 #else
 #define rex_assert(expr) assert(expr)
@@ -39,11 +38,6 @@ namespace rex {
 #define __REX_MACRO_DISPATCH(func, ...) __REX_MACRO_DISPATCH_(func, __REX_ARGC(__VA_ARGS__))
 #define __REX_MACRO_DISPATCH_(func, nargs) __REX_MACRO_DISPATCH__(func, nargs)
 #define __REX_MACRO_DISPATCH__(func, nargs) func##nargs
-
- 
-
-
-
 
 [[noreturn]] inline void rex_assert_fail(const char* file, int line, const char* expr,
                                          const char* message) {
@@ -111,13 +105,9 @@ namespace rex {
 
 #define assert_unhandled_case(variable) assert_always("unhandled switch(" #variable ") case")
 
- 
-
 #define rex_unreachable() std::unreachable()
 
- 
 [[noreturn]] inline void FatalError(const char* message) {
-   
   fprintf(stderr, "FATAL ERROR: %s\n", message);
   fflush(stderr);
   std::abort();
@@ -127,4 +117,4 @@ namespace rex {
   FatalError(message.c_str());
 }
 
-}   
+}

@@ -72,19 +72,11 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   void WriteEdramUintPow2UAVDescriptor(D3D12_CPU_DESCRIPTOR_HANDLE handle,
                                        uint32_t element_size_bytes_pow2);
 
-   
-
-
   bool Resolve(const memory::Memory& memory, D3D12SharedMemory& shared_memory,
                D3D12TextureCache& texture_cache, uint32_t& written_address_out,
                uint32_t& written_length_out);
 
-   
-
   bool gamma_render_target_as_unorm16() const { return gamma_render_target_as_unorm16_; }
-
-   
-
 
   bool IsFixed16TruncatedToMinus1To1() const {
     return GetPath() == Path::kHostRenderTargets && !REXCVAR_GET(snorm16_render_target_full_range);
@@ -120,12 +112,9 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
 
  private:
   enum class EdramBufferModificationStatus {
-     
 
     kUnmodified,
-     
     kAsROV,
-     
     kAsUAV,
   };
   void TransitionEdramBuffer(D3D12_RESOURCE_STATES new_state);
@@ -139,24 +128,10 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
 
   Path path_ = Path::kHostRenderTargets;
 
-   
-
-
-
-
-
-
-
-
-
-
   ID3D12Resource* edram_buffer_ = nullptr;
   D3D12_RESOURCE_STATES edram_buffer_state_;
   EdramBufferModificationStatus edram_buffer_modification_status_ =
       EdramBufferModificationStatus::kUnmodified;
-
-   
-
 
   enum class EdramBufferDescriptorIndex : uint32_t {
     kRawSRV,
@@ -173,10 +148,6 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   ID3D12DescriptorHeap* edram_buffer_descriptor_heap_ = nullptr;
   D3D12_CPU_DESCRIPTOR_HANDLE edram_buffer_descriptor_heap_start_;
 
-   
-
-
-
   ID3D12RootSignature* resolve_copy_root_signature_ = nullptr;
   struct ResolveCopyShaderCode {
     const void* unscaled;
@@ -189,13 +160,8 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   ID3D12PipelineState* resolve_copy_pipelines_[size_t(draw_util::ResolveCopyShaderIndex::kCount)] =
       {};
 
-   
-
   class D3D12RenderTarget final : public RenderTarget {
    public:
-     
-
-
 
     D3D12RenderTarget(RenderTargetKey key, ID3D12Resource* resource,
                       ui::d3d12::D3D12CpuDescriptorPool::Descriptor&& descriptor_draw,
@@ -246,14 +212,10 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
     Microsoft::WRL::ComPtr<ID3D12Resource> resource_;
     ui::d3d12::D3D12CpuDescriptorPool::Descriptor descriptor_draw_;
     ui::d3d12::D3D12CpuDescriptorPool::Descriptor descriptor_load_separate_;
-     
-
-
 
     ui::d3d12::D3D12CpuDescriptorPool::Descriptor descriptor_srv_;
     ui::d3d12::D3D12CpuDescriptorPool::Descriptor descriptor_srv_stencil_;
     D3D12_RESOURCE_STATES resource_state_;
-     
     uint32_t temporary_srv_descriptor_index_ = UINT32_MAX;
     uint32_t temporary_srv_descriptor_index_stencil_ = UINT32_MAX;
     uint32_t temporary_sort_index_ = 0;
@@ -272,14 +234,10 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
     kTransferSRVRegisterCount,
   };
   enum TransferUsedRootParameter : uint32_t {
-     
     kTransferUsedRootParameterStencilMaskConstant,
     kTransferUsedRootParameterColorSRV,
-     
     kTransferUsedRootParameterDepthSRV,
-     
     kTransferUsedRootParameterStencilSRV,
-     
     kTransferUsedRootParameterAddressConstant,
     kTransferUsedRootParameterHostDepthSRV,
     kTransferUsedRootParameterHostDepthAddressConstant,
@@ -314,34 +272,16 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   };
   static const uint32_t kTransferUsedRootParameters[size_t(TransferRootSignatureIndex::kCount)];
   enum class TransferMode : uint32_t {
-     
     kColorToDepth,
-     
     kColorToColor,
 
-     
-
     kDepthToDepth,
-     
     kDepthToColor,
 
-     
-
     kColorToStencilBit,
-     
     kDepthToStencilBit,
 
-     
-
-
-
-
-
-     
-
     kColorAndHostDepthToDepth,
-     
-
 
     kDepthAndHostDepthToDepth,
 
@@ -350,7 +290,6 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   enum class TransferOutput {
     kColor,
     kDepth,
-     
     kStencilBit,
   };
   struct TransferModeInfo {
@@ -366,20 +305,11 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
       xenos::MsaaSamples dest_msaa_samples : xenos::kMsaaSamplesBits;
       uint32_t dest_resource_format : xenos::kRenderTargetFormatBits;
       xenos::MsaaSamples source_msaa_samples : xenos::kMsaaSamplesBits;
-       
-
 
       xenos::MsaaSamples host_depth_source_msaa_samples : xenos::kMsaaSamplesBits;
       uint32_t source_resource_format : xenos::kRenderTargetFormatBits;
-       
-
-
-
 
       uint32_t host_depth_source_is_copy : 1;
-
-       
-
 
       static_assert(size_t(TransferMode::kCount) <= (size_t(1) << 3));
       TransferMode mode : 3;
@@ -400,14 +330,8 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   union TransferAddressConstant {
     uint32_t constant;
     struct {
-       
       uint32_t dest_pitch : xenos::kEdramPitchTilesBits;
       uint32_t source_pitch : xenos::kEdramPitchTilesBits;
-       
-
-
-
-
 
       int32_t source_to_dest : xenos::kEdramBaseTilesBits + 1;
     };
@@ -426,16 +350,10 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
     TransferInvocation(const Transfer& transfer, const TransferShaderKey& shader_key)
         : transfer(transfer), shader_key(shader_key) {}
     bool operator<(const TransferInvocation& other_invocation) const {
-       
-
-
-
 
       if (shader_key != other_invocation.shader_key) {
         return shader_key < other_invocation.shader_key;
       }
-       
-
 
       assert_not_null(transfer.source);
       assert_not_null(other_invocation.transfer.source);
@@ -467,7 +385,6 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
     struct {
       xenos::MsaaSamples msaa_samples : 2;
       uint32_t resource_format : 4;
-       
 
       uint32_t is_depth : 1;
     };
@@ -494,7 +411,6 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   union DumpOffsets {
     uint32_t offsets;
     struct {
-       
 
       uint32_t dispatch_first_tile : xenos::kEdramBaseTilesBits + 1;
       uint32_t source_base_tiles : xenos::kEdramBaseTilesBits;
@@ -509,7 +425,6 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   union DumpPitches {
     uint32_t pitches;
     struct {
-       
       uint32_t dest_pitch : xenos::kEdramPitchTilesBits;
       uint32_t source_pitch : xenos::kEdramPitchTilesBits;
     };
@@ -527,20 +442,13 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   };
 
   enum DumpRootParameter : uint32_t {
-     
     kDumpRootParameterOffsets,
-     
     kDumpRootParameterSource,
 
-     
     kDumpRootParameterColorPitches = kDumpRootParameterSource + 1,
-     
     kDumpRootParameterColorEdram,
 
     kDumpRootParameterColorCount,
-
-     
-
 
     kDumpRootParameterDepthStencil = kDumpRootParameterSource + 1,
     kDumpRootParameterDepthPitches,
@@ -555,7 +463,6 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
     DumpInvocation(const ResolveCopyDumpRectangle& rectangle, const DumpPipelineKey& pipeline_key)
         : rectangle(rectangle), pipeline_key(pipeline_key) {}
     bool operator<(const DumpInvocation& other_invocation) const {
-       
 
       if (pipeline_key != other_invocation.pipeline_key) {
         return pipeline_key < other_invocation.pipeline_key;
@@ -603,12 +510,6 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
     }
   };
 
-   
-
-
-
-
-
   ID3D12PipelineState* const* GetOrCreateTransferPipelines(TransferShaderKey key);
 
   static TransferMode GetTransferMode(bool dest_is_stencil_bit, bool dest_is_depth,
@@ -628,18 +529,11 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
     return source_is_depth ? TransferMode::kDepthToColor : TransferMode::kColorToColor;
   }
 
-   
-
-
-
-
   void PerformTransfersAndResolveClears(
       uint32_t render_target_count, RenderTarget* const* render_targets,
       const std::vector<Transfer>* render_target_transfers,
       const uint64_t* render_target_resolve_clear_values = nullptr,
       const Transfer::Rectangle* resolve_clear_rectangle = nullptr);
-
-   
 
   void SetCommandListRenderTargets(RenderTarget* const* depth_and_color_render_targets);
 
@@ -648,8 +542,6 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   bool TryResolveCopyDirectly(const draw_util::ResolveInfo& resolve_info,
                               draw_util::ResolveCopyShaderIndex copy_shader,
                               bool draw_resolution_scaled);
-
-   
 
   bool DumpRenderTargets(uint32_t dump_base, uint32_t dump_row_length_used, uint32_t dump_rows,
                          uint32_t dump_pitch);
@@ -669,31 +561,9 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   ui::d3d12::D3D12CpuDescriptorPool::Descriptor null_rtv_descriptor_ss_;
   ui::d3d12::D3D12CpuDescriptorPool::Descriptor null_rtv_descriptor_ms_;
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   const RenderTarget* const*
       current_command_list_render_targets_[1 + xenos::kMaxColorRenderTargets];
   bool are_current_command_list_render_targets_valid_ = false;
-
-   
 
   std::vector<D3D12_CPU_DESCRIPTOR_HANDLE> current_temporary_descriptors_cpu_;
   std::vector<ui::d3d12::util::DescriptorCpuGpuHandlePair> current_temporary_descriptors_gpu_;
@@ -710,17 +580,14 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
                      TransferShaderKey::Hasher>
       transfer_stencil_bit_pipelines_;
 
-   
   std::vector<TransferInvocation> current_transfer_invocations_;
 
-   
   std::vector<ResolveCopyDumpRectangle> dump_rectangles_;
   std::vector<DumpInvocation> dump_invocations_;
   std::vector<ResolveCopyDispatch> direct_resolve_dispatches_;
 
   ID3D12RootSignature* dump_root_signature_color_ = nullptr;
   ID3D12RootSignature* dump_root_signature_depth_ = nullptr;
-   
 
   std::unordered_map<DumpPipelineKey, ID3D12PipelineState*, DumpPipelineKey::Hasher>
       dump_pipelines_;
@@ -733,23 +600,16 @@ class D3D12RenderTargetCache final : public RenderTargetCache {
   uint64_t direct_resolve_success_count_ = 0;
   uint64_t direct_resolve_fallback_count_ = 0;
 
-   
   ID3D12RootSignature* uint32_rtv_clear_root_signature_ = nullptr;
-   
   ID3D12PipelineState* uint32_rtv_clear_pipelines_[2][size_t(xenos::MsaaSamples::k4X) + 1] = {};
 
   std::vector<Transfer> clear_transfers_[2];
 
-   
   std::vector<uint32_t> built_shader_;
 
-   
-
   ID3D12RootSignature* resolve_rov_clear_root_signature_ = nullptr;
-   
   ID3D12PipelineState* resolve_rov_clear_32bpp_pipeline_ = nullptr;
-   
   ID3D12PipelineState* resolve_rov_clear_64bpp_pipeline_ = nullptr;
 };
 
-}   
+}

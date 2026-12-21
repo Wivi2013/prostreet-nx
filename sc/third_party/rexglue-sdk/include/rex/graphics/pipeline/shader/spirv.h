@@ -31,17 +31,11 @@ class SpirvShader : public Shader {
                        const uint32_t* ucode_dwords, size_t ucode_dword_count,
                        std::endian ucode_source_endian = std::endian::big);
 
-   
-
-
-
   struct TextureBinding {
     uint32_t fetch_constant : 5;
-     
     xenos::FetchOpDimension dimension : 2;
     uint32_t is_signed : 1;
   };
-   
   const std::vector<TextureBinding>& GetTextureBindingsAfterTranslation() const {
     return texture_bindings_;
   }
@@ -70,4 +64,4 @@ class SpirvShader : public Shader {
   uint32_t used_texture_mask_ = 0;
 };
 
-}   
+}

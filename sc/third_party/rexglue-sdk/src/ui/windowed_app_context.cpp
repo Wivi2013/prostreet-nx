@@ -19,29 +19,11 @@ namespace rex {
 namespace ui {
 
 WindowedAppContext::~WindowedAppContext() {
-   
   assert_true(IsInUIThread());
 
-   
-
-
-
-
-
-
-
-   
-
   is_in_destructor_ = true;
-   
 
   has_quit_ = true;
-
-   
-
-
-
-
 
   ExecutePendingFunctionsFromUIThread(true);
 }
@@ -50,29 +32,10 @@ bool WindowedAppContext::CallInUIThreadDeferred(std::function<void()> function) 
   {
     std::unique_lock<std::mutex> pending_functions_lock(pending_functions_mutex_);
     if (!pending_functions_accepted_) {
-       
       return false;
     }
     pending_functions_.emplace_back(std::move(function));
   }
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   if (!is_in_destructor_) {
     NotifyUILoopOfPendingFunctions();
@@ -82,7 +45,6 @@ bool WindowedAppContext::CallInUIThreadDeferred(std::function<void()> function) 
 
 bool WindowedAppContext::CallInUIThread(std::function<void()> function) {
   if (IsInUIThread()) {
-     
 
     function();
     return true;
@@ -92,7 +54,6 @@ bool WindowedAppContext::CallInUIThread(std::function<void()> function) {
 
 bool WindowedAppContext::CallInUIThreadSynchronous(std::function<void()> function) {
   if (IsInUIThread()) {
-     
     function();
     return true;
   }
@@ -110,27 +71,14 @@ bool WindowedAppContext::CallInUIThreadSynchronous(std::function<void()> functio
 void WindowedAppContext::QuitFromUIThread() {
   assert_true(IsInUIThread());
   bool has_quit_previously = has_quit_;
-   
-
-
-
 
   has_quit_ = true;
-   
 
   ExecutePendingFunctionsFromUIThread(true);
   if (has_quit_previously) {
-     
-
 
     return;
   }
-   
-
-
-
-
-
 
   PlatformQuitFromUIThread();
 }
@@ -139,40 +87,19 @@ void WindowedAppContext::ExecutePendingFunctionsFromUIThread(bool is_final) {
   assert_true(IsInUIThread());
   std::unique_lock<std::mutex> pending_functions_lock(pending_functions_mutex_);
   while (!pending_functions_.empty()) {
-     
-
-
-
-
 
     std::function<void()> function = std::move(pending_functions_.front());
     pending_functions_.pop_front();
-     
-
-
-
-
 
     pending_functions_lock.unlock();
     function();
     pending_functions_lock.lock();
   }
   if (is_final) {
-     
-
-
-
-
-
-
-
-
-
-
 
     pending_functions_accepted_ = false;
   }
 }
 
-}   
-}   
+}
+}

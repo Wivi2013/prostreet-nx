@@ -20,32 +20,23 @@
 
 namespace rex::codegen {
 
- 
-
-
-
 bool build_b(BuilderContext& ctx) {
   uint32_t target = ctx.insn.operands[0];
-
-   
 
   auto kind = ctx.graph().classifyTarget(target, ctx.base, false);
 
   switch (kind) {
     case TargetKind::InternalLabel:
-       
       ctx.println("\tgoto loc_{:X};", target);
       break;
 
     case TargetKind::Function:
     case TargetKind::Import:
-       
       ctx.emit_function_call(target);
       ctx.println("\treturn;");
       break;
 
     case TargetKind::Unknown:
-       
       if (target >= ctx.fn.base() && target < ctx.fn.end()) {
         ctx.println("\tgoto loc_{:X};", target);
       } else {
@@ -61,17 +52,13 @@ bool build_b(BuilderContext& ctx) {
 bool build_bl(BuilderContext& ctx) {
   uint32_t target = ctx.insn.operands[0];
 
-   
   if (!ctx.config().skipLr)
     ctx.println("\tctx.lr = 0x{:X};", ctx.base + 4);
-
-   
 
   auto kind = ctx.graph().classifyTarget(target, ctx.base, true);
 
   switch (kind) {
     case TargetKind::InternalLabel:
-       
 
       ctx.println("\tgoto loc_{:X};", target);
       break;
@@ -79,7 +66,7 @@ bool build_bl(BuilderContext& ctx) {
     case TargetKind::Function:
     case TargetKind::Import:
       ctx.emit_function_call(target);
-      ctx.csrState = CSRState::Unknown;   
+      ctx.csrState = CSRState::Unknown;
       break;
 
     case TargetKind::Unknown:
@@ -97,7 +84,6 @@ bool build_blr(BuilderContext& ctx) {
 }
 
 bool build_blrl(BuilderContext& ctx) {
-   
   ctx.println("\t{{ auto old_lr = ctx.lr;");
   ctx.emit_non_argument_handover();
   if (!ctx.config().skipLr)
@@ -107,16 +93,10 @@ bool build_blrl(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_bctr(BuilderContext& ctx) {
-   
   const JumpTable* jt = ctx.activeJumpTable;
 
   if (!jt) {
-     
     for (const auto& autoJt : ctx.fn.jumpTables()) {
       if (autoJt.bctrAddress == ctx.base) {
         jt = &autoJt;
@@ -131,8 +111,6 @@ bool build_bctr(BuilderContext& ctx) {
     for (size_t i = 0; i < jt->targets.size(); i++) {
       ctx.println("\tcase {}:", i);
       auto label = jt->targets[i];
-
-       
 
       if (label == 0) {
         ctx.println("\t\t__builtin_trap(); // ERROR - detected jump to null value");
@@ -178,11 +156,6 @@ bool build_bctr(BuilderContext& ctx) {
 
     ctx.reset_switch_table();
   } else {
-     
-
-
-
-
 
     ctx.emit_call_sharing_registers(fmt::format("REX_CALL_INDIRECT_FUNC({}.u32);", ctx.ctr()),
                                     false, "\t");
@@ -196,7 +169,7 @@ bool build_bctrl(BuilderContext& ctx) {
   if (!ctx.config().skipLr)
     ctx.println("\tctx.lr = 0x{:X};", ctx.base + 4);
   ctx.println("\tREX_CALL_INDIRECT_FUNC({}.u32);", ctx.ctr());
-  ctx.csrState = CSRState::Unknown;   
+  ctx.csrState = CSRState::Unknown;
   return true;
 }
 
@@ -208,10 +181,6 @@ bool build_bnectr(BuilderContext& ctx) {
   ctx.println("\t}}");
   return true;
 }
-
- 
-
-
 
 bool build_bdz(BuilderContext& ctx) {
   ctx.println("\t--{}.u64;", ctx.ctr());
@@ -269,10 +238,6 @@ bool build_bdzf(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_beq(BuilderContext& ctx) {
   ctx.emit_conditional_branch(false, "eq");
   return true;
@@ -292,10 +257,6 @@ bool build_bnelr(BuilderContext& ctx) {
   ctx.println("\tif (!{}.eq) return;", ctx.cr(ctx.insn.operands[0]));
   return true;
 }
-
- 
-
-
 
 bool build_blt(BuilderContext& ctx) {
   ctx.emit_conditional_branch(false, "lt");
@@ -317,10 +278,6 @@ bool build_bgelr(BuilderContext& ctx) {
   return true;
 }
 
- 
-
-
-
 bool build_bgt(BuilderContext& ctx) {
   ctx.emit_conditional_branch(false, "gt");
   return true;
@@ -340,10 +297,6 @@ bool build_blelr(BuilderContext& ctx) {
   ctx.println("\tif (!{}.gt) return;", ctx.cr(ctx.insn.operands[0]));
   return true;
 }
-
- 
-
-
 
 bool build_bso(BuilderContext& ctx) {
   ctx.emit_conditional_branch(false, "so");
@@ -365,4 +318,4 @@ bool build_bnslr(BuilderContext& ctx) {
   return true;
 }
 
-}   
+}

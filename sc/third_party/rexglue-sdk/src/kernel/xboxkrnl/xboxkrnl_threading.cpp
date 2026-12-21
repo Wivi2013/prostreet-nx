@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <algorithm>
@@ -43,12 +42,6 @@
 #include <rex/thread/atomic.h>
 #include <rex/thread/mutex.h>
 
- 
-
-
-
-
-
 REXCVAR_DEFINE_STRING(diag_esperas_hilo, "RWAudioCore", "Kernel",
                       "Diagnostic: guest thread (start of its name) whose kernel waits are timed per object; log "
                       "\"[esperas]\" every 10 s with the 8 objects it spent most time blocked on. \"\" = off");
@@ -60,7 +53,7 @@ struct WaitStat {
   uint64_t ns = 0, max_ns = 0;
 };
 struct WaitProbe {
-  int8_t state = -1;   
+  int8_t state = -1;
   std::string name;
   WaitClock::time_point since{};
   uint32_t calls = 0;
@@ -76,7 +69,6 @@ WaitProbe* WaitProbeForThisThread() {
   if (p.state >= 0) {
     return p.state ? &p : nullptr;
   }
-   
   rex::system::XThread* thread = rex::system::XThread::GetCurrentThread();
   rex::thread::Thread* host = thread ? thread->thread() : nullptr;
   if (!host || host->name().empty()) {
@@ -133,50 +125,14 @@ void NoteWait(WaitProbe* p, char kind, uint32_t object, WaitClock::time_point st
   p->ns += ns;
   ReportWaitsIfDue(*p);
 }
-}   
+}
 
 namespace rex::kernel::xboxkrnl {
 using namespace rex::system;
 using rex::runtime::current_ppc_context;
 
- 
-
-
-
-
-
-
- 
-
-
-
- 
-
-
-
-
-
-
- 
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
 template <typename T>
 object_ref<T> LookupNamedObject(KernelState* kernel_state, uint32_t obj_attributes_ptr) {
-   
-
-
 
   if (!obj_attributes_ptr) {
     return nullptr;
@@ -189,10 +145,8 @@ object_ref<T> LookupNamedObject(KernelState* kernel_state, uint32_t obj_attribut
     X_HANDLE handle = X_INVALID_HANDLE_VALUE;
     X_RESULT result = kernel_state->object_table()->GetObjectByName(name, &handle);
     if (XSUCCEEDED(result)) {
-       
       auto obj = kernel_state->object_table()->LookupObject<T>(handle);
       if (obj) {
-         
         obj->ReleaseHandle();
         return obj;
       }
@@ -208,31 +162,19 @@ u32 ExCreateThread_entry(mapped_u32 handle_ptr, u32 stack_size, mapped_u32 threa
       "ExCreateThread", "stack={:#x} xapi_startup={:#x} start={:#x} context={:#x} flags={:#x}",
       (uint32_t)stack_size, (uint32_t)xapi_thread_startup, start_address.guest_address(),
       start_context.guest_address(), (uint32_t)creation_flags);
-   
 
-
-
-
-
-
-
-
-
-   
   uint32_t guest_process = REX_KERNEL_STATE()->GetTitleProcess();
   if (creation_flags & 2) {
     REXKRNL_WARN("[ExCreateThread] Guest is creating a system thread!");
     guest_process = REX_KERNEL_STATE()->GetSystemProcess();
   }
 
-   
   uint32_t actual_stack_size = stack_size;
 
   if (actual_stack_size == 0) {
     actual_stack_size = REX_KERNEL_STATE()->GetExecutableModule()->stack_size();
   }
 
-   
   actual_stack_size = std::max((uint32_t)0x4000, ((actual_stack_size + 0xFFF) & 0xFFFFF000));
 
   auto thread = object_ref<XThread>(new XThread(
@@ -241,7 +183,6 @@ u32 ExCreateThread_entry(mapped_u32 handle_ptr, u32 stack_size, mapped_u32 threa
 
   X_STATUS result = thread->Create();
   if (XFAILED(result)) {
-     
     REXKRNL_ERROR("Thread creation failed: {:08X}", result);
     return result;
   }
@@ -267,7 +208,6 @@ u32 ExCreateThread_entry(mapped_u32 handle_ptr, u32 stack_size, mapped_u32 threa
 u32 ExTerminateThread_entry(u32 exit_code) {
   XThread* thread = XThread::GetCurrentThread();
 
-   
   return thread->Exit(exit_code);
 }
 
@@ -361,7 +301,7 @@ void UpdateGuestStackPointers(X_KTHREAD* kthread, X_KPCR* pcr, PPCContext* ctx, 
   ctx->r1.u64 = sp;
 }
 
-}   
+}
 
 void KeSetCurrentStackPointers_entry(mapped_void stack_ptr, ppc_ptr_t<X_KTHREAD> thread,
                                      mapped_void stack_alloc_base, mapped_void stack_base,
@@ -379,9 +319,6 @@ u32 KeSetAffinityThread_entry(mapped_void thread_ptr, u32 affinity,
                               mapped_u32 previous_affinity_ptr) {
   REXKRNL_IMPORT_TRACE("KeSetAffinityThread", "thread={:#x} affinity={:#x}",
                        thread_ptr.guest_address(), (uint32_t)affinity);
-   
-
-
 
   if (!affinity) {
     return X_STATUS_INVALID_PARAMETER;
@@ -449,7 +386,6 @@ u32 KeGetCurrentProcessType_entry() {
 }
 
 void KeSetCurrentProcessType_entry(u32 type) {
-   
   assert_true(type <= 2);
 
   REX_KERNEL_STATE()->set_process_type(type);
@@ -507,7 +443,6 @@ void KeQuerySystemTime_entry(mapped_u64 time_ptr) {
   }
 }
 
- 
 u32 KeTlsAlloc_entry() {
   uint32_t slot = REX_KERNEL_STATE()->AllocateTLS(current_ppc_context());
   if (slot != X_TLS_OUT_OF_INDEXES) {
@@ -517,7 +452,6 @@ u32 KeTlsAlloc_entry() {
   return slot;
 }
 
- 
 u32 KeTlsFree_entry(u32 tls_index) {
   REXKRNL_IMPORT_TRACE("KeTlsFree", "slot={}", (uint32_t)tls_index);
   if (tls_index == X_TLS_OUT_OF_INDEXES) {
@@ -530,9 +464,7 @@ u32 KeTlsFree_entry(u32 tls_index) {
   return 1;
 }
 
- 
 u32 KeTlsGetValue_entry(u32 tls_index) {
-   
 
   uint32_t value = 0;
   if (XThread::GetCurrentThread()->GetTLSValue(tls_index, &value)) {
@@ -542,11 +474,9 @@ u32 KeTlsGetValue_entry(u32 tls_index) {
   return 0;
 }
 
- 
 u32 KeTlsSetValue_entry(u32 tls_index, u32 tls_value) {
   REXKRNL_IMPORT_TRACE("KeTlsSetValue", "slot={} value={:#x}", (uint32_t)tls_index,
                        (uint32_t)tls_value);
-   
 
   if (XThread::GetCurrentThread()->SetTLSValue(tls_index, tls_value)) {
     REXKRNL_IMPORT_RESULT("KeTlsSetValue", "1");
@@ -604,7 +534,6 @@ u32 KeResetEvent_entry(ppc_ptr_t<X_KEVENT> event_ptr) {
 
 u32 NtCreateEvent_entry(mapped_u32 handle_ptr, ppc_ptr_t<X_OBJECT_ATTRIBUTES> obj_attributes_ptr,
                         u32 event_type, u32 initial_state) {
-   
   auto existing_object =
       LookupNamedObject<XEvent>(REX_KERNEL_STATE(), obj_attributes_ptr.guest_address());
   if (existing_object) {
@@ -622,7 +551,6 @@ u32 NtCreateEvent_entry(mapped_u32 handle_ptr, ppc_ptr_t<X_OBJECT_ATTRIBUTES> ob
   auto ev = object_ref<XEvent>(new XEvent(REX_KERNEL_STATE()));
   ev->Initialize(!event_type, !!initial_state);
 
-   
   if (obj_attributes_ptr) {
     ev->SetAttributes(obj_attributes_ptr.guest_address());
   }
@@ -686,9 +614,8 @@ u32 NtClearEvent_entry(u32 handle) {
   return xeNtClearEvent(handle);
 }
 
- 
 void KeInitializeSemaphore_entry(ppc_ptr_t<X_KSEMAPHORE> semaphore_ptr, u32 count, u32 limit) {
-  semaphore_ptr->header.type = 5;   
+  semaphore_ptr->header.type = 5;
   semaphore_ptr->header.signal_state = (uint32_t)count;
   semaphore_ptr->limit = (uint32_t)limit;
 
@@ -708,9 +635,6 @@ uint32_t xeKeReleaseSemaphore(X_KSEMAPHORE* semaphore_ptr, uint32_t increment, u
     return 0;
   }
 
-   
-
-
   int32_t previous_count = 0;
   [[maybe_unused]] bool success =
       sem->ReleaseSemaphore(static_cast<int32_t>(adjustment), &previous_count);
@@ -724,7 +648,6 @@ u32 KeReleaseSemaphore_entry(ppc_ptr_t<X_KSEMAPHORE> semaphore_ptr, u32 incremen
 
 u32 NtCreateSemaphore_entry(mapped_u32 handle_ptr, mapped_void obj_attributes_ptr, u32 count,
                             u32 limit) {
-   
   auto existing_object =
       LookupNamedObject<XSemaphore>(REX_KERNEL_STATE(), obj_attributes_ptr.guest_address());
   if (existing_object) {
@@ -748,7 +671,6 @@ u32 NtCreateSemaphore_entry(mapped_u32 handle_ptr, mapped_void obj_attributes_pt
     return X_STATUS_INVALID_PARAMETER;
   }
 
-   
   if (obj_attributes_ptr) {
     sem->SetAttributes(obj_attributes_ptr.guest_address());
   }
@@ -782,7 +704,6 @@ u32 NtReleaseSemaphore_entry(u32 sem_handle, u32 release_count, mapped_u32 previ
 
 u32 NtCreateMutant_entry(mapped_u32 handle_out, ppc_ptr_t<X_OBJECT_ATTRIBUTES> obj_attributes,
                          u32 initial_owner) {
-   
   auto existing_object =
       LookupNamedObject<XMutant>(REX_KERNEL_STATE(), obj_attributes.guest_address());
   if (existing_object) {
@@ -800,7 +721,6 @@ u32 NtCreateMutant_entry(mapped_u32 handle_out, ppc_ptr_t<X_OBJECT_ATTRIBUTES> o
   auto mutant = object_ref<XMutant>(new XMutant(REX_KERNEL_STATE()));
   mutant->Initialize(initial_owner ? true : false);
 
-   
   if (obj_attributes) {
     mutant->SetAttributes(obj_attributes.guest_address());
   }
@@ -813,11 +733,6 @@ u32 NtCreateMutant_entry(mapped_u32 handle_out, ppc_ptr_t<X_OBJECT_ATTRIBUTES> o
 }
 
 u32 NtReleaseMutant_entry(u32 mutant_handle, u32 unknown) {
-   
-
-
-   
-
 
   assert_zero(unknown);
   uint32_t priority_increment = 0;
@@ -837,9 +752,7 @@ u32 NtReleaseMutant_entry(u32 mutant_handle, u32 unknown) {
 }
 
 u32 NtCreateTimer_entry(mapped_u32 handle_ptr, mapped_void obj_attributes_ptr, u32 timer_type) {
-   
 
-   
   auto existing_object =
       LookupNamedObject<XTimer>(REX_KERNEL_STATE(), obj_attributes_ptr.guest_address());
   if (existing_object) {
@@ -857,7 +770,6 @@ u32 NtCreateTimer_entry(mapped_u32 handle_ptr, mapped_void obj_attributes_ptr, u
   auto timer = object_ref<XTimer>(new XTimer(REX_KERNEL_STATE()));
   timer->Initialize(timer_type);
 
-   
   if (obj_attributes_ptr) {
     timer->SetAttributes(obj_attributes_ptr.guest_address());
   }
@@ -872,12 +784,10 @@ u32 NtCreateTimer_entry(mapped_u32 handle_ptr, mapped_void obj_attributes_ptr, u
 void KeInitializeTimerEx_entry(ppc_ptr_t<X_KTIMER> timer_ptr, u32 timer_type, u32 proc_type) {
   assert_true(timer_type == 0 || timer_type == 1);
   assert_true(proc_type < 3);
-   
   timer_ptr->header.process_type = static_cast<uint8_t>(proc_type & 0xFF);
   timer_ptr->header.inserted = 0;
   timer_ptr->header.type = static_cast<uint8_t>(timer_type + 8);
   timer_ptr->header.signal_state = 0;
-   
   uint32_t wait_list_addr =
       timer_ptr.guest_address() + offsetof(X_DISPATCH_HEADER, wait_list_flink);
   timer_ptr->header.wait_list_flink = wait_list_addr;
@@ -928,7 +838,6 @@ uint32_t xeKeWaitForSingleObject(void* object_ptr, uint32_t wait_reason, uint32_
   auto object = XObject::GetNativeObject<XObject>(REX_KERNEL_STATE(), object_ptr);
 
   if (!object) {
-     
     assert_always();
     return X_STATUS_ABANDONED_WAIT_0;
   }
@@ -951,14 +860,9 @@ uint32_t xeKeWaitForSingleObject(void* object_ptr, uint32_t wait_reason, uint32_
 u32 KeWaitForSingleObject_entry(mapped_void object_ptr, u32 wait_reason, u32 processor_mode,
                                 u32 alertable, mapped_u64 timeout_ptr) {
   uint64_t timeout = timeout_ptr ? static_cast<uint64_t>(*timeout_ptr) : 0u;
-   
-
-
-
 
   auto result = xeKeWaitForSingleObject(object_ptr, wait_reason, processor_mode, alertable,
                                         timeout_ptr ? &timeout : nullptr);
-   
   return result;
 }
 
@@ -1066,9 +970,6 @@ u32 NtSignalAndWaitForSingleObjectEx_entry(u32 signal_handle, u32 wait_handle, u
   return result;
 }
 
- 
-
-
 static unsigned char xeKfRaiseIrql(PPCContext* ctx, unsigned char new_irql) {
   auto* mem = rex::system::kernel_state()->memory();
   auto pcr = mem->TranslateVirtual<X_KPCR*>(static_cast<uint32_t>(ctx->r13.u64));
@@ -1083,13 +984,11 @@ static void xeKfLowerIrql(PPCContext* ctx, unsigned char new_irql) {
   pcr->current_irql = new_irql;
 }
 
- 
-
 uint32_t xeKeKfAcquireSpinLock(PPCContext* ctx, X_KSPINLOCK* lock, bool change_irql) {
   uint32_t old_irql = change_irql ? xeKfRaiseIrql(ctx, IRQL_DISPATCH) : 0;
   uint32_t pcr_addr = static_cast<uint32_t>(ctx->r13.u64);
   const uint32_t self = rex::byte_swap(pcr_addr);
-  assert_true(lock->prcb_of_owner.value != self);   
+  assert_true(lock->prcb_of_owner.value != self);
   while (!rex::thread::atomic_cas(0u, self, &lock->prcb_of_owner.value)) {
     rex::thread::MaybeYield();
   }
@@ -1105,7 +1004,6 @@ void xeKeKfReleaseSpinLock(PPCContext* ctx, X_KSPINLOCK* lock, uint32_t old_irql
   }
 }
 
- 
 void xeKeInitializeApc(XAPC* apc, uint32_t thread_ptr, uint32_t kernel_routine,
                        uint32_t rundown_routine, uint32_t normal_routine, uint32_t apc_mode,
                        uint32_t normal_context) {
@@ -1113,7 +1011,7 @@ void xeKeInitializeApc(XAPC* apc, uint32_t thread_ptr, uint32_t kernel_routine,
   apc->kernel_routine = kernel_routine;
   apc->rundown_routine = rundown_routine;
   apc->normal_routine = normal_routine;
-  apc->type = 18;   
+  apc->type = 18;
   if (normal_routine) {
     apc->apc_mode = apc_mode;
     apc->normal_context = normal_context;
@@ -1145,7 +1043,6 @@ uint32_t xeKeInsertQueueApc(XAPC* apc, uint32_t arg1, uint32_t arg2, uint32_t pr
     if (apc->normal_routine) {
       which_list.InsertTail(apc, mem);
     } else {
-       
       XAPC* insertion_pos = nullptr;
       for (auto&& sub_apc : which_list.IterateForward(mem)) {
         insertion_pos = &sub_apc;
@@ -1248,7 +1145,6 @@ void NtQueueApcThread_entry(u32 thread_handle, mapped_void apc_routine,
     mem->SystemHeapFree(apc_ptr);
     return;
   }
-   
 
   thread->thread()->QueueUserCallback([]() {});
 }
@@ -1301,16 +1197,13 @@ u32 KeInsertQueueDpc_entry(ppc_ptr_t<XDPC> dpc, u32 arg1, u32 arg2) {
 
   uint32_t list_entry_ptr = dpc.guest_address() + 4;
 
-   
   auto global_lock = rex::thread::global_critical_region::AcquireDirect();
   auto dpc_list = REX_KERNEL_STATE()->dpc_list();
 
-   
   if (dpc_list->IsQueued(list_entry_ptr)) {
     return 0;
   }
 
-   
   dpc->arg1 = (uint32_t)arg1;
   dpc->arg2 = (uint32_t)arg2;
 
@@ -1334,15 +1227,14 @@ u32 KeRemoveQueueDpc_entry(ppc_ptr_t<XDPC> dpc) {
   return result ? 1 : 0;
 }
 
- 
 struct X_ERWLOCK {
-  be<int32_t> lock_count;               
-  be<uint32_t> writers_waiting_count;   
-  be<uint32_t> readers_waiting_count;   
-  be<uint32_t> readers_entry_count;     
-  X_KEVENT writer_event;                
-  X_KSEMAPHORE reader_semaphore;        
-  X_KSPINLOCK spin_lock;                
+  be<int32_t> lock_count;
+  be<uint32_t> writers_waiting_count;
+  be<uint32_t> readers_waiting_count;
+  be<uint32_t> readers_entry_count;
+  X_KEVENT writer_event;
+  X_KSEMAPHORE reader_semaphore;
+  X_KSPINLOCK spin_lock;
 };
 static_assert_size(X_ERWLOCK, 0x38);
 
@@ -1351,7 +1243,6 @@ void ExInitializeReadWriteLock_entry(ppc_ptr_t<X_ERWLOCK> lock_ptr) {
   lock_ptr->writers_waiting_count = 0;
   lock_ptr->readers_waiting_count = 0;
   lock_ptr->readers_entry_count = 0;
-   
   ppc_ptr_t<X_KEVENT> event_ptr(&lock_ptr->writer_event,
                                 lock_ptr.guest_address() + offsetof(X_ERWLOCK, writer_event));
   ppc_ptr_t<X_KSEMAPHORE> sem_ptr(&lock_ptr->reader_semaphore,
@@ -1462,7 +1353,6 @@ void ExReleaseReadWriteLock_entry(ppc_ptr_t<X_ERWLOCK> lock_ptr) {
   xeKeSetEvent(&lock_ptr->writer_event, 1, 0);
 }
 
- 
 u32 InterlockedPushEntrySList_entry(ppc_ptr_t<X_SLIST_HEADER> plist_ptr,
                                     ppc_ptr_t<X_SINGLE_LIST_ENTRY> entry) {
   assert_not_null(plist_ptr);
@@ -1551,7 +1441,7 @@ u32 KeSuspendThread_entry(mapped_void kthread_ptr) {
   return old_suspend_count;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__ExCreateThread, rex::kernel::xboxkrnl::ExCreateThread_entry)
 REX_EXPORT(__imp__ExTerminateThread, rex::kernel::xboxkrnl::ExTerminateThread_entry)
@@ -1652,7 +1542,6 @@ REX_EXPORT_STUB(__imp__KeInitializeDeviceQueue);
 REX_EXPORT_STUB(__imp__KeInitializeInterrupt);
 REX_EXPORT_STUB(__imp__KeInitializeMutant);
 REX_EXPORT_STUB(__imp__KeInitializeQueue);
- 
 REX_EXPORT_STUB(__imp__KeIpiGenericCall);
 REX_EXPORT_STUB(__imp__KeQueryBackgroundProcessors);
 REX_EXPORT_STUB(__imp__KeQueryInterruptTime);

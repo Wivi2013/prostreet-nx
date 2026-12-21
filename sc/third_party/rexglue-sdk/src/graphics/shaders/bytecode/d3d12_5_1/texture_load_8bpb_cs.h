@@ -1,45 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -55,8 +14,8 @@ mov r1.y, vThreadID.y
 uge r0.zw, r1.xxxy, CB0[0][1].xxxy
 or r0.z, r0.w, r0.z
 if_nz r0.z
-  ret 
-endif 
+  ret
+endif
 imad r0.z, vThreadID.z, CB0[0][1].y, vThreadID.y
 imad r0.z, r0.z, CB0[0][2].x, r1.x
 iadd r0.z, r0.z, CB0[0][1].w
@@ -89,7 +48,7 @@ if_nz r0.x
     bfi r0.yw, l(0, 1, 0, 1), l(0, 4, 0, 7), vThreadID.yyyy, r0.yyyw
     bfi r0.w, l(9), l(3), r1.y, r0.w
     bfi r0.y, l(6), l(0), r0.y, r0.w
-  else 
+  else
     ibfe r0.w, l(27), l(1), vThreadID.x
     ishr r1.yz, vThreadID.yyyy, l(0, 5, 2, 0)
     ushr r1.w, CB0[0][0].z, l(5)
@@ -113,25 +72,24 @@ if_nz r0.x
     bfi r1.y, l(2), l(6), r1.y, l(0)
     iadd r0.w, r0.w, r1.y
     bfi r0.y, l(6), l(0), r2.y, r0.w
-  endif 
-else 
+  endif
+else
   imad r0.w, vThreadID.z, CB0[0][0].w, vThreadID.y
   imad r0.y, r0.w, CB0[0][0].z, r1.x
-endif 
+endif
 iadd r0.y, r0.y, CB0[0][0].y
 ushr r0.yz, r0.yyzy, l(0, 3, 4, 0)
 ld r1.xy, r0.yyyy, T0[0].xyzw
 if_nz r0.x
   mov r0.x, l(64)
-else 
+else
   mov r0.x, l(8)
-endif 
+endif
 ushr r0.x, r0.x, l(3)
 iadd r0.x, r0.x, r0.y
 ld r1.zw, r0.xxxx, T0[0].zwxy
 store_uav_typed U0[0].xyzw, r0.zzzz, r1.xyzw
-ret 
- 
+ret
 #endif
 
 const BYTE texture_load_8bpb_cs[] = {

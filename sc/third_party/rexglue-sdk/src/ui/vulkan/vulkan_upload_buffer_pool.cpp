@@ -20,11 +20,6 @@ namespace rex {
 namespace ui {
 namespace vulkan {
 
- 
-
-
-
-
 VulkanUploadBufferPool::VulkanUploadBufferPool(const VulkanDevice* const vulkan_device,
                                                const VkBufferUsageFlags usage,
                                                const size_t page_size)
@@ -63,7 +58,6 @@ uint8_t* VulkanUploadBufferPool::RequestPartial(uint64_t submission_index, size_
 
 GraphicsUploadBufferPool::Page* VulkanUploadBufferPool::CreatePageImplementation() {
   if (memory_type_ == kMemoryTypeUnavailable) {
-     
     return nullptr;
   }
 
@@ -101,7 +95,6 @@ GraphicsUploadBufferPool::Page* VulkanUploadBufferPool::CreatePageImplementation
     }
     allocation_size_ = memory_requirements.size;
     if (allocation_size_ > page_size_) {
-       
 
       buffer_create_info.size = allocation_size_;
       VkBuffer buffer_expanded;
@@ -176,10 +169,9 @@ VulkanUploadBufferPool::VulkanPage::~VulkanPage() {
   const VulkanDevice::Functions& dfn = vulkan_device_->functions();
   const VkDevice device = vulkan_device_->device();
   dfn.vkDestroyBuffer(device, buffer_, nullptr);
-   
   dfn.vkFreeMemory(device, memory_, nullptr);
 }
 
-}   
-}   
-}   
+}
+}
+}

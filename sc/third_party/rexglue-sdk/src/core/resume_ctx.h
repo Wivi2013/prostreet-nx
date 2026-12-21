@@ -1,61 +1,12 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #pragma once
 
 #include <stddef.h>
 #include <switch.h>
 
- 
-
-
-
-
 #ifdef __cplusplus
 extern "C"
 #endif
 __attribute__((noreturn)) void RexResumeFromException(ThreadExceptionDump* ctx);
-
- 
-
-
-
 
 _Static_assert(offsetof(ThreadExceptionDump, cpu_gprs) == 16, "gprs movidos");
 _Static_assert(sizeof(CpuRegister) == 8, "CpuRegister ya no son 8 bytes");
@@ -68,7 +19,6 @@ _Static_assert(sizeof(FpuRegister) == 16, "FpuRegister ya no son 16 bytes");
 _Static_assert(offsetof(ThreadExceptionDump, pstate) == 800, "pstate movido");
 _Static_assert(offsetof(ThreadExceptionDump, far) == 816, "far movido");
 _Static_assert(sizeof(ThreadExceptionDump) <= 0x340, "el volcado ya no cabe en la copia");
- 
 _Static_assert(offsetof(ThreadExceptionFrameA64, lr) == 72, "lr del marco movido");
 _Static_assert(offsetof(ThreadExceptionFrameA64, sp) == 80, "sp del marco movido");
 _Static_assert(offsetof(ThreadExceptionFrameA64, elr_el1) == 88, "pc del marco movido");
@@ -80,10 +30,6 @@ __asm__(
     ".global RexResumeFromException\n"
     ".type RexResumeFromException, %function\n"
     "RexResumeFromException:\n"
-     
-
-
-
 
     "    ldr  x9,  [x0, #264]\n"
     "    sub  x9,  x9, #0x400\n"
@@ -96,7 +42,6 @@ __asm__(
     "    cmp  x11, x12\n"
     "    b.lo 1b\n"
     "    mov  x8,  x9\n"
-     
     "    add  x1,  x8, #288\n"
     "    ldp  q0,  q1,  [x1, #0]\n"
     "    ldp  q2,  q3,  [x1, #32]\n"
@@ -114,7 +59,6 @@ __asm__(
     "    ldp  q26, q27, [x1, #416]\n"
     "    ldp  q28, q29, [x1, #448]\n"
     "    ldp  q30, q31, [x1, #480]\n"
-     
     "    ldp  x9,  x10, [x8, #88]\n"
     "    ldp  x11, x12, [x8, #104]\n"
     "    ldp  x13, x14, [x8, #120]\n"
@@ -126,7 +70,6 @@ __asm__(
     "    ldp  x25, x26, [x8, #216]\n"
     "    ldp  x27, x28, [x8, #232]\n"
     "    ldr  x29, [x8, #248]\n"
-     
     ".global RexResumeTrap\n"
     "RexResumeTrap:\n"
     "    udf  #0x5245\n"

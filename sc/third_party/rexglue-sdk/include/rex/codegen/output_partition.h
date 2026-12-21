@@ -29,14 +29,9 @@ struct FunctionSize {
   size_t bytes;
 };
 
- 
 class OutputPartition {
  public:
   static OutputPartition Load(const std::filesystem::path& path);
-
-   
-
-
 
   std::vector<std::vector<size_t>> Assign(std::span<const FunctionSize> entries,
                                           size_t maxFileBytes);
@@ -49,4 +44,4 @@ class OutputPartition {
   size_t maxFileBytes_ = 0;
 };
 
-}   
+}

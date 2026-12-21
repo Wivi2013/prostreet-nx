@@ -23,12 +23,6 @@ struct TimerQueueWaitItem;
 
 namespace rex::input::nx {
 
- 
-
-
-
-
-
 class SwitchInputDriver final : public InputDriver {
  public:
   static constexpr size_t kSlotCount = 4;
@@ -49,20 +43,14 @@ class SwitchInputDriver final : public InputDriver {
   void PreviewRumble(int direction);
   void CancelRumblePreview();
 
-   
-
-
-
   void OnWindowAvailable(rex::ui::Window* window) override {
     ventana_ui_.store(window, std::memory_order_release);
   }
 
  private:
-   
 
   struct Slot;
 
-   
   enum class PollMode { Refresh, GuestInput, Vibration };
   Slot* FindSlot(DeviceId id, PollMode mode = PollMode::Refresh);
   void Poll(size_t index, PollMode mode = PollMode::Refresh);
@@ -70,7 +58,6 @@ class SwitchInputDriver final : public InputDriver {
   X_RESULT SendVibration(Slot& slot, uint16_t left, uint16_t right);
   void FinishRumblePreview();
   void RestoreVibrationAfterPreview(Slot& slot);
-   
   void DispatchMenuShortcuts(Slot& slot, uint64_t held);
 
   std::mutex mutex_;
@@ -82,4 +69,4 @@ class SwitchInputDriver final : public InputDriver {
   std::atomic<rex::ui::Window*> ventana_ui_{nullptr};
 };
 
-}   
+}

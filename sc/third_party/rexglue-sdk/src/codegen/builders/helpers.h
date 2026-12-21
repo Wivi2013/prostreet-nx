@@ -25,12 +25,6 @@
 
 namespace rex::codegen {
 
- 
-
-
-
-
-
 inline uint64_t compute_mask(uint32_t mstart, uint32_t mstop) {
   mstart &= 0x3F;
   mstop &= 0x3F;
@@ -38,43 +32,14 @@ inline uint64_t compute_mask(uint32_t mstart, uint32_t mstop) {
   return mstart <= mstop ? value : ~value;
 }
 
- 
-
-
-
- 
 inline const char* crBitName(uint32_t bi) {
   static constexpr const char* names[] = {"lt", "gt", "eq", "so"};
   return names[bi & 3];
 }
 
- 
-
-
-
- 
-
-
-
-
-
-
-
 inline bool isRecordForm(const ppc_insn& insn) {
   return std::strchr(insn.opcode->name, '.') != nullptr;
 }
-
- 
-
-
-
-
-
-
-
-
-
-
 
 inline void emitRecordFormCompare(BuilderContext& ctx) {
   if (isRecordForm(ctx.insn)) {
@@ -82,19 +47,6 @@ inline void emitRecordFormCompare(BuilderContext& ctx) {
                 ctx.xer());
   }
 }
-
- 
-
-
-
-
-
-
-
-
-
-
-
 
 inline void emitCRBitOperation(BuilderContext& ctx, std::string_view op, bool invertA = false,
                                bool invertB = false, bool invertResult = false) {
@@ -126,35 +78,10 @@ inline void emitCRBitOperation(BuilderContext& ctx, std::string_view op, bool in
   ctx.println("\t{}.{} = {};", ctx.cr(crField_D), crBitName(crBit_D), expr);
 }
 
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
 inline void emitCompareRegister(BuilderContext& ctx, const char* type_name, const char* field) {
   ctx.println("\t{}.compare<{}>({}.{}, {}.{}, {});", ctx.cr(ctx.insn.operands[0]), type_name,
               ctx.r(ctx.insn.operands[1]), field, ctx.r(ctx.insn.operands[2]), field, ctx.xer());
 }
-
- 
-
-
-
-
-
-
-
-
-
 
 inline void emitCompareImmediate(BuilderContext& ctx, const char* type_name, const char* field,
                                  bool sign_extend) {
@@ -168,37 +95,12 @@ inline void emitCompareImmediate(BuilderContext& ctx, const char* type_name, con
   }
 }
 
- 
-
-
-
- 
-
-
-
-
-
-
-
-
 inline void emitLoadWithUpdate(BuilderContext& ctx, const char* load_macro) {
-   
   ctx.println("\t{} = {} + {}.u32;", ctx.ea(), static_cast<int32_t>(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
-   
   ctx.println("\t{}.u64 = {}({});", ctx.r(ctx.insn.operands[0]), load_macro, ctx.ea());
-   
   ctx.println("\t{}.u32 = {};", ctx.r(ctx.insn.operands[2]), ctx.ea());
 }
-
- 
-
-
-
-
-
-
-
 
 inline void emitLoadXFormWithUpdate(BuilderContext& ctx, const char* load_macro) {
   ctx.println("\t{} = {}.u32 + {}.u32;", ctx.ea(), ctx.r(ctx.insn.operands[1]),
@@ -207,36 +109,12 @@ inline void emitLoadXFormWithUpdate(BuilderContext& ctx, const char* load_macro)
   ctx.println("\t{}.u32 = {};", ctx.r(ctx.insn.operands[1]), ctx.ea());
 }
 
- 
-
-
-
-
-
-
-
-
-
 inline void emitStoreWithUpdate(BuilderContext& ctx, const char* store_macro, const char* field) {
-   
   ctx.println("\t{} = {} + {}.u32;", ctx.ea(), static_cast<int32_t>(ctx.insn.operands[1]),
               ctx.r(ctx.insn.operands[2]));
-   
   ctx.println("\t{}({}, {}.{});", store_macro, ctx.ea(), ctx.r(ctx.insn.operands[0]), field);
-   
   ctx.println("\t{}.u32 = {};", ctx.r(ctx.insn.operands[2]), ctx.ea());
 }
-
- 
-
-
-
-
-
-
-
-
-
 
 inline void emitStoreXFormWithUpdate(BuilderContext& ctx, const char* store_macro,
                                      const char* mmio_macro, const char* field) {
@@ -247,32 +125,10 @@ inline void emitStoreXFormWithUpdate(BuilderContext& ctx, const char* store_macr
   ctx.println("\t{}.u32 = {};", ctx.r(ctx.insn.operands[1]), ctx.ea());
 }
 
- 
-
-
-
-
-
-
-
 inline const char* getStoreMacro(BuilderContext& ctx, const char* normal_macro,
                                  const char* mmio_macro) {
   return ctx.mmio_check_d_form() ? mmio_macro : normal_macro;
 }
-
- 
-
-
-
- 
-
-
-
-
-
-
-
-
 
 inline void emitAtomicLoadReserve(BuilderContext& ctx, const char* ptr_type, const char* bswap_func,
                                   const char* reserved_field) {
@@ -285,16 +141,6 @@ inline void emitAtomicLoadReserve(BuilderContext& ctx, const char* ptr_type, con
   ctx.println("\t{}.u64 = {}({}.{});", ctx.r(ctx.insn.operands[0]), bswap_func, ctx.reserved(),
               reserved_field);
 }
-
- 
-
-
-
-
-
-
-
-
 
 inline void emitAtomicStoreConditional(BuilderContext& ctx, const char* ptr_type,
                                        const char* bswap_func, const char* field) {
@@ -312,20 +158,6 @@ inline void emitAtomicStoreConditional(BuilderContext& ctx, const char* ptr_type
   ctx.println("\t{}.so = {}.so;", ctx.cr(0), ctx.xer());
 }
 
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
 inline void emitSignExtendLoadDForm(BuilderContext& ctx, const char* cast_type,
                                     const char* load_macro) {
   ctx.print("\t{}.s64 = {}({}(", ctx.r(ctx.insn.operands[0]), cast_type, load_macro);
@@ -333,16 +165,6 @@ inline void emitSignExtendLoadDForm(BuilderContext& ctx, const char* cast_type,
     ctx.print("{}.u32 + ", ctx.r(ctx.insn.operands[2]));
   ctx.println("{}));", static_cast<int32_t>(ctx.insn.operands[1]));
 }
-
- 
-
-
-
-
-
-
-
-
 
 inline void emitSignExtendLoadXForm(BuilderContext& ctx, const char* cast_type,
                                     const char* load_macro) {
@@ -352,38 +174,9 @@ inline void emitSignExtendLoadXForm(BuilderContext& ctx, const char* cast_type,
   ctx.println("{}.u32));", ctx.r(ctx.insn.operands[2]));
 }
 
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
 inline bool isMMIOUpperBits(uint32_t imm) {
   return (imm >= 0x7FC8 && imm <= 0x7FCF) || imm == 0x7FEA;
 }
-
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
 
 inline void emitBranchWithBoundsCheck(BuilderContext& ctx, uint32_t target,
                                       std::string_view condition, std::string_view instr_name) {
@@ -395,19 +188,6 @@ inline void emitBranchWithBoundsCheck(BuilderContext& ctx, uint32_t target,
     ctx.println("\tif ({}) goto loc_{:X};", condition, target);
   }
 }
-
- 
-
-
-
- 
-
-
-
-
-
-
-
 
 inline void emitVectorEA(BuilderContext& ctx, const char* align_mask = nullptr) {
   if (align_mask)
@@ -422,33 +202,12 @@ inline void emitVectorEA(BuilderContext& ctx, const char* align_mask = nullptr) 
     ctx.println("{}.u32;", ctx.r(ctx.insn.operands[2]));
 }
 
- 
-
-
-
-
-
-
-
 inline void emitVectorTempEA(BuilderContext& ctx) {
   ctx.print("\t{}.u32 = ", ctx.temp());
   if (ctx.insn.operands[1] != 0)
     ctx.print("{}.u32 + ", ctx.r(ctx.insn.operands[1]));
   ctx.println("{}.u32;", ctx.r(ctx.insn.operands[2]));
 }
-
- 
-
-
-
- 
-
-
-
-
-
-
-
 
 inline void emitTrap(BuilderContext& ctx, uint32_t to, const std::string& aSigned,
                      const std::string& aUnsigned, const std::string& bSigned,
@@ -480,4 +239,4 @@ inline void emitTrap(BuilderContext& ctx, uint32_t to, const std::string& aSigne
   ctx.println("\tif ({}) ppc_trap(ctx, base, 0);", cond);
 }
 
-}   
+}

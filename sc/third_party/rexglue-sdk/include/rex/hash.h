@@ -16,22 +16,13 @@
 #include <string>
 #include <string_view>
 
- 
 #ifndef XXH_INLINE_ALL
 #define XXH_INLINE_ALL
 #endif
 
- 
-
-
-
 #include <xxhash.h>
 
 namespace rex {
-
- 
-
-
 
 template <typename Key>
 struct IdentityHasher {
@@ -45,12 +36,8 @@ struct XXHasher {
   }
 };
 
- 
-
 std::string hash_bytes(std::string_view data);
-
- 
 
 std::string hash_file(const std::filesystem::path& path);
 
-}   
+}

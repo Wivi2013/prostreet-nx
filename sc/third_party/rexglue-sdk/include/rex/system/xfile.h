@@ -25,21 +25,19 @@
 
 namespace rex::system {
 
- 
 class X_FILE_DIRECTORY_INFORMATION {
  public:
-   
-  be<uint32_t> next_entry_offset;   
-  be<uint32_t> file_index;          
-  be<uint64_t> creation_time;       
-  be<uint64_t> last_access_time;    
-  be<uint64_t> last_write_time;     
-  be<uint64_t> change_time;         
-  be<uint64_t> end_of_file;         
-  be<uint64_t> allocation_size;     
-  be<uint32_t> attributes;          
-  be<uint32_t> file_name_length;    
-  char file_name[1];                
+  be<uint32_t> next_entry_offset;
+  be<uint32_t> file_index;
+  be<uint64_t> creation_time;
+  be<uint64_t> last_access_time;
+  be<uint64_t> last_write_time;
+  be<uint64_t> change_time;
+  be<uint64_t> end_of_file;
+  be<uint64_t> allocation_size;
+  be<uint32_t> attributes;
+  be<uint32_t> file_name_length;
+  char file_name[1];
 
   void Write(uint8_t* base, uint32_t p) {
     uint8_t* dst = base + p;
@@ -87,9 +85,6 @@ class XFile : public XObject {
   X_STATUS QueryDirectory(X_FILE_DIRECTORY_INFORMATION* out_info, size_t length,
                           const std::string_view file_name, bool restart);
 
-   
-
-
   X_STATUS Read(uint32_t buffer_guess_address, uint32_t buffer_length, uint64_t byte_offset,
                 uint32_t* out_bytes_read, uint32_t apc_context, bool notify_completion = true);
 
@@ -102,7 +97,6 @@ class XFile : public XObject {
   X_STATUS SetLength(size_t length);
   X_STATUS Rename(const std::filesystem::path& file_path);
 
-   
   X_STATUS Flush() { return file_->Flush(); }
 
   void RegisterIOCompletionPort(uint32_t key, object_ref<XIOCompletion> port);
@@ -140,8 +134,6 @@ class XFile : public XObject {
   std::mutex completion_port_lock_;
   std::vector<std::pair<uint32_t, object_ref<XIOCompletion>>> completion_ports_;
 
-   
-
   uint64_t position_ = 0;
 
   rex::filesystem::WildcardEngine find_engine_;
@@ -150,4 +142,4 @@ class XFile : public XObject {
   bool is_synchronous_ = false;
 };
 
-}   
+}

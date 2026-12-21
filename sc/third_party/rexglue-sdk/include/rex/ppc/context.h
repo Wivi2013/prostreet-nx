@@ -25,20 +25,12 @@
 #include <simde/x86/sse.h>
 #include <simde/x86/sse4.1.h>
 
- 
-
-
-
 constexpr float kPack2101010_Min10 = std::bit_cast<float>(0x403FFE01u);
 constexpr float kPack2101010_Max10 = std::bit_cast<float>(0x404001FFu);
 constexpr float kPack2101010_Min2 = std::bit_cast<float>(0x40400000u);
 constexpr float kPack2101010_Max2 = std::bit_cast<float>(0x40400003u);
 
 namespace rex::ppc {
-
- 
-
-
 
 union Register {
   int8_t s8;
@@ -53,19 +45,11 @@ union Register {
   double f64;
 };
 
- 
-
-
-
 struct XERRegister {
   uint8_t so;
   uint8_t ov;
   uint8_t ca;
 };
-
- 
-
-
 
 struct CRRegister {
   uint8_t lt;
@@ -117,10 +101,6 @@ struct CRRegister {
   }
 };
 
- 
-
-
-
 union alignas(0x10) VRegister {
   int8_t s8[16];
   uint8_t u8[16];
@@ -133,10 +113,6 @@ union alignas(0x10) VRegister {
   float f32[4];
   double f64[2];
 };
-
- 
-
-
 
 constexpr uint32_t kRoundNearest = 0x00;
 constexpr uint32_t kRoundTowardZero = 0x01;
@@ -154,13 +130,11 @@ struct FPSCRRegister {
   static constexpr size_t RoundMaskVal = Platform::RoundMaskVal;
   static constexpr size_t FlushMask = Platform::FlushMask;
 
-   
   static constexpr uint32_t GuestMask = uint32_t(RoundMaskVal) | uint32_t(FlushMask);
 
   inline uint32_t getcsr() noexcept { return Platform::getcsr(); }
   inline void setcsr(uint32_t csr) noexcept { Platform::setcsr(csr); }
 
-   
   inline void restoreGuestBits(uint32_t saved) noexcept {
     csr = (getcsr() & ~GuestMask) | (saved & GuestMask);
     setcsr(csr);
@@ -208,17 +182,13 @@ struct FPSCRRegister {
   }
 };
 
-}   
+}
 
 using PPCRegister = rex::ppc::Register;
 using PPCXERRegister = rex::ppc::XERRegister;
 using PPCCRRegister = rex::ppc::CRRegister;
 using PPCVRegister = rex::ppc::VRegister;
 using PPCFPSCRRegister = rex::ppc::FPSCRRegister;
-
- 
-
-
 
 struct alignas(0x40) PPCContext {
   PPCRegister r3;
@@ -268,13 +238,7 @@ struct alignas(0x40) PPCContext {
   PPCCRRegister cr6;
   PPCCRRegister cr7;
   PPCFPSCRRegister fpscr;
-  uint8_t vscr_sat = 0;   
-
-   
-
-
-
-
+  uint8_t vscr_sat = 0;
 
   uint32_t last_indirect_target = 0;
 
@@ -439,9 +403,6 @@ struct alignas(0x40) PPCContext {
   PPCVRegister v125;
   PPCVRegister v126;
   PPCVRegister v127;
-
-   
-
 
   static constexpr size_t kNonVolatileSaveSize =
       18 * sizeof(PPCRegister) + 18 * sizeof(PPCRegister) + 18 * sizeof(PPCVRegister) +

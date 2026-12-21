@@ -1,14 +1,3 @@
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
 include_guard(GLOBAL)
 
 set(REXGLUE_SWITCH_NVK_SDK "" CACHE PATH
@@ -19,11 +8,6 @@ if(NOT EXISTS "${REXGLUE_SWITCH_NVK_SDK}/lib/libvulkan.a")
         "(no lib/libvulkan.a under '${REXGLUE_SWITCH_NVK_SDK}')")
 endif()
 
- 
- 
- 
- 
- 
 if(NOT TARGET rex::nvk)
     add_library(rexglue_switch_nvk INTERFACE)
     add_library(rex::nvk ALIAS rexglue_switch_nvk)
@@ -38,15 +22,6 @@ if(NOT TARGET rex::nvk)
     target_link_options(rexglue_switch_nvk INTERFACE -pthread)
 endif()
 
- 
- 
- 
- 
- 
- 
- 
- 
- 
 if(NOT TARGET rexglue_switch_startup)
     add_library(rexglue_switch_startup OBJECT
         "${CMAKE_CURRENT_LIST_DIR}/../src/ui/runtime_switch.cpp"
@@ -54,15 +29,9 @@ if(NOT TARGET rexglue_switch_startup)
         "${CMAKE_CURRENT_LIST_DIR}/../src/ui/switch_crash_hooks.c"
         "${CMAKE_CURRENT_LIST_DIR}/../src/ui/switch_fatal_exit.c"
         "${CMAKE_CURRENT_LIST_DIR}/../src/ui/switch_perf.cpp"
-         
         "${CMAKE_CURRENT_LIST_DIR}/../src/ui/switch_saltynx.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/../src/ui/switch_sysclk.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/../src/ui/switch_apm.cpp")
-     
-     
-     
-     
-     
     target_link_options(rexglue_switch_startup INTERFACE
         "LINKER:--wrap=threadCreate,--wrap=threadClose"
         "LINKER:--wrap=nvFenceWait,--wrap=nvGpuChannelKickoff,--wrap=nvMapCreate"
@@ -81,15 +50,8 @@ function(rexglue_switch_configure_target target_name)
 
     target_compile_definitions(${target_name} PRIVATE
         REXGLUE_BUILD_CONFIG="$<CONFIG>")
-     
     target_compile_features(${target_name} PRIVATE cxx_std_23)
 
-     
-     
-     
-     
-     
-     
     set(_whole "$<TARGET_FILE:rexruntime>")
     set(_libs rexruntime)
     foreach(_plugin IN LISTS ARG_GPU_PLUGINS)
@@ -105,13 +67,8 @@ function(rexglue_switch_configure_target target_name)
     target_link_options(${target_name} PRIVATE
         "LINKER:--whole-archive,${_whole_csv},--no-whole-archive")
     set_property(TARGET ${target_name} APPEND PROPERTY LINK_DEPENDS ${_whole})
-     
-     
     target_link_libraries(${target_name} PRIVATE ${_libs} rex::nvk)
 
-     
-     
-     
     target_include_directories(${target_name} PRIVATE
         $<TARGET_PROPERTY:imgui,INTERFACE_INCLUDE_DIRECTORIES>)
 endfunction()

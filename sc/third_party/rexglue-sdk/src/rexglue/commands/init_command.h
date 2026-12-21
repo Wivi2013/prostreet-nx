@@ -42,7 +42,6 @@ struct InitModuleOptions {
 struct InitAchievementsOptions {
   std::string xex_path;
   std::string output_dir;
-   
   uint32_t language = 1;
 };
 
@@ -52,4 +51,4 @@ Result<void> InitAchievements(const InitAchievementsOptions& opts, const CliCont
 
 void RegisterInit(CLI::App& parent, const CliContext& ctx, DeferredAction& pending);
 
-}   
+}

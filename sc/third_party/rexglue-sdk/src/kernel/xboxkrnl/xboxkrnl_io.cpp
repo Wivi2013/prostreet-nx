@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <atomic>
@@ -41,16 +40,6 @@
 #include <utility>
 #include <vector>
 
- 
-
-
-
-
-
-
-
-
-
 REXCVAR_DEFINE_INT32(nfsmw_io_aviso_ms, 8, "Filesystem",
                      "Avisa en el log de cada apertura o lectura que pase de estos ms (0 = nunca).");
 REXCVAR_DEFINE_INT32(nfsmw_io_resumen_s, 15, "Filesystem",
@@ -76,25 +65,8 @@ ContadoresIo g_io;
 std::atomic<uint32_t> g_io_avisos{0};
 std::atomic<uint64_t> g_io_proximo_resumen{0};
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 struct EstadoRangos {
-  static constexpr size_t kRanuras = 8192;   
+  static constexpr size_t kRanuras = 8192;
   static constexpr size_t kFicheros = 64;
   static constexpr size_t kSondeos = 8;
 
@@ -102,7 +74,6 @@ struct EstadoRangos {
   uint64_t clave[kRanuras] = {};
   uint64_t fich[kFicheros] = {};
   uint64_t fin[kFicheros] = {};
-   
   uint64_t relecturas = 0, bytes_relectura = 0;
   uint64_t distintos = 0, bytes_distintos = 0;
   uint64_t seguidas = 0, desalojos = 0;
@@ -118,7 +89,6 @@ inline uint64_t HashRuta(const std::string_view s) {
   return h;
 }
 
- 
 bool AnotarRango(const std::string_view ruta, uint64_t desplazamiento, uint32_t bytes) {
   if (!bytes) {
     return false;
@@ -126,20 +96,17 @@ bool AnotarRango(const std::string_view ruta, uint64_t desplazamiento, uint32_t 
   const uint64_t hr = HashRuta(ruta);
   uint64_t clave = hr ^ (desplazamiento * 0x9E3779B97F4A7C15ull) ^ (uint64_t(bytes) << 1);
   if (clave == 0) {
-    clave = 1;   
+    clave = 1;
   }
 
   std::lock_guard<std::mutex> lock(g_rangos.mutex);
 
-   
   const size_t fi = static_cast<size_t>(hr % EstadoRangos::kFicheros);
   if (g_rangos.fich[fi] == hr && g_rangos.fin[fi] == desplazamiento) {
     ++g_rangos.seguidas;
   }
   g_rangos.fich[fi] = hr;
   g_rangos.fin[fi] = desplazamiento + bytes;
-
-   
 
   const size_t base = static_cast<size_t>((clave >> 17) & (EstadoRangos::kRanuras - 1));
   for (size_t p = 0; p < EstadoRangos::kSondeos; ++p) {
@@ -159,11 +126,10 @@ bool AnotarRango(const std::string_view ruta, uint64_t desplazamiento, uint32_t 
   g_rangos.clave[base] = clave;
   ++g_rangos.distintos;
   g_rangos.bytes_distintos += bytes;
-  ++g_rangos.desalojos;   
+  ++g_rangos.desalojos;
   return false;
 }
 
- 
 struct FotoIo {
   uint64_t aperturas_ok = 0, aperturas_fallo = 0, us_aperturas = 0;
   uint64_t lecturas = 0, bytes_leidos = 0, us_lecturas = 0;
@@ -187,7 +153,6 @@ inline void MaxAtomico(std::atomic<uint64_t>& destino, uint64_t valor) {
   }
 }
 
- 
 void QuizaResumenIo(uint64_t ahora_us) {
   const int32_t periodo_s = REXCVAR_GET(nfsmw_io_resumen_s);
   if (periodo_s <= 0) {
@@ -196,7 +161,6 @@ void QuizaResumenIo(uint64_t ahora_us) {
   uint64_t proximo = g_io_proximo_resumen.load(std::memory_order_relaxed);
   const uint64_t paso = static_cast<uint64_t>(periodo_s) * 1000000ull;
   if (proximo == 0) {
-     
     g_io_proximo_resumen.compare_exchange_strong(proximo, ahora_us + paso,
                                                  std::memory_order_relaxed);
     return;
@@ -278,15 +242,6 @@ void QuizaResumenIo(uint64_t ahora_us) {
       d.misses_en_seco, d.stats_en_sd, d.barridos_en_sd, rutas.entradas_en_arbol, d.aciertos,
       d.rellenos, d.directas, d.bytes_ram / (1024.0 * 1024.0), ventana.ventanas_vivas);
 
-   
-
-
-
-
-
-
-
-
   const uint64_t lecturas_tramo = d.relecturas + d.distintos;
   REXKRNL_INFO(
       "[io] rangos: {} releidas de {} ({:.0f} %), {:.1f} MB ya leidos antes de {:.1f} MB ({:.0f} %); {} "
@@ -300,21 +255,6 @@ void QuizaResumenIo(uint64_t ahora_us) {
           : 0.0,
       d.seguidas, lecturas_tramo ? 100.0 * double(d.seguidas) / double(lecturas_tramo) : 0.0,
       desalojos);
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   const auto rangos = rex::filesystem::LeerEstadisticasRangos();
   const uint64_t rangos_total = rangos.aciertos + rangos.fallos;
@@ -330,7 +270,6 @@ void QuizaResumenIo(uint64_t ahora_us) {
       rangos.secuenciales_bytes / (1024.0 * 1024.0), rangos.sin_memoria ? " [APAGADA: sin memoria]" : "");
 }
 
- 
 inline void AnotarApertura(uint64_t us, bool ok, const std::string_view ruta) {
   if (ok) {
     g_io.aperturas_ok.fetch_add(1, std::memory_order_relaxed);
@@ -360,16 +299,12 @@ inline void AnotarLectura(uint64_t us, uint32_t bytes, const std::string_view ru
   const int32_t aviso_ms = REXCVAR_GET(nfsmw_io_aviso_ms);
   if (aviso_ms > 0 && us >= static_cast<uint64_t>(aviso_ms) * 1000ull &&
       g_io_avisos.fetch_add(1, std::memory_order_relaxed) < 300) {
-     
     REXKRNL_WARN("[io] LENTO: leer {} bytes de '{}' en {} tardo {:.1f} ms{}", bytes, ruta,
                  desplazamiento, us / 1000.0, releida ? " (RELEIDA)" : "");
   }
 }
 
-}   
-
- 
-
+}
 
 namespace {
 std::mutex g_nfsmw_wmv_mutex;
@@ -405,44 +340,34 @@ void NfsmwAnotarLectura(const rex::filesystem::Entry* entrada) {
     }
   }
 }
-}   
+}
 
 std::string NfsmwUltimoWmvAbierto() {
   std::lock_guard<std::mutex> lock(g_nfsmw_wmv_mutex);
   return g_nfsmw_ultimo_wmv;
 }
 
- 
 std::string NfsmwUltimoWmvLeido() {
   std::lock_guard<std::mutex> lock(g_nfsmw_wmv_mutex);
   return g_nfsmw_ultimo_wmv_leido;
 }
 
 struct CreateOptions {
-   
   static const uint32_t FILE_DIRECTORY_FILE = 0x00000001;
-   
   static const uint32_t FILE_SEQUENTIAL_ONLY = 0x00000004;
   static const uint32_t FILE_SYNCHRONOUS_IO_ALERT = 0x00000010;
   static const uint32_t FILE_SYNCHRONOUS_IO_NONALERT = 0x00000020;
   static const uint32_t FILE_NON_DIRECTORY_FILE = 0x00000040;
-   
   static const uint32_t FILE_RANDOM_ACCESS = 0x00000800;
 };
 
 static bool IsValidPath(const std::string_view s, bool is_pattern) {
-   
   bool got_asterisk = false;
   for (const auto& c : s) {
     if (c <= 31 || c >= 127) {
       return false;
     }
     if (got_asterisk) {
-       
-
-
-
-
 
       if (c != '.') {
         return false;
@@ -451,20 +376,15 @@ static bool IsValidPath(const std::string_view s, bool is_pattern) {
     }
     switch (c) {
       case '"':
-       
       case '+':
       case ',':
-       
 
       case '<':
-       
       case '>':
-       
       case '|': {
         return false;
       }
       case '*': {
-         
         if (!is_pattern) {
           return false;
         }
@@ -472,7 +392,6 @@ static bool IsValidPath(const std::string_view s, bool is_pattern) {
         break;
       }
       case '?': {
-         
         if (!is_pattern) {
           return false;
         }
@@ -491,14 +410,8 @@ u32 NtCreateFile_entry(mapped_u32 handle_out, u32 desired_access,
                        ppc_ptr_t<X_IO_STATUS_BLOCK> io_status_block, mapped_u64 allocation_size_ptr,
                        u32 file_attributes, u32 share_access, u32 creation_disposition,
                        u32 create_options) {
-   
-
-
-
-
 
   if (!object_attrs) {
-     
     return X_STATUS_INVALID_PARAMETER;
   }
   assert_not_null(handle_out);
@@ -507,19 +420,17 @@ u32 NtCreateFile_entry(mapped_u32 handle_out, u32 desired_access,
 
   rex::filesystem::Entry* root_entry = nullptr;
 
-   
   auto target_path = util::TranslateAnsiPath(REX_KERNEL_MEMORY(), object_name);
   REXKRNL_IMPORT_TRACE(
       "NtCreateFile", "path={} access={:#x} attrs={:#x} share={:#x} disp={:#x} options={:#x}",
       target_path, (uint32_t)desired_access, (uint32_t)file_attributes, (uint32_t)share_access,
       (uint32_t)creation_disposition, (uint32_t)create_options);
 
-   
   if (!IsValidPath(target_path, false)) {
     return X_STATUS_OBJECT_NAME_INVALID;
   }
 
-  if (object_attrs->root_directory != 0xFFFFFFFD &&   
+  if (object_attrs->root_directory != 0xFFFFFFFD &&
       object_attrs->root_directory != 0) {
     auto root_file = REX_KERNEL_OBJECTS()->LookupObject<XFile>(object_attrs->root_directory);
     assert_not_null(root_file);
@@ -528,7 +439,6 @@ u32 NtCreateFile_entry(mapped_u32 handle_out, u32 desired_access,
     root_entry = root_file->entry();
   }
 
-   
   rex::filesystem::File* vfs_file;
   rex::filesystem::FileAction file_action;
   const uint64_t io_inicio_us = AhoraUs();
@@ -543,15 +453,12 @@ u32 NtCreateFile_entry(mapped_u32 handle_out, u32 desired_access,
 
   X_HANDLE handle = X_INVALID_HANDLE_VALUE;
   if (XSUCCEEDED(result)) {
-     
     bool synchronous = (create_options & CreateOptions::FILE_SYNCHRONOUS_IO_ALERT) ||
                        (create_options & CreateOptions::FILE_SYNCHRONOUS_IO_NONALERT);
     file = object_ref<XFile>(new XFile(REX_KERNEL_STATE(), vfs_file, synchronous));
 
-     
     handle = file->handle();
 
-     
     if (target_path.size() > 4) {
       std::string extension(target_path.substr(target_path.size() - 4));
       for (char& c : extension) {
@@ -599,7 +506,6 @@ u32 NtReadFile_entry(u32 file_handle, u32 event_handle, mapped_void apc_routine_
   X_STATUS result = X_STATUS_SUCCESS;
   bool apc_queued = false;
 
-   
   if (auto leido = REX_KERNEL_OBJECTS()->LookupObject<XFile>(file_handle)) {
     NfsmwAnotarLectura(leido->entry());
   }
@@ -616,35 +522,9 @@ u32 NtReadFile_entry(u32 file_handle, u32 event_handle, mapped_void apc_routine_
   }
 
   if (XSUCCEEDED(result)) {
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     if (true || file->is_synchronous()) {
-       
       uint32_t bytes_read = 0;
-       
       const uint64_t desplazamiento =
           byte_offset_ptr ? static_cast<uint64_t>(*byte_offset_ptr) : file->position();
       const uint64_t io_inicio_us = AhoraUs();
@@ -658,9 +538,6 @@ u32 NtReadFile_entry(u32 file_handle, u32 event_handle, mapped_void apc_routine_
         io_status_block->status = result;
         io_status_block->information = bytes_read;
       }
-
-       
-
 
       if ((uint32_t)apc_routine_ptr & ~1) {
         if (apc_context && result == X_STATUS_SUCCESS) {
@@ -683,21 +560,8 @@ u32 NtReadFile_entry(u32 file_handle, u32 event_handle, mapped_void apc_routine_
         result = X_STATUS_PENDING;
       }
 
-       
-
       signal_event = true;
     } else {
-       
-
-       
-
-
-       
-
-
-
-
-       
 
       if (io_status_block) {
         io_status_block->status = X_STATUS_PENDING;
@@ -717,7 +581,6 @@ u32 NtReadFile_entry(u32 file_handle, u32 event_handle, mapped_void apc_routine_
     ev->Set(0, false);
   }
 
-   
   if (file) {
     REXKRNL_IMPORT_RESULT(
         "NtReadFile",
@@ -752,7 +615,6 @@ u32 NtReadFileScatter_entry(u32 file_handle, u32 event_handle, mapped_void apc_r
 
   if (XSUCCEEDED(result)) {
     if (true || file->is_synchronous()) {
-       
       uint32_t bytes_read = 0;
       result = file->ReadScatter(segment_array.guest_address(), length,
                                  byte_offset_ptr ? static_cast<uint64_t>(*byte_offset_ptr) : -1,
@@ -761,9 +623,6 @@ u32 NtReadFileScatter_entry(u32 file_handle, u32 event_handle, mapped_void apc_r
         io_status_block->status = result;
         io_status_block->information = bytes_read;
       }
-
-       
-
 
       if ((uint32_t)apc_routine_ptr & ~1) {
         if (apc_context) {
@@ -777,24 +636,8 @@ u32 NtReadFileScatter_entry(u32 file_handle, u32 event_handle, mapped_void apc_r
         result = X_STATUS_PENDING;
       }
 
-       
-
       signal_event = true;
     } else {
-       
-
-       
-
-
-       
-
-
-       
-
-
-
-
-       
 
       if (io_status_block) {
         io_status_block->status = X_STATUS_PENDING;
@@ -822,24 +665,19 @@ u32 NtWriteFile_entry(u32 file_handle, u32 event_handle, u32 apc_routine, mapped
                       u32 buffer_length, mapped_u64 byte_offset_ptr) {
   X_STATUS result = X_STATUS_SUCCESS;
 
-   
   bool signal_event = false;
   auto ev = REX_KERNEL_OBJECTS()->LookupObject<XEvent>(event_handle);
   if (event_handle && !ev) {
     result = X_STATUS_INVALID_HANDLE;
   }
 
-   
   auto file = REX_KERNEL_OBJECTS()->LookupObject<XFile>(file_handle);
   if (!file) {
     result = X_STATUS_INVALID_HANDLE;
   }
 
-   
   if (XSUCCEEDED(result)) {
-     
     if (true || file->is_synchronous()) {
-       
       uint32_t bytes_written = 0;
       result = file->Write(buffer.guest_address(), buffer_length,
                            byte_offset_ptr ? static_cast<uint64_t>(*byte_offset_ptr) : -1,
@@ -849,9 +687,6 @@ u32 NtWriteFile_entry(u32 file_handle, u32 event_handle, u32 apc_routine, mapped
         io_status_block->status = result;
         io_status_block->information = static_cast<uint32_t>(bytes_written);
       }
-
-       
-
 
       if ((uint32_t)apc_routine & ~1) {
         if (apc_context) {
@@ -865,11 +700,8 @@ u32 NtWriteFile_entry(u32 file_handle, u32 event_handle, u32 apc_routine, mapped
         result = X_STATUS_PENDING;
       }
 
-       
-
       signal_event = true;
     } else {
-       
       result = X_STATUS_PENDING;
 
       if (io_status_block) {
@@ -918,11 +750,9 @@ u32 NtSetIoCompletion_entry(u32 handle, u32 key_context, u32 apc_context, u32 co
   return X_STATUS_SUCCESS;
 }
 
- 
 u32 NtRemoveIoCompletion_entry(u32 handle, mapped_u32 key_context, mapped_u32 apc_context,
                                ppc_ptr_t<X_IO_STATUS_BLOCK> io_status_block, mapped_u64 timeout) {
   X_STATUS status = X_STATUS_SUCCESS;
-   
 
   auto port = REX_KERNEL_OBJECTS()->LookupObject<XIOCompletion>(handle);
   if (!port) {
@@ -958,7 +788,7 @@ u32 NtQueryFullAttributesFile_entry(ppc_ptr_t<X_OBJECT_ATTRIBUTES> obj_attribs,
   REXKRNL_IMPORT_TRACE("NtQueryFullAttributesFile", "path={}", path_str);
 
   object_ref<XFile> root_file;
-  if (obj_attribs->root_directory != 0xFFFFFFFD &&   
+  if (obj_attribs->root_directory != 0xFFFFFFFD &&
       obj_attribs->root_directory != 0) {
     root_file = REX_KERNEL_OBJECTS()->LookupObject<XFile>(obj_attribs->root_directory);
     assert_not_null(root_file);
@@ -968,15 +798,12 @@ u32 NtQueryFullAttributesFile_entry(ppc_ptr_t<X_OBJECT_ATTRIBUTES> obj_attribs,
 
   auto target_path = util::TranslateAnsiPath(REX_KERNEL_MEMORY(), object_name);
 
-   
   if (!IsValidPath(target_path, false)) {
     return X_STATUS_OBJECT_NAME_INVALID;
   }
 
-   
   auto entry = REX_KERNEL_FS()->ResolvePath(target_path);
   if (entry) {
-     
     file_info->creation_time = entry->create_timestamp();
     file_info->last_access_time = entry->access_timestamp();
     file_info->last_write_time = entry->write_timestamp();
@@ -1008,13 +835,11 @@ u32 NtQueryDirectoryFile_entry(u32 file_handle, u32 event_handle, u32 apc_routin
   auto file = REX_KERNEL_OBJECTS()->LookupObject<XFile>(file_handle);
   auto name = util::TranslateAnsiPath(REX_KERNEL_MEMORY(), file_name);
 
-   
   if (!IsValidPath(name, true)) {
     return X_STATUS_INVALID_PARAMETER;
   }
 
   if (file) {
-     
     result = file->QueryDirectory(file_info_ptr, length, name, restart_scan != 0);
     if (XSUCCEEDED(result)) {
       info = length;
@@ -1034,16 +859,6 @@ u32 NtQueryDirectoryFile_entry(u32 file_handle, u32 event_handle, u32 apc_routin
 
   return result;
 }
-
- 
-
-
-
-
-
-
-
-
 
 u32 NtFlushBuffersFile_entry(u32 file_handle, ppc_ptr_t<X_IO_STATUS_BLOCK> io_status_block_ptr) {
   auto result = X_STATUS_SUCCESS;
@@ -1068,7 +883,6 @@ u32 NtFlushBuffersFile_entry(u32 file_handle, ppc_ptr_t<X_IO_STATUS_BLOCK> io_st
   return result;
 }
 
- 
 u32 NtOpenSymbolicLinkObject_entry(mapped_u32 handle_out,
                                    ppc_ptr_t<X_OBJECT_ATTRIBUTES> object_attrs) {
   if (!object_attrs) {
@@ -1076,13 +890,12 @@ u32 NtOpenSymbolicLinkObject_entry(mapped_u32 handle_out,
   }
   assert_not_null(handle_out);
 
-  assert_true(object_attrs->attributes == 64);   
+  assert_true(object_attrs->attributes == 64);
 
   auto object_name = REX_KERNEL_MEMORY()->TranslateVirtual<X_ANSI_STRING*>(object_attrs->name_ptr);
 
   auto target_path = util::TranslateAnsiPath(REX_KERNEL_MEMORY(), object_name);
 
-   
   if (!IsValidPath(target_path, false)) {
     return X_STATUS_OBJECT_NAME_INVALID;
   }
@@ -1092,7 +905,7 @@ u32 NtOpenSymbolicLinkObject_entry(mapped_u32 handle_out,
   }
 
   if (rex::string::utf8_starts_with(target_path, "\\??\\")) {
-    target_path = target_path.substr(4);   
+    target_path = target_path.substr(4);
   }
 
   std::string link_path;
@@ -1108,7 +921,6 @@ u32 NtOpenSymbolicLinkObject_entry(mapped_u32 handle_out,
   return X_STATUS_SUCCESS;
 }
 
- 
 u32 NtQuerySymbolicLinkObject_entry(u32 handle, ppc_ptr_t<X_ANSI_STRING> target) {
   auto symlink = REX_KERNEL_OBJECTS()->LookupObject<XSymbolicLink>(handle);
   if (!symlink) {
@@ -1128,7 +940,6 @@ u32 FscGetCacheElementCount_entry(u32 r3) {
 }
 
 u32 FscSetCacheElementCount_entry(u32 unk_0, u32 unk_1) {
-   
 
   return X_STATUS_SUCCESS;
 }
@@ -1137,8 +948,6 @@ u32 NtDeviceIoControlFile_entry(u32 handle, u32 event_handle, u32 apc_routine, u
                                 u32 io_status_block, u32 io_control_code, mapped_void input_buffer,
                                 u32 input_buffer_len, mapped_void output_buffer,
                                 u32 output_buffer_len) {
-   
-
 
   const uint32_t cache_size = 0xFF000;
 
@@ -1169,17 +978,11 @@ u32 NtDeviceIoControlFile_entry(u32 handle, u32 event_handle, u32 apc_routine, u
 }
 
 u32 IoCreateDevice_entry(u32 device_struct, u32 r4, u32 r5, u32 r6, u32 r7, mapped_u32 out_struct) {
-   
 
-
-
-   
   auto out_guest = REX_KERNEL_MEMORY()->SystemHeapAlloc(0x24);
 
   auto out = REX_KERNEL_MEMORY()->TranslateVirtual<uint8_t*>(out_guest);
   memset(out, 0, 0x24);
-
-   
 
   auto out_guest2 = REX_KERNEL_MEMORY()->SystemHeapAlloc(0x1000);
   memory::store_and_swap(out + 0x18, out_guest2);
@@ -1208,7 +1011,6 @@ u32 IoSynchronousDeviceIoControlRequest_entry(u32 ioctl, mapped_void device_obje
 
 u32 StfsCreateDevice_entry(mapped_void device_object, u32 flags, mapped_u32 out_device) {
   REXKRNL_WARN("StfsCreateDevice - stub");
-   
   return X_STATUS_SUCCESS;
 }
 
@@ -1218,7 +1020,7 @@ u32 StfsControlDevice_entry(mapped_void device_object, u32 ioctl, mapped_void in
   return X_STATUS_SUCCESS;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__NtCreateFile, rex::kernel::xboxkrnl::NtCreateFile_entry)
 REX_EXPORT(__imp__NtOpenFile, rex::kernel::xboxkrnl::NtOpenFile_entry)

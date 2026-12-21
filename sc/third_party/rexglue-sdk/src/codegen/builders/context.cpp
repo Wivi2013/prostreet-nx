@@ -22,13 +22,7 @@
 
 namespace rex::codegen {
 
- 
-
 static constexpr uint32_t kEieioEncoding = 0xAC06007C;
-
- 
-
-
 
 const RecompilerConfig& BuilderContext::config() const {
   return emitCtx.config;
@@ -38,18 +32,9 @@ const FunctionGraph& BuilderContext::graph() const {
   return emitCtx.graph;
 }
 
- 
-
-
-
- 
-
 bool BuilderContext::localizeNonVolatiles() const {
   return config().nonVolatileRegistersAsLocalVariables && !fn.sharesRegisters();
 }
-
- 
-
 
 bool BuilderContext::localizeNonArguments() const {
   return config().nonArgumentRegistersAsLocalVariables && !fn.sharesRegisters();
@@ -134,17 +119,6 @@ const char* BuilderContext::ea() {
   return "ea";
 }
 
- 
-
-
-
- 
-
-
- 
-
-
-
 bool BuilderContext::mmio_check_d_form() {
   if (base + 4 < fn.end() && *(data + 1) == kEieioEncoding)
     return true;
@@ -158,14 +132,12 @@ bool BuilderContext::mmio_check_x_form() {
 }
 
 const CallTarget* BuilderContext::findCallTarget(uint32_t site) const {
-   
   for (const auto& edge : fn.calls()) {
     if (edge.site == site) {
       return &edge.target;
     }
   }
 
-   
   for (const auto& edge : fn.tailCalls()) {
     if (edge.site == site) {
       return &edge.target;
@@ -179,45 +151,30 @@ void BuilderContext::emit_function_call(uint32_t address) {
   const auto& cfg = config();
 
   if (address == cfg.longJmpAddress) {
-     
     println("\tppc_longjmp({}.u32, {}.s32);", r(3), r(4));
     return;
   }
 
   if (address == cfg.setJmpAddress) {
-     
     println("\t{} = ctx;", env());
-     
     println("\t{}.s64 = ppc_setjmp({}.u32);", temp(), r(3));
-     
     println("\tif ({}.s64 != 0) ctx = {};", temp(), env());
     println("\t{} = {};", r(3), temp());
     return;
   }
 
-   
   if (const auto* target = findCallTarget(base)) {
     if (target->isFunction()) {
       auto* targetFn = target->asFunction();
       const auto& name = targetFn->name();
 
-       
-
-
-
       if (cfg.nonVolatileRegistersAsLocalVariables &&
           (name.find("__rest") == 0 || name.find("__save") == 0)) {
-         
         return;
       }
 
-       
-
-
-
       if (targetFn->sharesRegisters() && localizesAnything()) {
         emitCtx.reference(name);
-         
 
         bool isTail = false;
         for (const auto& edge : fn.tailCalls())
@@ -236,7 +193,6 @@ void BuilderContext::emit_function_call(uint32_t address) {
       const auto& importTarget = std::get<CallTarget::ToImport>(target->value);
       std::string func_name;
 
-       
       auto at_pos = importTarget.name.find('@');
       if (at_pos != std::string::npos && emitCtx.resolver) {
         auto lib_name = importTarget.name.substr(0, at_pos);
@@ -263,14 +219,12 @@ void BuilderContext::emit_function_call(uint32_t address) {
       return;
     }
 
-     
     REXCODEGEN_ERROR("Unresolved function 0x{:08X} from 0x{:08X}", address, base);
     println("\t// FATAL: unresolved function 0x{:08X}", address);
     println("\tREX_FATAL(\"Unresolved call from 0x{:08X} to 0x{:08X}\");", base, address);
     return;
   }
 
-   
   REXCODEGEN_ERROR("Unresolved function 0x{:08X} from 0x{:08X} (no CallTarget in FunctionNode)",
                    address, base);
   println("\t// FATAL: unresolved function 0x{:08X} (no CallTarget in FunctionNode)", address);
@@ -285,8 +239,6 @@ bool BuilderContext::localizesAnything() const {
          cfg.ctrAsLocalVariable || cfg.xerAsLocalVariable || cfg.nonArgumentRegistersAsLocalVariables;
 }
 
- 
-
 void BuilderContext::emit_non_argument_handover() {
   if (localizeNonArguments())
     println("\tctx.r11 = {};", r(11));
@@ -298,14 +250,11 @@ void BuilderContext::emit_call_sharing_registers(const std::string& call, bool c
     println("{}{}", indent, call);
     return;
   }
-   
-
 
   std::vector<std::string> regs;
   for (size_t i = 14; i < 32; ++i)
     if (locals.r[i])
       regs.push_back(r(i));
-   
 
   if (localizeNonArguments()) {
     for (size_t i : {size_t(0), size_t(2)})
@@ -349,20 +298,16 @@ void BuilderContext::emit_call_sharing_registers(const std::string& call, bool c
 void BuilderContext::emit_conditional_branch(bool not_, std::string_view cond) {
   uint32_t target = insn.operands[1];
 
-   
-
   auto kind = graph().classifyTarget(target, base, false);
 
   switch (kind) {
     case TargetKind::InternalLabel:
-       
       println("\tif ({}{}.{}) goto loc_{:08X};", not_ ? "!" : "", cr(insn.operands[0]), cond,
               target);
       break;
 
     case TargetKind::Function:
     case TargetKind::Import:
-       
       if (const auto* callTarget = findCallTarget(base)) {
         if (callTarget->isFunction()) {
           auto* targetFn = callTarget->asFunction();
@@ -432,7 +377,6 @@ void BuilderContext::emit_mid_asm_hook() {
   if (returnsBool)
     print("if (");
 
-   
   print("{}(", midAsmHook->second.name);
   for (auto& reg : midAsmHook->second.registers) {
     if (out.back() != '(')
@@ -494,10 +438,6 @@ void BuilderContext::emit_mid_asm_hook() {
   }
 }
 
- 
-
-
-
 void BuilderContext::emit_vec_fp_binary(const char* simd_op) {
   println(
       "\tsimde_mm_store_ps({}.f32, simde_mm_{}_ps(simde_mm_load_ps({}.f32), "
@@ -509,7 +449,6 @@ void BuilderContext::emit_vec_fp_unary_expr(std::string_view simd_expr) {
   auto vD = v(insn.operands[0]);
   auto vA = v(insn.operands[1]);
 
-   
   std::string expr(simd_expr);
   size_t pos;
   while ((pos = expr.find("{vA}")) != std::string::npos) {
@@ -529,7 +468,6 @@ void BuilderContext::emit_vec_int_binary(const char* simd_op, const char* elemen
 }
 
 void BuilderContext::emit_vec_int_binary_swapped(const char* simd_op, const char* element_type) {
-   
 
   println(
       "\tsimde_mm_store_si128((simde__m128i*){}.{}, "
@@ -557,18 +495,12 @@ void BuilderContext::emit_vec_var_shift(const char* shift_dir, const char* eleme
   println("\t}}");
 }
 
- 
-
-
-
 void BuilderContext::emit_load_d_form(const char* load_macro, const char* dest_type,
                                       bool check_mmio) {
-   
 
   const char* macro = load_macro;
   static char mm_macro[64];
   if (check_mmio && mmio_check_d_form()) {
-     
     if (strncmp(load_macro, "REX_LOAD_", 9) == 0) {
       snprintf(mm_macro, sizeof(mm_macro), "REX_MM_LOAD_%s", load_macro + 9);
       macro = mm_macro;
@@ -583,12 +515,10 @@ void BuilderContext::emit_load_d_form(const char* load_macro, const char* dest_t
 
 void BuilderContext::emit_load_x_form(const char* load_macro, const char* dest_type,
                                       bool check_mmio) {
-   
 
   const char* macro = load_macro;
   static char mm_macro[64];
   if (check_mmio && mmio_check_x_form()) {
-     
     if (strncmp(load_macro, "REX_LOAD_", 9) == 0) {
       snprintf(mm_macro, sizeof(mm_macro), "REX_MM_LOAD_%s", load_macro + 9);
       macro = mm_macro;
@@ -603,12 +533,10 @@ void BuilderContext::emit_load_x_form(const char* load_macro, const char* dest_t
 
 void BuilderContext::emit_store_d_form(const char* store_macro, const char* src_type,
                                        bool check_mmio) {
-   
 
   const char* macro = store_macro;
   static char mm_macro[64];
   if (check_mmio && mmio_check_d_form()) {
-     
     if (strncmp(store_macro, "REX_STORE_", 10) == 0) {
       snprintf(mm_macro, sizeof(mm_macro), "REX_MM_STORE_%s", store_macro + 10);
       macro = mm_macro;
@@ -623,11 +551,10 @@ void BuilderContext::emit_store_d_form(const char* store_macro, const char* src_
 
 void BuilderContext::emit_store_x_form(const char* store_macro, const char* src_type,
                                        bool check_mmio) {
-   
 
   const char* macro = store_macro;
   static char mm_macro[64];
-  if (check_mmio && mmio_check_x_form()) {   
+  if (check_mmio && mmio_check_x_form()) {
 
     if (strncmp(store_macro, "REX_STORE_", 10) == 0) {
       snprintf(mm_macro, sizeof(mm_macro), "REX_MM_STORE_%s", store_macro + 10);
@@ -641,4 +568,4 @@ void BuilderContext::emit_store_x_form(const char* store_macro, const char* src_
   println("{}.u32, {}.{});", r(insn.operands[2]), r(insn.operands[0]), src_type);
 }
 
-}   
+}

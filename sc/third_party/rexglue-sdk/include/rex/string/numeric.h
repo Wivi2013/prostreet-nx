@@ -63,7 +63,6 @@ template <typename T>
 inline T from_string(const std::string_view value, bool force_hex = false) {
   (void)value;
   (void)force_hex;
-   
   throw;
 }
 
@@ -79,7 +78,6 @@ inline T make_negative(T value) {
   return value;
 }
 
- 
 template <typename T>
 inline T ifs(const std::string_view value, bool force_hex) {
   int base = 10;
@@ -102,7 +100,6 @@ inline T ifs(const std::string_view value, bool force_hex) {
   if (is_hex) {
     base = 16;
   }
-   
   auto [p, error] = std::from_chars(range.data(), range.data() + range.size(), result, base);
   if (error != std::errc()) {
     assert_always();
@@ -119,10 +116,6 @@ template <typename T>
 inline std::from_chars_result portable_float_from_chars(const char* first, const char* last,
                                                         T& value) {
   static_assert(std::is_same_v<T, float> || std::is_same_v<T, double>);
-
-   
-
-
 
   if (first == last || *first == '+' || *first == ' ' || *first == '\f' || *first == '\n' ||
       *first == '\r' || *first == '\t' || *first == '\v') {
@@ -162,7 +155,6 @@ inline std::from_chars_result portable_float_from_chars(const char* first, const
 }
 #endif
 
- 
 template <typename T, typename PUN>
 inline T fpfs(const std::string_view value, bool force_hex) {
   static_assert(sizeof(T) == sizeof(PUN));
@@ -195,7 +187,6 @@ inline T fpfs(const std::string_view value, bool force_hex) {
     auto [p, error] = std::from_chars(range.data(), range.data() + range.size(), result,
                                       std::chars_format::general);
 #endif
-     
     if (error != std::errc()) {
       assert_always();
       return T();
@@ -207,10 +198,7 @@ inline T fpfs(const std::string_view value, bool force_hex) {
   return result;
 }
 
-}   
-
- 
-
+}
 
 template <>
 inline bool from_string<bool>(const std::string_view value, bool force_hex) {
@@ -284,7 +272,6 @@ inline vec128_t from_string<vec128_t>(const std::string_view value, bool force_h
     is_hex = false;
     ++p;
   } else {
-     
     is_hex = true;
   }
   if (p == end) {
@@ -331,4 +318,4 @@ inline vec128_t from_string<vec128_t>(const std::string_view value, bool force_h
   return v;
 }
 
-}   
+}

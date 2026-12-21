@@ -23,7 +23,6 @@
 namespace rex::graphics {
 
 void ShaderInterpreter::Execute() {
-   
   state_.Reset();
 
   const uint32_t* bool_constants = &register_file_[XE_GPU_REG_SHADER_CONSTANT_BOOL_000_031];
@@ -96,7 +95,6 @@ void ShaderInterpreter::Execute() {
             if (fetch_instr.opcode() == ucode::FetchOpcode::kVertexFetch) {
               ExecuteVertexFetchInstruction(fetch_instr.vertex_fetch());
             } else {
-               
               float zero_result[4] = {};
               StoreFetchResult(fetch_instr.dest(), fetch_instr.is_dest_relative(),
                                fetch_instr.dest_swizzle(), zero_result);
@@ -189,7 +187,6 @@ void ShaderInterpreter::Execute() {
       } break;
 
       case ucode::ControlFlowOpcode::kReturn: {
-         
 
         if (!state_.call_stack_depth) {
           continue;
@@ -258,7 +255,6 @@ const std::array<float, 4> ShaderInterpreter::GetFloatConstant(uint32_t address,
 }
 
 void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
-   
   float vector_result[4] = {};
   ucode::AluVectorOpcode vector_opcode = instr.vector_opcode();
   const ucode::AluVectorOpcodeInfo& vector_opcode_info =
@@ -309,7 +305,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
       } break;
       case ucode::AluVectorOpcode::kMul: {
         for (uint32_t i = 0; i < 4; ++i) {
-           
           vector_result[i] = (vector_operands[0][i] && vector_operands[1][i])
                                  ? vector_operands[0][i] * vector_operands[1][i]
                                  : 0.0f;
@@ -367,8 +362,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
       } break;
       case ucode::AluVectorOpcode::kMad: {
         for (uint32_t i = 0; i < 4; ++i) {
-           
-
 
           vector_result[i] = ((vector_operands[0][i] && vector_operands[1][i])
                                   ? vector_operands[0][i] * vector_operands[1][i]
@@ -398,8 +391,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
       case ucode::AluVectorOpcode::kDp4: {
         vector_result[0] = 0.0f;
         for (uint32_t i = 0; i < 4; ++i) {
-           
-
 
           vector_result[0] += (vector_operands[0][i] && vector_operands[1][i])
                                   ? vector_operands[0][i] * vector_operands[1][i]
@@ -410,8 +401,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
       case ucode::AluVectorOpcode::kDp3: {
         vector_result[0] = 0.0f;
         for (uint32_t i = 0; i < 3; ++i) {
-           
-
 
           vector_result[0] += (vector_operands[0][i] && vector_operands[1][i])
                                   ? vector_operands[0][i] * vector_operands[1][i]
@@ -420,10 +409,8 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
         replicate_vector_result_x = true;
       } break;
       case ucode::AluVectorOpcode::kDp2Add: {
-         
         vector_result[0] = 0.0f;
         for (uint32_t i = 0; i < 2; ++i) {
-           
           vector_result[0] += (vector_operands[0][i] && vector_operands[1][i])
                                   ? vector_operands[0][i] * vector_operands[1][i]
                                   : 0.0f;
@@ -432,12 +419,10 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
         replicate_vector_result_x = true;
       } break;
       case ucode::AluVectorOpcode::kCube: {
-         
         float x = vector_operands[0][2];
         float y = vector_operands[0][3];
         float z = vector_operands[0][0];
         float x_abs = std::abs(x), y_abs = std::abs(y), z_abs = std::abs(z);
-         
         if (z_abs >= x_abs && z_abs >= y_abs) {
           bool z_negative = std::isless(z, 0.0f);
           vector_result[0] = -y;
@@ -506,7 +491,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
                 : vector_operands[0][0] + 1.0f;
         replicate_vector_result_x = true;
       } break;
-       
 
       case ucode::AluVectorOpcode::kKillEq: {
         vector_result[0] = float(vector_operands[0][0] == vector_operands[1][0] ||
@@ -539,7 +523,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
       } break;
       case ucode::AluVectorOpcode::kDst: {
         vector_result[0] = 1.0f;
-         
         vector_result[1] = (vector_operands[0][1] && vector_operands[1][1])
                                ? vector_operands[0][1] * vector_operands[1][1]
                                : 0.0f;
@@ -566,7 +549,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
     }
   }
 
-   
   ucode::AluScalarOpcode scalar_opcode = instr.scalar_opcode();
   const ucode::AluScalarOpcodeInfo& scalar_opcode_info =
       ucode::GetAluScalarOpcodeInfo(scalar_opcode);
@@ -575,7 +557,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
   bool scalar_src_absolute = false;
   switch (scalar_opcode_info.operand_count) {
     case 1: {
-       
       const float* scalar_src_ptr;
       uint32_t scalar_src_register = instr.src_reg(3);
       std::array<float, 4> scalar_src_float_constant;
@@ -603,11 +584,9 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
       uint32_t scalar_src_absolute_mask = ~(uint32_t(instr.abs_constants()) << 31);
       uint32_t scalar_src_negate_bit = uint32_t(instr.src_negate(3)) << 31;
       uint32_t scalar_src_swizzle = instr.src_swizzle(3);
-       
       scalar_operands[0] = GetFloatConstant(instr.src_reg(3), instr.src_const_is_addressed(3),
                                             instr.is_const_address_register_relative())
           [ucode::AluInstruction::GetSwizzledComponentIndex(scalar_src_swizzle, 3)];
-       
       scalar_operands[1] = GetTempRegister(
           instr.scalar_const_reg_op_src_temp_reg(),
           false)[ucode::AluInstruction::GetSwizzledComponentIndex(scalar_src_swizzle, 0)];
@@ -636,13 +615,11 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
     case ucode::AluScalarOpcode::kMuls:
     case ucode::AluScalarOpcode::kMulsc0:
     case ucode::AluScalarOpcode::kMulsc1: {
-       
       state_.previous_scalar = (scalar_operands[0] && scalar_operands[1])
                                    ? scalar_operands[0] * scalar_operands[1]
                                    : 0.0f;
     } break;
     case ucode::AluScalarOpcode::kMulsPrev: {
-       
       state_.previous_scalar = (scalar_operands[0] && state_.previous_scalar)
                                    ? scalar_operands[0] * state_.previous_scalar
                                    : 0.0f;
@@ -652,7 +629,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
           !std::isfinite(scalar_operands[1]) || std::islessequal(scalar_operands[1], 0.0f)) {
         state_.previous_scalar = -FLT_MAX;
       } else {
-         
         state_.previous_scalar = (scalar_operands[0] && state_.previous_scalar)
                                      ? scalar_operands[0] * state_.previous_scalar
                                      : 0.0f;
@@ -795,7 +771,6 @@ void ShaderInterpreter::ExecuteAluInstruction(ucode::AluInstruction instr) {
       state_.predicate = scalar_operands[0] == 0.0f;
       state_.previous_scalar = state_.predicate ? 0.0f : scalar_operands[0];
     } break;
-     
 
     case ucode::AluScalarOpcode::kKillsEq: {
       state_.previous_scalar = float(scalar_operands[0] == 0.0f);
@@ -906,7 +881,6 @@ void ShaderInterpreter::StoreFetchResult(uint32_t dest, bool is_dest_relative, u
       case ucode::FetchDestinationSwizzle::kKeep:
         break;
       default:
-         
 
         assert_true(component_swizzle == ucode::FetchDestinationSwizzle::k0);
         dest_data[i] = 0.0f;
@@ -916,9 +890,6 @@ void ShaderInterpreter::StoreFetchResult(uint32_t dest, bool is_dest_relative, u
 }
 
 void ShaderInterpreter::ExecuteVertexFetchInstruction(ucode::VertexFetchInstruction instr) {
-   
-
-
 
   if (!instr.is_mini_fetch()) {
     state_.vfetch_full_last = instr;
@@ -928,14 +899,12 @@ void ShaderInterpreter::ExecuteVertexFetchInstruction(ucode::VertexFetchInstruct
       register_file_.GetVertexFetch(state_.vfetch_full_last.fetch_constant_index());
 
   if (!instr.is_mini_fetch()) {
-     
     uint32_t vertex_index = uint32_t(
         std::floor(GetTempRegister(instr.src(), instr.is_src_relative())[instr.src_swizzle()] +
                    (instr.is_index_rounded() ? 0.5f : 0.0f)));
     state_.vfetch_address_dwords = instr.stride() * vertex_index + fetch_constant.address;
   }
 
-   
   float result[4] = {};
   uint32_t dest_swizzle = instr.dest_swizzle();
   uint32_t used_result_components = 0b0000;
@@ -1042,7 +1011,6 @@ void ShaderInterpreter::ExecuteVertexFetchInstruction(ucode::VertexFetchInstruct
             } else {
               for (uint32_t i = 0; i < 4; ++i) {
                 result[i] /= 2147483647.0f;
-                 
 
               }
             }
@@ -1132,4 +1100,4 @@ void ShaderInterpreter::ExecuteVertexFetchInstruction(ucode::VertexFetchInstruct
   StoreFetchResult(instr.dest(), instr.is_dest_relative(), instr.dest_swizzle(), result);
 }
 
-}   
+}

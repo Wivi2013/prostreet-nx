@@ -31,18 +31,11 @@
 
 namespace rex::runtime {
 
- 
 class ExportResolver;
 class ThreadState;
 
- 
-
-
 class IModuleRegistrar {
  public:
-   
-
-
 
   virtual bool SetFunction(uint32_t guest_address, ::PPCFunc* func) = 0;
 
@@ -52,8 +45,6 @@ class IModuleRegistrar {
 
 class FunctionDispatcher : public IModuleRegistrar {
  public:
-   
-
 
   using RegisterFn = void (*)(IModuleRegistrar*);
 
@@ -67,48 +58,22 @@ class FunctionDispatcher : public IModuleRegistrar {
   uint64_t ExecuteInterrupt(ThreadState* thread_state, uint32_t address, uint64_t args[],
                             size_t arg_count);
 
-   
-
-
-
   uint64_t ExecuteTrap(ThreadState* thread_state, uint32_t address, uint64_t args[],
                        size_t arg_count);
 
-   
-  static constexpr uint32_t kThunkReserveSize = 0x10000;   
-
-   
-
+  static constexpr uint32_t kThunkReserveSize = 0x10000;
 
   bool InitializeFunctionTable(uint32_t code_base, uint32_t code_size, uint32_t image_base,
                                uint32_t image_size, bool is_entrypoint = false);
   bool SetFunction(uint32_t guest_address, ::PPCFunc* func) override;
   ::PPCFunc* GetFunction(uint32_t guest_address);
   bool HasAnyFunctionTable() const { return !module_tables_.empty(); }
-   
-
-
 
   uint32_t AllocateThunk(::PPCFunc* func, uint32_t caller_address);
 
-   
-
-
-
   uint32_t FindCallerModuleBase(uint32_t guest_address);
 
-   
-
-
-
-
   void RegisterModule(const std::string& module_id, uint32_t code_base, RegisterFn register_func);
-
-   
-
-
-
-
 
   std::optional<std::pair<uint32_t, uint32_t>> UnregisterModule(const std::string& module_id);
 
@@ -131,16 +96,12 @@ class FunctionDispatcher : public IModuleRegistrar {
 
   rex::thread::global_critical_region global_critical_region_;
 
-   
   std::unordered_map<uint32_t, ::PPCFunc*> function_table_;
 
-   
   std::vector<ModuleTableInfo> module_tables_;
 
-   
   uint32_t entrypoint_code_base_ = 0;
 
-   
   bool recording_ = false;
   std::vector<uint32_t> recording_addresses_;
 
@@ -149,11 +110,9 @@ class FunctionDispatcher : public IModuleRegistrar {
     std::vector<uint32_t> addresses;
   };
 
-   
   std::unordered_map<std::string, ModuleRegistration> module_addresses_;
 
-   
   mutable std::recursive_mutex dispatch_mutex_;
 };
 
-}   
+}

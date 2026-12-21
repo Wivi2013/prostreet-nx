@@ -1,7 +1,6 @@
 #ifndef DES_KEY_H
 #define DES_KEY_H
 
- 
 static const char PC1[] =
 {
     57, 49, 41, 33, 25, 17,  9,
@@ -15,7 +14,6 @@ static const char PC1[] =
     21, 13,  5, 28, 20, 12,  4
 };
 
- 
 static const char PC2[] =
 {
     14, 17, 11, 24,  1,  5,
@@ -28,11 +26,9 @@ static const char PC2[] =
     46, 42, 50, 36, 29, 32
 };
 
- 
 static const char ITERATION_SHIFT[] =
 {
- 
     1,  1,  2,  2,  2,  2,  2,  2,  1,  2,  2,  2,  2,  2,  2,  1
 };
 
-#endif  
+#endif

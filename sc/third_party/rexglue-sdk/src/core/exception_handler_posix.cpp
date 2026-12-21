@@ -10,7 +10,6 @@
  */
 
 #if defined(__APPLE__) && !defined(_XOPEN_SOURCE)
- 
 
 #define _XOPEN_SOURCE 700
 #endif
@@ -40,22 +39,15 @@ struct sigaction original_sigsegv_handler_;
 struct sigaction original_sigbus_handler_;
 #endif
 
- 
-
-
 constexpr size_t kMaxHandlerCount = 8;
-
- 
 
 std::pair<ExceptionHandler::Handler, void*> handlers_[kMaxHandlerCount];
 
 static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
                                      void* signal_context) {
 #if REX_PLATFORM_MAC
-   
   mcontext_t mcontext = reinterpret_cast<ucontext_t*>(signal_context)->uc_mcontext;
 #else
-   
 
   mcontext_t& mcontext = reinterpret_cast<ucontext_t*>(signal_context)->uc_mcontext;
 #endif
@@ -66,7 +58,6 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
 #if REX_PLATFORM_MAC
   thread_context.rip = uint64_t(mcontext->__ss.__rip);
   thread_context.eflags = uint32_t(mcontext->__ss.__rflags);
-   
   thread_context.rax = uint64_t(mcontext->__ss.__rax);
   thread_context.rcx = uint64_t(mcontext->__ss.__rcx);
   thread_context.rdx = uint64_t(mcontext->__ss.__rdx);
@@ -88,7 +79,6 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
 #else
   thread_context.rip = uint64_t(mcontext.gregs[REG_RIP]);
   thread_context.eflags = uint32_t(mcontext.gregs[REG_EFL]);
-   
 
   thread_context.rax = uint64_t(mcontext.gregs[REG_RAX]);
   thread_context.rcx = uint64_t(mcontext.gregs[REG_RCX]);
@@ -111,7 +101,6 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
 #endif
 #elif REX_ARCH_ARM64
 #if REX_PLATFORM_MAC
-   
   std::memcpy(thread_context.x, mcontext->__ss.__x, sizeof(mcontext->__ss.__x));
 #if __DARWIN_OPAQUE_ARM_THREAD_STATE64
   thread_context.x[29] = reinterpret_cast<uintptr_t>(mcontext->__ss.__opaque_fp);
@@ -130,7 +119,6 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
   static_assert(sizeof(thread_context.v) == sizeof(mcontext->__ns.__v));
   std::memcpy(thread_context.v, mcontext->__ns.__v, sizeof(thread_context.v));
 #else
-   
   std::memcpy(thread_context.x, mcontext.regs, sizeof(thread_context.x));
   thread_context.sp = mcontext.sp;
   thread_context.pc = mcontext.pc;
@@ -159,8 +147,8 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
     thread_context.fpcr = mcontext_fpsimd->fpcr;
     std::memcpy(thread_context.v, mcontext_fpsimd->vregs, sizeof(thread_context.v));
   }
-#endif   
-#endif   
+#endif
+#endif
 
   Exception ex;
   switch (signal_number) {
@@ -168,11 +156,8 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
       ex.InitializeIllegalInstruction(&thread_context);
       break;
     case SIGBUS:
-       
-
 
 #if !REX_PLATFORM_MAC
-       
 
       assert_unhandled_case(signal_number);
       return;
@@ -181,7 +166,6 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
     case SIGSEGV: {
       Exception::AccessViolationOperation access_violation_operation;
 #if REX_ARCH_AMD64
-       
       constexpr uint64_t kX86PageFaultErrorCodeWrite = UINT64_C(1) << 1;
 #if REX_PLATFORM_MAC
       access_violation_operation = (uint64_t(mcontext->__es.__err) & kX86PageFaultErrorCodeWrite)
@@ -193,9 +177,6 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
                                        : Exception::AccessViolationOperation::kRead;
 #endif
 #elif REX_ARCH_ARM64
-       
-
-
 
 #if REX_PLATFORM_MAC
       {
@@ -226,13 +207,6 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
                                          ? Exception::AccessViolationOperation::kWrite
                                          : Exception::AccessViolationOperation::kRead;
       } else {
-         
-
-
-
-
-
-
 
         bool instruction_is_store;
         if (IsArm64LoadPrefetchStore(*reinterpret_cast<const uint32_t*>(mcontext.pc),
@@ -248,10 +222,10 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
           access_violation_operation = Exception::AccessViolationOperation::kUnknown;
         }
       }
-#endif   
+#endif
 #else
       access_violation_operation = Exception::AccessViolationOperation::kUnknown;
-#endif   
+#endif
       ex.InitializeAccessViolation(&thread_context,
                                    reinterpret_cast<uint64_t>(signal_info->si_addr),
                                    access_violation_operation);
@@ -262,7 +236,6 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
 
   for (size_t i = 0; i < rex::countof(handlers_) && handlers_[i].first; ++i) {
     if (handlers_[i].first(&ex, handlers_[i].second)) {
-       
 #if REX_ARCH_AMD64
 #if REX_PLATFORM_MAC
       mcontext->__ss.__rip = thread_context.rip;
@@ -335,7 +308,6 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
       mcontext.gregs[REG_RIP] = greg_t(thread_context.rip);
       mcontext.gregs[REG_EFL] = greg_t(thread_context.eflags);
       uint32_t modified_register_index;
-       
       static const size_t kIntRegisterMap[] = {
           REG_RAX, REG_RCX, REG_RDX, REG_RBX, REG_RSP, REG_RBP, REG_RSI, REG_RDI,
           REG_R8,  REG_R9,  REG_R10, REG_R11, REG_R12, REG_R13, REG_R14, REG_R15,
@@ -412,8 +384,8 @@ static void ExceptionHandlerCallback(int signal_number, siginfo_t* signal_info,
           mcontext.regs[modified_register_index] = thread_context.x[modified_register_index];
         }
       }
-#endif   
-#endif   
+#endif
+#endif
       return;
     }
   }
@@ -488,6 +460,6 @@ void ExceptionHandler::Uninstall(Handler fn, void* data) {
   }
 }
 
-}   
+}
 
-#endif   
+#endif

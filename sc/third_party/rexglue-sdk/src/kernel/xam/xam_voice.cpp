@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <rex/kernel/xam/private.h>
@@ -24,14 +23,12 @@ namespace kernel {
 namespace xam {
 
 u32 XamVoiceIsActiveProcess_entry() {
-   
   return 0;
 }
 
-u32 XamVoiceCreate_entry(u32 unk1,   
-                         u32 unk2,   
+u32 XamVoiceCreate_entry(u32 unk1,
+                         u32 unk2,
                          mapped_u32 out_voice_ptr) {
-   
   out_voice_ptr.Zero();
   return X_ERROR_ACCESS_DENIED;
 }
@@ -44,9 +41,9 @@ u32 XamVoiceHeadsetPresent_entry(mapped_void voice_ptr) {
   return 0;
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamVoiceIsActiveProcess, rex::kernel::xam::XamVoiceIsActiveProcess_entry)
 REX_EXPORT(__imp__XamVoiceCreate, rex::kernel::xam::XamVoiceCreate_entry)

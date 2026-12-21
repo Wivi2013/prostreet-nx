@@ -1,6 +1,3 @@
- 
- 
-
 add_library(rexcore OBJECT
     arena.cpp
     bit_map.cpp
@@ -25,14 +22,10 @@ add_library(rexcore OBJECT
 add_library(rex::core ALIAS rexcore)
 
 if(APPLE)
-     
-     
-     
     set_source_files_properties(timer_queue.cpp PROPERTIES
         COMPILE_OPTIONS "-fexperimental-library")
 endif()
 
- 
 if(WIN32)
     target_sources(rexcore PRIVATE
         atomic_win.cpp
@@ -54,35 +47,28 @@ if(WIN32)
     )
     target_compile_definitions(rexcore PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
 elseif(REXGLUE_PLATFORM_SWITCH)
-     
-     
-     
-     
-     
     target_sources(rexcore PRIVATE
         atomic_posix.cpp
         clock_posix.cpp
         dbg_posix.cpp
-        filesystem_posix.cpp           
+        filesystem_posix.cpp
         math_gcc.cpp
         platform/console_posix.cpp
         platform/env_posix.cpp
         socket_posix.cpp
         system_posix.cpp
-        threading_posix.cpp            
-        threading_switch.cpp           
-        dynlib_switch.cpp              
-        exception_handler_switch.cpp   
-        fiber_switch.cpp               
-        guest_memory_switch.cpp        
-        mapped_memory_switch.cpp       
-        memory_switch.cpp              
-        seh_switch.cpp                 
-        switch_libc_supplement.c       
+        threading_posix.cpp
+        threading_switch.cpp
+        dynlib_switch.cpp
+        exception_handler_switch.cpp
+        fiber_switch.cpp
+        guest_memory_switch.cpp
+        mapped_memory_switch.cpp
+        memory_switch.cpp
+        seh_switch.cpp
+        switch_libc_supplement.c
     )
 elseif(UNIX)
-     
-     
     target_sources(rexcore PRIVATE
         atomic_posix.cpp
         clock_posix.cpp
@@ -103,8 +89,6 @@ elseif(UNIX)
     )
 endif()
 
- 
- 
 target_sources(rexcore PRIVATE
     ${PROJECT_SOURCE_DIR}/src/graphics/xenos.cpp
     ${PROJECT_SOURCE_DIR}/src/graphics/pipeline/texture/info.cpp

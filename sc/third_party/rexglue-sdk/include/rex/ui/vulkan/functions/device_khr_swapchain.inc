@@ -1,4 +1,3 @@
- 
 XE_UI_VULKAN_FUNCTION(vkAcquireNextImageKHR)
 XE_UI_VULKAN_FUNCTION(vkCreateSwapchainKHR)
 XE_UI_VULKAN_FUNCTION(vkDestroySwapchainKHR)

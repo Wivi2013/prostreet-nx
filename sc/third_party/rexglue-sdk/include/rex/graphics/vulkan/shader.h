@@ -38,14 +38,8 @@ class VulkanShader : public SpirvShader {
                         const uint32_t* ucode_dwords, size_t ucode_dword_count,
                         std::endian ucode_source_endian = std::endian::big);
 
-   
-
-
-
   size_t GetTextureBindingLayoutUserUID() const { return texture_binding_layout_user_uid_; }
   size_t GetSamplerBindingLayoutUserUID() const { return sampler_binding_layout_user_uid_; }
-   
-
 
   bool EnterBindingLayoutUserUIDSetup() { return !binding_layout_user_uids_set_up_.test_and_set(); }
   void SetTextureBindingLayoutUserUID(size_t uid) { texture_binding_layout_user_uid_ = uid; }
@@ -62,4 +56,4 @@ class VulkanShader : public SpirvShader {
   size_t sampler_binding_layout_user_uid_ = 0;
 };
 
-}   
+}

@@ -1,45 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include "rex/ui/switch_sysclk.h"
 
 #if REX_PLATFORM_SWITCH
@@ -51,38 +9,28 @@
 #include <cstdio>
 #include <cstring>
 
- 
-
 namespace rex::ui::switch_sysclk {
 namespace {
 
-constexpr unsigned kModulos = 3;    
-constexpr unsigned kPerfiles = 5;   
+constexpr unsigned kModulos = 3;
+constexpr unsigned kPerfiles = 5;
 constexpr unsigned kPerfilSobremesa = 4;
 constexpr unsigned kPerfilPortatil = 0;
 constexpr unsigned kPerfilCargando = 1;
 constexpr unsigned kPerfilUsb = 2;
 constexpr unsigned kPerfilOficial = 3;
 
- 
-
-
-
-
-
 constexpr uint32_t kPortatilDeSerieHz[kModulos] = {0u, 307200000u, 1331200000u};
-constexpr uint64_t kPerfilGlobal = 0xA111111111111111ull;   
+constexpr uint64_t kPerfilGlobal = 0xA111111111111111ull;
 
-constexpr uint32_t kOrdenPerfiles = 5;    
-constexpr uint32_t kOrdenOverride = 8;    
+constexpr uint32_t kOrdenPerfiles = 5;
+constexpr uint32_t kOrdenOverride = 8;
 constexpr const char* kNombres[] = {"sys:clk", "hoc:clk", "hocclk", "sysclk", "clk:sys", "sys:oc"};
 
- 
 struct ListaPerfiles {
   uint32_t mhz[kPerfiles][kModulos];
 };
 
- 
 struct ArgsOverride {
   uint32_t modulo;
   uint32_t hz;
@@ -96,10 +44,10 @@ void AvisoNum(const char* texto, long long numero) {
 Service g_servicio{};
 bool g_abierto = false;
 int g_intentos = 0;
-bool g_aplicado = false;              
-bool g_aplicado_sobremesa = false;    
-bool g_puesto[kModulos] = {false, false, false};   
-std::atomic<int> g_habilitado{0};   
+bool g_aplicado = false;
+bool g_aplicado_sobremesa = false;
+bool g_puesto[kModulos] = {false, false, false};
+std::atomic<int> g_habilitado{0};
 Mutex g_cerrojo;
 bool g_cpu_inicial = false;
 uint32_t g_cpu_anterior_hz = 0;
@@ -115,36 +63,15 @@ Result PedirPerfiles(uint64_t tid, ListaPerfiles* salida) {
                            .buffers = {{salida, sizeof(*salida)}});
 }
 
- 
-
-
-
 Result PedirVersionApi(uint32_t* salida) {
   return serviceDispatchOut(&g_servicio, 0, *salida);
 }
-
- 
-
-
 
 Result PedirVersionTexto(char* salida, size_t bytes) {
   return serviceDispatch(&g_servicio, 1,
                          .buffer_attrs = {SfBufferAttr_HipcMapAlias | SfBufferAttr_Out},
                          .buffers = {{salida, bytes}});
 }
-
- 
-
-
-
-
-
-
-
-
- 
-
-
 
 template <unsigned N>
 Result PedirContextoDe(unsigned char* salida) {
@@ -212,11 +139,6 @@ Result AccederCpuClkrst(uint32_t hz, uint32_t* anterior = nullptr) {
   return rc;
 }
 
- 
-
-
-
-
 bool HayServicio(const char* nombre) {
   const SmServiceName codificado = smEncodeName(nombre);
   bool hay = false;
@@ -239,19 +161,9 @@ bool Abrir() {
     return true;
   }
   if (g_intentos >= 5) {
-    return false;   
+    return false;
   }
   ++g_intentos;
-   
-
-
-
-
-
-
-
-
-
 
   const char* elegido = nullptr;
   char hallados[160];
@@ -273,7 +185,7 @@ bool Abrir() {
       Aviso("[relojes] no encuentro ningun sysmodule de relojes conocido (probados: sys:clk, hoc:clk, "
             "hocclk, sysclk, clk:sys, sys:oc): no hay a quien pedirselo");
     }
-    g_intentos = 5;   
+    g_intentos = 5;
     return false;
   }
   const Result rc = smGetService(&g_servicio, elegido);
@@ -284,7 +196,6 @@ bool Abrir() {
     }
     return false;
   }
-   
   uint32_t version = 0;
   if (R_FAILED(PedirVersionApi(&version))) {
     std::fprintf(stderr,
@@ -336,7 +247,6 @@ unsigned PerfilPortatilActual() {
   return kPerfilPortatil;
 }
 
-
 void LeerPerfil(unsigned perfil, uint32_t salida[kModulos]) {
   std::memset(salida, 0, sizeof(uint32_t) * kModulos);
 
@@ -369,7 +279,6 @@ void LeerPerfil(unsigned perfil, uint32_t salida[kModulos]) {
 }
 
 void Aplicar(bool a_sobremesa) {
-   
 
   g_aplicado = true;
   uint32_t mhz[kModulos] = {0, 0, 0};
@@ -379,7 +288,6 @@ void Aplicar(bool a_sobremesa) {
     hz[m] = mhz[m] * 1000000u;
   }
   if (!a_sobremesa) {
-     
 
     for (unsigned m = 0; m < kModulos; ++m) {
       if (!hz[m]) {
@@ -388,7 +296,7 @@ void Aplicar(bool a_sobremesa) {
     }
   }
   if (g_cpu_inicial || g_cpu_anterior_hz != 0) {
-    hz[0] = 0;   
+    hz[0] = 0;
   }
   if (!hz[0] && !hz[1] && !hz[2]) {
     Aviso("[relojes] no tienes nada puesto en esa columna: no se toca nada");
@@ -408,7 +316,6 @@ void Soltar() {
   g_aplicado = false;
   bool alguno = false;
   for (unsigned m = 0; m < kModulos; ++m) {
-     
     if (g_puesto[m]) {
       PonerOverride(m, 0);
       g_puesto[m] = false;
@@ -420,7 +327,6 @@ void Soltar() {
   }
 }
 
- 
 void SoltarAlSalir(bool fatal) {
   g_finalizando = true;
   const bool bloqueo_cpu = g_cpu_inicial || g_cpu_anterior_hz != 0;
@@ -449,16 +355,13 @@ void SoltarAlSalir(bool fatal) {
   }
 }
 
-}   
+}
 
 void SeguirModo(bool sobremesa_efectivo, bool sobremesa_real) {
   Cerrojo cerrojo;
   if (g_finalizando) {
     return;
   }
-   
-
-
 
   const bool queremos =
       g_habilitado.load(std::memory_order_relaxed) != 0 && sobremesa_efectivo != sobremesa_real;
@@ -470,7 +373,7 @@ void SeguirModo(bool sobremesa_efectivo, bool sobremesa_real) {
   }
   if (queremos) {
     if (g_aplicado && sobremesa_efectivo != g_aplicado_sobremesa) {
-      Soltar();   
+      Soltar();
     }
     g_aplicado_sobremesa = sobremesa_efectivo;
     Aplicar(sobremesa_efectivo);
@@ -517,7 +420,6 @@ void PedirCpuInicial(uint32_t hz, uint32_t antes_de_apm) {
       return;
     }
   }
-   
   const Result rc_salida = appletLockExit();
   if (R_FAILED(rc_salida)) {
     std::fprintf(stderr, "[relojes] appletLockExit fallo (0x%X); se omite el override de CPU\n", unsigned(rc_salida));
@@ -540,7 +442,7 @@ void PedirCpuInicial(uint32_t hz, uint32_t antes_de_apm) {
                hz / 1000000u, sysmodulo ? "el sysmodule" : "clkrst");
 }
 
-}   
+}
 
 extern "C" void RexSwitchRelojesAlSalir(void) {
   using namespace rex::ui::switch_sysclk;
@@ -550,7 +452,6 @@ extern "C" void RexSwitchRelojesAlSalir(void) {
 
 extern "C" void RexSwitchRelojesAlFallar(void) {
   using namespace rex::ui::switch_sysclk;
-   
   if (mutexTryLock(&g_cerrojo)) {
     SoltarAlSalir(true);
     mutexUnlock(&g_cerrojo);
@@ -561,4 +462,4 @@ extern "C" void RexSwitchRelojesReverseHabilitar(int habilitado) {
   rex::ui::switch_sysclk::Habilitar(habilitado != 0);
 }
 
-#endif   
+#endif

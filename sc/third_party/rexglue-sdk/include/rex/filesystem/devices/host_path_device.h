@@ -20,15 +20,6 @@ namespace rex::filesystem {
 
 class HostPathEntry;
 
- 
-
-
-
-
-
-
-
-
 struct EstadisticasRutas {
   uint64_t misses_en_seco = 0;
   uint64_t stats_en_sd = 0;
@@ -48,9 +39,6 @@ class HostPathDevice : public Device {
   Entry* ResolvePath(const std::string_view path) override;
 
   bool is_read_only() const override { return read_only_; }
-   
-
-
 
   bool allow_share_delete() const { return allow_share_delete_; }
   const std::filesystem::path& host_path() const { return host_path_; }
@@ -74,4 +62,4 @@ class HostPathDevice : public Device {
   bool allow_share_delete_;
 };
 
-}   
+}

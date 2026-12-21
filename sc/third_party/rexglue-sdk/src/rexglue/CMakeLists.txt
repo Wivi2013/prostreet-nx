@@ -1,5 +1,3 @@
- 
-
 add_executable(rexglue
     main.cpp
     ui/ui.cpp
@@ -26,7 +24,6 @@ target_link_libraries(rexglue
 
 rex_target_pch(rexglue <CLI/CLI.hpp>)
 
- 
 if(WIN32)
     if(TARGET amd_fidelityfx_vk)
         target_link_options(rexglue PRIVATE

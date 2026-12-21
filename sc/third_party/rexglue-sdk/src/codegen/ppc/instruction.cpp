@@ -16,17 +16,8 @@
 
 namespace rex::codegen::ppc {
 
- 
-
-
-
- 
-constexpr u32 SPR_LR = 8;    
-constexpr u32 SPR_CTR = 9;   
-
- 
-
-
+constexpr u32 SPR_LR = 8;
+constexpr u32 SPR_CTR = 9;
 
 bool Instruction::is_branch() const {
   const auto& info = get_opcode_info(opcode);
@@ -49,9 +40,8 @@ bool Instruction::is_call() const {
 }
 
 bool Instruction::is_return() const {
-   
   if (opcode == Opcode::bclr) {
-    return (raw == 0x4E800020);   
+    return (raw == 0x4E800020);
   }
   return false;
 }
@@ -90,7 +80,6 @@ bool Instruction::is_conditional() const {
     case Opcode::bclrl:
     case Opcode::bcctr:
     case Opcode::bcctrl:
-       
       return XL.BO != 20;
     default:
       return false;
@@ -159,7 +148,6 @@ Instruction::Semantics Instruction::get_semantics() const {
   sem.is_call = is_call();
   sem.is_return = is_return();
 
-   
   const auto& info = get_opcode_info(opcode);
   if (info.group == OpcodeGroup::kMemory) {
     switch (opcode) {
@@ -188,7 +176,6 @@ Instruction::Semantics Instruction::get_semantics() const {
     }
   }
 
-   
   if (opcode == Opcode::mfspr) {
     u32 spr = XFX.spr_num();
     if (spr == SPR_LR)
@@ -203,7 +190,6 @@ Instruction::Semantics Instruction::get_semantics() const {
       sem.writes_ctr = true;
   }
 
-   
   if (opcode == Opcode::mflr)
     sem.reads_lr = true;
   if (opcode == Opcode::mtlr)
@@ -213,7 +199,6 @@ Instruction::Semantics Instruction::get_semantics() const {
   if (opcode == Opcode::mtctr)
     sem.writes_ctr = true;
 
-   
   if (opcode == Opcode::bclr || opcode == Opcode::bclrl) {
     sem.reads_lr = true;
   }
@@ -221,7 +206,6 @@ Instruction::Semantics Instruction::get_semantics() const {
     sem.reads_ctr = true;
   }
 
-   
   if (opcode == Opcode::cmp || opcode == Opcode::cmpi || opcode == Opcode::cmpl ||
       opcode == Opcode::cmpli) {
     sem.writes_cr = true;
@@ -230,58 +214,44 @@ Instruction::Semantics Instruction::get_semantics() const {
   return sem;
 }
 
- 
-
-
-
 Instruction decode_instruction(guest_addr_t address, u32 code) {
   Instruction instr;
   instr.address = address;
   instr.code = code;
-  instr.raw = code;   
+  instr.raw = code;
 
-   
   instr.opcode = lookup_opcode(code);
 
-   
   const auto& info = get_opcode_info(instr.opcode);
   instr.format = info.format;
 
-   
   if (instr.is_branch()) {
     switch (instr.format) {
       case InstrFormat::kI: {
-         
 
         i32 offset = Instruction::get_i_offset(code);
-        bool aa = (code >> 1) & 1;   
+        bool aa = (code >> 1) & 1;
         if (aa) {
-           
           instr.branch_target = static_cast<guest_addr_t>(offset & 0xFFFFFFFF);
         } else {
-           
           instr.branch_target = address + offset;
         }
         break;
       }
 
       case InstrFormat::kB: {
-         
 
         i32 offset = Instruction::get_b_offset(code);
-        bool aa = (code >> 1) & 1;   
+        bool aa = (code >> 1) & 1;
         if (aa) {
-           
           instr.branch_target = static_cast<guest_addr_t>(offset & 0xFFFF);
         } else {
-           
           instr.branch_target = address + offset;
         }
         break;
       }
 
       case InstrFormat::kXL: {
-         
 
         instr.branch_target = std::nullopt;
         break;
@@ -293,53 +263,42 @@ Instruction decode_instruction(guest_addr_t address, u32 code) {
     }
   }
 
-   
-
   if (code == 0x4E800020) {
-    instr.opcode = Opcode::bclr;   
+    instr.opcode = Opcode::bclr;
   }
 
-   
   if (code == 0x4E800420) {
     instr.opcode = Opcode::bcctr;
   }
 
-   
   if (code == 0x60000000) {
     instr.opcode = Opcode::nop;
   }
 
-   
   if (instr.opcode == Opcode::addi && instr.D.RA == 0) {
     instr.opcode = Opcode::li;
   }
 
-   
   if (instr.opcode == Opcode::addis && instr.D.RA == 0) {
     instr.opcode = Opcode::lis;
   }
 
-   
   if (instr.opcode == Opcode::or_ && instr.X.RT == instr.X.RB) {
     instr.opcode = Opcode::mr;
   }
 
-   
   if (instr.opcode == Opcode::mfspr && instr.XFX.spr_num() == SPR_LR) {
     instr.opcode = Opcode::mflr;
   }
 
-   
   if (instr.opcode == Opcode::mtspr && instr.XFX.spr_num() == SPR_LR) {
     instr.opcode = Opcode::mtlr;
   }
 
-   
   if (instr.opcode == Opcode::mfspr && instr.XFX.spr_num() == SPR_CTR) {
     instr.opcode = Opcode::mfctr;
   }
 
-   
   if (instr.opcode == Opcode::mtspr && instr.XFX.spr_num() == SPR_CTR) {
     instr.opcode = Opcode::mtctr;
   }
@@ -348,8 +307,7 @@ Instruction decode_instruction(guest_addr_t address, u32 code) {
 }
 
 std::string Instruction::to_string() const {
-   
   const auto& info = get_opcode_info(opcode);
   return std::string(info.name);
 }
-}   
+}

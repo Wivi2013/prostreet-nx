@@ -27,10 +27,7 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
 
   assert_zero(export_eM & ~current_shader().memexport_eM_written());
 
-   
   a_.OpIf(true, dxbc::Src::R(system_temp_memexport_enabled_and_eM_written_, dxbc::Src::kXXXX));
-
-   
 
   {
     uint32_t address_check_temp = PushSystemTemp();
@@ -44,20 +41,17 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
              dxbc::Src::R(address_check_temp, dxbc::Src::kXXXX),
              dxbc::Src::R(address_check_temp, dxbc::Src::kYYYY));
     a_.OpIf(true, dxbc::Src::R(address_check_temp, dxbc::Src::kXXXX));
-     
     PopSystemTemp();
   }
 
   uint8_t eM_remaining;
   uint32_t eM_index;
 
-   
   {
     uint32_t red_blue_swap_temp = PushSystemTemp();
     a_.OpIBFE(dxbc::Dest::R(red_blue_swap_temp, 0b0001), dxbc::Src::LU(1), dxbc::Src::LU(19),
               dxbc::Src::R(system_temp_memexport_address_, dxbc::Src::kZZZZ));
     a_.OpIf(true, dxbc::Src::R(red_blue_swap_temp, dxbc::Src::kXXXX));
-     
     PopSystemTemp();
 
     eM_remaining = export_eM;
@@ -67,21 +61,13 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
                dxbc::Src::R(system_temps_memexport_data_[eM_index], 0b11000110));
     }
 
-     
     a_.OpEndIf();
   }
 
   uint32_t temp = PushSystemTemp();
 
-   
-
-
-
   a_.OpUBFE(dxbc::Dest::R(temp, 0b0111), dxbc::Src::LU(6, 1, 1, 0), dxbc::Src::LU(8, 16, 17, 0),
             dxbc::Src::R(system_temp_memexport_address_, dxbc::Src::kZZZZ));
-
-   
-
 
   a_.OpSwitch(dxbc::Src::R(temp, dxbc::Src::kXXXX));
   {
@@ -100,13 +86,8 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
         a_.OpMovC(dxbc::Dest::R(eM, components), dxbc::Src::R(is_nan_temp), dxbc::Src::LF(0.0f),
                   dxbc::Src::R(eM));
       }
-       
       PopSystemTemp();
     };
-
-     
-
-
 
     auto pack_8_16_32 = [&](std::array<uint32_t, 4> widths) {
       uint8_t eM_remaining;
@@ -116,7 +97,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
       std::array<uint32_t, 4> offsets = {};
       for (uint32_t i = 0; i < 4; ++i) {
         if (widths[i]) {
-           
           assert(widths[i] <= 23);
           components |= uint32_t(1) << i;
         }
@@ -124,7 +104,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
           offsets[i] = offsets[i - 1] + widths[i - 1];
         }
       }
-       
 
       assert_not_zero(components & 0b1);
 
@@ -132,10 +111,8 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
 
       a_.OpIf(true, num_format_signed);
       {
-         
         a_.OpIf(true, num_format_integer);
         {
-           
           float min_value[4] = {}, max_value[4] = {};
           for (uint32_t i = 0; i < 4; ++i) {
             if (widths[i]) {
@@ -155,7 +132,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
         }
         a_.OpElse();
         {
-           
           uint32_t scale_components = 0;
           float scale[4] = {};
           for (uint32_t i = 0; i < 4; ++i) {
@@ -178,8 +154,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
         }
         a_.OpEndIf();
 
-         
-
         uint32_t round_bias_temp = PushSystemTemp();
         eM_remaining = export_eM;
         while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
@@ -190,15 +164,12 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
           a_.OpAdd(dxbc::Dest::R(eM, components), dxbc::Src::R(eM), dxbc::Src::R(round_bias_temp));
           a_.OpFToI(dxbc::Dest::R(eM, components), dxbc::Src::R(eM));
         }
-         
         PopSystemTemp();
       }
       a_.OpElse();
       {
-         
         a_.OpIf(true, num_format_integer);
         {
-           
           float max_value[4];
           for (uint32_t i = 0; i < 4; ++i) {
             max_value[i] = float((uint32_t(1) << widths[i]) - 1);
@@ -214,7 +185,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
         }
         a_.OpElse();
         {
-           
           uint32_t scale_components = 0;
           float scale[4] = {};
           for (uint32_t i = 0; i < 4; ++i) {
@@ -228,7 +198,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
           while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
             eM_remaining &= ~(uint8_t(1) << eM_index);
             uint32_t eM = system_temps_memexport_data_[eM_index];
-             
             a_.OpMov(dxbc::Dest::R(eM, components), dxbc::Src::R(eM), true);
             if (scale_components) {
               a_.OpMul(dxbc::Dest::R(eM, scale_components), dxbc::Src::R(eM), scale_src);
@@ -236,8 +205,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
           }
         }
         a_.OpEndIf();
-
-         
 
         eM_remaining = export_eM;
         while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
@@ -249,7 +216,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
       }
       a_.OpEndIf();
 
-       
       for (uint32_t i = 0; i < 4; ++i) {
         if (!widths[i]) {
           continue;
@@ -267,7 +233,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
     };
 
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::ColorFormat::k_8)));
-     
 
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::ColorFormat::k_8_A)));
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::ColorFormat::k_8_B)));
@@ -365,10 +330,8 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
 
       a_.OpIf(true, num_format_signed);
       {
-         
         a_.OpIf(true, num_format_integer);
         {
-           
           eM_remaining = export_eM;
           while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
             eM_remaining &= ~(uint8_t(1) << eM_index);
@@ -379,7 +342,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
         }
         a_.OpElse();
         {
-           
           eM_remaining = export_eM;
           while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
             eM_remaining &= ~(uint8_t(1) << eM_index);
@@ -391,8 +353,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
         }
         a_.OpEndIf();
 
-         
-
         uint32_t round_bias_temp = PushSystemTemp();
         eM_remaining = export_eM;
         while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
@@ -403,15 +363,12 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
           a_.OpAdd(dxbc::Dest::R(eM), dxbc::Src::R(eM), dxbc::Src::R(round_bias_temp));
           a_.OpFToI(dxbc::Dest::R(eM), dxbc::Src::R(eM));
         }
-         
         PopSystemTemp();
       }
       a_.OpElse();
       {
-         
         a_.OpIf(true, num_format_integer);
         {
-           
           eM_remaining = export_eM;
           while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
             eM_remaining &= ~(uint8_t(1) << eM_index);
@@ -422,19 +379,15 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
         }
         a_.OpElse();
         {
-           
           eM_remaining = export_eM;
           while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
             eM_remaining &= ~(uint8_t(1) << eM_index);
             uint32_t eM = system_temps_memexport_data_[eM_index];
-             
             a_.OpMov(dxbc::Dest::R(eM), dxbc::Src::R(eM), true);
             a_.OpMul(dxbc::Dest::R(eM), dxbc::Src::R(eM), dxbc::Src::LF(float(UINT16_MAX)));
           }
         }
         a_.OpEndIf();
-
-         
 
         eM_remaining = export_eM;
         while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
@@ -446,7 +399,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
       }
       a_.OpEndIf();
 
-       
       eM_remaining = export_eM;
       while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
         eM_remaining &= ~(uint8_t(1) << eM_index);
@@ -461,7 +413,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
 
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::ColorFormat::k_16_FLOAT)));
     {
-       
       eM_remaining = export_eM;
       while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
         eM_remaining &= ~(uint8_t(1) << eM_index);
@@ -474,7 +425,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
 
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::ColorFormat::k_16_16_FLOAT)));
     {
-       
       eM_remaining = export_eM;
       while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
         eM_remaining &= ~(uint8_t(1) << eM_index);
@@ -489,7 +439,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
 
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::ColorFormat::k_16_16_16_16_FLOAT)));
     {
-       
       eM_remaining = export_eM;
       while (rex::bit_scan_forward(eM_remaining, &eM_index)) {
         eM_remaining &= ~(uint8_t(1) << eM_index);
@@ -504,21 +453,18 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
 
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::ColorFormat::k_32_FLOAT)));
     {
-       
       a_.OpMov(element_size_dest, dxbc::Src::LU(2));
     }
     a_.OpBreak();
 
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::ColorFormat::k_32_32_FLOAT)));
     {
-       
       a_.OpMov(element_size_dest, dxbc::Src::LU(3));
     }
     a_.OpBreak();
 
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::ColorFormat::k_32_32_32_32_FLOAT)));
     {
-       
       a_.OpMov(element_size_dest, dxbc::Src::LU(4));
     }
     a_.OpBreak();
@@ -527,23 +473,16 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
     a_.OpMov(element_size_dest, dxbc::Src::LU(UINT32_MAX));
     a_.OpBreak();
   }
-   
   a_.OpEndSwitch();
 
   dxbc::Src element_size_src(dxbc::Src::R(temp, dxbc::Src::kXXXX));
 
-   
-
-   
-
   {
     dxbc::Dest endian_dest(dxbc::Dest::R(temp, 0b0010));
     dxbc::Src endian_src(dxbc::Src::R(temp, dxbc::Src::kYYYY));
-     
     a_.OpUBFE(endian_dest, dxbc::Src::LU(3), dxbc::Src::LU(0),
               dxbc::Src::R(system_temp_memexport_address_, dxbc::Src::kZZZZ));
 
-     
     for (uint32_t i = 0; i < 2; ++i) {
       a_.OpIEq(dxbc::Dest::R(temp, 0b0100), endian_src,
                dxbc::Src::LU(uint32_t(i ? xenos::Endian128::k8in128 : xenos::Endian128::k8in64)));
@@ -562,7 +501,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
     dxbc::Dest swap_temp_dest(dxbc::Dest::R(swap_temp));
     dxbc::Src swap_temp_src(dxbc::Src::R(swap_temp));
 
-     
     a_.OpSwitch(endian_src);
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian128::k8in16)));
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian128::k8in32)));
@@ -572,19 +510,14 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
       uint32_t eM = system_temps_memexport_data_[eM_index];
       dxbc::Dest eM_dest(dxbc::Dest::R(eM));
       dxbc::Src eM_src(dxbc::Src::R(eM));
-       
       a_.OpAnd(swap_temp_dest, eM_src, dxbc::Src::LU(0x00FF00FF));
-       
       a_.OpUShR(eM_dest, eM_src, dxbc::Src::LU(8));
-       
       a_.OpAnd(eM_dest, eM_src, dxbc::Src::LU(0x00FF00FF));
-       
       a_.OpUMAd(eM_dest, swap_temp_src, dxbc::Src::LU(256), eM_src);
     }
     a_.OpBreak();
     a_.OpEndSwitch();
 
-     
     a_.OpSwitch(endian_src);
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian128::k8in32)));
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian128::k16in32)));
@@ -594,31 +527,23 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
       uint32_t eM = system_temps_memexport_data_[eM_index];
       dxbc::Dest eM_dest(dxbc::Dest::R(eM));
       dxbc::Src eM_src(dxbc::Src::R(eM));
-       
       a_.OpUShR(swap_temp_dest, eM_src, dxbc::Src::LU(16));
-       
       a_.OpBFI(eM_dest, dxbc::Src::LU(16), dxbc::Src::LU(16), eM_src, swap_temp_src);
     }
     a_.OpBreak();
     a_.OpEndSwitch();
 
-     
     PopSystemTemp();
   }
 
-   
   a_.OpUBFE(dxbc::Dest::R(temp, 0b0110), dxbc::Src::LU(23), dxbc::Src::LU(0),
             dxbc::Src::R(system_temp_memexport_address_, 0b1101 << 2));
   dxbc::Dest eM0_address_dest(dxbc::Dest::R(temp, 0b0010));
   dxbc::Src eM0_address_src(dxbc::Src::R(temp, dxbc::Src::kYYYY));
   dxbc::Src index_count_src(dxbc::Src::R(temp, dxbc::Src::kZZZZ));
 
-   
-
   a_.OpILT(dxbc::Dest::R(temp, 0b1000), eM0_address_src, index_count_src);
   a_.OpIf(true, dxbc::Src::R(temp, dxbc::Src::kWWWW));
-
-   
 
   a_.OpIShL(dxbc::Dest::R(temp, 0b1000),
             dxbc::Src::R(system_temp_memexport_address_, dxbc::Src::kXXXX), dxbc::Src::LU(2));
@@ -628,7 +553,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
   assert_zero(export_eM14 >> 4);
   uint32_t eM14_address_temp = UINT32_MAX, store_eM14_temp = UINT32_MAX;
   if (export_eM14) {
-     
     eM14_address_temp = PushSystemTemp();
     dxbc::Dest eM14_address_dest(dxbc::Dest::R(eM14_address_temp, export_eM14));
     dxbc::Src eM14_address_src(dxbc::Src::R(eM14_address_temp));
@@ -637,33 +561,24 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
     dxbc::Src store_eM14_src(dxbc::Src::R(store_eM14_temp));
     a_.OpIAdd(eM14_address_dest, eM0_address_src, dxbc::Src::LU(1, 2, 3, 4));
     a_.OpILT(store_eM14_dest, eM14_address_src, index_count_src);
-     
 
     uint32_t eM14_written_temp = PushSystemTemp();
     a_.OpIBFE(dxbc::Dest::R(eM14_written_temp, export_eM14), dxbc::Src::LU(1),
               dxbc::Src::LU(1, 2, 3, 4),
               dxbc::Src::R(system_temp_memexport_enabled_and_eM_written_, dxbc::Src::kYYYY));
     a_.OpAnd(store_eM14_dest, store_eM14_src, dxbc::Src::R(eM14_written_temp));
-     
     PopSystemTemp();
-     
     a_.OpIShL(eM14_address_dest, eM14_address_src, element_size_src);
     a_.OpIAdd(eM14_address_dest, base_address_src, eM14_address_src);
   }
   if (export_eM & 0b1) {
-     
     a_.OpIShL(eM0_address_dest, eM0_address_src, element_size_src);
     a_.OpIAdd(eM0_address_dest, base_address_src, eM0_address_src);
-     
-
 
     a_.OpIBFE(dxbc::Dest::R(temp, 0b0100), dxbc::Src::LU(1), dxbc::Src::LU(0),
               dxbc::Src::R(system_temp_memexport_enabled_and_eM_written_, dxbc::Src::kYYYY));
   }
   dxbc::Src eM0_written_src(dxbc::Src::R(temp, dxbc::Src::kZZZZ));
-
-   
-
 
   if (uav_index_shared_memory_ == kBindingIndexUnallocated) {
     uav_index_shared_memory_ = uav_count_++;
@@ -672,7 +587,6 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
   uint32_t eM14_index;
   a_.OpSwitch(element_size_src);
 
-   
   dxbc::Dest atomic_dest(
       dxbc::Dest::U(uav_index_shared_memory_, uint32_t(UAVRegister::kSharedMemory), 0));
   for (uint32_t i = 0; i <= 1; ++i) {
@@ -681,19 +595,15 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
     uint32_t sub_dword_temp = PushSystemTemp();
     if (export_eM & 0b1) {
       a_.OpIf(true, eM0_written_src);
-       
 
       a_.OpBFI(dxbc::Dest::R(sub_dword_temp, 0b0001), dxbc::Src::LU(2), dxbc::Src::LU(3),
                eM0_address_src, dxbc::Src::LU(0));
-       
       a_.OpAnd(eM0_address_dest, eM0_address_src, dxbc::Src::LU(~uint32_t(3)));
-       
       a_.OpBFI(dxbc::Dest::R(sub_dword_temp, 0b0010), width_src,
                dxbc::Src::R(sub_dword_temp, dxbc::Src::kXXXX), dxbc::Src::LU(0),
                dxbc::Src::LU(UINT32_MAX));
       a_.OpAtomicAnd(atomic_dest, eM0_address_src, 0b0001,
                      dxbc::Src::R(sub_dword_temp, dxbc::Src::kYYYY));
-       
       a_.OpBFI(dxbc::Dest::R(sub_dword_temp, 0b0010), width_src,
                dxbc::Src::R(sub_dword_temp, dxbc::Src::kXXXX),
                dxbc::Src::R(system_temps_memexport_data_[0], dxbc::Src::kXXXX), dxbc::Src::LU(0));
@@ -702,11 +612,9 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
       a_.OpEndIf();
     }
     if (export_eM14) {
-       
 
       a_.OpBFI(dxbc::Dest::R(sub_dword_temp, export_eM14), dxbc::Src::LU(2), dxbc::Src::LU(3),
                dxbc::Src::R(eM14_address_temp), dxbc::Src::LU(0));
-       
       a_.OpAnd(dxbc::Dest::R(eM14_address_temp, export_eM14), dxbc::Src::R(eM14_address_temp),
                dxbc::Src::LU(~uint32_t(3)));
       uint32_t sub_dword_data_temp = PushSystemTemp();
@@ -714,14 +622,12 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
       while (rex::bit_scan_forward(eM14_remaining, &eM14_index)) {
         eM14_remaining &= ~(uint8_t(1) << eM14_index);
         a_.OpIf(true, dxbc::Src::R(store_eM14_temp).Select(eM14_index));
-         
 
         a_.OpBFI(dxbc::Dest::R(sub_dword_data_temp, 0b0001), width_src,
                  dxbc::Src::R(sub_dword_temp).Select(eM14_index), dxbc::Src::LU(0),
                  dxbc::Src::LU(UINT32_MAX));
         a_.OpAtomicAnd(atomic_dest, dxbc::Src::R(eM14_address_temp).Select(eM14_index), 0b0001,
                        dxbc::Src::R(sub_dword_data_temp, dxbc::Src::kXXXX));
-         
         a_.OpBFI(dxbc::Dest::R(sub_dword_data_temp, 0b0001), width_src,
                  dxbc::Src::R(sub_dword_temp).Select(eM14_index),
                  dxbc::Src::R(system_temps_memexport_data_[1 + eM14_index], dxbc::Src::kXXXX),
@@ -730,18 +636,14 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
                       dxbc::Src::R(sub_dword_data_temp, dxbc::Src::kXXXX));
         a_.OpEndIf();
       }
-       
       PopSystemTemp();
     }
-     
     PopSystemTemp();
     a_.OpBreak();
   }
 
-   
   for (uint32_t i = 2; i <= 4; ++i) {
     a_.OpCase(dxbc::Src::LU(i));
-     
     uint32_t store_mask = (uint32_t(1) << (uint32_t(1) << (i - 2))) - 1;
     dxbc::Dest store_dest(
         dxbc::Dest::U(uav_index_shared_memory_, uint32_t(UAVRegister::kSharedMemory), store_mask));
@@ -761,25 +663,19 @@ void DxbcShaderTranslator::ExportToMemory(uint8_t export_eM) {
     a_.OpBreak();
   }
 
-   
   a_.OpEndSwitch();
 
   if (export_eM14) {
-     
     PopSystemTemp(2);
   }
 
-   
   a_.OpEndIf();
 
-   
   PopSystemTemp();
 
-   
   a_.OpEndIf();
 
-   
   a_.OpEndIf();
 }
 
-}   
+}

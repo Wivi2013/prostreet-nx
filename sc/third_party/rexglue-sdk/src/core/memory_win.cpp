@@ -61,7 +61,6 @@ DWORD ToWin32ProtectFlags(PageAccess access) {
 
 PageAccess ToXeniaProtectFlags(DWORD access) {
   if (access & PAGE_GUARD) {
-     
     access &= ~PAGE_GUARD;
   }
 
@@ -85,7 +84,6 @@ bool IsWritableExecutableMemorySupported() {
 #ifdef REX_BASE_MEMORY_WIN_USE_DESKTOP_FUNCTIONS
   return true;
 #else
-   
 
   return false;
 #endif
@@ -219,7 +217,6 @@ void* MapFileView(FileMappingHandle handle, void* base_address, size_t length, P
   return MapViewOfFileEx(reinterpret_cast<HANDLE>(handle), file_access, target_address_high,
                          target_address_low, length, base_address);
 #else
-   
 
   HANDLE process = GetCurrentProcess();
   void* placeholder =
@@ -243,5 +240,5 @@ bool UnmapFileView(FileMappingHandle handle, void* base_address, size_t length) 
   return UnmapViewOfFile(base_address) ? true : false;
 }
 
-}   
-}   
+}
+}

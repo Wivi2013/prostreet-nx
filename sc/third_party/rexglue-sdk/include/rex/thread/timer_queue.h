@@ -16,9 +16,6 @@
 #include <functional>
 #include <memory>
 
- 
-
-
 namespace rex::thread {
 
 class TimerQueue;
@@ -35,23 +32,16 @@ struct TimerQueueWaitItem {
         interval_(interval),
         state_(State::kIdle) {}
 
-   
-
-
-
-
-
-
   void Disarm();
 
   friend TimerQueue;
 
  private:
   enum class State : uint_least8_t {
-    kIdle = 0,                 
-    kInCallback,               
-    kInCallbackSelfDisarmed,   
-    kDisarmed                  
+    kIdle = 0,
+    kInCallback,
+    kInCallbackSelfDisarmed,
+    kDisarmed
   };
   static_assert(std::atomic<State>::is_always_lock_free);
 
@@ -59,7 +49,7 @@ struct TimerQueueWaitItem {
   void* userdata_;
   TimerQueue* parent_queue_;
   clock::time_point due_;
-  clock::duration interval_;   
+  clock::duration interval_;
   std::atomic<State> state_;
 };
 
@@ -67,12 +57,9 @@ std::weak_ptr<TimerQueueWaitItem> QueueTimerOnce(std::function<void(void*)> call
                                                  void* userdata,
                                                  TimerQueueWaitItem::clock::time_point due);
 
- 
-
-
 std::weak_ptr<TimerQueueWaitItem> QueueTimerRecurring(std::function<void(void*)> callback,
                                                       void* userdata,
                                                       TimerQueueWaitItem::clock::time_point due,
                                                       TimerQueueWaitItem::clock::duration interval);
 
-}   
+}

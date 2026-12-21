@@ -60,8 +60,6 @@ class D3D12CommandProcessor : public CommandProcessor {
     return *static_cast<ui::d3d12::D3D12Provider*>(graphics_system_->provider());
   }
 
-   
-
   DeferredCommandList& GetDeferredCommandList() {
     assert_true(submission_open_);
     return deferred_command_list_;
@@ -70,9 +68,6 @@ class D3D12CommandProcessor : public CommandProcessor {
   uint64_t GetCurrentSubmission() const { return submission_current_; }
   uint64_t GetCompletedSubmission() const { return submission_completed_; }
 
-   
-
-
   void NotifyQueueOperationsDoneDirectly() {
     queue_operations_done_since_submission_signal_ = true;
   }
@@ -80,7 +75,6 @@ class D3D12CommandProcessor : public CommandProcessor {
   uint64_t GetCurrentFrame() const { return frame_current_; }
   uint64_t GetCompletedFrame() const { return frame_completed_; }
 
-   
   bool PushTransitionBarrier(ID3D12Resource* resource, D3D12_RESOURCE_STATES old_state,
                              D3D12_RESOURCE_STATES new_state,
                              UINT subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES);
@@ -88,7 +82,6 @@ class D3D12CommandProcessor : public CommandProcessor {
   void PushUAVBarrier(ID3D12Resource* resource);
   void SubmitBarriers();
 
-   
   ID3D12RootSignature* GetRootSignature(const DxbcShader* vertex_shader,
                                         const DxbcShader* pixel_shader, bool tessellated);
 
@@ -102,29 +95,17 @@ class D3D12CommandProcessor : public CommandProcessor {
     assert_true(bindless_resources_used_);
     return view_bindless_heap_gpu_start_;
   }
-   
-
-
-
 
   uint32_t RequestPersistentViewBindlessDescriptor();
   void ReleaseViewBindlessDescriptorImmediately(uint32_t descriptor_index);
-   
-
-
-
-
 
   bool RequestOneUseSingleViewDescriptors(uint32_t count,
                                           ui::d3d12::util::DescriptorCpuGpuHandlePair* handles_out);
-   
   enum class SystemBindlessView : uint32_t {
-     
     kSharedMemoryRawSRVAndNullRawUAVStart,
     kSharedMemoryRawSRV = kSharedMemoryRawSRVAndNullRawUAVStart,
     kNullRawUAV,
 
-     
     kNullRawSRVAndSharedMemoryRawUAVStart,
     kNullRawSRV = kNullRawSRVAndSharedMemoryRawUAVStart,
     kSharedMemoryRawUAV,
@@ -148,9 +129,6 @@ class D3D12CommandProcessor : public CommandProcessor {
     kGammaRampTableSRV,
     kGammaRampPWLSRV,
 
-     
-
-
     kUnboundedSRVsStart,
     kNullTexture2DArray = kUnboundedSRVsStart,
     kNullTexture3D,
@@ -169,21 +147,13 @@ class D3D12CommandProcessor : public CommandProcessor {
   ui::d3d12::util::DescriptorCpuGpuHandlePair GetEdramUintPow2BindlessUAVHandlePair(
       uint32_t element_size_bytes_pow2) const;
 
-   
-
   ID3D12Resource* RequestScratchGPUBuffer(uint32_t size, D3D12_RESOURCE_STATES state);
-   
-
 
   void ReleaseScratchGPUBuffer(ID3D12Resource* buffer, D3D12_RESOURCE_STATES new_state);
-
-   
 
   ID3D12PipelineState* GetD3D12PipelineByHandle(void* handle) const {
     return pipeline_cache_->GetD3D12PipelineByHandle(handle);
   }
-
-   
 
   void SetExternalPipeline(ID3D12PipelineState* pipeline);
   void SetExternalGraphicsRootSignature(ID3D12RootSignature* root_signature);
@@ -192,7 +162,6 @@ class D3D12CommandProcessor : public CommandProcessor {
   void SetStencilReference(uint32_t stencil_ref);
   void SetPrimitiveTopology(D3D12_PRIMITIVE_TOPOLOGY primitive_topology);
 
-   
   std::string GetWindowTitleText() const;
 
  protected:
@@ -223,65 +192,37 @@ class D3D12CommandProcessor : public CommandProcessor {
   static constexpr uint32_t kQueueFrames = 3;
 
   enum RootParameter : UINT {
-     
 
+    kRootParameter_Bindful_FetchConstants = 0,
 
+    kRootParameter_Bindful_FloatConstantsVertex,
 
+    kRootParameter_Bindful_FloatConstantsPixel,
 
-     
+    kRootParameter_Bindful_SystemConstants,
 
-     
+    kRootParameter_Bindful_BoolLoopConstants,
 
-
-     
-
-     
-
-    kRootParameter_Bindful_FetchConstants = 0,   
-
-
-    kRootParameter_Bindful_FloatConstantsVertex,   
-
-    kRootParameter_Bindful_FloatConstantsPixel,   
-
-    kRootParameter_Bindful_SystemConstants,   
-
-    kRootParameter_Bindful_BoolLoopConstants,   
-
-
-
-
-    kRootParameter_Bindful_SharedMemoryAndEdram,   
+    kRootParameter_Bindful_SharedMemoryAndEdram,
 
     kRootParameter_Bindful_Count_Base,
 
-     
-
-
-
-
-
     kRootParameter_Bindful_Count_Max = kRootParameter_Bindful_Count_Base + 4,
 
-     
+    kRootParameter_Bindless_FetchConstants = 0,
+    kRootParameter_Bindless_FloatConstantsVertex,
+    kRootParameter_Bindless_FloatConstantsPixel,
 
+    kRootParameter_Bindless_DescriptorIndicesPixel,
+    kRootParameter_Bindless_DescriptorIndicesVertex,
+    kRootParameter_Bindless_SystemConstants,
+    kRootParameter_Bindless_BoolLoopConstants,
 
-    kRootParameter_Bindless_FetchConstants = 0,     
-    kRootParameter_Bindless_FloatConstantsVertex,   
-    kRootParameter_Bindless_FloatConstantsPixel,    
+    kRootParameter_Bindless_SharedMemory,
 
-    kRootParameter_Bindless_DescriptorIndicesPixel,    
-    kRootParameter_Bindless_DescriptorIndicesVertex,   
-    kRootParameter_Bindless_SystemConstants,           
-    kRootParameter_Bindless_BoolLoopConstants,         
+    kRootParameter_Bindless_SamplerHeap,
 
-
-
-    kRootParameter_Bindless_SharedMemory,   
-
-    kRootParameter_Bindless_SamplerHeap,   
-
-    kRootParameter_Bindless_ViewHeap,   
+    kRootParameter_Bindless_ViewHeap,
 
     kRootParameter_Bindless_Count,
   };
@@ -293,36 +234,16 @@ class D3D12CommandProcessor : public CommandProcessor {
     uint32_t samplers_vertex;
     static constexpr uint32_t kUnavailable = UINT32_MAX;
   };
-   
 
   static uint32_t GetRootBindfulExtraParameterIndices(
       const DxbcShader* vertex_shader, const DxbcShader* pixel_shader,
       RootBindfulExtraParameterIndices& indices_out);
 
-   
-
-
-
-
-
-
-
-   
-
-
   void CheckSubmissionFence(uint64_t await_submission);
-   
-
-
 
   bool BeginSubmission(bool is_guest_command);
-   
-
 
   bool EndSubmission(bool is_swap);
-   
-
-
 
   bool CanEndSubmissionImmediately() const;
   bool AwaitAllQueueOperationsCompletion() {
@@ -337,11 +258,7 @@ class D3D12CommandProcessor : public CommandProcessor {
   void InsertDebugMarker(const char* format, ...);
   bool debug_markers_enabled() const { return debug_markers_enabled_; }
 
-   
   void ClearCommandAllocatorCache();
-
-   
-
 
   uint64_t RequestViewBindfulDescriptors(uint64_t previous_heap_index,
                                          uint32_t count_for_partial_update,
@@ -368,8 +285,6 @@ class D3D12CommandProcessor : public CommandProcessor {
   bool IssueCopy_ReadbackResolvePath();
   bool IssueDraw_MemexportReadbackFullPath(uint32_t total_size);
   bool IssueDraw_MemexportReadbackFastPath(uint32_t total_size);
-
-   
 
   ID3D12Resource* RequestReadbackBuffer(uint32_t size);
   struct ReadbackBuffer {
@@ -425,25 +340,18 @@ class D3D12CommandProcessor : public CommandProcessor {
   HANDLE fence_completion_event_ = nullptr;
 
   bool submission_open_ = false;
-   
   uint64_t submission_current_ = 1;
   uint64_t submission_completed_ = 0;
   ID3D12Fence* submission_fence_ = nullptr;
-
-   
-
-
 
   ID3D12Fence* queue_operations_since_submission_fence_ = nullptr;
   uint64_t queue_operations_since_submission_fence_last_ = 0;
   bool queue_operations_done_since_submission_signal_ = false;
 
   bool frame_open_ = false;
-   
 
   uint64_t frame_current_ = 1;
   uint64_t frame_completed_ = 0;
-   
   uint64_t closed_frame_submissions_[kQueueFrames] = {};
 
   struct CommandAllocator {
@@ -461,8 +369,6 @@ class D3D12CommandProcessor : public CommandProcessor {
 
   bool debug_markers_enabled_ = false;
 
-   
-
   struct ViewportCacheKey {
     uint32_t pa_cl_clip_cntl;
     uint32_t pa_cl_vte_cntl;
@@ -470,17 +376,13 @@ class D3D12CommandProcessor : public CommandProcessor {
     uint32_t pa_su_vtx_cntl;
     uint32_t pa_sc_window_offset;
     uint32_t normalized_depth_control;
-    uint32_t vport_regs[6];   
-    uint32_t flags;           
+    uint32_t vport_regs[6];
+    uint32_t flags;
     bool operator==(const ViewportCacheKey&) const = default;
   };
   ViewportCacheKey previous_viewport_key_{};
   draw_util::ViewportInfo previous_viewport_info_{};
   bool viewport_cache_valid_ = false;
-
-   
-
-
 
   bool bindless_resources_used_ = false;
 
@@ -493,13 +395,7 @@ class D3D12CommandProcessor : public CommandProcessor {
   static constexpr uint32_t kViewBindfulHeapSize = 32768;
   static_assert(kViewBindfulHeapSize <= D3D12_MAX_SHADER_VISIBLE_DESCRIPTOR_HEAP_SIZE_TIER_1);
   std::unique_ptr<ui::d3d12::D3D12DescriptorHeapPool> view_bindful_heap_pool_;
-   
   ID3D12DescriptorHeap* view_bindful_heap_current_;
-   
-
-
-
-
 
   static constexpr uint32_t kViewBindlessHeapSize = 262144;
   static_assert(kViewBindlessHeapSize <= D3D12_MAX_SHADER_VISIBLE_DESCRIPTOR_HEAP_SIZE_TIER_2);
@@ -508,16 +404,8 @@ class D3D12CommandProcessor : public CommandProcessor {
   D3D12_GPU_DESCRIPTOR_HANDLE view_bindless_heap_gpu_start_;
   uint32_t view_bindless_heap_allocated_ = 0;
   std::vector<uint32_t> view_bindless_heap_free_;
-   
 
   std::deque<std::pair<uint32_t, uint64_t>> view_bindless_one_use_descriptors_;
-
-   
-
-
-
-
-
 
   static constexpr uint32_t kSamplerHeapSize = 2000;
   static_assert(kSamplerHeapSize <= D3D12_MAX_SHADER_VISIBLE_SAMPLER_HEAP_SIZE);
@@ -526,22 +414,13 @@ class D3D12CommandProcessor : public CommandProcessor {
   ID3D12DescriptorHeap* sampler_bindless_heap_current_ = nullptr;
   D3D12_CPU_DESCRIPTOR_HANDLE sampler_bindless_heap_cpu_start_;
   D3D12_GPU_DESCRIPTOR_HANDLE sampler_bindless_heap_gpu_start_;
-   
-
 
   uint32_t sampler_bindless_heap_allocated_ = 0;
-   
-
-
-
-
 
   std::deque<std::pair<ID3D12DescriptorHeap*, uint64_t>> sampler_bindless_heaps_overflowed_;
-   
 
   std::unordered_map<uint32_t, uint32_t> texture_cache_bindless_sampler_map_;
 
-   
   std::unordered_map<uint32_t, ID3D12RootSignature*> root_signatures_bindful_;
   ID3D12RootSignature* root_signature_bindless_vs_ = nullptr;
   ID3D12RootSignature* root_signature_bindless_ds_ = nullptr;
@@ -552,13 +431,8 @@ class D3D12CommandProcessor : public CommandProcessor {
 
   std::unique_ptr<D3D12TextureCache> texture_cache_;
 
-   
-
-
-
   Microsoft::WRL::ComPtr<ID3D12Resource> gamma_ramp_buffer_;
   D3D12_RESOURCE_STATES gamma_ramp_buffer_state_;
-   
 
   Microsoft::WRL::ComPtr<ID3D12Resource> gamma_ramp_upload_buffer_;
   uint8_t* gamma_ramp_upload_buffer_mapping_ = nullptr;
@@ -616,25 +490,12 @@ class D3D12CommandProcessor : public CommandProcessor {
   Microsoft::WRL::ComPtr<ID3D12Resource> resolve_downscale_buffer_;
   uint32_t resolve_downscale_buffer_size_ = 0;
 
-   
-
-
-
-
-
-
-
-
-
   static constexpr DXGI_FORMAT kFxaaSourceTextureFormat = DXGI_FORMAT_R16G16B16A16_UNORM;
-   
   Microsoft::WRL::ComPtr<ID3D12Resource> fxaa_source_texture_;
   uint64_t fxaa_source_texture_submission_ = 0;
 
-   
   std::vector<D3D12_RESOURCE_BARRIER> barriers_;
 
-   
   std::deque<std::pair<uint64_t, ID3D12Resource*>> resources_for_deletion_;
 
   static constexpr uint32_t kScratchBufferSizeIncrement = 16 * 1024 * 1024;
@@ -666,7 +527,6 @@ class D3D12CommandProcessor : public CommandProcessor {
   std::array<VertexBufferState, 96> vertex_buffer_states_{};
   uint64_t vertex_buffers_in_sync_[2] = {};
 
-   
   D3D12_VIEWPORT ff_viewport_;
   D3D12_RECT ff_scissor_;
   float ff_blend_factor_[4];
@@ -676,28 +536,18 @@ class D3D12CommandProcessor : public CommandProcessor {
   bool ff_blend_factor_update_needed_;
   bool ff_stencil_ref_update_needed_;
 
-   
-
-
-
   void* current_guest_pipeline_;
   ID3D12PipelineState* current_external_pipeline_;
 
-   
   ID3D12RootSignature* current_graphics_root_signature_;
-   
   RootBindfulExtraParameterIndices current_graphics_root_bindful_extras_;
-   
   uint32_t current_graphics_root_up_to_date_;
 
-   
   DxbcShaderTranslator::SystemConstants system_constants_;
 
-   
   uint64_t current_float_constant_map_vertex_[4];
   uint64_t current_float_constant_map_pixel_[4];
 
-   
   struct ConstantBufferBinding {
     D3D12_GPU_VIRTUAL_ADDRESS address;
     bool up_to_date;
@@ -710,35 +560,20 @@ class D3D12CommandProcessor : public CommandProcessor {
   ConstantBufferBinding cbuffer_binding_descriptor_indices_vertex_;
   ConstantBufferBinding cbuffer_binding_descriptor_indices_pixel_;
 
-   
-
-
-
-
   std::optional<bool> current_shared_memory_binding_is_uav_;
 
-   
   uint64_t draw_view_bindful_heap_index_;
   uint64_t draw_sampler_bindful_heap_index_;
-
-   
 
   bool bindful_textures_written_vertex_;
   bool bindful_textures_written_pixel_;
   bool bindful_samplers_written_vertex_;
   bool bindful_samplers_written_pixel_;
-   
-
-
-
-
 
   size_t current_texture_layout_uid_vertex_;
   size_t current_texture_layout_uid_pixel_;
   size_t current_sampler_layout_uid_vertex_;
   size_t current_sampler_layout_uid_pixel_;
-   
-
 
   std::vector<D3D12TextureCache::TextureSRVKey> current_texture_srv_keys_vertex_;
   std::vector<D3D12TextureCache::TextureSRVKey> current_texture_srv_keys_pixel_;
@@ -747,7 +582,6 @@ class D3D12CommandProcessor : public CommandProcessor {
   std::vector<uint32_t> current_sampler_bindless_indices_vertex_;
   std::vector<uint32_t> current_sampler_bindless_indices_pixel_;
 
-   
   D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle_shared_memory_srv_and_edram_;
   D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle_shared_memory_uav_and_edram_;
   D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle_textures_vertex_;
@@ -755,11 +589,9 @@ class D3D12CommandProcessor : public CommandProcessor {
   D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle_samplers_vertex_;
   D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle_samplers_pixel_;
 
-   
   D3D_PRIMITIVE_TOPOLOGY primitive_topology_;
 
-   
   std::vector<draw_util::MemExportRange> memexport_ranges_;
 };
 
-}   
+}

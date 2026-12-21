@@ -1,11 +1,4 @@
 #pragma once
- 
-
-
-
-
-
-
 
 #include <algorithm>
 #include <cstddef>
@@ -15,19 +8,17 @@
 namespace nfsps::native::texture_detile {
 
 struct Level {
-  const uint8_t* source=nullptr;    
+  const uint8_t* source=nullptr;
   size_t source_bytes=0;
-  uint8_t* destination=nullptr;     
-  uint32_t bw=0,bh=0,d=1,layers=1;  
-  uint32_t ox=0,oy=0,oz=0;          
+  uint8_t* destination=nullptr;
+  uint32_t bw=0,bh=0,d=1,layers=1;
+  uint32_t ox=0,oy=0,oz=0;
   uint32_t block_bytes=0,block_log=0;
   uint32_t row_pitch_bytes=0;
   uint64_t array_slice_stride_bytes=0;
   uint32_t z_slice_stride_block_rows=0;
   bool tiled=false;
 };
-
- 
 
 inline void CopyRun(uint8_t* destination,const uint8_t* source,size_t bytes) {
   switch(bytes) {
@@ -42,8 +33,6 @@ inline void CopyRun(uint8_t* destination,const uint8_t* source,size_t bytes) {
 constexpr uint32_t TiledRunBlocks(uint32_t block_log) {
   return block_log>=4?1u:std::min(8u,16u>>block_log);
 }
-
- 
 
 template<class TiledOffset2D>
 bool CopyLevel(const Level& c,TiledOffset2D tiled_offset_2d,uint64_t* calls=nullptr) {
@@ -77,4 +66,4 @@ bool CopyLevel(const Level& c,TiledOffset2D tiled_offset_2d,uint64_t* calls=null
   return true;
 }
 
-}   
+}

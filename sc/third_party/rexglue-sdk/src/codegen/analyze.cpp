@@ -30,7 +30,6 @@ Result<void> Analyze(CodegenContext& ctx, ProgressReporter* reporter) {
   REXCODEGEN_TRACE("Analyze: decoded {} instructions across {} code regions",
                    ctx.decoded().instructionCount(), ctx.decoded().codeRegions().size());
 
-   
   if (reporter)
     reporter->phaseChanged("Register");
   auto regResult = phases::Register(ctx, reporter);
@@ -38,7 +37,6 @@ Result<void> Analyze(CodegenContext& ctx, ProgressReporter* reporter) {
     return regResult;
   }
 
-   
   if (reporter)
     reporter->phaseChanged("Scan");
   auto scanResult = phases::Scan(ctx, reporter);
@@ -46,7 +44,6 @@ Result<void> Analyze(CodegenContext& ctx, ProgressReporter* reporter) {
     return scanResult;
   }
 
-   
   if (reporter)
     reporter->phaseChanged("Discover");
   auto discoverResult = phases::Discover(ctx, reporter);
@@ -54,11 +51,6 @@ Result<void> Analyze(CodegenContext& ctx, ProgressReporter* reporter) {
     return discoverResult;
   }
 
-   
-
-
-
-   
   if (reporter)
     reporter->phaseChanged("GapFill");
   auto gapFillResult = phases::GapFill(ctx, reporter);
@@ -66,7 +58,6 @@ Result<void> Analyze(CodegenContext& ctx, ProgressReporter* reporter) {
     return gapFillResult;
   }
 
-   
   if (reporter)
     reporter->phaseChanged("Merge");
   auto mergeResult = phases::Merge(ctx, reporter);
@@ -74,7 +65,6 @@ Result<void> Analyze(CodegenContext& ctx, ProgressReporter* reporter) {
     return mergeResult;
   }
 
-   
   if (reporter)
     reporter->phaseChanged("Validate");
   auto validateResult = phases::Validate(ctx, reporter);
@@ -87,10 +77,6 @@ Result<void> Analyze(CodegenContext& ctx, ProgressReporter* reporter) {
 
   return Ok();
 }
-
- 
-
-
 
 const char* AnalysisErrors::CategoryName(Category cat) {
   switch (cat) {
@@ -129,7 +115,6 @@ void AnalysisErrors::PrintReport() const {
 
   REXCODEGEN_ERROR("=== ANALYSIS ERRORS ===");
 
-   
   std::map<Category, std::vector<const Entry*>> byCategory;
   for (const auto& entry : entries_) {
     byCategory[entry.category].push_back(&entry);
@@ -151,4 +136,4 @@ void AnalysisErrors::PrintReport() const {
   REXCODEGEN_ERROR("Total: {} errors", entries_.size());
 }
 
-}   
+}

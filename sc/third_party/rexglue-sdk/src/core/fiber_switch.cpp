@@ -1,32 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <rex/platform.h>
 
 #if REX_PLATFORM_SWITCH
@@ -40,8 +11,6 @@
 namespace {
 
 using Ctx = rex::thread::Fiber::Context;
-
- 
 
 static_assert(offsetof(Ctx, x19) == 0, "Context: x19 movido");
 static_assert(offsetof(Ctx, x21) == 16, "Context: x21 movido");
@@ -57,19 +26,14 @@ static_assert(offsetof(Ctx, d12) == 136, "Context: d12 movido");
 static_assert(offsetof(Ctx, d14) == 152, "Context: d14 movido");
 static_assert(sizeof(Ctx) == 168, "Context: tamano cambiado");
 
-}   
+}
 
 extern "C" {
 
- 
-
 void rex_fiber_swap(Ctx* from, Ctx* to);
-
- 
 
 void rex_fiber_entry(void);
 
- 
 }
 
 __asm__(
@@ -121,7 +85,6 @@ thread_local Fiber* Fiber::tls_current_ = nullptr;
 
 Fiber* Fiber::ConvertCurrentThread() {
   auto* f = new Fiber();
-   
 
   f->is_thread_fiber_ = true;
   tls_current_ = f;
@@ -133,8 +96,6 @@ Fiber* Fiber::Create(size_t stack_size, void (*entry)(void*), void* arg) {
   f->entry_ = entry;
   f->arg_ = arg;
   f->stack_.resize(stack_size);
-
-   
 
   auto top = reinterpret_cast<uintptr_t>(f->stack_.data()) + f->stack_.size();
   top &= ~uintptr_t(15);
@@ -161,17 +122,15 @@ void Fiber::Destroy() {
   delete this;
 }
 
-}   
+}
 
 extern "C" [[noreturn]] void rex_fiber_trampoline(void) {
-   
 
   rex::thread::Fiber* f = rex::thread::Fiber::Current();
   f->entry_(f->arg_);
-   
 
   assert(false && "la funcion de entrada de una fibra ha vuelto");
   std::abort();
 }
 
-#endif   
+#endif

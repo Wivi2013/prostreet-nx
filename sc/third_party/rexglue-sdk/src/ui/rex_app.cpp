@@ -47,10 +47,8 @@
 #include <cstdio>
 #include <rex/ui/switch_imgui_input.h>
 #include <rex/ui/switch_sysclk.h>
- 
 extern "C" {
 #include <switch/types.h>
- 
 extern u32 __nx_applet_exit_mode;
 NX_NORETURN void __libnx_exit(int rc);
 }
@@ -69,8 +67,6 @@ REXCVAR_DEFINE_STRING(gpu_plugin, "", "GPU",
     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 
 namespace rex {
-
- 
 
 ReXApp::~ReXApp() = default;
 
@@ -108,7 +104,6 @@ bool ReXApp::OnInitialize() {
 
   auto paths = OnFinalizePaths(resolved_defaults_, MakeResumeCallback());
   if (!paths) {
-     
 
     return true;
   }
@@ -128,7 +123,6 @@ bool ReXApp::SetupEnvironment() {
     game_dir = game_data_cvar;
   }
 
-   
   std::filesystem::path user_dir;
   std::string user_data_cvar = REXCVAR_GET(user_data_root);
   if (!user_data_cvar.empty()) {
@@ -137,14 +131,12 @@ bool ReXApp::SetupEnvironment() {
     user_dir = rex::filesystem::GetUserFolder() / GetName();
   }
 
-   
   std::filesystem::path update_dir;
   std::string update_data_cvar = REXCVAR_GET(update_data_root);
   if (!update_data_cvar.empty()) {
     update_dir = update_data_cvar;
   }
 
-   
   std::filesystem::path cache_dir;
   std::string cache_root_cvar = REXCVAR_GET(cache_root);
   if (!cache_root_cvar.empty()) {
@@ -170,11 +162,9 @@ bool ReXApp::SetupEnvironment() {
   config_path_ = path_config.config_path;
   resolved_defaults_ = std::move(path_config);
 
-   
   if (std::filesystem::exists(config_path_))
     rex::cvar::LoadConfig(config_path_);
 
-   
   std::string log_file_cvar = REXCVAR_GET(log_file);
   std::string log_level_str = REXCVAR_GET(log_level);
   if (REXCVAR_GET(log_verbose) && log_level_str == "info")
@@ -242,8 +232,6 @@ bool ReXApp::ConstructRuntime(const PathConfig& paths) {
                                      paths.update_data_root, paths.cache_root, paths.metadata_root);
   runtime_->set_app_context(&app_context());
 
-   
-
   if (window_) {
     runtime_->set_display_window(window_.get());
   }
@@ -277,7 +265,6 @@ bool ReXApp::ConstructRuntime(const PathConfig& paths) {
         if (!debug_overlay_ && !console_overlay_ && !settings_overlay_ && !achievements_overlay_)
           return true;
 #if REX_PLATFORM_SWITCH
-         
 
         return rex::ui::nx::JuegoRecibeMando(imgui_drawer_->GetIO());
 #else
@@ -290,7 +277,6 @@ bool ReXApp::ConstructRuntime(const PathConfig& paths) {
   std::string xex_image = "game:\\default.xex";
   OnLoadXexImage(xex_image);
 
-   
   {
     constexpr std::string_view kGameDevice = "game:\\";
     constexpr std::string_view kDDevice = "d:\\";
@@ -348,7 +334,6 @@ bool ReXApp::SetupPresentation() {
   if (!config_.graphics && !config_.gpu_plugin.empty()) {
     config_.graphics = rex::system::LoadGpuPlugin(config_.gpu_plugin);
     if (!config_.graphics) {
-       
       auto msg =
           fmt::format("Failed to load GPU plugin '{}'. See log for details.", config_.gpu_plugin);
       REXLOG_ERROR("{}", msg);
@@ -365,14 +350,12 @@ bool ReXApp::SetupPresentation() {
     }
   }
 
-   
   window_ = rex::ui::Window::Create(app_context(), GetName(), 1280, 720);
   if (!window_) {
     REXLOG_ERROR("Failed to create window");
     return false;
   }
 
-   
   std::string title = std::string(GetName()) + " " + REXGLUE_BUILD_TITLE;
   window_->SetTitle(title);
 
@@ -391,7 +374,6 @@ bool ReXApp::SetupPresentation() {
 
   auto* graphics_system = config_.graphics.get();
   if (graphics_system && graphics_system->presenter()) {
-     
     auto* presenter = graphics_system->presenter();
     auto* provider = graphics_system->provider();
     if (provider) {
@@ -403,12 +385,10 @@ bool ReXApp::SetupPresentation() {
     }
     window_->SetPresenter(presenter);
   } else if (!graphics_system) {
-     
 
     immediate_drawer_ = OnCreateImmediateDrawer();
     if (immediate_drawer_) {
       SetupOverlays( nullptr, immediate_drawer_.get());
-       
 
     }
   }
@@ -422,8 +402,6 @@ void ReXApp::SetupOverlays(rex::ui::Presenter* presenter, rex::ui::ImmediateDraw
       [this](ImGuiStyle& imgui_style, rex::ui::Style& ui_style) {
         OnConfigureStyle(imgui_style, ui_style);
       });
-   
-
 
   imgui_drawer_->SetPresenterAndImmediateDrawer(presenter, drawer);
   rex::ui::RegisterBind("bind_debug_overlay", "F3", "Toggle debug overlay", [this] {
@@ -433,7 +411,6 @@ void ReXApp::SetupOverlays(rex::ui::Presenter* presenter, rex::ui::ImmediateDraw
       debug_overlay_ =
           std::make_unique<ui::DebugOverlayDialog>(imgui_drawer_.get(), frame_stats_provider_);
 #if REX_PLATFORM_SWITCH
-       
       debug_overlay_->SetPositionFile(config_path_.parent_path() / "overlay_depuracion.txt");
 #endif
     }
@@ -465,21 +442,6 @@ void ReXApp::SetupOverlays(rex::ui::Presenter* presenter, rex::ui::ImmediateDraw
 
 void ReXApp::LaunchModule() {
   app_context().CallInUIThreadDeferred([this]() {
-     
-
-
-     
-
-
-
-
-
-
-
-
-
-
-
 
     if (achievement_notification_listener_ == 0 && runtime_ && runtime_->kernel_state()) {
       achievement_notification_listener_ = achievements().RegisterNotificationCallback(
@@ -552,18 +514,10 @@ void ReXApp::OnClosing(ui::UIEvent& e) {
   if (runtime_ && runtime_->kernel_state()) {
     runtime_->kernel_state()->TerminateTitle();
   }
-   
-
-
 
   REXLOG_INFO("Title terminated; hard-exiting process.");
   rex::FlushLogging();
 #if REX_PLATFORM_SWITCH
-   
-
-
-
-
 
   RexSwitchRelojesAlSalir();
   std::fflush(nullptr);
@@ -617,16 +571,13 @@ void ReXApp::OnRestored(ui::UIEvent& e) {
 }
 
 void ReXApp::OnDestroy() {
-   
   OnShutdown();
 
-   
   rex::ui::UnregisterBind("bind_debug_overlay");
   rex::ui::UnregisterBind("bind_console");
   rex::ui::UnregisterBind("bind_settings");
   rex::ui::UnregisterBind("bind_achievements");
 
-   
   if (achievement_notification_listener_ != 0) {
     if (runtime_ && runtime_->kernel_state()) {
       achievements().UnregisterCallback(achievement_notification_listener_);
@@ -642,9 +593,6 @@ void ReXApp::OnDestroy() {
     imgui_drawer_->SetPresenterAndImmediateDrawer(nullptr, nullptr);
     imgui_drawer_.reset();
   }
-   
-
-
 
   if (immediate_drawer_) {
     immediate_drawer_->SetPresenter(nullptr);
@@ -654,7 +602,6 @@ void ReXApp::OnDestroy() {
     runtime_->set_display_window(nullptr);
     runtime_->set_imgui_drawer(nullptr);
   }
-   
   if (window_) {
     window_->SetPresenter(nullptr);
   }
@@ -676,4 +623,4 @@ void ReXApp::SetGuestFrameStats(ui::DebugOverlayDialog::FrameStatsProvider provi
   }
 }
 
-}   
+}

@@ -28,7 +28,6 @@ void StoreBE64(uint8_t* address, uint64_t value) {
   *reinterpret_cast<volatile uint64_t*>(address) = __builtin_bswap64(value);
 }
 
- 
 bool IsDrawWorkerTextureUpdate(uint64_t return_address) {
   return return_address == 0x82A27D68 || return_address == 0x82A27E28 ||
          return_address == 0x82A284C4 || return_address == 0x82A28584;
@@ -67,7 +66,6 @@ bool UpdateTextureFetch(PPCContext& ctx, uint8_t* base) {
       const uint32_t release_mask = LoadBE32(dev + 10912);
       old_flags = LoadBE32(base + old_texture);
       if (release_mask & old_flags) {
-         
         return false;
       }
     }
@@ -96,7 +94,6 @@ bool UpdateTextureFetch(PPCContext& ctx, uint8_t* base) {
   const uint32_t word5 = ((src5 & 0x1FFFFE00u) + (((src5 >> 20) + 512u) & 0x1000u)) |
                          (LoadBE32(fetch + 20) & 0x1FFu);
 
-   
   StoreBE32(fetch, word0);
   StoreBE32(fetch + 4, word1);
   StoreBE32(fetch + 8, src2);
@@ -110,7 +107,6 @@ bool UpdateTextureFetch(PPCContext& ctx, uint8_t* base) {
     StoreBE32(base + old_texture + 8, release_value);
   }
 
-   
   ctx.r12.u64 = ctx.lr;
   ctx.lr = 0x82874A40;
   ctx.r11.u64 = old_texture ? release_value : ctx.r3.u64 + fetch_offset;
@@ -126,7 +122,7 @@ bool UpdateTextureFetch(PPCContext& ctx, uint8_t* base) {
   return true;
 }
 
-}   
+}
 
 REX_EXTERN(sub_82874A38) {
   static const bool enabled = REXCVAR_GET(nfsps_guest_fetch_fast);

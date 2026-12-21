@@ -1,45 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -55,8 +14,8 @@ mov r1.y, vThreadID.y
 uge r0.zw, r1.xxxy, CB0[0][1].xxxy
 or r0.z, r0.w, r0.z
 if_nz r0.z
-  ret 
-endif 
+  ret
+endif
 ubfe r0.z, l(2), l(2), CB0[0][0].x
 ishl r1.yz, r1.xxyx, l(0, 2, 2, 0)
 ishl r0.w, r1.y, l(1)
@@ -92,7 +51,7 @@ if_nz r0.x
     bfi r2.xy, l(6, 6, 0, 0), l(0, 3, 0, 0), r0.yyyy, r2.xyxx
     bfi r0.y, l(9), l(3), r1.z, r2.y
     bfi r0.y, l(6), l(0), r2.x, r0.y
-  else 
+  else
     ibfe r1.zw, l(0, 0, 27, 29), l(0, 0, 3, 1), vThreadID.xxxx
     ishr r2.xy, vThreadID.yyyy, l(5, 2, 0, 0)
     ushr r2.z, CB0[0][0].z, l(5)
@@ -115,12 +74,12 @@ if_nz r0.x
     bfi r1.w, l(2), l(6), r1.w, l(0)
     iadd r1.z, r1.z, r1.w
     bfi r0.y, l(6), l(0), r2.w, r1.z
-  endif 
-else 
+  endif
+else
   ishl r1.x, r1.x, l(3)
   imad r1.z, vThreadID.z, CB0[0][0].w, vThreadID.y
   imad r0.y, r1.z, CB0[0][0].z, r1.x
-endif 
+endif
 iadd r0.y, r0.y, CB0[0][0].y
 ushr r0.yw, r0.yyyw, l(0, 4, 0, 4)
 ld r2.xyzw, r0.yyyy, T0[0].xzyw
@@ -132,11 +91,11 @@ if_nz r1.x
   ushr r4.xyzw, r2.xzyw, l(8, 8, 8, 8)
   and r4.xyzw, r4.xyzw, l(0x00ff00ff, 0x00ff00ff, 0x00ff00ff, 0x00ff00ff)
   iadd r2.xyzw, r3.xzyw, r4.xzyw
-endif 
+endif
 if_nz r1.z
   ushr r3.xyzw, r2.xzyw, l(16, 16, 16, 16)
   bfi r2.xyzw, l(16, 16, 16, 16), l(16, 16, 16, 16), r2.xyzw, r3.xzyw
-endif 
+endif
 ubfe r3.xy, l(8, 8, 0, 0), l(8, 8, 0, 0), r2.xyxx
 bfi r3.zw, l(0, 0, 8, 8), l(0, 0, 16, 16), r2.xxxy, l(0, 0, 0, 0)
 iadd r3.xy, r3.zwzz, r3.xyxx
@@ -304,9 +263,9 @@ if_nz r0.z
       or r2.xy, r2.xyxx, r3.xyxx
       or r6.zw, r2.zzzw, r2.xxxy
       store_uav_typed U0[0].xyzw, r1.wwww, r6.xyzw
-    endif 
-  endif 
-endif 
+    endif
+  endif
+endif
 iadd r0.w, r0.w, l(1)
 movc r0.x, r0.x, l(2), l(1)
 iadd r0.x, r0.x, r0.y
@@ -317,11 +276,11 @@ if_nz r1.x
   ushr r4.xyzw, r2.xzyw, l(8, 8, 8, 8)
   and r4.xyzw, r4.xyzw, l(0x00ff00ff, 0x00ff00ff, 0x00ff00ff, 0x00ff00ff)
   iadd r2.xyzw, r3.xzyw, r4.xzyw
-endif 
+endif
 if_nz r1.z
   ushr r3.xyzw, r2.xzyw, l(16, 16, 16, 16)
   bfi r2.xyzw, l(16, 16, 16, 16), l(16, 16, 16, 16), r2.xyzw, r3.xzyw
-endif 
+endif
 ubfe r0.xy, l(8, 8, 0, 0), l(8, 8, 0, 0), r2.xyxx
 bfi r1.xz, l(8, 0, 8, 0), l(16, 0, 16, 0), r2.xxyx, l(0, 0, 0, 0)
 iadd r0.xy, r0.xyxx, r1.xzxx
@@ -486,11 +445,10 @@ if_nz r0.z
       or r0.xy, r0.xyxx, r1.xyxx
       or r4.zw, r1.zzzw, r0.xxxy
       store_uav_typed U0[0].xyzw, r0.zzzz, r4.xyzw
-    endif 
-  endif 
-endif 
-ret 
- 
+    endif
+  endif
+endif
+ret
 #endif
 
 const BYTE texture_load_ctx1_cs[] = {

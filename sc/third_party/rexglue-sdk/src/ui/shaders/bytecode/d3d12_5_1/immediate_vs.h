@@ -1,42 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 vs_5_1
 dcl_globalFlags refactoringAllowed
@@ -53,8 +15,7 @@ mad o2.xy, r0.xyxx, l(2.000000, -2.000000, 0.000000, 0.000000), l(-1.000000, 1.0
 mov o1.xyzw, v2.xyzw
 mov o2.zw, l(0,0,0,1.000000)
 mov o0.xy, v1.xyxx
-ret 
- 
+ret
 #endif
 
 const BYTE immediate_vs[] = {

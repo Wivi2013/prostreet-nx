@@ -28,11 +28,6 @@
 
 #include <rex/assert.h>
 #include <rex/math.h>
- 
-
-
-
-
 
 #include <rex/thread.h>
 #include <rex/platform.h>
@@ -52,16 +47,13 @@
 #include <windows.h>
 
 #include <wrl/client.h>
-#endif   
-
- 
-
+#endif
 
 namespace rex {
 namespace thread {
 class Thread;
-}   
-}   
+}
+}
 
 namespace rex {
 namespace ui {
@@ -75,40 +67,27 @@ class UIDrawContext {
   UIDrawContext& operator=(const UIDrawContext& context) = delete;
   virtual ~UIDrawContext() = default;
 
-   
-
   Presenter* presenter_or_null() const { return presenter_; }
-
-   
-
 
   uint32_t render_target_width() const { return render_target_width_; }
   uint32_t render_target_height() const { return render_target_height_; }
 
  protected:
-   
   explicit UIDrawContext(Presenter& presenter, uint32_t render_target_width,
                          uint32_t render_target_height)
       : presenter_(&presenter),
         render_target_width_(render_target_width),
         render_target_height_(render_target_height) {}
-   
   explicit UIDrawContext(uint32_t render_target_width, uint32_t render_target_height)
       : presenter_(nullptr),
         render_target_width_(render_target_width),
         render_target_height_(render_target_height) {}
 
  private:
-  Presenter* presenter_;   
+  Presenter* presenter_;
   uint32_t render_target_width_;
   uint32_t render_target_height_;
 };
-
- 
-
-
-
-
 
 class AppUIDrawContext : public UIDrawContext {
  public:
@@ -120,85 +99,11 @@ struct RawImage {
   uint32_t width = 0;
   uint32_t height = 0;
   size_t stride = 0;
-   
   std::vector<uint8_t> data;
 };
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class Presenter {
  public:
-   
 
   using HostGpuLossCallback =
       std::function<void(bool is_responsible, bool statically_from_ui_thread)>;
@@ -209,9 +114,6 @@ class Presenter {
     GuestOutputRefreshContext(const GuestOutputRefreshContext& context) = delete;
     GuestOutputRefreshContext& operator=(const GuestOutputRefreshContext& context) = delete;
     virtual ~GuestOutputRefreshContext() = default;
-
-     
-
 
     void SetIs8bpc(bool is_8bpc) { is_8bpc_out_ref_ = is_8bpc; }
 
@@ -230,15 +132,10 @@ class Presenter {
       kBilinear,
 #if defined(REX_HAS_FIDELITYFX_SDK)
       kCas,
-       
 
       kFsr,
-       
-
 
       kFsr2,
-       
-
 
       kFsr3,
 #endif
@@ -246,7 +143,6 @@ class Presenter {
 
 #if defined(REX_HAS_FIDELITYFX_SDK)
     enum class FsrQualityMode {
-       
       kAuto,
       kNativeAa,
       kQuality,
@@ -255,31 +151,21 @@ class Presenter {
       kUltraPerformance,
     };
 
-     
     static constexpr float kCasAdditionalSharpnessMin = 0.0f;
     static constexpr float kCasAdditionalSharpnessMax = 1.0f;
     static constexpr float kCasAdditionalSharpnessDefault = 0.0f;
     static_assert(kCasAdditionalSharpnessDefault >= kCasAdditionalSharpnessMin &&
                   kCasAdditionalSharpnessDefault <= kCasAdditionalSharpnessMax);
 
-     
-
-
-
-
     static constexpr uint32_t kFsrMaxUpscalingPassesMax = 4;
 
     static constexpr float kFsrSharpnessReductionMin = 0.0f;
-     
 
     static constexpr float kFsrSharpnessReductionMax = 2.0f;
     static constexpr float kFsrSharpnessReductionDefault = 0.2f;
     static_assert(kFsrSharpnessReductionDefault >= kFsrSharpnessReductionMin &&
                   kFsrSharpnessReductionDefault <= kFsrSharpnessReductionMax);
-#endif   
-
-     
-
+#endif
 
     bool GetAllowOverscanCutoff() const { return allow_overscan_cutoff_; }
     void SetAllowOverscanCutoff(bool new_allow_overscan_cutoff) {
@@ -303,7 +189,6 @@ class Presenter {
           std::min(kFsrMaxUpscalingPassesMax, std::max(uint32_t(1), new_fsr_max_upsampling_passes));
     }
 
-     
     float GetFsrSharpnessReduction() const { return fsr_sharpness_reduction_; }
     void SetFsrSharpnessReduction(float new_fsr_sharpness_reduction) {
       fsr_sharpness_reduction_ =
@@ -315,18 +200,12 @@ class Presenter {
     void SetFsrQualityMode(FsrQualityMode new_fsr_quality_mode) {
       fsr_quality_mode_ = new_fsr_quality_mode;
     }
-#endif   
-
-     
-
-
+#endif
 
     bool GetDither() const { return dither_; }
     void SetDither(bool new_dither) { dither_ = new_dither; }
 
    private:
-     
-
 
     bool allow_overscan_cutoff_ = false;
     Effect effect_ = Effect::kBilinear;
@@ -345,66 +224,34 @@ class Presenter {
 
   virtual Surface::TypeFlags GetSupportedSurfaceTypes() const = 0;
 
-   
-
   void SetWindowSurfaceFromUIThread(Window* new_window, Surface* new_surface);
   void OnSurfaceMonitorUpdateFromUIThread(bool old_monitor_potentially_disconnected);
   void OnSurfaceResizeFromUIThread();
 
-   
-
-
-
-
-
-
-
-
   void PaintFromUIThread(bool force_paint = false);
-
-   
-
-
-
-
-
-
-
 
   bool RefreshGuestOutput(uint32_t frontbuffer_width, uint32_t frontbuffer_height,
                           uint32_t display_aspect_ratio_x, uint32_t display_aspect_ratio_y,
                           std::function<bool(GuestOutputRefreshContext& context)> refresher);
-   
-
 
   virtual bool CaptureGuestOutput(RawImage& image_out) = 0;
   const GuestOutputPaintConfig& GetGuestOutputPaintConfigFromUIThread() const {
     return guest_output_paint_config_;
   }
-   
   void SetGuestOutputPaintConfigFromUIThread(const GuestOutputPaintConfig& new_config);
 
   void AddUIDrawerFromUIThread(UIDrawer* drawer, size_t z_order);
   void RemoveUIDrawerFromUIThread(UIDrawer* drawer);
 
-   
   void RequestUIPaintFromUIThread();
 
  protected:
-   
-
-
-
-
-
-
 
   void ShutdownPaintThread();
 
   enum class PaintResult {
     kPresented,
     kPresentedSuboptimal,
-     
 
     kNotPresented,
     kNotPresentedConnectionOutdated,
@@ -413,7 +260,6 @@ class Presenter {
   };
 
   enum class SurfacePaintConnectResult {
-     
 
     kSuccessUnchanged,
     kSuccess,
@@ -424,11 +270,9 @@ class Presenter {
   static constexpr uint32_t kGuestOutputMailboxSize = 3;
 
   struct GuestOutputProperties {
-     
 
     uint32_t frontbuffer_width;
     uint32_t frontbuffer_height;
-     
 
     uint32_t display_aspect_ratio_x;
     uint32_t display_aspect_ratio_y;
@@ -469,7 +313,6 @@ class Presenter {
   static constexpr bool CanGuestOutputPaintEffectBeIntermediate(GuestOutputPaintEffect effect) {
     switch (effect) {
       case GuestOutputPaintEffect::kBilinear:
-       
 
       case GuestOutputPaintEffect::kBilinearDither:
 #if defined(REX_HAS_FIDELITYFX_SDK)
@@ -479,7 +322,6 @@ class Presenter {
 #endif
         return false;
       default:
-         
 
         return true;
     };
@@ -497,20 +339,14 @@ class Presenter {
   }
 
 #if defined(REX_HAS_FIDELITYFX_SDK)
-   
-
-
-
 
   static constexpr size_t kMaxGuestOutputPaintEffects =
       GuestOutputPaintConfig::kFsrMaxUpscalingPassesMax + 2;
 #else
-   
   static constexpr size_t kMaxGuestOutputPaintEffects = 1;
 #endif
 
   struct GuestOutputPaintFlow {
-     
     static constexpr size_t kMaxClearRectangles = 4;
 
     struct ClearRectangle {
@@ -522,17 +358,12 @@ class Presenter {
 
     GuestOutputProperties properties;
 
-     
     size_t effect_count;
     std::array<GuestOutputPaintEffect, kMaxGuestOutputPaintEffects> effects;
     std::array<std::pair<uint32_t, uint32_t>, kMaxGuestOutputPaintEffects> effect_output_sizes;
 
-     
-
     int32_t output_x;
     int32_t output_y;
-
-     
 
     size_t letterbox_clear_rectangle_count;
     std::array<ClearRectangle, kMaxClearRectangles> letterbox_clear_rectangles;
@@ -576,7 +407,6 @@ class Presenter {
 
 #if defined(REX_HAS_FIDELITYFX_SDK)
   static constexpr float CalculateCasPostSetupSharpness(float sharpness) {
-     
     return -1.0f / (8.0f - 3.0f * sharpness);
   }
 
@@ -593,7 +423,6 @@ class Presenter {
 
   struct CasResampleConstants {
     int32_t output_offset[2];
-     
     float input_output_size_ratio[2];
     float sharpness_post_setup;
 
@@ -610,7 +439,6 @@ class Presenter {
   };
 
   struct FsrEasuConstants {
-     
 
     float input_output_size_ratio[2];
     float input_size_inv[2];
@@ -631,7 +459,6 @@ class Presenter {
     float sharpness_post_setup;
 
     static float CalculatePostSetupSharpness(float sharpness_reduction_stops) {
-       
       return std::exp2f(-sharpness_reduction_stops);
     }
 
@@ -641,85 +468,33 @@ class Presenter {
       sharpness_post_setup = CalculatePostSetupSharpness(config.GetFsrSharpnessReduction());
     }
   };
-#endif   
+#endif
 
   explicit Presenter(HostGpuLossCallback host_gpu_loss_callback)
       : host_gpu_loss_callback_(host_gpu_loss_callback) {}
 
-   
-
   bool InitializeCommonSurfaceIndependent();
-
-   
-
-
-
-
-
-
-
-
-
-
 
   virtual SurfacePaintConnectResult ConnectOrReconnectPaintingToSurfaceFromUIThread(
       Surface& new_surface, uint32_t new_surface_width, uint32_t new_surface_height,
       bool was_paintable, bool& is_vsync_implicit_out) = 0;
-   
-
 
   virtual void DisconnectPaintingFromSurfaceFromUIThreadImpl() = 0;
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   [[nodiscard]] std::unique_lock<std::mutex> ConsumeGuestOutput(
       uint32_t& mailbox_index_or_max_if_inactive_out, GuestOutputProperties* properties_out,
       GuestOutputPaintConfig* paint_config_out);
-   
-
-
-
-
-
 
   GuestOutputPaintFlow GetGuestOutputPaintFlow(const GuestOutputProperties& properties,
                                                uint32_t host_rt_width, uint32_t host_rt_height,
                                                uint32_t max_rt_width, uint32_t max_rt_height,
                                                const GuestOutputPaintConfig& config) const;
-   
-
-
 
   virtual bool RefreshGuestOutputImpl(
       uint32_t mailbox_index, uint32_t frontbuffer_width, uint32_t frontbuffer_height,
       std::function<bool(GuestOutputRefreshContext& context)> refresher, bool& is_8bpc_out_ref) = 0;
 
-   
-
-
-
   static uint32_t Packed10bpcRGBTo8bpcBytes(uint32_t rgb10) {
-     
-
 
     if constexpr (std::endian::native == std::endian::big) {
       return (uint32_t(float(rgb10 & 0x3FF) * (255.0f / 1023.0f) + 0.5f) << 24) |
@@ -733,68 +508,27 @@ class Presenter {
            (uint32_t(0xFF) << 24);
   }
 
-   
-
-
-
-
-
-
   virtual PaintResult PaintAndPresentImpl(bool execute_ui_drawers) = 0;
 
-   
   void ExecuteUIDrawersFromUIThread(UIDrawContext& ui_draw_context);
 
  private:
   enum class PaintMode {
-     
-
-
-
-
-
-
-
-
 
     kNone,
-     
-
-
 
     kUIThreadOnRequest,
-     
-
-
-
-
-
-
 
     kGuestOutputThreadImmediately,
   };
 
   enum class SurfacePaintConnectionState {
-     
-
-
-
-
 
     kUnconnectedRetryAtStateChange,
-     
-
 
     kUnconnectedSurfaceReportedUnusable,
-     
-
 
     kConnectedPaintable,
-     
-
-
-
-
 
     kConnectedOutdated,
   };
@@ -814,278 +548,95 @@ class Presenter {
   };
 
   void SetPaintModeFromUIThread(PaintMode new_mode);
-   
-
-
-
-
-
-
-
-
 
   PaintMode GetDesiredPaintModeFromUIThread(bool is_paintable) const;
 
-   
-
-
-
-
-
-
-
-
-
   void UpdateSurfacePaintConnectionFromUIThread(bool* repaint_needed_out,
                                                 bool update_paint_mode_to_desired);
-   
-
 
   void DisconnectPaintingFromSurfaceFromUIThread(SurfacePaintConnectionState new_state);
 
-   
-
-
-
   bool RequestPaintOrConnectionRecoveryViaWindow(bool force_ui_thread_paint_tick);
 
-   
-
-
-
-
   void UpdateSurfaceMonitorFromUIThread(bool old_monitor_potentially_disconnected);
-   
-
-
-
 
   bool InSurfaceOnMonitorFromUIThread() const;
 
-   
-
-
-
-
-
-
   PaintResult PaintAndPresent(bool execute_ui_drawers);
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   void PaintThreadMain();
-   
   void StartPaintThreadFromUIThread();
-   
 
   void RequestPaintFromPaintThread();
-   
 
   void PaintFromPaintThread();
 
   void HandleUIDrawersChangeFromUIThread(bool drawers_were_empty);
 
   bool AreUITicksNeededFromUIThread() const {
-     
-
-
-
-
 
     return !ui_drawers_.empty() && paint_mode_ != PaintMode::kNone &&
            !surface_paint_connection_has_implicit_vsync_;
   }
   void UpdateUITicksNeededFromUIThread();
   void WaitForUITickFromUIThread();
-   
   void ForceUIThreadPaintTick();
-
-   
-
-
 
   HostGpuLossCallback host_gpu_loss_callback_;
 
-   
-
-
-
-
   Window* window_ = nullptr;
 
-   
   Surface* surface_ = nullptr;
 
-   
-
-
-
-
-
-
-
-
-
-
-
   std::mutex paint_mode_mutex_;
-   
   PaintMode paint_mode_ = PaintMode::kNone;
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   std::atomic<PaintMode> paint_mode_fast_{PaintMode::kNone};
 
-   
-
-
-
-
-
-
-
   SurfacePaintConnectionState surface_paint_connection_state_ =
       SurfacePaintConnectionState::kUnconnectedRetryAtStateChange;
-   
-
-
 
   bool surface_paint_connection_was_optimal_at_successful_paint_ = false;
 
-   
-
-
   bool surface_paint_connection_has_implicit_vsync_ = false;
-
-   
-
 
   std::unique_ptr<rex::thread::Thread> paint_thread_;
   std::atomic<bool> paint_thread_activo_{false};
   std::mutex paint_thread_mutex_;
   std::condition_variable paint_thread_signal_;
-   
-
-
 
   std::condition_variable paint_thread_libre_;
   uint64_t paint_thread_esperas_ = 0;
   uint64_t paint_thread_espera_ns_ = 0;
-   
   uint64_t paint_thread_ventana_ns_ = 0;
   uint64_t paint_thread_ventana_n_ = 0;
   double paint_thread_espera_media_us_ = 0.0;
   bool paint_thread_pending_ = false;
   bool paint_thread_shutdown_ = false;
-   
 
   uint64_t paint_thread_avisos_ = 0;
   uint64_t paint_thread_pintados_ = 0;
   uint64_t paint_thread_descartados_ = 0;
-   
 
   uint32_t surface_width_in_paint_connection_ = 0;
   uint32_t surface_height_in_paint_connection_ = 0;
 
-   
-
-
-
-
-
-
-
-
-
-
-
   std::atomic<bool> ui_thread_paint_requested_{false};
 
   std::mutex guest_output_paint_config_mutex_;
-   
   GuestOutputPaintConfig guest_output_paint_config_;
 
-   
-
-
   static_assert(kGuestOutputMailboxSize == 3);
-   
-
-
-
-
-
-
-
 
   std::atomic<uint32_t> guest_output_mailbox_acquired_and_ready_{0};
-   
-
 
   uint32_t guest_output_mailbox_writable_ = 1;
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   std::mutex guest_output_mailbox_consumer_mutex_;
 
   std::array<GuestOutputProperties, kGuestOutputMailboxSize> guest_output_properties_;
-   
 
   bool guest_output_active_last_refresh_ = false;
-
-   
-
 
   std::multimap<size_t, UIDrawerReference> ui_drawers_;
 
@@ -1094,20 +645,9 @@ class Presenter {
   std::multimap<size_t, UIDrawerReference>::iterator ui_draw_next_iterator_;
   bool is_executing_ui_drawers_ = false;
 
-   
-
-
-
   bool is_in_ui_thread_paint_ = false;
   bool request_guest_output_paint_after_current_ui_thread_paint_;
   bool request_ui_paint_after_current_ui_thread_paint_;
-
-   
-
-
-
-
-
 
 #if REX_PLATFORM_WIN32
   static Microsoft::WRL::ComPtr<IDXGIOutput> GetDXGIOutputForMonitor(IDXGIFactory1* factory,
@@ -1118,47 +658,27 @@ class Presenter {
   }
   void DXGIUITickThread();
 
-   
-
-
   HMONITOR surface_win32_monitor_ = nullptr;
 
-   
-
-
-
-
-
   Microsoft::WRL::ComPtr<IDXGIFactory1> dxgi_ui_tick_factory_;
-
-   
 
   uint64_t dxgi_ui_tick_last_draw_ = 0;
 
   std::mutex dxgi_ui_tick_mutex_;
   uint64_t dxgi_ui_tick_last_vblank_ = 1;
-   
-
-
 
   Microsoft::WRL::ComPtr<IDXGIOutput> dxgi_ui_tick_output_;
-   
-
-
-
 
   bool dxgi_ui_ticks_needed_ = false;
-   
   bool dxgi_ui_tick_thread_shutdown_ = false;
   bool dxgi_ui_tick_force_requested_ = false;
 
   std::condition_variable dxgi_ui_tick_control_condition_;
-   
   std::condition_variable dxgi_ui_tick_signal_condition_;
 
   std::thread dxgi_ui_tick_thread_;
-#endif   
+#endif
 };
 
-}   
-}   
+}
+}

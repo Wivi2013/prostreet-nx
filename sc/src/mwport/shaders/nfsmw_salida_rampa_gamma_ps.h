@@ -1,4 +1,3 @@
-	 
 	 #pragma once
 const uint32_t nfsmw_salida_rampa_gamma_ps[] = {
 	0x07230203,0x00010000,0x0008000a,0x00000201,0x00000000,0x00020011,0x00000001,0x00020011,

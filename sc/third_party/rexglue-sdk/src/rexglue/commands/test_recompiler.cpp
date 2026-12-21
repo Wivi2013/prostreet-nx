@@ -101,7 +101,6 @@ std::vector<uint8_t> ParseHexBytes(const std::string& hex) {
   return result;
 }
 
- 
 RegValue ParseVectorRegister(const std::string& line, std::string reg, size_t after) {
   RegValue rv;
   rv.reg = std::move(reg);
@@ -458,7 +457,7 @@ struct RecompileTestsArgs {
   std::string output;
 };
 
-}   
+}
 
 void RegisterRecompileTests(CLI::App& parent, const CliContext& ctx, DeferredAction& pending) {
   (void)ctx;
@@ -484,4 +483,4 @@ void RegisterRecompileTests(CLI::App& parent, const CliContext& ctx, DeferredAct
   });
 }
 
-}   
+}

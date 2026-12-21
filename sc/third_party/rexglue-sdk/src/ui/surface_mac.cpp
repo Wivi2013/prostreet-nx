@@ -35,5 +35,5 @@ bool CAMetalLayerSurface::GetSizeImpl(uint32_t& width_out, uint32_t& height_out)
   return true;
 }
 
-}   
-}   
+}
+}

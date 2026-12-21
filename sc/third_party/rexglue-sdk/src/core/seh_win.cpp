@@ -46,13 +46,11 @@ int seh_filter(uint32_t code, void* ep) {
   uint32_t code = tls_seh_state.code;
   ULONG_PTR info[2] = {tls_seh_state.info[0], tls_seh_state.info[1]};
 
-   
   if (code == EXCEPTION_ACCESS_VIOLATION || code == EXCEPTION_IN_PAGE_ERROR) {
     RaiseException(code, EXCEPTION_NONCONTINUABLE, 2, info);
   } else {
     RaiseException(code, EXCEPTION_NONCONTINUABLE, 0, nullptr);
   }
-   
 #ifdef __clang__
   __builtin_unreachable();
 #else
@@ -61,7 +59,6 @@ int seh_filter(uint32_t code, void* ep) {
 }
 
 void seh_initialize() {
-   
   g_seh_initialized.store(true, std::memory_order_relaxed);
 }
 
@@ -69,4 +66,4 @@ bool& seh_active() {
   return tls_seh_active;
 }
 
-}   
+}

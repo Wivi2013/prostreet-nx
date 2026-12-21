@@ -72,11 +72,11 @@ class DiscImageDevice : public Device {
 
   typedef struct {
     uint8_t* ptr;
-    size_t size;          
-    size_t game_offset;   
-    size_t root_sector;   
-    size_t root_offset;   
-    size_t root_size;     
+    size_t size;
+    size_t game_offset;
+    size_t root_sector;
+    size_t root_offset;
+    size_t root_size;
   } ParseState;
 
   Error Verify(ParseState* state);
@@ -86,4 +86,4 @@ class DiscImageDevice : public Device {
                  DiscImageEntry* parent);
 };
 
-}   
+}

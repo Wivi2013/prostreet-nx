@@ -12,44 +12,11 @@
 
 namespace disruptorplus
 {
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     template<typename WaitStrategy>
     class single_threaded_claim_strategy
     {
     public:
-    
-         
-
-
-
-
-
-
-
-
-
-
 
         single_threaded_claim_strategy(
             size_t bufferSize,
@@ -62,73 +29,20 @@ namespace disruptorplus
             assert(bufferSize > 0 && (bufferSize & (bufferSize - 1)) == 0);
         }
 
-         
-
-
-
         size_t buffer_size() const
         {
             return m_bufferSize;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         void add_claim_barrier(sequence_barrier<WaitStrategy>& barrier)
         {
             m_claimBarrier.add(barrier);
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         void add_claim_barrier(sequence_barrier_group<WaitStrategy>& barrier)
         {
             m_claimBarrier.add(barrier);
         }
-
-         
-
-
-
-
-
-
-
-
 
         sequence_t claim_one()
         {
@@ -136,19 +50,6 @@ namespace disruptorplus
                 static_cast<sequence_t>(m_nextSequenceToClaim - m_bufferSize));
             return m_nextSequenceToClaim++;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
 
         sequence_range claim(size_t count)
         {
@@ -156,36 +57,14 @@ namespace disruptorplus
                 m_claimBarrier.wait_until_published(
                     static_cast<sequence_t>(m_nextSequenceToClaim - m_bufferSize)) +
                 m_bufferSize);
-                
             sequence_diff_t diff = difference(claimable, m_nextSequenceToClaim);
             assert(diff >= 0);
-            
             size_t available = static_cast<size_t>(diff + 1);
             count = std::min(count, available);
             sequence_range result(m_nextSequenceToClaim, count);
             m_nextSequenceToClaim += count;
-            
             return result;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         bool try_claim(size_t count, sequence_range& range)
         {
@@ -202,32 +81,6 @@ namespace disruptorplus
             m_nextSequenceToClaim += count;
             return true;
         }
-        
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<class Rep, class Period>
         bool try_claim_for(
@@ -239,7 +92,6 @@ namespace disruptorplus
             {
                 return true;
             }
-            
             sequence_t claimable =
                 static_cast<sequence_t>(
                     m_claimBarrier.wait_until_published(
@@ -248,44 +100,14 @@ namespace disruptorplus
             sequence_diff_t diff = difference(claimable, m_nextSequenceToClaim);
             if (diff < 0)
             {
-                 
                 return false;
             }
-            
             size_t available = static_cast<size_t>(diff + 1);
             count = std::min(count, available);
             range = sequence_range(m_nextSequenceToClaim, count);
             m_nextSequenceToClaim += count;
-            
             return true;
         }
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<class Clock, class Duration>
         bool try_claim_until(
@@ -297,7 +119,6 @@ namespace disruptorplus
             {
                 return true;
             }
-            
             sequence_t claimable =
                 static_cast<sequence_t>(
                     m_claimBarrier.wait_until_published(
@@ -306,99 +127,34 @@ namespace disruptorplus
             sequence_diff_t diff = difference(claimable, m_nextSequenceToClaim);
             if (diff < 0)
             {
-                 
                 return false;
             }
-            
             size_t available = static_cast<size_t>(diff + 1);
             count = std::min(count, available);
             range = sequence_range(m_nextSequenceToClaim, count);
             m_nextSequenceToClaim += count;
-            
             return true;
         }
-        
-         
-
-
-
-
-
-
-
-
 
         void publish(sequence_t sequence)
         {
             m_readBarrier.publish(sequence);
         }
 
-         
-
-
-
-
-
-
         sequence_t last_published() const
         {
             return m_readBarrier.last_published();
         }
-
-         
-
-
-
-
-
-
-
-
-
-
 
         sequence_t wait_until_published(sequence_t sequence) const
         {
             return m_readBarrier.wait_until_published(sequence);
         }
 
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         sequence_t wait_until_published(sequence_t sequence, sequence_t lastKnownPublished) const
         {
             return wait_until_published(sequence);
         }
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<typename Rep, typename Period>
         sequence_t wait_until_published(
@@ -407,29 +163,6 @@ namespace disruptorplus
         {
             return m_readBarrier.wait_until_published(sequence, timeout);
         }
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<typename Rep, typename Period>
         sequence_t wait_until_published(
@@ -440,23 +173,6 @@ namespace disruptorplus
             return wait_until_published(sequence, timeout);
         }
 
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         template<typename Clock, typename Duration>
         sequence_t wait_until_published(
             sequence_t sequence,
@@ -464,29 +180,6 @@ namespace disruptorplus
         {
             return m_readBarrier.wait_until_published(sequence, timeoutTime);
         }
-
-         
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         template<typename Clock, typename Duration>
         sequence_t wait_until_published(
@@ -498,23 +191,14 @@ namespace disruptorplus
         }
 
     private:
-    
         const size_t m_bufferSize;
-        
-         
         sequence_t m_nextSequenceToClaim;
-        
-         
 
         sequence_t m_lastKnownClaimableSequence;
 
         sequence_barrier_group<WaitStrategy> m_claimBarrier;
-        
-         
         sequence_barrier<WaitStrategy> m_readBarrier;
-    
     };
-    
 }
 
 #endif

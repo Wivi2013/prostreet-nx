@@ -51,4 +51,4 @@ X_STATUS NullEntry::Open(uint32_t desired_access, File** out_file) {
   return X_STATUS_SUCCESS;
 }
 
-}   
+}

@@ -31,7 +31,6 @@ class Device {
   virtual bool is_read_only() const { return true; }
 
   virtual void Dump(string::StringBuffer* string_buffer) = 0;
-   
 
   virtual Entry* ResolvePath(const std::string_view path) = 0;
 
@@ -49,4 +48,4 @@ class Device {
   std::string mount_path_;
 };
 
-}   
+}

@@ -25,33 +25,20 @@
 
 namespace rex::bit {
 
- 
-
-
-
 class BitMap {
  public:
   BitMap();
 
-   
   BitMap(size_t size_bits);
-
-   
-
 
   BitMap(uint64_t* data, size_t size_bits);
 
-   
-
   size_t Acquire();
 
-   
   void Release(size_t index);
 
-   
   void Resize(size_t new_size_bits);
 
-   
   void Reset();
 
   const std::vector<uint64_t> data() const { return data_; }
@@ -62,12 +49,6 @@ class BitMap {
   const static size_t kDataSizeBits = kDataSize * 8;
   std::vector<uint64_t> data_;
 };
-
- 
-
-
-
- 
 
 template <typename Block>
 std::pair<size_t, size_t> GetNextRangeUnset(const Block* bits, size_t first, size_t length) {
@@ -81,7 +62,6 @@ std::pair<size_t, size_t> GetNextRangeUnset(const Block* bits, size_t first, siz
   size_t range_start = SIZE_MAX;
   for (size_t i = block_first; i <= block_last; ++i) {
     Block block = bits[i];
-     
 
     if (i == block_first) {
       block |= (Block(1) << (first & (block_bits - 1))) - 1;
@@ -92,13 +72,11 @@ std::pair<size_t, size_t> GetNextRangeUnset(const Block* bits, size_t first, siz
     while (true) {
       uint32_t block_bit;
       if (range_start == SIZE_MAX) {
-         
         if (!rex::bit_scan_forward(~block, &block_bit)) {
           break;
         }
         range_start = i * block_bits + block_bit;
       } else {
-         
 
         Block block_bits_set_from_start = block;
         if (i == range_start / block_bits) {
@@ -142,4 +120,4 @@ void SetRange(Block* bits, size_t first, size_t length) {
   bits[block_last] |= set_last;
 }
 
-}   
+}

@@ -1,38 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include <rex/platform.h>
 
 #if REX_PLATFORM_SWITCH
@@ -54,19 +19,15 @@ SehThreadState& seh_thread_state() {
 }
 
 int seh_filter(u32  , void*  ) {
-   
   return 0;
 }
 
 [[noreturn]] void seh_rethrow() {
-   
 
   std::abort();
 }
 
 void seh_initialize() {
-   
-
 
   g_seh_initialized.store(true);
 }
@@ -75,19 +36,12 @@ bool& seh_active() {
   return tls_seh_active;
 }
 
-}   
-
- 
-
-
-
+}
 
 extern "C" bool RexSwitchSehHandleFault(ThreadExceptionDump* ctx) {
   if (!ctx || !rex::platform::seh_active()) {
     return false;
   }
-
-   
 
   const uint32_t ec = ctx->esr >> 26;
   const bool fallo_de_datos = (ec & 0b111110) == 0b100100;
@@ -100,4 +54,4 @@ extern "C" bool RexSwitchSehHandleFault(ThreadExceptionDump* ctx) {
   return false;
 }
 
-#endif   
+#endif

@@ -9,7 +9,6 @@
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
  */
 
- 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include <rex/filesystem/device.h>
@@ -34,7 +33,6 @@ namespace rex::kernel::xboxkrnl {
 using namespace rex::system;
 
 static bool IsValidPath(const std::string_view s, bool is_pattern) {
-   
   bool got_asterisk = false;
   for (const auto& c : s) {
     if (c <= 31 || c >= 127) {
@@ -88,7 +86,6 @@ uint32_t GetQueryFileInfoMinimumLength(uint32_t info_class) {
       return sizeof(X_FILE_XCTD_COMPRESSION_INFORMATION);
     case XFileNetworkOpenInformation:
       return sizeof(X_FILE_NETWORK_OPEN_INFORMATION);
-     
     case XFileModeInformation:
     case XFileAlignmentInformation:
     case XFileSectorInformation:
@@ -127,7 +124,6 @@ u32 NtQueryInformationFile_entry(u32 file_handle, ppc_ptr_t<X_IO_STATUS_BLOCK> i
 
   switch (info_class) {
     case XFileInternalInformation: {
-       
 
       auto info = info_ptr.as<X_FILE_INTERNAL_INFORMATION*>();
       info->index_number = rex::memory::hash_combine(0, file->path());
@@ -152,16 +148,12 @@ u32 NtQueryInformationFile_entry(u32 file_handle, ppc_ptr_t<X_IO_STATUS_BLOCK> i
       REXKRNL_ERROR(
           "NtQueryInformationFile(XFileXctdCompressionInformation) "
           "unimplemented");
-       
-
 
       status = X_STATUS_INVALID_PARAMETER;
       out_length = 0;
       break;
     };
     case XFileNetworkOpenInformation: {
-       
-
 
       file->entry()->update();
 
@@ -177,14 +169,12 @@ u32 NtQueryInformationFile_entry(u32 file_handle, ppc_ptr_t<X_IO_STATUS_BLOCK> i
       break;
     }
     case XFileAlignmentInformation: {
-       
       auto info = info_ptr.as<uint32_t*>();
-      *info = 0;   
+      *info = 0;
       out_length = sizeof(*info);
       break;
     }
     default: {
-       
       assert_always();
       status = X_STATUS_INVALID_PARAMETER;
       out_length = 0;
@@ -214,7 +204,6 @@ uint32_t GetSetFileInfoMinimumLength(uint32_t info_class) {
       return sizeof(X_FILE_ALLOCATION_INFORMATION);
     case XFileEndOfFileInformation:
       return sizeof(X_FILE_END_OF_FILE_INFORMATION);
-     
     case XFileModeInformation:
     case XFileIoPriorityInformation:
       return 4;
@@ -311,7 +300,6 @@ u32 NtSetInformationFile_entry(u32 file_handle, ppc_ptr_t<X_IO_STATUS_BLOCK> io_
       result = file->SetLength(info->allocation_size);
       out_length = sizeof(*info);
 
-       
       file->entry()->update();
       break;
     }
@@ -320,12 +308,10 @@ u32 NtSetInformationFile_entry(u32 file_handle, ppc_ptr_t<X_IO_STATUS_BLOCK> io_
       result = file->SetLength(info->end_of_file);
       out_length = sizeof(*info);
 
-       
       file->entry()->update();
       break;
     }
     case XFileCompletionInformation: {
-       
       auto info = info_ptr.as<X_FILE_COMPLETION_INFORMATION*>();
       auto handle = uint32_t(info->handle);
       auto key = uint32_t(info->key);
@@ -339,7 +325,6 @@ u32 NtSetInformationFile_entry(u32 file_handle, ppc_ptr_t<X_IO_STATUS_BLOCK> io_
       break;
     }
     default:
-       
       assert_always();
       out_length = 0;
       break;
@@ -395,7 +380,7 @@ u32 NtQueryVolumeInformationFile_entry(u32 file_handle,
     case XFileFsVolumeInformation: {
       auto info = info_ptr.as<X_FILE_FS_VOLUME_INFORMATION*>();
       info->creation_time = 0;
-      info->serial_number = 0;   
+      info->serial_number = 0;
       info->supports_objects = 0;
       info->label_length = 0;
       out_length = offsetof(X_FILE_FS_VOLUME_INFORMATION, label);
@@ -408,7 +393,6 @@ u32 NtQueryVolumeInformationFile_entry(u32 file_handle,
       info->available_allocation_units = device->available_allocation_units();
       info->sectors_per_allocation_unit = device->sectors_per_allocation_unit();
       info->bytes_per_sector = device->bytes_per_sector();
-       
       assert_true(info->bytes_per_sector == 0x200);
       out_length = sizeof(*info);
       break;
@@ -438,7 +422,6 @@ u32 NtQueryVolumeInformationFile_entry(u32 file_handle,
       break;
     }
     default: {
-       
       assert_always();
       out_length = 0;
       break;
@@ -453,7 +436,7 @@ u32 NtQueryVolumeInformationFile_entry(u32 file_handle,
   return status;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__NtQueryInformationFile, rex::kernel::xboxkrnl::NtQueryInformationFile_entry)
 REX_EXPORT(__imp__NtSetInformationFile, rex::kernel::xboxkrnl::NtSetInformationFile_entry)

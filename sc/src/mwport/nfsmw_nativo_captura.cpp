@@ -1,9 +1,3 @@
- 
-
-
-
-
-
 #include "nfsmw_nativo_captura.h"
 
 #include <rex/cvar.h>
@@ -73,14 +67,13 @@ void Chunk(std::vector<uint8_t>& salida, const char tipo[4], const std::vector<u
   PonerBe32(salida, crc);
 }
 
- 
 std::vector<uint8_t> CodificarPng(const rex::ui::RawImage& imagen) {
   const uint32_t ancho = imagen.width;
   const uint32_t alto = imagen.height;
   std::vector<uint8_t> crudo;
   crudo.reserve(size_t(alto) * (size_t(ancho) * 3 + 1));
   for (uint32_t y = 0; y < alto; ++y) {
-    crudo.push_back(0);   
+    crudo.push_back(0);
     const uint8_t* fila = imagen.data.data() + size_t(y) * imagen.stride;
     for (uint32_t x = 0; x < ancho; ++x) {
       crudo.push_back(fila[x * 4]);
@@ -89,7 +82,6 @@ std::vector<uint8_t> CodificarPng(const rex::ui::RawImage& imagen) {
     }
   }
 
-   
   std::vector<uint8_t> zlib = {0x78, 0x01};
   size_t pos = 0;
   do {
@@ -114,11 +106,11 @@ std::vector<uint8_t> CodificarPng(const rex::ui::RawImage& imagen) {
   std::vector<uint8_t> ihdr;
   PonerBe32(ihdr, ancho);
   PonerBe32(ihdr, alto);
-  ihdr.push_back(8);   
-  ihdr.push_back(2);   
-  ihdr.push_back(0);   
-  ihdr.push_back(0);   
-  ihdr.push_back(0);   
+  ihdr.push_back(8);
+  ihdr.push_back(2);
+  ihdr.push_back(0);
+  ihdr.push_back(0);
+  ihdr.push_back(0);
   Chunk(png, "IHDR", ihdr);
   Chunk(png, "IDAT", zlib);
   Chunk(png, "IEND", {});
@@ -162,7 +154,7 @@ void Bucle(std::function<rex::ui::Presenter*()> obtener_presentador, int cada_s,
   }
 }
 
-}   
+}
 
 void Arrancar(std::function<rex::ui::Presenter*()> obtener_presentador) {
   const int cada_s = REXCVAR_GET(nfsmw_captura_cada_s);
@@ -190,4 +182,4 @@ void Parar() {
   }
 }
 
-}   
+}

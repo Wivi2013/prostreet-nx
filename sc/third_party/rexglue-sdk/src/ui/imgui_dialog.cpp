@@ -42,10 +42,8 @@ ImGuiIO& ImGuiDialog::GetIO() {
 }
 
 void ImGuiDialog::Draw() {
-   
   OnDraw(GetIO());
 
-   
   if (has_close_pending_) {
     OnClose();
     delete this;
@@ -87,5 +85,5 @@ ImGuiDialog* ImGuiDialog::ShowMessageBox(ImGuiDrawer* imgui_drawer, std::string 
   return new MessageBoxDialog(imgui_drawer, std::move(title), std::move(body));
 }
 
-}   
-}   
+}
+}

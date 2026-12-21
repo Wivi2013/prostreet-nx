@@ -39,4 +39,4 @@ bool unset(std::string_view name) {
   return ::unsetenv(c_name.c_str()) == 0;
 }
 
-}   
+}

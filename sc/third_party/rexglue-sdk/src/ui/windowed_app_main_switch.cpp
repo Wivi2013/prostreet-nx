@@ -20,34 +20,14 @@
 #include <rex/ui/windowed_app.h>
 #include <rex/ui/windowed_app_context_switch.h>
 
- 
 extern "C" {
 #include <switch/types.h>
- 
 extern u32 __nx_applet_exit_mode;
 NX_NORETURN void __libnx_exit(int rc);
 NX_NORETURN void RexSwitchFatalError(const char* reason);
 }
 
 namespace {
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 [[noreturn]] void ExitProcess(int result) {
   REXLOG_INFO("Switch: exiting process ({})", result);
@@ -58,7 +38,7 @@ namespace {
   __libnx_exit(result);
 }
 
-}   
+}
 
 int main(int argc, char* argv[]) {
   auto remaining = rex::cvar::Init(argc, argv);
@@ -74,7 +54,6 @@ int main(int argc, char* argv[]) {
 
     std::unique_ptr<rex::ui::WindowedApp> app = rex::ui::GetWindowedAppCreator()(app_context);
 
-     
     const auto& option_names = app->GetPositionalOptions();
     std::map<std::string, std::string> parsed;
     size_t count = std::min(remaining.size(), option_names.size());

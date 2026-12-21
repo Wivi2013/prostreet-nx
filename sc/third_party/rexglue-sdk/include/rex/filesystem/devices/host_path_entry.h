@@ -32,14 +32,6 @@ class HostPathEntry : public Entry {
 
   const std::filesystem::path& host_path() const { return host_path_; }
 
-   
-
-
-
-
-
-
-
   bool children_complete() const { return children_complete_; }
 
   X_STATUS Open(uint32_t desired_access, File** out_file) override;
@@ -66,4 +58,4 @@ class HostPathEntry : public Entry {
   bool children_complete_ = false;
 };
 
-}   
+}

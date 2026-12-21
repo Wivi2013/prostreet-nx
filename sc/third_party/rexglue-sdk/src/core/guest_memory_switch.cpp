@@ -1,5 +1,3 @@
- 
-
 #if defined(__SWITCH__)
 
 #include "guest_memory_switch.h"
@@ -19,9 +17,6 @@
 namespace {
 
 constexpr size_t kPageSize  = 0x1000;
- 
-
-
 
 constexpr size_t kBlockSize = 0x200000;
 constexpr size_t kPhysicalStart = 0x100000000ull;
@@ -31,65 +26,30 @@ constexpr size_t kPhysicalChunk = 0x400000;
 constexpr size_t AlignDown(size_t v, size_t a) { return v & ~(a - 1); }
 constexpr size_t AlignUp(size_t v, size_t a) { return (v + a - 1) & ~(a - 1); }
 
- 
 struct Chunk {
-    size_t offset;       
+    size_t offset;
     size_t length;
-    void*  backing;      
-    void*  shadow;       
+    void*  backing;
+    void*  shadow;
 };
 
- 
 struct View {
     uint8_t* base;
     size_t   offset;
     size_t   length;
 };
 
- 
 struct Tramo {
     size_t   win_off;
     uint8_t* src;
     size_t   len;
 };
 
- 
-
-
-
-
-
-
-
-
-
-
 std::atomic<size_t> g_size_rapido{0};
-
- 
-
-
-
-
 
 std::atomic<uint8_t*> g_base_rapido{nullptr};
 
 struct State {
-     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     std::mutex mutex;
     uint8_t* base = nullptr;
@@ -97,20 +57,9 @@ struct State {
     VirtmemReservation* reservation = nullptr;
 
     std::vector<View> views;
-     
     std::map<size_t, Chunk> chunks;
-     
-
-
-
-
 
     std::map<size_t, RexGmAccess> protection;
-     
-
-
-
-
 
     std::set<std::pair<size_t, size_t>> view_mapped;
 
@@ -125,8 +74,6 @@ State& S() {
 }
 
 Handle Proc() { return envGetOwnProcessHandle(); }
-
- 
 
 void* FindAlignedAddress(size_t size, size_t alignment, bool code) {
     const size_t search_size = size + alignment - kPageSize;
@@ -162,7 +109,6 @@ bool Intersect(size_t a, size_t al, size_t b, size_t bl, size_t* lo, size_t* hi)
     return true;
 }
 
- 
 Chunk* ChunkAt(State& s, size_t offset) {
     auto it = s.chunks.upper_bound(offset);
     if (it == s.chunks.begin()) return nullptr;
@@ -171,7 +117,6 @@ Chunk* ChunkAt(State& s, size_t offset) {
     return (offset >= c.offset && offset < c.offset + c.length) ? &c : nullptr;
 }
 
- 
 const View* ViewFor(State& s, uint64_t addr) {
     for (const View& v : s.views) {
         const uint64_t lo = reinterpret_cast<uint64_t>(v.base);
@@ -185,7 +130,6 @@ RexGmAccess AccessOf(State& s, size_t page_off) {
     return it == s.protection.end() ? REX_GM_WRITE : it->second;
 }
 
- 
 bool IsCommittedWindowAddress(State& s, uint64_t addr) {
     const View* v = ViewFor(s, addr);
     if (!v) return false;
@@ -193,41 +137,9 @@ bool IsCommittedWindowAddress(State& s, uint64_t addr) {
     return ChunkAt(s, off) != nullptr;
 }
 
- 
-
-
-
-
-
-
-
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 enum class SoloLectura { kSinProbar, kSi, kNo };
 SoloLectura g_solo_lectura = SoloLectura::kSinProbar;
 
- 
 bool ProtegerConPermisos(uint8_t* pagina, bool solo_lectura) {
     if (g_solo_lectura == SoloLectura::kNo) return false;
 
@@ -235,7 +147,7 @@ bool ProtegerConPermisos(uint8_t* pagina, bool solo_lectura) {
         Proc(), reinterpret_cast<u64>(pagina), kPageSize, solo_lectura ? Perm_R : Perm_Rw);
     if (R_FAILED(rc)) {
         if (g_solo_lectura == SoloLectura::kSinProbar) {
-            g_solo_lectura = SoloLectura::kNo;   
+            g_solo_lectura = SoloLectura::kNo;
         }
         return false;
     }
@@ -244,7 +156,6 @@ bool ProtegerConPermisos(uint8_t* pagina, bool solo_lectura) {
 }
 void UnmapWindowRange(State& s, size_t win_off, uint8_t* src, size_t len) {
     if (g_solo_lectura == SoloLectura::kSi) {
-         
         if (R_SUCCEEDED(svcUnmapProcessMemory(s.base + win_off, Proc(),
                                               reinterpret_cast<u64>(src), len))) {
             s.mapped -= len;
@@ -270,11 +181,6 @@ void UnmapWindowRange(State& s, size_t win_off, uint8_t* src, size_t len) {
     }
 }
 
- 
-
-
-
-
 bool MapWindowRangeSoloLectura(State& s, size_t win_off, uint8_t* src, size_t len) {
     const Result rc =
         svcMapProcessMemory(s.base + win_off, Proc(), reinterpret_cast<u64>(src), len);
@@ -288,11 +194,6 @@ bool MapWindowRangeSoloLectura(State& s, size_t win_off, uint8_t* src, size_t le
     }
     return true;
 }
-
- 
-
-
-
 
 bool MapWindowRange(State& s, size_t win_off, uint8_t* src, size_t len) {
     if (g_solo_lectura == SoloLectura::kSi) {
@@ -313,9 +214,6 @@ bool MapWindowRange(State& s, size_t win_off, uint8_t* src, size_t len) {
                                               stop - cur);
         if (R_FAILED(rc)) {
             MappingFailure(s, "view-map", rc, cur, stop - cur);
-             
-
-
 
             UnmapWindowRange(s, win_off, src, cur - win_off);
             return false;
@@ -326,16 +224,6 @@ bool MapWindowRange(State& s, size_t win_off, uint8_t* src, size_t len) {
     return true;
 }
 
- 
-
-
-
-
-
-
-
-
-
 bool ViewIndexFor(State& s, uint64_t addr, size_t* out) {
     for (size_t i = 0; i < s.views.size(); i++) {
         const uint64_t lo = reinterpret_cast<uint64_t>(s.views[i].base);
@@ -344,7 +232,6 @@ bool ViewIndexFor(State& s, uint64_t addr, size_t* out) {
     return false;
 }
 
- 
 bool MapChunkIntoView(State& s, size_t view_index, const Chunk& c) {
     const View& v = s.views[view_index];
     size_t lo, hi;
@@ -359,7 +246,7 @@ bool MapChunkIntoView(State& s, size_t view_index, const Chunk& c) {
 void UnmapChunkFromViews(State& s, const Chunk& c) {
     for (size_t i = 0; i < s.views.size(); i++) {
         auto it = s.view_mapped.find({i, c.offset});
-        if (it == s.view_mapped.end()) continue;   
+        if (it == s.view_mapped.end()) continue;
         const View& v = s.views[i];
         size_t lo, hi;
         if (!Intersect(c.offset, c.length, v.offset, v.length, &lo, &hi)) continue;
@@ -376,7 +263,7 @@ void ReleaseChunk(const Chunk& c) {
     free(c.backing);
 }
 
-}   
+}
 
 extern "C" {
 
@@ -422,9 +309,6 @@ void RexGmShutdown(void) {
     }
     s.base = nullptr;
     s.size = 0;
-     
-
-
 
     g_base_rapido.store(nullptr, std::memory_order_release);
     g_size_rapido.store(0, std::memory_order_release);
@@ -478,28 +362,15 @@ bool RexGmAddView(uint8_t* base, size_t offset, size_t length) {
     std::lock_guard<std::mutex> lock(s.mutex);
     if (!s.base) return false;
     if (base < s.base || static_cast<size_t>(base - s.base) + length > s.size)
-        return false;   
+        return false;
 
     const View v{base, offset, length};
-
-     
-
-
 
     s.views.push_back(v);
     return true;
 }
 
 bool RexGmCommit(size_t offset, size_t length, RexGmAccess access) {
-     
-
-
-
-
-
-
-
-
 
     (void)access;
     if (length == 0) return true;
@@ -512,9 +383,6 @@ bool RexGmCommit(size_t offset, size_t length, RexGmAccess access) {
     size_t end   = AlignUp(offset + length, kPageSize);
     const bool physical = begin >= kPhysicalStart && end <= kPhysicalEnd;
     if (physical) {
-         
-
-
 
         begin = AlignDown(begin, kPhysicalChunk);
         end = AlignUp(end, kPhysicalChunk);
@@ -527,7 +395,6 @@ bool RexGmCommit(size_t offset, size_t length, RexGmAccess access) {
             continue;
         }
 
-         
         size_t hueco_fin = end;
         if (physical && cur + kPhysicalChunk < hueco_fin)
             hueco_fin = cur + kPhysicalChunk;
@@ -561,7 +428,6 @@ bool RexGmCommit(size_t offset, size_t length, RexGmAccess access) {
             return MappingFailure(s, "shadow-map", rc, cur, tam);
         }
 
-         
         rc = svcSetProcessMemoryPermission(Proc(), reinterpret_cast<u64>(shadow), tam, Perm_Rw);
         if (R_FAILED(rc)) {
             svcUnmapProcessCodeMemory(Proc(), reinterpret_cast<u64>(shadow),
@@ -569,11 +435,6 @@ bool RexGmCommit(size_t offset, size_t length, RexGmAccess access) {
             free(backing);
             return MappingFailure(s, "shadow-permission", rc, cur, tam);
         }
-
-         
-
-
-
 
         const Chunk c{cur, tam, backing, shadow};
         s.chunks[cur] = c;
@@ -592,12 +453,6 @@ bool RexGmFaultIn(uint64_t window_address) {
     size_t vi = 0;
     if (!ViewIndexFor(s, window_address, &vi)) return false;
 
-     
-
-
-
-
-
     const size_t win_off =
         static_cast<size_t>(window_address - reinterpret_cast<uint64_t>(s.base));
     if (s.protection.find(AlignDown(win_off, kPageSize)) != s.protection.end()) return false;
@@ -606,8 +461,8 @@ bool RexGmFaultIn(uint64_t window_address) {
                        static_cast<size_t>(window_address -
                                            reinterpret_cast<uint64_t>(s.views[vi].base));
     Chunk* c = ChunkAt(s, off);
-    if (!c) return false;                                        
-    if (s.view_mapped.count({vi, c->offset}) != 0) return false;  
+    if (!c) return false;
+    if (s.view_mapped.count({vi, c->offset}) != 0) return false;
     return MapChunkIntoView(s, vi, *c);
 }
 
@@ -621,10 +476,6 @@ bool RexGmDecommit(size_t offset, size_t length) {
 
     for (auto it = s.chunks.begin(); it != s.chunks.end();) {
         const Chunk c = it->second;
-         
-
-
-
 
         if (c.offset >= begin && c.offset + c.length <= end) {
             UnmapChunkFromViews(s, c);
@@ -654,12 +505,6 @@ bool RexGmProtect(uint8_t* address, size_t length, RexGmAccess access, RexGmAcce
 
     const bool debe_estar = (access == REX_GM_WRITE);
 
-     
-
-
-
-
-
     if (debe_estar) {
         auto it = s.protection.lower_bound(begin);
         if (it == s.protection.end() || it->first >= end) return true;
@@ -669,29 +514,18 @@ bool RexGmProtect(uint8_t* address, size_t length, RexGmAccess access, RexGmAcce
         const bool estaba = (AccessOf(s, p) == REX_GM_WRITE);
 
         if (estaba != debe_estar) {
-             
-
-
 
             if (const View* v = ViewFor(s, wbase + p)) {
                 const size_t off_mapeo =
                     v->offset + (p - static_cast<size_t>(v->base - s.base));
                 size_t vi = 0;
                 Chunk* c = ChunkAt(s, off_mapeo);
-                 
-
-
-
 
                 const bool en_vista = c != nullptr && ViewIndexFor(s, wbase + p, &vi) &&
                                       s.view_mapped.count({vi, c->offset}) != 0;
                 if (en_vista) {
                     const u64 src = reinterpret_cast<u64>(
                         static_cast<uint8_t*>(c->shadow) + (off_mapeo - c->offset));
-                     
-
-
-
 
                     if (!ProtegerConPermisos(s.base + p, estaba)) {
                         const Result rc =
@@ -705,9 +539,6 @@ bool RexGmProtect(uint8_t* address, size_t length, RexGmAccess access, RexGmAcce
                         else s.mapped += kPageSize;
                     }
                 }
-                 
-
-
 
             }
         }
@@ -729,15 +560,6 @@ bool RexGmQueryProtect(uint8_t* address, size_t* length, RexGmAccess* out_access
 
     const size_t begin = AlignDown(static_cast<size_t>(addr - wbase), kPageSize);
 
-     
-
-
-
-
-
-
-
-
     if (!IsCommittedWindowAddress(s, wbase + begin)) {
         if (out_access) *out_access = REX_GM_NONE;
         if (length) *length = kPageSize;
@@ -746,10 +568,6 @@ bool RexGmQueryProtect(uint8_t* address, size_t* length, RexGmAccess* out_access
 
     const RexGmAccess a = AccessOf(s, begin);
     if (out_access) *out_access = a;
-
-     
-
-
 
     size_t maximo = (length && *length) ? *length : kPageSize;
     if (begin + maximo > s.size) maximo = s.size - begin;
@@ -778,8 +596,6 @@ void* RexGmShadowFor(uint64_t window_address) {
     return static_cast<uint8_t*>(c->shadow) + (off_mapeo - c->offset);
 }
 
- 
-
 bool RexGmVisitShadow(uint64_t address, size_t length,
                      void (*visit)(void*, const uint8_t*, size_t), void* context) {
     State& s = S();
@@ -801,6 +617,6 @@ bool RexGmVisitShadow(uint64_t address, size_t length,
     return true;
 }
 
-}   
+}
 
-#endif  
+#endif

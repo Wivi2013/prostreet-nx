@@ -24,7 +24,6 @@ void ImmediateDrawer::SetPresenter(Presenter* new_presenter) {
   if (presenter_ == new_presenter) {
     return;
   }
-   
   assert_null(ui_draw_context_);
   if (presenter_) {
     OnLeavePresenter();
@@ -37,12 +36,9 @@ void ImmediateDrawer::SetPresenter(Presenter* new_presenter) {
 
 void ImmediateDrawer::Begin(UIDrawContext& ui_draw_context, float coordinate_space_width,
                             float coordinate_space_height) {
-   
 
   assert_true(ui_draw_context.presenter_or_null() == presenter_);
   ui_draw_context_ = &ui_draw_context;
-   
-
 
   if (!(coordinate_space_width > 0.0f) || !(coordinate_space_height > 0.0f)) {
     coordinate_space_width = float(ui_draw_context.render_target_width());
@@ -70,7 +66,6 @@ bool ImmediateDrawer::ScissorToRenderTarget(const ImmediateDraw& immediate_draw,
   }
   float render_target_width_float = float(render_target_width);
   float render_target_height_float = float(render_target_height);
-   
 
   float scale_x = render_target_width / coordinate_space_width();
   float scale_y = render_target_height / coordinate_space_height();
@@ -78,15 +73,12 @@ bool ImmediateDrawer::ScissorToRenderTarget(const ImmediateDraw& immediate_draw,
       rex::clamp_float(immediate_draw.scissor_left * scale_x, 0.0f, render_target_width_float);
   float y0_float =
       rex::clamp_float(immediate_draw.scissor_top * scale_y, 0.0f, render_target_height_float);
-   
   float x1_float =
       rex::clamp_float(immediate_draw.scissor_right * scale_x, x0_float, render_target_width_float);
   float y1_float = rex::clamp_float(immediate_draw.scissor_bottom * scale_y, y0_float,
                                     render_target_height_float);
-   
   int32_t x0 = (FloatToD3D11Fixed16p8(x0_float) + 127) >> 8;
   int32_t y0 = (FloatToD3D11Fixed16p8(y0_float) + 127) >> 8;
-   
   int32_t x1 = (FloatToD3D11Fixed16p8(x1_float) + 127) >> 8;
   int32_t y1 = (FloatToD3D11Fixed16p8(y1_float) + 127) >> 8;
   assert_true(x0 >= 0);
@@ -102,5 +94,5 @@ bool ImmediateDrawer::ScissorToRenderTarget(const ImmediateDraw& immediate_draw,
   return x1 > x0 && y1 > y0;
 }
 
-}   
-}   
+}
+}

@@ -39,4 +39,4 @@ std::vector<uint8_t> DecodeImageRGBA(const uint8_t* data, size_t size, int& out_
   return result;
 }
 
-}   
+}

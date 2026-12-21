@@ -1,4 +1,3 @@
- 
 #pragma once
 #include "shader_library.h"
 #include <rex/ui/vulkan/util.h>
@@ -47,7 +46,6 @@ class FrameGpu {
   bool Initialize(std::string& error,bool overlap=false,bool coalesce_passes=false);
   bool overlap_enabled() const {return overlap_enabled_;}
   bool Upload(std::span<const uint8_t> bytes,FrameBufferSlice& slice,std::string& error);
-   
 
   uint8_t* UploadReserve(size_t size,FrameBufferSlice& slice,std::string& error);
   bool UploadConstants(uint32_t bank,std::span<const uint8_t> bytes,FrameBufferSlice& slice,
@@ -67,7 +65,6 @@ class FrameGpu {
   bool Copy(FrameImage& source,FrameImage& destination,uint32_t x,uint32_t y,
             uint32_t width,uint32_t height,std::string& error,uint32_t dst_x=0,uint32_t dst_y=0,
             uint32_t dst_layer=0);
-   
   bool Readback(FrameImage& image,VkRect2D rectangle,std::vector<uint8_t>& output,std::string& error);
   bool ReadbackFits(VkDeviceSize size) const;
   bool QueueReadback(FrameImage& image,VkRect2D rectangle,FrameReadbackSlice& slice,
@@ -82,41 +79,28 @@ class FrameGpu {
   uint64_t reused_texture_descriptors() const {return reused_texture_descriptors_;}
   bool ReadbackDepthSampleZero(FrameImage& source,VkRect2D rectangle,
                                std::vector<uint8_t>& output,std::string& error);
-   
-
 
   bool ResolveDepthSampleZero(FrameImage& source,VkRect2D rectangle,FrameImage*& resolved,std::string& error);
   bool DepthResolveFits(uint32_t width,uint32_t height) const {
     return depth_resolve_image_.image&&depth_resolve_image_.width>=width&&depth_resolve_image_.height>=height;
   }
   bool ReadyForSampling(FrameImage& image,std::string& error);
-   
   bool ClearDepthImage(FrameImage& image,float depth,uint32_t stencil,std::string& error);
-   
 
   bool ReplaceView(FrameImage& image,VkImageAspectFlags aspect,VkComponentMapping components,std::string& error);
-   
   bool depth_sampling_supported() const {return depth_sampling_supported_;}
   bool KickIfUseful(std::string& error);
-   
-
-
 
   bool Kick(std::string& error,uint32_t min_draws,bool wait_for_previous,bool& kicked);
-   
 
   void set_pipelined(bool enabled) {pipelined_=enabled;}
   uint64_t partial_readback_waits() const {return partial_readback_waits_;}
-   
   bool gpu_timing() const {return timestamps_!=VK_NULL_HANDLE;}
   double gpu_busy_ms() const {return double(gpu_busy_ticks_)*timestamp_ns_*1e-6;}
   uint64_t blocked_kicks() const {return blocked_kicks_;}
-   
   uint64_t wait_count(size_t site) const {return wait_counts_[site];}
   double wait_ms(size_t site) const {return std::chrono::duration<double,std::milli>(wait_time_[site]).count();}
-   
   bool DrawLimitReached(uint32_t limit=kDrawCapacity) const {return Active().draws>=(limit<kDrawCapacity?limit:kDrawCapacity);}
-   
   bool Finish(std::string& error);
   VkDeviceSize UploadBytesRemaining() const;
   VkDeviceSize UploadAlignment() const;
@@ -179,7 +163,7 @@ class FrameGpu {
     std::array<VkImageView,5> open_views{};
     std::vector<VkFramebuffer> framebuffers;
     std::array<ConstantUpload,3> constants;
-    VkDeviceSize upload_begin=0,upload_used=0,upload_limit=0;   
+    VkDeviceSize upload_begin=0,upload_used=0,upload_limit=0;
     uint32_t draws=0;
     bool recording=false,in_flight=false,readback_recorded=false,timed=false;
   };

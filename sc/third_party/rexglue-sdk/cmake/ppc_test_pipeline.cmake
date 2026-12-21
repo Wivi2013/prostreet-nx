@@ -1,9 +1,3 @@
- 
- 
- 
- 
-
- 
 set(PPC_TOOLS_DIR "${PROJECT_SOURCE_DIR}/tools/binutils")
 
 if(WIN32)
@@ -16,7 +10,6 @@ else()
     set(PPC_NM "${PPC_TOOLS_DIR}/powerpc-none-elf-nm")
 endif()
 
- 
 if(NOT EXISTS "${PPC_ASSEMBLER}")
     message(FATAL_ERROR "PPC assembler not found at ${PPC_ASSEMBLER}")
 endif()
@@ -27,7 +20,6 @@ endif()
 message(STATUS "PowerPC assembler: ${PPC_ASSEMBLER}")
 message(STATUS "PowerPC linker: ${PPC_LINKER}")
 
- 
 function(_ppc_convert_to_cygwin_path WINDOWS_PATH OUTPUT_VAR)
     if(WIN32 AND WINDOWS_PATH MATCHES "^([A-Za-z]):")
         string(REGEX REPLACE "^([A-Za-z]):" "/cygdrive/\\1" CYGWIN_PATH "${WINDOWS_PATH}")
@@ -41,10 +33,6 @@ function(_ppc_convert_to_cygwin_path WINDOWS_PATH OUTPUT_VAR)
     endif()
 endfunction()
 
- 
- 
- 
- 
 function(ppc_add_test_binary ASM_FILE OBJ_DIR BIN_DIR)
     get_filename_component(BASE_NAME ${ASM_FILE} NAME_WE)
 
@@ -57,7 +45,6 @@ function(ppc_add_test_binary ASM_FILE OBJ_DIR BIN_DIR)
     _ppc_convert_to_cygwin_path("${MAP_FILE}" MAP_FILE_CYGWIN)
     _ppc_convert_to_cygwin_path("${ASM_FILE}" ASM_FILE_CYGWIN)
 
-     
     add_custom_command(
         OUTPUT ${OBJ_FILE}
         COMMAND ${PPC_ASSEMBLER}
@@ -69,7 +56,6 @@ function(ppc_add_test_binary ASM_FILE OBJ_DIR BIN_DIR)
         VERBATIM
     )
 
-     
     add_custom_command(
         OUTPUT ${BIN_FILE}
         COMMAND ${PPC_LINKER}
@@ -82,7 +68,6 @@ function(ppc_add_test_binary ASM_FILE OBJ_DIR BIN_DIR)
         VERBATIM
     )
 
-     
     add_custom_command(
         OUTPUT ${MAP_FILE}
         COMMAND ${PPC_NM} --numeric-sort ${OBJ_FILE_CYGWIN} > ${MAP_FILE}

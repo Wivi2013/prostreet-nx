@@ -46,12 +46,10 @@ static_assert_size(XTASK_MESSAGE, 0x1C);
 
 u32 XamTaskSchedule_entry(mapped_void callback, ppc_ptr_t<XTASK_MESSAGE> message,
                           mapped_u32 unknown, mapped_u32 handle_ptr) {
-   
   *handle_ptr = 12345;
 
   uint32_t stack_size = REX_KERNEL_STATE()->GetExecutableModule()->stack_size();
 
-   
   stack_size = std::max((uint32_t)0x4000, ((stack_size + 0xFFF) & 0xFFFFF000));
 
   auto thread =
@@ -61,7 +59,6 @@ u32 XamTaskSchedule_entry(mapped_void callback, ppc_ptr_t<XTASK_MESSAGE> message
   X_STATUS result = thread->Create();
 
   if (XFAILED(result)) {
-     
     REXKRNL_ERROR("XAM task creation failed: {:08X}", result);
     return result;
   }
@@ -80,9 +77,9 @@ u32 XamTaskCloseHandle_entry(u32 handle) {
   return X_STATUS_SUCCESS;
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamTaskSchedule, rex::kernel::xam::XamTaskSchedule_entry)
 REX_EXPORT(__imp__XamTaskShouldExit, rex::kernel::xam::XamTaskShouldExit_entry)

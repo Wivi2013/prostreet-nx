@@ -28,29 +28,20 @@
 
 namespace rex::system {
 
- 
 inline constexpr uint32_t kGpuPluginAbiVersion = 1;
 
 inline constexpr const char* kGpuCreateSymbol = "rex_gpu_create";
 inline constexpr const char* kGpuAbiVersionSymbol = "rex_gpu_abi_version";
 
 struct GpuCreateInfo {
-  uint32_t struct_size = 0;        
-  const char* backend = nullptr;   
+  uint32_t struct_size = 0;
+  const char* backend = nullptr;
 };
-
- 
-
-
 
 using GpuAbiVersionFn = uint32_t (*)();
 using GpuCreateFn = IGraphicsSystem* (*)(uint32_t abi_version, const GpuCreateInfo* info);
 
- 
-
-
-
 std::unique_ptr<IGraphicsSystem> LoadGpuPlugin(std::string_view name,
                                                std::string_view backend = "any");
 
-}   
+}

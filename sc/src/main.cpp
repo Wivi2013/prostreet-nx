@@ -1,5 +1,3 @@
- 
-
 #include "generated/default/nfsps_init.h"
 
 #include "nfsps_app.h"

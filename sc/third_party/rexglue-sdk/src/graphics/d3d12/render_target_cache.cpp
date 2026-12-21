@@ -49,7 +49,6 @@ REXCVAR_DEFINE_BOOL(native_stencil_value_output, true, "GPU", "Enable native ste
 
 namespace rex::graphics::d3d12 {
 
- 
 namespace shaders {
 #include "../shaders/bytecode/d3d12_5_1/clear_uint2_ps.h"
 #include "../shaders/bytecode/d3d12_5_1/fullscreen_cw_vs.h"
@@ -79,7 +78,7 @@ namespace shaders {
 #include "../shaders/bytecode/d3d12_5_1/resolve_full_64bpp_scaled_cs.h"
 #include "../shaders/bytecode/d3d12_5_1/resolve_full_8bpp_cs.h"
 #include "../shaders/bytecode/d3d12_5_1/resolve_full_8bpp_scaled_cs.h"
-}   
+}
 
 const D3D12RenderTargetCache::ResolveCopyShaderCode
     D3D12RenderTargetCache::kResolveCopyShaders[size_t(
@@ -110,28 +109,20 @@ const D3D12RenderTargetCache::ResolveCopyShaderCode
 
 const uint32_t D3D12RenderTargetCache::kTransferUsedRootParameters[size_t(
     TransferRootSignatureIndex::kCount)] = {
-     
     kTransferUsedRootParameterColorSRVBit | kTransferUsedRootParameterAddressConstantBit,
-     
     kTransferUsedRootParameterDepthSRVBit | kTransferUsedRootParameterAddressConstantBit,
-     
     kTransferUsedRootParameterDepthSRVBit | kTransferUsedRootParameterStencilSRVBit |
         kTransferUsedRootParameterAddressConstantBit,
-     
     kTransferUsedRootParameterStencilMaskConstantBit | kTransferUsedRootParameterColorSRVBit |
         kTransferUsedRootParameterAddressConstantBit,
-     
     kTransferUsedRootParameterStencilMaskConstantBit | kTransferUsedRootParameterStencilSRVBit |
         kTransferUsedRootParameterAddressConstantBit,
-     
     kTransferUsedRootParameterColorSRVBit | kTransferUsedRootParameterAddressConstantBit |
         kTransferUsedRootParameterHostDepthSRVBit |
         kTransferUsedRootParameterHostDepthAddressConstantBit,
-     
     kTransferUsedRootParameterDepthSRVBit | kTransferUsedRootParameterAddressConstantBit |
         kTransferUsedRootParameterHostDepthSRVBit |
         kTransferUsedRootParameterHostDepthAddressConstantBit,
-     
     kTransferUsedRootParameterDepthSRVBit | kTransferUsedRootParameterStencilSRVBit |
         kTransferUsedRootParameterAddressConstantBit | kTransferUsedRootParameterHostDepthSRVBit |
         kTransferUsedRootParameterHostDepthAddressConstantBit,
@@ -139,28 +130,20 @@ const uint32_t D3D12RenderTargetCache::kTransferUsedRootParameters[size_t(
 
 const D3D12RenderTargetCache::TransferModeInfo
     D3D12RenderTargetCache::kTransferModes[size_t(TransferMode::kCount)] = {
-         
         {TransferOutput::kDepth, TransferRootSignatureIndex::kColor,
          TransferRootSignatureIndex::kColor},
-         
         {TransferOutput::kColor, TransferRootSignatureIndex::kColor,
          TransferRootSignatureIndex::kColor},
-         
         {TransferOutput::kDepth, TransferRootSignatureIndex::kDepth,
          TransferRootSignatureIndex::kDepthStencil},
-         
         {TransferOutput::kColor, TransferRootSignatureIndex::kDepthStencil,
          TransferRootSignatureIndex::kDepthStencil},
-         
         {TransferOutput::kStencilBit, TransferRootSignatureIndex::kColorToStencilBit,
          TransferRootSignatureIndex::kColorToStencilBit},
-         
         {TransferOutput::kStencilBit, TransferRootSignatureIndex::kStencilToStencilBit,
          TransferRootSignatureIndex::kStencilToStencilBit},
-         
         {TransferOutput::kDepth, TransferRootSignatureIndex::kColorAndHostDepth,
          TransferRootSignatureIndex::kColorAndHostDepth},
-         
         {TransferOutput::kDepth, TransferRootSignatureIndex::kDepthAndHostDepth,
          TransferRootSignatureIndex::kDepthStencilAndHostDepth},
 };
@@ -178,20 +161,13 @@ bool D3D12RenderTargetCache::Initialize() {
   } else if (REXCVAR_GET(render_target_path_d3d12) == "rov") {
     path_ = Path::kPixelShaderInterlock;
   } else {
-     
-
-
 
 #if 1
-     
-
-
 
     path_ = provider.GetAdapterVendorID() == ui::GraphicsProvider::GpuVendorID::kIntel
                 ? Path::kPixelShaderInterlock
                 : Path::kHostRenderTargets;
 #else
-     
 
     path_ = provider.GetAdapterVendorID() == ui::GraphicsProvider::GpuVendorID::kAMD
                 ? Path::kHostRenderTargets
@@ -202,17 +178,13 @@ bool D3D12RenderTargetCache::Initialize() {
     path_ = Path::kHostRenderTargets;
   }
 
-   
   uint32_t edram_buffer_size =
       xenos::kEdramSizeBytes * (draw_resolution_scale_x() * draw_resolution_scale_y());
   D3D12_RESOURCE_DESC edram_buffer_desc;
   ui::d3d12::util::FillBufferResourceDesc(edram_buffer_desc, edram_buffer_size,
                                           D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS);
-   
 
   edram_buffer_state_ = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
-   
-
 
   if (FAILED(device->CreateCommittedResource(
           &ui::d3d12::util::kHeapPropertiesDefault, D3D12_HEAP_FLAG_NONE, &edram_buffer_desc,
@@ -224,7 +196,6 @@ bool D3D12RenderTargetCache::Initialize() {
   edram_buffer_->SetName(L"EDRAM Buffer");
   edram_buffer_modification_status_ = EdramBufferModificationStatus::kUnmodified;
 
-   
   D3D12_DESCRIPTOR_HEAP_DESC edram_buffer_descriptor_heap_desc;
   edram_buffer_descriptor_heap_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
   edram_buffer_descriptor_heap_desc.NumDescriptors = uint32_t(EdramBufferDescriptorIndex::kCount);
@@ -283,20 +254,16 @@ bool D3D12RenderTargetCache::Initialize() {
 
   bool draw_resolution_scaled = IsDrawResolutionScaled();
 
-   
   std::array<D3D12_ROOT_PARAMETER, 3> resolve_copy_root_parameters;
-   
   resolve_copy_root_parameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
   resolve_copy_root_parameters[0].Constants.ShaderRegister = 0;
   resolve_copy_root_parameters[0].Constants.RegisterSpace = 0;
-   
 
   resolve_copy_root_parameters[0].Constants.Num32BitValues =
       (draw_resolution_scaled ? sizeof(draw_util::ResolveCopyShaderConstants::DestRelative)
                               : sizeof(draw_util::ResolveCopyShaderConstants)) /
       sizeof(uint32_t);
   resolve_copy_root_parameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-   
   D3D12_DESCRIPTOR_RANGE resolve_copy_dest_range;
   resolve_copy_dest_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
   resolve_copy_dest_range.NumDescriptors = 1;
@@ -307,7 +274,6 @@ bool D3D12RenderTargetCache::Initialize() {
   resolve_copy_root_parameters[1].DescriptorTable.NumDescriptorRanges = 1;
   resolve_copy_root_parameters[1].DescriptorTable.pDescriptorRanges = &resolve_copy_dest_range;
   resolve_copy_root_parameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-   
   D3D12_DESCRIPTOR_RANGE resolve_copy_source_range;
   resolve_copy_source_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
   resolve_copy_source_range.NumDescriptors = 1;
@@ -333,19 +299,16 @@ bool D3D12RenderTargetCache::Initialize() {
     Shutdown();
     return false;
   }
-   
 
   direct_resolve_root_signature_color_ = resolve_copy_root_signature_;
   direct_resolve_root_signature_depth_ = resolve_copy_root_signature_;
   direct_resolve_root_signature_color_->AddRef();
   direct_resolve_root_signature_depth_->AddRef();
 
-   
   for (size_t i = 0; i < size_t(draw_util::ResolveCopyShaderIndex::kCount); ++i) {
     const draw_util::ResolveCopyShaderInfo& resolve_copy_shader_info =
         draw_util::resolve_copy_shader_info[i];
     const ResolveCopyShaderCode& resolve_copy_shader_code = kResolveCopyShaders[i];
-     
     assert_true(resolve_copy_shader_code.unscaled && resolve_copy_shader_code.unscaled_size &&
                 resolve_copy_shader_code.scaled && resolve_copy_shader_code.scaled_size);
     ID3D12PipelineState* resolve_copy_pipeline = ui::d3d12::util::CreateComputePipeline(
@@ -367,8 +330,6 @@ bool D3D12RenderTargetCache::Initialize() {
     resolve_copy_pipelines_[i] = resolve_copy_pipeline;
   }
 
-   
-
   use_stencil_reference_output_ =
       REXCVAR_GET(native_stencil_value_output) &&
       provider.IsPSSpecifiedStencilReferenceSupported() &&
@@ -376,14 +337,11 @@ bool D3D12RenderTargetCache::Initialize() {
        provider.GetAdapterVendorID() != ui::GraphicsProvider::GpuVendorID::kIntel);
 
   if (path_ == Path::kHostRenderTargets) {
-     
 
     gamma_render_target_as_unorm16_ = REXCVAR_GET(gamma_render_target_as_unorm16);
 
     depth_float24_round_ = REXCVAR_GET(depth_float24_round);
     depth_float24_convert_in_pixel_shader_ = REXCVAR_GET(depth_float24_convert_in_pixel_shader);
-
-     
 
     if (REXCVAR_GET(native_2x_msaa)) {
       msaa_2x_supported_ = true;
@@ -398,7 +356,6 @@ bool D3D12RenderTargetCache::Initialize() {
           DXGI_FORMAT_R16G16_SNORM,
           DXGI_FORMAT_R32_FLOAT,
           DXGI_FORMAT_D24_UNORM_S8_UINT,
-           
           DXGI_FORMAT_R16G16B16A16_UINT,
           DXGI_FORMAT_R32G32_UINT,
           DXGI_FORMAT_R16G16_UINT,
@@ -447,11 +404,6 @@ bool D3D12RenderTargetCache::Initialize() {
     descriptor_pool_srv_ = std::make_unique<ui::d3d12::D3D12CpuDescriptorPool>(
         provider, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 11);
 
-     
-
-
-
-
     null_rtv_descriptor_ss_ = descriptor_pool_color_->AllocateDescriptor();
     null_rtv_descriptor_ms_ = descriptor_pool_color_->AllocateDescriptor();
     if (!null_rtv_descriptor_ss_ || !null_rtv_descriptor_ms_) {
@@ -459,7 +411,6 @@ bool D3D12RenderTargetCache::Initialize() {
       return false;
     }
     D3D12_RENDER_TARGET_VIEW_DESC null_rtv_desc;
-     
 
     null_rtv_desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
     null_rtv_desc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
@@ -469,11 +420,8 @@ bool D3D12RenderTargetCache::Initialize() {
     null_rtv_desc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2DMS;
     device->CreateRenderTargetView(nullptr, &null_rtv_desc, null_rtv_descriptor_ms_.GetHandle());
 
-     
-
     D3D12_ROOT_PARAMETER
     host_depth_store_root_parameters[kHostDepthStoreRootParameterCount];
-     
     D3D12_ROOT_PARAMETER& host_depth_store_root_constants =
         host_depth_store_root_parameters[kHostDepthStoreRootParameterConstants];
     host_depth_store_root_constants.ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
@@ -482,7 +430,6 @@ bool D3D12RenderTargetCache::Initialize() {
     host_depth_store_root_constants.Constants.Num32BitValues =
         sizeof(HostDepthStoreConstants) / sizeof(uint32_t);
     host_depth_store_root_constants.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-     
     D3D12_DESCRIPTOR_RANGE host_depth_store_root_source_range;
     host_depth_store_root_source_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
     host_depth_store_root_source_range.NumDescriptors = 1;
@@ -496,7 +443,6 @@ bool D3D12RenderTargetCache::Initialize() {
     host_depth_store_root_source.DescriptorTable.pDescriptorRanges =
         &host_depth_store_root_source_range;
     host_depth_store_root_source.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-     
     D3D12_DESCRIPTOR_RANGE host_depth_store_root_dest_range;
     host_depth_store_root_dest_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
     host_depth_store_root_dest_range.NumDescriptors = 1;
@@ -510,7 +456,6 @@ bool D3D12RenderTargetCache::Initialize() {
     host_depth_store_root_dest.DescriptorTable.pDescriptorRanges =
         &host_depth_store_root_dest_range;
     host_depth_store_root_dest.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-     
     D3D12_ROOT_SIGNATURE_DESC host_depth_store_root_desc;
     host_depth_store_root_desc.NumParameters = UINT(rex::countof(host_depth_store_root_parameters));
     host_depth_store_root_desc.pParameters = host_depth_store_root_parameters;
@@ -526,7 +471,6 @@ bool D3D12RenderTargetCache::Initialize() {
       Shutdown();
       return false;
     }
-     
 
     host_depth_store_pipelines_[size_t(xenos::MsaaSamples::k1X)] =
         ui::d3d12::util::CreateComputePipeline(device, shaders::host_depth_store_1xmsaa_cs,
@@ -541,7 +485,6 @@ bool D3D12RenderTargetCache::Initialize() {
     }
     host_depth_store_pipelines_[size_t(xenos::MsaaSamples::k1X)]->SetName(
         L"Host Depth Store 1xMSAA");
-     
     host_depth_store_pipelines_[size_t(xenos::MsaaSamples::k2X)] =
         ui::d3d12::util::CreateComputePipeline(device, shaders::host_depth_store_2xmsaa_cs,
                                                sizeof(shaders::host_depth_store_2xmsaa_cs),
@@ -555,7 +498,6 @@ bool D3D12RenderTargetCache::Initialize() {
     }
     host_depth_store_pipelines_[size_t(xenos::MsaaSamples::k2X)]->SetName(
         L"Host Depth Store 2xMSAA");
-     
     host_depth_store_pipelines_[size_t(xenos::MsaaSamples::k4X)] =
         ui::d3d12::util::CreateComputePipeline(device, shaders::host_depth_store_4xmsaa_cs,
                                                sizeof(shaders::host_depth_store_4xmsaa_cs),
@@ -570,13 +512,11 @@ bool D3D12RenderTargetCache::Initialize() {
     host_depth_store_pipelines_[size_t(xenos::MsaaSamples::k4X)]->SetName(
         L"Host Depth Store 4xMSAA");
 
-     
     transfer_vertex_buffer_pool_ = std::make_unique<ui::d3d12::D3D12UploadBufferPool>(
         provider, std::max(ui::d3d12::D3D12UploadBufferPool::kDefaultPageSize,
                            sizeof(float) * 2 * 6 * Transfer::kMaxCutoutBorderRectangles *
                                xenos::kEdramTileCount));
 
-     
     D3D12_DESCRIPTOR_RANGE transfer_root_color_srv_range;
     transfer_root_color_srv_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
     transfer_root_color_srv_range.NumDescriptors = 1;
@@ -610,7 +550,6 @@ bool D3D12RenderTargetCache::Initialize() {
     transfer_root_desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
     for (size_t i = 0; i < size_t(TransferRootSignatureIndex::kCount); ++i) {
       uint32_t transfer_root_mask = kTransferUsedRootParameters[i];
-       
       if (transfer_root_mask & kTransferUsedRootParameterStencilMaskConstantBit) {
         D3D12_ROOT_PARAMETER& transfer_root_stencil_mask_constant =
             transfer_root_parameters[rex::bit_count(
@@ -623,7 +562,6 @@ bool D3D12RenderTargetCache::Initialize() {
         transfer_root_stencil_mask_constant.Constants.Num32BitValues = 1;
         transfer_root_stencil_mask_constant.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
       }
-       
       if (transfer_root_mask & kTransferUsedRootParameterColorSRVBit) {
         D3D12_ROOT_PARAMETER& transfer_root_color_srv = transfer_root_parameters[rex::bit_count(
             transfer_root_mask & (kTransferUsedRootParameterColorSRVBit - 1))];
@@ -632,7 +570,6 @@ bool D3D12RenderTargetCache::Initialize() {
         transfer_root_color_srv.DescriptorTable.pDescriptorRanges = &transfer_root_color_srv_range;
         transfer_root_color_srv.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
       }
-       
       if (transfer_root_mask & kTransferUsedRootParameterDepthSRVBit) {
         D3D12_ROOT_PARAMETER& transfer_root_depth_srv = transfer_root_parameters[rex::bit_count(
             transfer_root_mask & (kTransferUsedRootParameterDepthSRVBit - 1))];
@@ -641,7 +578,6 @@ bool D3D12RenderTargetCache::Initialize() {
         transfer_root_depth_srv.DescriptorTable.pDescriptorRanges = &transfer_root_depth_srv_range;
         transfer_root_depth_srv.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
       }
-       
       if (transfer_root_mask & kTransferUsedRootParameterStencilSRVBit) {
         D3D12_ROOT_PARAMETER& transfer_root_stencil_srv = transfer_root_parameters[rex::bit_count(
             transfer_root_mask & (kTransferUsedRootParameterStencilSRVBit - 1))];
@@ -651,7 +587,6 @@ bool D3D12RenderTargetCache::Initialize() {
             &transfer_root_stencil_srv_range;
         transfer_root_stencil_srv.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
       }
-       
       if (transfer_root_mask & kTransferUsedRootParameterAddressConstantBit) {
         D3D12_ROOT_PARAMETER& transfer_root_address_constant =
             transfer_root_parameters[rex::bit_count(
@@ -663,7 +598,6 @@ bool D3D12RenderTargetCache::Initialize() {
             sizeof(TransferAddressConstant) / sizeof(uint32_t);
         transfer_root_address_constant.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
       }
-       
       if (transfer_root_mask & kTransferUsedRootParameterHostDepthSRVBit) {
         D3D12_ROOT_PARAMETER& transfer_root_host_depth_srv =
             transfer_root_parameters[rex::bit_count(
@@ -674,7 +608,6 @@ bool D3D12RenderTargetCache::Initialize() {
             &transfer_root_host_depth_srv_range;
         transfer_root_host_depth_srv.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
       }
-       
       if (transfer_root_mask & kTransferUsedRootParameterHostDepthAddressConstantBit) {
         D3D12_ROOT_PARAMETER& transfer_root_host_address_constant =
             transfer_root_parameters[rex::bit_count(
@@ -702,7 +635,6 @@ bool D3D12RenderTargetCache::Initialize() {
       }
     }
 
-     
     D3D12_DESCRIPTOR_RANGE dump_root_source_range;
     dump_root_source_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
     dump_root_source_range.NumDescriptors = 1;
@@ -726,7 +658,6 @@ bool D3D12RenderTargetCache::Initialize() {
     D3D12_ROOT_PARAMETER
     dump_root_depth_parameters[kDumpRootParameterDepthCount];
     for (uint32_t i = 0; i < 2; ++i) {
-       
       D3D12_ROOT_PARAMETER& dump_root_offsets =
           i ? dump_root_depth_parameters[kDumpRootParameterOffsets]
             : dump_root_color_parameters[kDumpRootParameterOffsets];
@@ -735,7 +666,6 @@ bool D3D12RenderTargetCache::Initialize() {
       dump_root_offsets.Constants.RegisterSpace = 0;
       dump_root_offsets.Constants.Num32BitValues = sizeof(DumpOffsets) / sizeof(uint32_t);
       dump_root_offsets.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-       
       D3D12_ROOT_PARAMETER& dump_root_source =
           i ? dump_root_depth_parameters[kDumpRootParameterSource]
             : dump_root_color_parameters[kDumpRootParameterSource];
@@ -743,7 +673,6 @@ bool D3D12RenderTargetCache::Initialize() {
       dump_root_source.DescriptorTable.NumDescriptorRanges = 1;
       dump_root_source.DescriptorTable.pDescriptorRanges = &dump_root_source_range;
       dump_root_source.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-       
       if (i) {
         D3D12_ROOT_PARAMETER& dump_root_stencil =
             dump_root_depth_parameters[kDumpRootParameterDepthStencil];
@@ -752,7 +681,6 @@ bool D3D12RenderTargetCache::Initialize() {
         dump_root_stencil.DescriptorTable.pDescriptorRanges = &dump_root_stencil_range;
         dump_root_stencil.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
       }
-       
       D3D12_ROOT_PARAMETER& dump_root_pitches =
           i ? dump_root_depth_parameters[kDumpRootParameterDepthPitches]
             : dump_root_color_parameters[kDumpRootParameterColorPitches];
@@ -761,7 +689,6 @@ bool D3D12RenderTargetCache::Initialize() {
       dump_root_pitches.Constants.RegisterSpace = 0;
       dump_root_pitches.Constants.Num32BitValues = sizeof(DumpPitches) / sizeof(uint32_t);
       dump_root_pitches.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-       
       D3D12_ROOT_PARAMETER& dump_root_edram =
           i ? dump_root_depth_parameters[kDumpRootParameterDepthEdram]
             : dump_root_color_parameters[kDumpRootParameterColorEdram];
@@ -795,7 +722,6 @@ bool D3D12RenderTargetCache::Initialize() {
       return false;
     }
 
-     
     D3D12_ROOT_PARAMETER uint32_rtv_clear_root_constants;
     uint32_rtv_clear_root_constants.ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
     uint32_rtv_clear_root_constants.Constants.ShaderRegister = 0;
@@ -836,7 +762,6 @@ bool D3D12RenderTargetCache::Initialize() {
                                                 : xenos::ColorRenderTargetFormat::k_32_FLOAT);
       for (size_t j = size_t(xenos::MsaaSamples::k1X); j <= size_t(xenos::MsaaSamples::k4X); ++j) {
         if (xenos::MsaaSamples(j) == xenos::MsaaSamples::k2X && !msaa_2x_supported_) {
-           
           uint32_rtv_clear_pipeline_desc.SampleMask = 0b1001;
           uint32_rtv_clear_pipeline_desc.SampleDesc.Count = 4;
         } else {
@@ -861,34 +786,24 @@ bool D3D12RenderTargetCache::Initialize() {
       }
     }
 
-     
-
     built_shader_.reserve(1024);
   } else if (path_ == Path::kPixelShaderInterlock) {
-     
 
-     
     gamma_render_target_as_unorm16_ = false;
 
-     
     depth_float24_round_ = true;
     depth_float24_convert_in_pixel_shader_ = true;
 
-     
     msaa_2x_supported_ = false;
 
-     
     std::array<D3D12_ROOT_PARAMETER, 2> resolve_rov_clear_root_parameters;
-     
     resolve_rov_clear_root_parameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
     resolve_rov_clear_root_parameters[0].Constants.ShaderRegister = 0;
     resolve_rov_clear_root_parameters[0].Constants.RegisterSpace = 0;
-     
 
     resolve_rov_clear_root_parameters[0].Constants.Num32BitValues =
         sizeof(draw_util::ResolveClearShaderConstants) / sizeof(uint32_t);
     resolve_rov_clear_root_parameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-     
     D3D12_DESCRIPTOR_RANGE resolve_rov_clear_dest_range;
     resolve_rov_clear_dest_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
     resolve_rov_clear_dest_range.NumDescriptors = 1;
@@ -917,7 +832,6 @@ bool D3D12RenderTargetCache::Initialize() {
       return false;
     }
 
-     
     resolve_rov_clear_32bpp_pipeline_ = ui::d3d12::util::CreateComputePipeline(
         device,
         draw_resolution_scaled ? shaders::resolve_clear_32bpp_scaled_cs
@@ -1046,9 +960,7 @@ void D3D12RenderTargetCache::CompletedSubmissionUpdated() {
 }
 
 void D3D12RenderTargetCache::BeginSubmission() {
-   
   InvalidateCommandListRenderTargets();
-   
   if (edram_buffer_modification_status_ != EdramBufferModificationStatus::kUnmodified) {
     assert_true(edram_buffer_state_ == D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
     edram_buffer_modification_status_ = EdramBufferModificationStatus::kUnmodified;
@@ -1072,13 +984,10 @@ bool D3D12RenderTargetCache::Update(bool is_rasterization_done,
       SetCommandListRenderTargets(depth_and_color_render_targets);
     } break;
     case Path::kPixelShaderInterlock: {
-       
 
       TransitionEdramBuffer(D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
-       
 
       CommitEdramBufferUAVWrites(EdramBufferModificationStatus::kAsUAV);
-       
 
       MarkEdramBufferModified(EdramBufferModificationStatus::kAsROV);
     } break;
@@ -1175,14 +1084,12 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
     return false;
   }
 
-   
   if (!resolve_info.coordinate_info.width_div_8 || !resolve_info.height_div_8) {
     return true;
   }
 
   DeferredCommandList& command_list = command_processor_.GetDeferredCommandList();
 
-   
   bool copied = false;
   if (resolve_info.copy_dest_extent_length) {
     draw_util::ResolveCopyShaderConstants copy_shader_constants;
@@ -1206,7 +1113,6 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
           }
         }
         if (!direct_resolved) {
-           
 
           uint32_t dump_base;
           uint32_t dump_row_length_used;
@@ -1220,11 +1126,8 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
         }
       }
 
-       
       bool copy_dest_committed;
       if (draw_resolution_scaled) {
-         
-
 
         copy_dest_committed =
             texture_cache.EnsureScaledResolveMemoryCommitted(
@@ -1238,10 +1141,6 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
                                                          resolve_info.copy_dest_extent_length);
       }
       if (copy_dest_committed) {
-         
-
-
-
 
         ui::d3d12::util::DescriptorCpuGpuHandlePair descriptor_dest;
         ui::d3d12::util::DescriptorCpuGpuHandlePair descriptor_source;
@@ -1286,7 +1185,6 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
           }
           TransitionEdramBuffer(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
 
-           
           command_list.D3DSetComputeRootSignature(resolve_copy_root_signature_);
           command_list.D3DSetComputeRootDescriptorTable(2, descriptor_source.second);
           command_list.D3DSetComputeRootDescriptorTable(1, descriptor_dest.second);
@@ -1302,14 +1200,12 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
           command_processor_.SubmitBarriers();
           command_list.D3DDispatch(copy_group_count_x, copy_group_count_y, 1);
 
-           
           if (draw_resolution_scaled) {
             texture_cache.MarkCurrentScaledResolveRangeUAVWritesCommitNeeded();
           } else {
             shared_memory.MarkUAVWritesCommitNeeded();
           }
 
-           
           texture_cache.MarkRangeAsResolved(resolve_info.copy_dest_extent_start,
                                             resolve_info.copy_dest_extent_length);
           written_address_out = resolve_info.copy_dest_extent_start;
@@ -1326,7 +1222,6 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
     copied = true;
   }
 
-   
   bool cleared = false;
   bool clear_depth = resolve_info.IsClearingDepth();
   bool clear_color = resolve_info.IsClearingColor();
@@ -1335,7 +1230,6 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
       case Path::kHostRenderTargets: {
         Transfer::Rectangle clear_rectangle;
         RenderTarget* clear_render_targets[2];
-         
 
         if (PrepareHostRenderTargetsResolveClear(resolve_info, clear_rectangle,
                                                  clear_render_targets[0], clear_transfers_[0],
@@ -1365,9 +1259,6 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
         }
         if (descriptor_edram_obtained) {
           TransitionEdramBuffer(D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
-           
-
-
 
           CommitEdramBufferUAVWrites();
           command_list.D3DSetComputeRootSignature(resolve_rov_clear_root_signature_);
@@ -1388,7 +1279,6 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
             draw_util::ResolveClearShaderConstants color_clear_constants;
             resolve_info.GetColorClearShaderConstants(color_clear_constants);
             if (clear_depth) {
-               
               command_list.D3DSetComputeRoot32BitConstants(
                   0, sizeof(color_clear_constants.rt_specific) / sizeof(uint32_t),
                   &color_clear_constants.rt_specific,
@@ -1419,7 +1309,6 @@ bool D3D12RenderTargetCache::Resolve(const memory::Memory& memory, D3D12SharedMe
 
 DXGI_FORMAT D3D12RenderTargetCache::GetColorResourceDXGIFormat(
     xenos::ColorRenderTargetFormat format) const {
-   
 
   switch (format) {
     case xenos::ColorRenderTargetFormat::k_8_8_8_8:
@@ -1433,18 +1322,15 @@ DXGI_FORMAT D3D12RenderTargetCache::GetColorResourceDXGIFormat(
     case xenos::ColorRenderTargetFormat::k_2_10_10_10_FLOAT:
     case xenos::ColorRenderTargetFormat::k_2_10_10_10_FLOAT_AS_16_16_16_16:
       return DXGI_FORMAT_R16G16B16A16_FLOAT;
-     
     case xenos::ColorRenderTargetFormat::k_16_16:
       return DXGI_FORMAT_R16G16_TYPELESS;
     case xenos::ColorRenderTargetFormat::k_16_16_16_16:
       return DXGI_FORMAT_R16G16B16A16_TYPELESS;
-     
 
     case xenos::ColorRenderTargetFormat::k_16_16_FLOAT:
       return DXGI_FORMAT_R16G16_TYPELESS;
     case xenos::ColorRenderTargetFormat::k_16_16_16_16_FLOAT:
       return DXGI_FORMAT_R16G16B16A16_TYPELESS;
-     
 
     case xenos::ColorRenderTargetFormat::k_32_FLOAT:
       return DXGI_FORMAT_R32_TYPELESS;
@@ -1582,15 +1468,12 @@ RenderTargetCache::RenderTarget* D3D12RenderTargetCache::CreateRenderTarget(Rend
   resource_desc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
   resource_desc.Flags = key.is_depth ? D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL
                                      : D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
-   
 
   D3D12_RESOURCE_STATES resource_state =
       key.is_depth ? D3D12_RESOURCE_STATE_DEPTH_WRITE : D3D12_RESOURCE_STATE_RENDER_TARGET;
   D3D12_CLEAR_VALUE optimized_clear_value;
   if (key.is_depth) {
     optimized_clear_value.Format = GetDepthDSVDXGIFormat(key.GetDepthFormat());
-     
-
 
     optimized_clear_value.DepthStencil.Depth =
         key.GetDepthFormat() == xenos::DepthRenderTargetFormat::kD24S8 ? 1.0f : 0.0f;
@@ -1602,7 +1485,6 @@ RenderTargetCache::RenderTarget* D3D12RenderTargetCache::CreateRenderTarget(Rend
     optimized_clear_value.Color[2] = 0.0f;
     optimized_clear_value.Color[3] = 0.0f;
   }
-   
 
   Microsoft::WRL::ComPtr<ID3D12Resource> resource;
   if (FAILED(device->CreateCommittedResource(&ui::d3d12::util::kHeapPropertiesDefault,
@@ -1639,7 +1521,6 @@ RenderTargetCache::RenderTarget* D3D12RenderTargetCache::CreateRenderTarget(Rend
     srv_desc.Texture2D.ResourceMinLODClamp = 0.0f;
   }
   if (key.is_depth) {
-     
     descriptor_srv_stencil = descriptor_pool_srv_->AllocateDescriptor();
     if (!descriptor_srv_stencil.IsValid()) {
       return nullptr;
@@ -1665,10 +1546,8 @@ RenderTargetCache::RenderTarget* D3D12RenderTargetCache::CreateRenderTarget(Rend
     device->CreateDepthStencilView(resource.Get(), &dsv_desc, descriptor_draw_handle);
     device->CreateShaderResourceView(resource.Get(), &stencil_srv_desc,
                                      descriptor_srv_stencil.GetHandle());
-     
     srv_desc.Format = GetDepthSRVDepthDXGIFormat(key.GetDepthFormat());
   } else {
-     
     D3D12_RENDER_TARGET_VIEW_DESC rtv_desc;
     rtv_desc.Format = optimized_clear_value.Format;
     if (resource_desc.SampleDesc.Count > 1) {
@@ -1679,7 +1558,6 @@ RenderTargetCache::RenderTarget* D3D12RenderTargetCache::CreateRenderTarget(Rend
       rtv_desc.Texture2D.PlaneSlice = 0;
     }
     device->CreateRenderTargetView(resource.Get(), &rtv_desc, descriptor_draw_handle);
-     
     DXGI_FORMAT load_format = GetColorOwnershipTransferDXGIFormat(key.GetColorFormat());
     if (rtv_desc.Format != load_format) {
       descriptor_load_separate = descriptor_pool.AllocateDescriptor();
@@ -1690,7 +1568,6 @@ RenderTargetCache::RenderTarget* D3D12RenderTargetCache::CreateRenderTarget(Rend
       device->CreateRenderTargetView(resource.Get(), &rtv_desc,
                                      descriptor_load_separate.GetHandle());
     }
-     
     srv_desc.Format = load_format;
   }
   device->CreateShaderResourceView(resource.Get(), &srv_desc, descriptor_srv.GetHandle());
@@ -1718,8 +1595,6 @@ void D3D12RenderTargetCache::RequestPixelShaderInterlockBarrier() {
 
 void D3D12RenderTargetCache::TransitionEdramBuffer(D3D12_RESOURCE_STATES new_state) {
   if (command_processor_.PushTransitionBarrier(edram_buffer_, edram_buffer_state_, new_state)) {
-     
-
 
     edram_buffer_modification_status_ = EdramBufferModificationStatus::kUnmodified;
   }
@@ -1733,7 +1608,6 @@ void D3D12RenderTargetCache::MarkEdramBufferModified(
   if (edram_buffer_state_ != D3D12_RESOURCE_STATE_UNORDERED_ACCESS) {
     return;
   }
-   
 
   edram_buffer_modification_status_ =
       std::max(edram_buffer_modification_status_, modification_status);
@@ -1774,8 +1648,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                                                        ? mode.root_signature_with_stencil_ref
                                                        : mode.root_signature_no_stencil_ref)];
 
-   
-
   bool dest_is_color = (mode.output == TransferOutput::kColor);
 
   xenos::ColorRenderTargetFormat dest_color_format =
@@ -1788,7 +1660,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       xenos::ColorRenderTargetFormat(key.source_resource_format);
   xenos::DepthRenderTargetFormat source_depth_format =
       xenos::DepthRenderTargetFormat(key.source_resource_format);
-   
 
   bool source_is_color = (rs & kTransferUsedRootParameterColorSRVBit) != 0;
   bool source_is_64bpp;
@@ -1803,11 +1674,9 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
         xenos::GetColorRenderTargetFormatComponentCount(source_color_format);
     if (dest_is_stencil_bit) {
       if (source_is_64bpp && !dest_is_64bpp) {
-         
 
         source_color_srv_component_mask = 0b1 | (0b1 << (source_color_format_component_count >> 1));
       } else {
-         
         source_color_srv_component_mask = 0b1;
       }
     } else {
@@ -1824,15 +1693,10 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   bool shader_uses_stencil_reference_output =
       mode.output == TransferOutput::kDepth && use_stencil_reference_output_;
 
-   
-
-
   built_shader_.clear();
 
-   
   uint32_t blob_count = 5 + uint32_t(shader_uses_stencil_reference_output);
 
-   
   built_shader_.resize(sizeof(dxbc::ContainerHeader) / sizeof(uint32_t) + blob_count);
   uint32_t blob_offset_position_dwords = sizeof(dxbc::ContainerHeader) / sizeof(uint32_t);
   uint32_t blob_position_dwords = uint32_t(built_shader_.size());
@@ -1840,27 +1704,15 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
 
   uint32_t name_ptr;
 
-   
-
-
-
   built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t rdef_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
-   
 
-
-
-   
   built_shader_.resize(rdef_position_dwords + sizeof(dxbc::RdefHeader) / sizeof(uint32_t));
-   
   dxbc::AppendAlignedString(built_shader_, "Xenia");
-
-   
 
   name_ptr = uint32_t((built_shader_.size() - rdef_position_dwords) * sizeof(uint32_t));
   uint32_t rdef_dword_name_ptr = name_ptr;
   name_ptr += dxbc::AppendAlignedString(built_shader_, "dword");
-   
   uint32_t rdef_type_uint_position_dwords = uint32_t(built_shader_.size());
   uint32_t rdef_type_uint_ptr =
       uint32_t((rdef_type_uint_position_dwords - rdef_position_dwords) * sizeof(uint32_t));
@@ -1875,10 +1727,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     rdef_type_uint.name_ptr = rdef_dword_name_ptr;
   }
 
-   
-
-
-
   uint32_t rdef_constant_count = 0;
   uint32_t rdef_constant_index_stencil_mask =
       (rs & kTransferUsedRootParameterStencilMaskConstantBit) ? rdef_constant_count++ : UINT32_MAX;
@@ -1889,7 +1737,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   uint32_t rdef_constant_index_host_depth_address =
       (rs & kTransferUsedRootParameterHostDepthAddressConstantBit) ? rdef_constant_count++
                                                                    : UINT32_MAX;
-   
   name_ptr = uint32_t((built_shader_.size() - rdef_position_dwords) * sizeof(uint32_t));
   uint32_t rdef_xe_transfer_stencil_mask_name_ptr = name_ptr;
   if (rdef_constant_index_stencil_mask != UINT32_MAX) {
@@ -1903,7 +1750,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   if (rdef_constant_index_host_depth_address != UINT32_MAX) {
     name_ptr += dxbc::AppendAlignedString(built_shader_, "xe_transfer_host_depth_address");
   }
-   
   uint32_t rdef_constants_position_dwords = uint32_t(built_shader_.size());
   uint32_t rdef_constants_ptr =
       uint32_t((rdef_constants_position_dwords - rdef_position_dwords) * sizeof(uint32_t));
@@ -1912,7 +1758,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   {
     auto rdef_constants = reinterpret_cast<dxbc::RdefVariable*>(built_shader_.data() +
                                                                 rdef_constants_position_dwords);
-     
     if (rdef_constant_index_stencil_mask != UINT32_MAX) {
       dxbc::RdefVariable& rdef_constant_stencil_mask =
           rdef_constants[rdef_constant_index_stencil_mask];
@@ -1923,7 +1768,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       rdef_constant_stencil_mask.start_texture = UINT32_MAX;
       rdef_constant_stencil_mask.start_sampler = UINT32_MAX;
     }
-     
     if (rdef_constant_index_address != UINT32_MAX) {
       dxbc::RdefVariable& rdef_constant_address = rdef_constants[rdef_constant_index_address];
       rdef_constant_address.name_ptr = rdef_xe_transfer_address_name_ptr;
@@ -1933,7 +1777,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       rdef_constant_address.start_texture = UINT32_MAX;
       rdef_constant_address.start_sampler = UINT32_MAX;
     }
-     
     if (rdef_constant_index_host_depth_address != UINT32_MAX) {
       dxbc::RdefVariable& rdef_constant_host_depth_address =
           rdef_constants[rdef_constant_index_host_depth_address];
@@ -1945,11 +1788,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       rdef_constant_host_depth_address.start_sampler = UINT32_MAX;
     }
   }
-
-   
-
-
-
 
   uint32_t rdef_cbuffer_count = 0;
   uint32_t cbuffer_index_stencil_mask =
@@ -1964,7 +1802,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   {
     auto rdef_cbuffers =
         reinterpret_cast<dxbc::RdefCbuffer*>(built_shader_.data() + rdef_cbuffer_position_dwords);
-     
     if (cbuffer_index_stencil_mask != UINT32_MAX) {
       dxbc::RdefCbuffer& rdef_cbuffer_stencil_mask = rdef_cbuffers[cbuffer_index_stencil_mask];
       rdef_cbuffer_stencil_mask.name_ptr = rdef_xe_transfer_stencil_mask_name_ptr;
@@ -1973,7 +1810,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
           rdef_constants_ptr + sizeof(dxbc::RdefVariable) * rdef_constant_index_stencil_mask);
       rdef_cbuffer_stencil_mask.size_vector_aligned_bytes = sizeof(uint32_t) * 4;
     }
-     
     if (cbuffer_index_address != UINT32_MAX) {
       dxbc::RdefCbuffer& rdef_cbuffer_address = rdef_cbuffers[cbuffer_index_address];
       rdef_cbuffer_address.name_ptr = rdef_xe_transfer_address_name_ptr;
@@ -1982,7 +1818,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
           uint32_t(rdef_constants_ptr + sizeof(dxbc::RdefVariable) * rdef_constant_index_address);
       rdef_cbuffer_address.size_vector_aligned_bytes = sizeof(uint32_t) * 4;
     }
-     
     if (cbuffer_index_host_depth_address != UINT32_MAX) {
       dxbc::RdefCbuffer& rdef_cbuffer_host_depth_address =
           rdef_cbuffers[cbuffer_index_host_depth_address];
@@ -1994,12 +1829,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     }
   }
 
-   
-
-
-
-
-
   uint32_t rdef_srv_count = 0;
   uint32_t srv_index_color =
       (rs & kTransferUsedRootParameterColorSRVBit) ? rdef_srv_count++ : UINT32_MAX;
@@ -2010,7 +1839,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   uint32_t srv_index_host_depth =
       (rs & kTransferUsedRootParameterHostDepthSRVBit) ? rdef_srv_count++ : UINT32_MAX;
   uint32_t rdef_binding_count = rdef_srv_count + rdef_cbuffer_count;
-   
   name_ptr = uint32_t((built_shader_.size() - rdef_position_dwords) * sizeof(uint32_t));
   uint32_t rdef_xe_transfer_color_name_ptr = name_ptr;
   if (srv_index_color != UINT32_MAX) {
@@ -2028,7 +1856,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   if (srv_index_host_depth != UINT32_MAX) {
     name_ptr += dxbc::AppendAlignedString(built_shader_, "xe_transfer_host_depth");
   }
-   
   uint32_t rdef_binding_position_dwords = uint32_t(built_shader_.size());
   built_shader_.resize(rdef_binding_position_dwords +
                        sizeof(dxbc::RdefInputBind) / sizeof(uint32_t) * rdef_binding_count);
@@ -2036,7 +1863,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     auto rdef_bindings =
         reinterpret_cast<dxbc::RdefInputBind*>(built_shader_.data() + rdef_binding_position_dwords);
     uint32_t rdef_binding_index = 0;
-     
     if (srv_index_color != UINT32_MAX) {
       dxbc::RdefInputBind& rdef_binding_color = rdef_bindings[rdef_binding_index++];
       rdef_binding_color.name_ptr = rdef_xe_transfer_color_name_ptr;
@@ -2056,7 +1882,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                                  << dxbc::kRdefInputFlagsComponentsShift;
       rdef_binding_color.id = srv_index_color;
     }
-     
     if (srv_index_depth != UINT32_MAX) {
       dxbc::RdefInputBind& rdef_binding_depth = rdef_bindings[rdef_binding_index++];
       rdef_binding_depth.name_ptr = rdef_xe_transfer_depth_name_ptr;
@@ -2072,7 +1897,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       rdef_binding_depth.bind_count = 1;
       rdef_binding_depth.id = srv_index_depth;
     }
-     
     if (srv_index_stencil != UINT32_MAX) {
       dxbc::RdefInputBind& rdef_binding_stencil = rdef_bindings[rdef_binding_index++];
       rdef_binding_stencil.name_ptr = rdef_xe_transfer_stencil_name_ptr;
@@ -2089,13 +1913,11 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       rdef_binding_stencil.flags = dxbc::kRdefInputFlags2Component;
       rdef_binding_stencil.id = srv_index_stencil;
     }
-     
     if (srv_index_host_depth != UINT32_MAX) {
       dxbc::RdefInputBind& rdef_binding_host_depth = rdef_bindings[rdef_binding_index++];
       rdef_binding_host_depth.name_ptr = rdef_xe_transfer_host_depth_name_ptr;
       rdef_binding_host_depth.type = dxbc::RdefInputType::kTexture;
       if (key.host_depth_source_is_copy) {
-         
         rdef_binding_host_depth.return_type = dxbc::ResourceReturnType::kUInt;
         rdef_binding_host_depth.dimension = dxbc::RdefDimension::kSRVBuffer;
         rdef_binding_host_depth.sample_count = UINT32_MAX;
@@ -2112,7 +1934,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       rdef_binding_host_depth.bind_count = 1;
       rdef_binding_host_depth.id = srv_index_host_depth;
     }
-     
     if (cbuffer_index_stencil_mask != UINT32_MAX) {
       dxbc::RdefInputBind& rdef_binding_stencil_mask = rdef_bindings[rdef_binding_index++];
       rdef_binding_stencil_mask.name_ptr = rdef_xe_transfer_stencil_mask_name_ptr;
@@ -2122,7 +1943,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       rdef_binding_stencil_mask.flags = dxbc::kRdefInputFlagUserPacked;
       rdef_binding_stencil_mask.id = cbuffer_index_stencil_mask;
     }
-     
     if (cbuffer_index_address != UINT32_MAX) {
       dxbc::RdefInputBind& rdef_binding_address = rdef_bindings[rdef_binding_index++];
       rdef_binding_address.name_ptr = rdef_xe_transfer_address_name_ptr;
@@ -2132,7 +1952,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       rdef_binding_address.flags = dxbc::kRdefInputFlagUserPacked;
       rdef_binding_address.id = cbuffer_index_address;
     }
-     
     if (cbuffer_index_host_depth_address != UINT32_MAX) {
       dxbc::RdefInputBind& rdef_binding_host_depth_address = rdef_bindings[rdef_binding_index++];
       rdef_binding_host_depth_address.name_ptr = rdef_xe_transfer_host_depth_address_name_ptr;
@@ -2144,7 +1963,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     }
   }
 
-   
   {
     auto& rdef_header =
         *reinterpret_cast<dxbc::RdefHeader*>(built_shader_.data() + rdef_position_dwords);
@@ -2158,7 +1976,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     rdef_header.compile_flags =
         dxbc::kCompileFlagNoPreshader | dxbc::kCompileFlagPreferFlowControl |
         dxbc::kCompileFlagIeeeStrictness | dxbc::kCompileFlagAllResourcesBound;
-     
     rdef_header.generator_name_ptr = sizeof(dxbc::RdefHeader);
     rdef_header.fourcc = dxbc::RdefHeader::FourCC::k5_1;
     rdef_header.InitializeSizes();
@@ -2173,28 +1990,19 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                              built_shader_[blob_offset_position_dwords++];
   }
 
-   
-
-
-
-   
-
   enum InputRegister : uint32_t {
     kInputRegisterPosition,
     kInputRegisterSampleIndex,
     kInputRegisterCount,
   };
 
-   
   uint32_t isgn_parameter_count = 1 + uint32_t(key.dest_msaa_samples != xenos::MsaaSamples::k1X);
 
-   
   built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t isgn_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
   built_shader_.resize(isgn_position_dwords + sizeof(dxbc::Signature) / sizeof(uint32_t) +
                        sizeof(dxbc::SignatureParameter) / sizeof(uint32_t) * isgn_parameter_count);
 
-   
   name_ptr = uint32_t((built_shader_.size() - isgn_position_dwords) * sizeof(uint32_t));
   uint32_t isgn_sv_position_name_ptr = name_ptr;
   name_ptr += dxbc::AppendAlignedString(built_shader_, "SV_Position");
@@ -2203,18 +2011,14 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     name_ptr += dxbc::AppendAlignedString(built_shader_, "SV_SampleIndex");
   }
 
-   
   {
-     
     auto& isgn_header =
         *reinterpret_cast<dxbc::Signature*>(built_shader_.data() + isgn_position_dwords);
     isgn_header.parameter_count = isgn_parameter_count;
     isgn_header.parameter_info_ptr = sizeof(dxbc::Signature);
-     
     auto isgn_parameters = reinterpret_cast<dxbc::SignatureParameter*>(
         built_shader_.data() + isgn_position_dwords + sizeof(dxbc::Signature) / sizeof(uint32_t));
     uint32_t isgn_parameter_index = 0;
-     
     dxbc::SignatureParameter& isgn_sv_position = isgn_parameters[isgn_parameter_index++];
     isgn_sv_position.semantic_name_ptr = isgn_sv_position_name_ptr;
     isgn_sv_position.system_value = dxbc::Name::kPosition;
@@ -2222,7 +2026,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     isgn_sv_position.register_index = kInputRegisterPosition;
     isgn_sv_position.mask = 0b1111;
     isgn_sv_position.always_reads_mask = 0b0011;
-     
     if (key.dest_msaa_samples != xenos::MsaaSamples::k1X) {
       dxbc::SignatureParameter& isgn_sv_sample_index = isgn_parameters[isgn_parameter_index++];
       isgn_sv_sample_index.semantic_name_ptr = isgn_sv_sample_index_name_ptr;
@@ -2243,11 +2046,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                              built_shader_[blob_offset_position_dwords++];
   }
 
-   
-
-
-
-   
   uint32_t osgn_parameter_count = 0;
   uint32_t osgn_parameter_index_sv_target =
       mode.output == TransferOutput::kColor ? osgn_parameter_count++ : UINT32_MAX;
@@ -2256,13 +2054,11 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   uint32_t osgn_parameter_index_sv_stencil_ref =
       shader_uses_stencil_reference_output ? osgn_parameter_count++ : UINT32_MAX;
 
-   
   built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t osgn_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
   built_shader_.resize(osgn_position_dwords + sizeof(dxbc::Signature) / sizeof(uint32_t) +
                        sizeof(dxbc::SignatureParameter) / sizeof(uint32_t) * osgn_parameter_count);
 
-   
   name_ptr = uint32_t((built_shader_.size() - osgn_position_dwords) * sizeof(uint32_t));
   uint32_t osgn_sv_target_name_ptr = name_ptr;
   if (osgn_parameter_index_sv_target != UINT32_MAX) {
@@ -2284,17 +2080,13 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     dest_color_is_uint = false;
   }
 
-   
   {
-     
     auto& osgn_header =
         *reinterpret_cast<dxbc::Signature*>(built_shader_.data() + osgn_position_dwords);
     osgn_header.parameter_count = osgn_parameter_count;
     osgn_header.parameter_info_ptr = sizeof(dxbc::Signature);
-     
     auto osgn_parameters = reinterpret_cast<dxbc::SignatureParameter*>(
         built_shader_.data() + osgn_position_dwords + sizeof(dxbc::Signature) / sizeof(uint32_t));
-     
     if (osgn_parameter_index_sv_target != UINT32_MAX) {
       dxbc::SignatureParameter& osgn_sv_target = osgn_parameters[osgn_parameter_index_sv_target];
       osgn_sv_target.semantic_name_ptr = osgn_sv_target_name_ptr;
@@ -2304,7 +2096,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       osgn_sv_target.register_index = 0;
       osgn_sv_target.mask = 0b1111;
     }
-     
     if (osgn_parameter_index_sv_depth != UINT32_MAX) {
       dxbc::SignatureParameter& osgn_sv_depth = osgn_parameters[osgn_parameter_index_sv_depth];
       osgn_sv_depth.semantic_name_ptr = osgn_sv_depth_name_ptr;
@@ -2313,12 +2104,10 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       osgn_sv_depth.mask = 0b0001;
       osgn_sv_depth.never_writes_mask = 0b1110;
     }
-     
     if (osgn_parameter_index_sv_stencil_ref != UINT32_MAX) {
       dxbc::SignatureParameter& osgn_sv_stencil_ref =
           osgn_parameters[osgn_parameter_index_sv_stencil_ref];
       osgn_sv_stencil_ref.semantic_name_ptr = osgn_sv_stencil_ref_name_ptr;
-       
 
       osgn_sv_stencil_ref.component_type = dxbc::SignatureRegisterComponentType::kUInt32;
       osgn_sv_stencil_ref.register_index = UINT32_MAX;
@@ -2336,16 +2125,11 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                              built_shader_[blob_offset_position_dwords++];
   }
 
-   
-
-
-
   built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t shex_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
   built_shader_.resize(shex_position_dwords);
 
   built_shader_.push_back(dxbc::VersionToken(dxbc::ProgramType::kPixelShader, 5, 1));
-   
   built_shader_.push_back(0);
 
   dxbc::Statistics stat;
@@ -2419,8 +2203,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   if (osgn_parameter_index_sv_stencil_ref != UINT32_MAX) {
     a.OpDclOutput(dxbc::Dest::OStencilRef());
   }
-   
-
 
   a.OpDclTemps(3);
 
@@ -2430,72 +2212,32 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   uint32_t tile_width_samples = xenos::kEdramTileWidthSamples * draw_resolution_scale_x;
   uint32_t tile_height_samples = xenos::kEdramTileHeightSamples * draw_resolution_scale_y;
 
-   
-
-
   a.OpFToU(dxbc::Dest::R(0, 0b0011), dxbc::Src::V1D(kInputRegisterPosition));
   uint32_t dest_tile_width_pixels =
       tile_width_samples >>
       (uint32_t(dest_is_64bpp) + uint32_t(key.dest_msaa_samples >= xenos::MsaaSamples::k4X));
   uint32_t dest_tile_height_pixels =
       tile_height_samples >> uint32_t(key.dest_msaa_samples >= xenos::MsaaSamples::k2X);
-   
 
   a.OpUDiv(dxbc::Dest::R(0, 0b1100), dxbc::Dest::R(0, 0b0011), dxbc::Src::R(0, 0b01000100),
            dxbc::Src::LU(dest_tile_width_pixels, dest_tile_height_pixels, dest_tile_width_pixels,
                          dest_tile_height_pixels));
 
-   
   a.OpUBFE(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(xenos::kEdramPitchTilesBits), dxbc::Src::LU(0),
            dxbc::Src::CB(cbuffer_index_address, kTransferCBVRegisterAddress, 0, dxbc::Src::kXXXX));
-   
-
 
   a.OpUMAd(dxbc::Dest::R(0, 0b0100), dxbc::Src::R(1, dxbc::Src::kXXXX),
            dxbc::Src::R(0, dxbc::Src::kWWWW), dxbc::Src::R(0, dxbc::Src::kZZZZ));
-
-   
-
-
-
-   
-
-
-   
-
-
-   
-
-
-
-
-
-
 
   dxbc::Src dest_sample(dxbc::Src::V1D(kInputRegisterSampleIndex, dxbc::Src::kXXXX));
   dxbc::Src source_sample(dest_sample);
   uint32_t source_tile_pixel_x_reg = 0;
   uint32_t source_tile_pixel_y_reg = 0;
 
-   
-
-
-
-
-
   if (!source_is_64bpp && dest_is_64bpp) {
-     
     if (key.source_msaa_samples >= xenos::MsaaSamples::k4X) {
-       
 
       if (key.dest_msaa_samples >= xenos::MsaaSamples::k4X) {
-         
-
-
-
-
-
-
 
         a.OpAnd(dxbc::Dest::R(1, 0b0100), dest_sample, dxbc::Src::LU(0b10));
         source_sample = dxbc::Src::R(1, dxbc::Src::kZZZZ);
@@ -2504,13 +2246,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                 dxbc::Src::V1D(kInputRegisterSampleIndex, dxbc::Src::kXXXX));
         source_tile_pixel_x_reg = 1;
       } else if (key.dest_msaa_samples == xenos::MsaaSamples::k2X) {
-         
-
-
-
-
-
-
 
         source_sample = dxbc::Src::R(1, dxbc::Src::kZZZZ);
         if (msaa_2x_supported_) {
@@ -2520,11 +2255,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
           a.OpAnd(dxbc::Dest::R(1, 0b0100), dest_sample, dxbc::Src::LU(0b10));
         }
       } else {
-         
-
-
-
-
 
         a.OpBFI(dxbc::Dest::R(1, 0b0100), dxbc::Src::LU(1), dxbc::Src::LU(1),
                 dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::LU(0));
@@ -2533,70 +2263,43 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
         source_tile_pixel_y_reg = 1;
       }
     } else {
-       
 
       if (key.dest_msaa_samples >= xenos::MsaaSamples::k4X) {
-         
-
 
         a.OpIShL(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::LU(2));
         a.OpBFI(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(1), dxbc::Src::LU(1),
                 dxbc::Src::V1D(kInputRegisterSampleIndex, dxbc::Src::kXXXX),
                 dxbc::Src::R(1, dxbc::Src::kXXXX));
         source_tile_pixel_x_reg = 1;
-         
       } else {
-         
-
 
         a.OpIShL(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::LU(1));
         source_tile_pixel_x_reg = 1;
-         
       }
     }
   } else if (source_is_64bpp && !dest_is_64bpp) {
-     
     if (key.dest_msaa_samples >= xenos::MsaaSamples::k4X) {
-       
 
       if (key.source_msaa_samples >= xenos::MsaaSamples::k4X) {
-         
-
-
-
-
-
 
         a.OpBFI(dxbc::Dest::R(1, 0b0100), dxbc::Src::LU(1), dxbc::Src::LU(0),
                 dxbc::Src::R(0, dxbc::Src::kXXXX), dest_sample);
         source_sample = dxbc::Src::R(1, dxbc::Src::kZZZZ);
-         
 
         a.OpUShR(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::LU(1));
         source_tile_pixel_x_reg = 1;
       } else {
-         
-
-
-
 
       }
-       
       a.OpAnd(dxbc::Dest::R(0, 0b1000), dest_sample, dxbc::Src::LU(1));
     } else {
-       
 
       if (key.source_msaa_samples >= xenos::MsaaSamples::k4X) {
-         
-
 
         a.OpUBFE(dxbc::Dest::R(1, 0b0100), dxbc::Src::LU(1), dxbc::Src::LU(1),
                  dxbc::Src::R(0, dxbc::Src::kXXXX));
         source_sample = dxbc::Src::R(1, dxbc::Src::kZZZZ);
         if (key.dest_msaa_samples == xenos::MsaaSamples::k2X) {
-           
-
-
 
           if (msaa_2x_supported_) {
             a.OpBFI(dxbc::Dest::R(1, 0b0100), dxbc::Src::LU(1), dxbc::Src::LU(1), dest_sample,
@@ -2607,37 +2310,26 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                     dest_sample);
           }
         } else {
-           
 
           a.OpBFI(dxbc::Dest::R(1, 0b0100), dxbc::Src::LU(1), dxbc::Src::LU(1),
                   dxbc::Src::R(0, dxbc::Src::kYYYY), source_sample);
           a.OpUShR(dxbc::Dest::R(1, 0b0010), dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::LU(1));
           source_tile_pixel_y_reg = 1;
         }
-         
 
         a.OpUShR(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::LU(2));
         source_tile_pixel_x_reg = 1;
       } else {
-         
-
 
         a.OpUShR(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::LU(1));
         source_tile_pixel_x_reg = 1;
-         
       }
-       
       a.OpAnd(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::LU(1));
     }
   } else {
-     
     if (key.source_msaa_samples != key.dest_msaa_samples) {
       if (key.source_msaa_samples >= xenos::MsaaSamples::k4X) {
-         
         if (key.dest_msaa_samples == xenos::MsaaSamples::k2X) {
-           
-
-
 
           source_sample = dxbc::Src::R(1, dxbc::Src::kZZZZ);
           if (msaa_2x_supported_) {
@@ -2651,7 +2343,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
           a.OpUShR(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::LU(1));
           source_tile_pixel_x_reg = 1;
         } else {
-           
 
           a.OpAnd(dxbc::Dest::R(1, 0b0100), dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::LU(1));
           source_sample = dxbc::Src::R(1, dxbc::Src::kZZZZ);
@@ -2662,10 +2353,8 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
           source_tile_pixel_y_reg = 1;
         }
       } else {
-         
 
         if (key.dest_msaa_samples >= xenos::MsaaSamples::k4X) {
-           
           a.OpBFI(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(31), dxbc::Src::LU(1),
                   dxbc::Src::R(0, dxbc::Src::kXXXX), dest_sample);
           source_tile_pixel_x_reg = 1;
@@ -2673,15 +2362,11 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       }
     }
   }
-   
 
   if (key.source_msaa_samples < xenos::MsaaSamples::k4X &&
       key.source_msaa_samples != key.dest_msaa_samples) {
     if (key.dest_msaa_samples >= xenos::MsaaSamples::k4X) {
-       
       if (key.source_msaa_samples == xenos::MsaaSamples::k2X) {
-         
-
 
         a.OpUShR(dxbc::Dest::R(1, 0b0100), dest_sample, dxbc::Src::LU(1));
         source_sample = dxbc::Src::R(1, dxbc::Src::kZZZZ);
@@ -2692,7 +2377,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                   source_sample);
         }
       } else {
-         
 
         a.OpUShR(dxbc::Dest::R(1, 0b0010), dest_sample, dxbc::Src::LU(1));
         a.OpBFI(dxbc::Dest::R(1, 0b0010), dxbc::Src::LU(31), dxbc::Src::LU(1),
@@ -2700,10 +2384,7 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
         source_tile_pixel_y_reg = 1;
       }
     } else {
-       
       if (key.source_msaa_samples == xenos::MsaaSamples::k2X) {
-         
-
 
         a.OpAnd(dxbc::Dest::R(1, 0b0100), dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::LU(1));
         source_sample = dxbc::Src::R(1, dxbc::Src::kZZZZ);
@@ -2716,9 +2397,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
         a.OpUShR(dxbc::Dest::R(1, 0b0010), dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::LU(1));
         source_tile_pixel_y_reg = 1;
       } else {
-         
-
-
 
         if (msaa_2x_supported_) {
           a.OpBFI(dxbc::Dest::R(1, 0b0010), dxbc::Src::LU(31), dxbc::Src::LU(1),
@@ -2738,7 +2416,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       uint32_t(key.source_msaa_samples >= xenos::MsaaSamples::k4X) + uint32_t(source_is_64bpp);
 
   if (source_is_color != dest_is_color) {
-     
 
     uint32_t source_32bpp_tile_half_pixels =
         tile_width_samples >> (1 + source_pixel_width_dwords_log2);
@@ -2750,56 +2427,32 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     a.OpIAdd(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(source_tile_pixel_x_reg, dxbc::Src::kXXXX),
              dxbc::Src::R(1, dxbc::Src::kWWWW));
     source_tile_pixel_x_reg = 1;
-     
   }
-
-   
-
-
-
-
-
-
-   
 
   a.OpIBFE(dxbc::Dest::R(1, 0b1000), dxbc::Src::LU(xenos::kEdramBaseTilesBits + 1),
            dxbc::Src::LU(xenos::kEdramPitchTilesBits * 2),
            dxbc::Src::CB(cbuffer_index_address, kTransferCBVRegisterAddress, 0, dxbc::Src::kXXXX));
-   
-
 
   a.OpIAdd(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(0, dxbc::Src::kZZZZ),
            dxbc::Src::R(1, dxbc::Src::kWWWW));
-   
   a.OpAnd(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(1, dxbc::Src::kWWWW),
           dxbc::Src::LU(xenos::kEdramTileCount - 1));
-   
   a.OpUBFE(dxbc::Dest::R(2, 0b0001), dxbc::Src::LU(xenos::kEdramPitchTilesBits),
            dxbc::Src::LU(xenos::kEdramPitchTilesBits),
            dxbc::Src::CB(cbuffer_index_address, kTransferCBVRegisterAddress, 0, dxbc::Src::kXXXX));
-   
 
   a.OpUDiv(dxbc::Dest::R(1, 0b1000), dxbc::Dest::R(2, 0b0001), dxbc::Src::R(1, dxbc::Src::kWWWW),
            dxbc::Src::R(2, dxbc::Src::kXXXX));
-   
 
   a.OpUMAd(
       dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(tile_width_samples >> source_pixel_width_dwords_log2),
       dxbc::Src::R(2, dxbc::Src::kXXXX), dxbc::Src::R(source_tile_pixel_x_reg, dxbc::Src::kXXXX));
-   
 
   a.OpUMAd(dxbc::Dest::R(1, 0b0010),
            dxbc::Src::LU(tile_height_samples >>
                          uint32_t(key.source_msaa_samples >= xenos::MsaaSamples::k2X)),
            dxbc::Src::R(1, dxbc::Src::kWWWW),
            dxbc::Src::R(source_tile_pixel_y_reg, dxbc::Src::kYYYY));
-
-   
-
-
-
-
-
 
   bool source_load_is_two_dwords = !source_is_64bpp && dest_is_64bpp;
   if (key.source_msaa_samples != xenos::MsaaSamples::k1X) {
@@ -2820,7 +2473,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                  source_sample);
       }
       if (source_load_is_two_dwords && !i) {
-         
         if (key.source_msaa_samples >= xenos::MsaaSamples::k4X) {
           a.OpOr(dxbc::Dest::R(1, 0b0100), source_sample, dxbc::Src::LU(1));
           source_sample = dxbc::Src::R(1, dxbc::Src::kZZZZ);
@@ -2830,7 +2482,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       }
     }
   } else {
-     
     a.OpMov(dxbc::Dest::R(1, 0b0100), dxbc::Src::LU(0));
     dxbc::Src source_coordinates(dxbc::Src::R(1, 0b10000100));
     for (uint32_t i = 0; i <= uint32_t(source_load_is_two_dwords); ++i) {
@@ -2848,12 +2499,10 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                dxbc::Src::T(srv_index_color, kTransferSRVRegisterColor));
       }
       if (source_load_is_two_dwords && !i) {
-         
         a.OpOr(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(1, dxbc::Src::kXXXX), dxbc::Src::LU(1));
       }
     }
   }
-   
   if (source_is_64bpp && !dest_is_64bpp) {
     uint32_t source_color_half_component_count = source_color_format_component_count >> 1;
     if (dest_is_stencil_bit) {
@@ -2874,23 +2523,17 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   }
 
   if (osgn_parameter_index_sv_stencil_ref != UINT32_MAX && srv_index_stencil != UINT32_MAX) {
-     
 
     assert_true(mode.output == TransferOutput::kDepth);
     a.OpMov(dxbc::Dest::OStencilRef(), dxbc::Src::R(1, dxbc::Src::kXXXX));
   }
 
   if (dest_is_64bpp) {
-     
-
-
-
 
     bool color_packed_in_r0x_and_r1x = false;
     if (source_is_color) {
       switch (source_color_format) {
         case xenos::ColorRenderTargetFormat::k_8_8_8_8_GAMMA: {
-           
 
           for (uint32_t i = 0; i < 2; ++i) {
             for (uint32_t j = 0; j < 3; ++j) {
@@ -2928,7 +2571,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
         case xenos::ColorRenderTargetFormat::k_2_10_10_10_FLOAT_AS_16_16_16_16: {
           color_packed_in_r0x_and_r1x = true;
           for (uint32_t i = 0; i < 2; ++i) {
-             
 
             for (uint32_t j = 0; j < 3; ++j) {
               DxbcShaderTranslator::UnclampedFloat32To7e3(a, i, j, i, j, 2, 0);
@@ -2937,7 +2579,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                         dxbc::Src::R(i).Select(j), dxbc::Src::R(i, dxbc::Src::kXXXX));
               }
             }
-             
             a.OpMov(dxbc::Dest::R(i, 0b1000), dxbc::Src::R(i, dxbc::Src::kWWWW), true);
             a.OpMAd(dxbc::Dest::R(i, 0b1000), dxbc::Src::R(i, dxbc::Src::kWWWW),
                     dxbc::Src::LF(3.0f), dxbc::Src::LF(0.5f));
@@ -2946,8 +2587,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                     dxbc::Src::R(i, dxbc::Src::kWWWW), dxbc::Src::R(i, dxbc::Src::kXXXX));
           }
         } break;
-         
-
 
         case xenos::ColorRenderTargetFormat::k_16_16:
         case xenos::ColorRenderTargetFormat::k_16_16_FLOAT: {
@@ -2988,8 +2627,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       for (uint32_t i = 0; i < 2; ++i) {
         switch (source_depth_format) {
           case xenos::DepthRenderTargetFormat::kD24S8: {
-             
-
 
             a.OpMul(dxbc::Dest::R(i, 0b1000), dxbc::Src::R(i, dxbc::Src::kWWWW),
                     dxbc::Src::LF(float(0xFFFFFF)));
@@ -2997,15 +2634,12 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
             a.OpFToU(dxbc::Dest::R(i, 0b1000), dxbc::Src::R(i, dxbc::Src::kWWWW));
           } break;
           case xenos::DepthRenderTargetFormat::kD24FS8: {
-             
-
 
             DxbcShaderTranslator::PreClampedDepthTo20e4(
                 a, i, 3, i, 3, 1, 1,
                 !depth_float24_convert_in_pixel_shader() && depth_float24_round(), true);
           } break;
         }
-         
         a.OpBFI(dxbc::Dest::R(i, 0b0001), dxbc::Src::LU(24), dxbc::Src::LU(8),
                 dxbc::Src::R(i, dxbc::Src::kWWWW), dxbc::Src::R(i, dxbc::Src::kXXXX));
       }
@@ -3022,8 +2656,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       }
     }
   } else {
-     
-
 
     bool color_packed_in_r1x = false;
     bool depth_loaded_in_guest_format = false;
@@ -3042,7 +2674,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                      (dest_color_format == xenos::ColorRenderTargetFormat::k_8_8_8_8 ||
                       dest_color_format == xenos::ColorRenderTargetFormat::k_8_8_8_8_GAMMA)) {
             if (source_color_format != dest_color_format) {
-               
 
               if (dest_color_format != xenos::ColorRenderTargetFormat::k_8_8_8_8) {
                 for (uint32_t i = 0; i < 3; ++i) {
@@ -3054,7 +2685,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                 }
               }
             }
-             
             a.OpMov(dxbc::Dest::O(0), dxbc::Src::R(1));
           } else if (mode.output == TransferOutput::kDepth) {
             if (source_color_format == xenos::ColorRenderTargetFormat::k_8_8_8_8_GAMMA) {
@@ -3063,20 +2693,16 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                 DxbcShaderTranslator::PreSaturatedLinearToPWLGamma(a, 1, i, 1, i, 2, 0, 2, 1);
               }
             }
-             
             a.OpMAd(dxbc::Dest::R(
                         1, osgn_parameter_index_sv_stencil_ref != UINT32_MAX ? 0b1111 : 0b1110),
                     dxbc::Src::R(1), dxbc::Src::LF(255.0f), dxbc::Src::LF(0.5f));
             a.OpFToU(dxbc::Dest::R(1, 0b1110), dxbc::Src::R(1));
             if (osgn_parameter_index_sv_stencil_ref != UINT32_MAX) {
-               
               a.OpFToU(dxbc::Dest::OStencilRef(), dxbc::Src::R(1, dxbc::Src::kXXXX));
             }
-             
 
             a.OpBFI(dxbc::Dest::R(1, 0b0010), dxbc::Src::LU(8), dxbc::Src::LU(8),
                     dxbc::Src::R(1, dxbc::Src::kZZZZ), dxbc::Src::R(1, dxbc::Src::kYYYY));
-             
             a.OpBFI(dxbc::Dest::R(1, 0b1000), dxbc::Src::LU(8), dxbc::Src::LU(16),
                     dxbc::Src::R(1, dxbc::Src::kWWWW), dxbc::Src::R(1, dxbc::Src::kYYYY));
           } else {
@@ -3128,7 +2754,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
             a.OpMov(dxbc::Dest::O(0), dxbc::Src::R(1));
           } else {
             color_packed_in_r1x = true;
-             
 
             for (uint32_t i = 0; i < 3; ++i) {
               DxbcShaderTranslator::UnclampedFloat32To7e3(a, 1, i, 1, i, 2, 0);
@@ -3137,7 +2762,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                         dxbc::Src::R(1).Select(i), dxbc::Src::R(1, dxbc::Src::kXXXX));
               }
             }
-             
             a.OpMov(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(1, dxbc::Src::kWWWW), true);
             a.OpMAd(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(1, dxbc::Src::kWWWW),
                     dxbc::Src::LF(3.0f), dxbc::Src::LF(0.5f));
@@ -3150,10 +2774,8 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
         case xenos::ColorRenderTargetFormat::k_16_16_16_16:
         case xenos::ColorRenderTargetFormat::k_16_16_FLOAT:
         case xenos::ColorRenderTargetFormat::k_16_16_16_16_FLOAT: {
-           
 
           if (dest_is_stencil_bit) {
-             
 
           } else if (dest_is_color &&
                      (dest_color_format == xenos::ColorRenderTargetFormat::k_16_16 ||
@@ -3172,13 +2794,10 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       }
     } else if (rs & kTransferUsedRootParameterDepthSRVBit) {
       if (dest_is_color || dest_depth_format != source_depth_format) {
-         
 
         depth_loaded_in_guest_format = true;
         switch (source_depth_format) {
           case xenos::DepthRenderTargetFormat::kD24S8: {
-             
-
 
             a.OpMul(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(1, dxbc::Src::kWWWW),
                     dxbc::Src::LF(float(0xFFFFFF)));
@@ -3186,8 +2805,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
             a.OpFToU(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(1, dxbc::Src::kWWWW));
           } break;
           case xenos::DepthRenderTargetFormat::kD24FS8: {
-             
-
 
             DxbcShaderTranslator::PreClampedDepthTo20e4(
                 a, 1, 3, 1, 3, 1, 1,
@@ -3195,7 +2812,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
           } break;
         }
         if (dest_is_color) {
-           
           color_packed_in_r1x = true;
           a.OpBFI(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(24), dxbc::Src::LU(8),
                   dxbc::Src::R(1, dxbc::Src::kWWWW), dxbc::Src::R(1, dxbc::Src::kXXXX));
@@ -3204,8 +2820,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     }
     switch (mode.output) {
       case TransferOutput::kColor:
-         
-
 
         if (color_packed_in_r1x) {
           switch (dest_color_format) {
@@ -3216,7 +2830,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
               a.OpMul(dxbc::Dest::O(0), dxbc::Src::R(1), dxbc::Src::LF(1.0f / 255.0f));
             } break;
             case xenos::ColorRenderTargetFormat::k_8_8_8_8_GAMMA: {
-               
 
               a.OpUBFE(dxbc::Dest::R(1), dxbc::Src::LU(8), dxbc::Src::LU(0, 8, 16, 24),
                        dxbc::Src::R(1, dxbc::Src::kXXXX));
@@ -3238,12 +2851,10 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
             } break;
             case xenos::ColorRenderTargetFormat::k_2_10_10_10_FLOAT:
             case xenos::ColorRenderTargetFormat::k_2_10_10_10_FLOAT_AS_16_16_16_16: {
-               
               for (uint32_t i = 0; i < 3; ++i) {
                 DxbcShaderTranslator::Float7e3To32(a, dxbc::Dest::O(0, 1 << i), 1, 0, i * 10, 1, 1,
                                                    1, 2);
               }
-               
               a.OpUBFE(dxbc::Dest::R(1, 0b1000), dxbc::Src::LU(2), dxbc::Src::LU(30),
                        dxbc::Src::R(1, dxbc::Src::kXXXX));
               a.OpUToF(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(1, dxbc::Src::kWWWW));
@@ -3252,18 +2863,14 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
             } break;
             case xenos::ColorRenderTargetFormat::k_16_16:
             case xenos::ColorRenderTargetFormat::k_16_16_FLOAT: {
-               
-
 
               a.OpUBFE(dxbc::Dest::O(0, 0b0011), dxbc::Src::LU(16), dxbc::Src::LU(0, 16, 0, 0),
                        dxbc::Src::R(1, dxbc::Src::kXXXX));
             } break;
             case xenos::ColorRenderTargetFormat::k_32_FLOAT: {
-               
               a.OpMov(dxbc::Dest::O(0, 0b0001), dxbc::Src::R(1, dxbc::Src::kXXXX));
             } break;
             default:
-               
               assert_unhandled_case(dest_color_format);
           }
         }
@@ -3271,51 +2878,25 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
       case TransferOutput::kDepth:
         if (source_is_color || depth_loaded_in_guest_format) {
           if (color_packed_in_r1x) {
-             
             a.OpUBFE(dxbc::Dest::R(1, 0b1000), dxbc::Src::LU(24), dxbc::Src::LU(8),
                      dxbc::Src::R(1, dxbc::Src::kXXXX));
             if (osgn_parameter_index_sv_stencil_ref != UINT32_MAX) {
-               
-
 
               a.OpUBFE(dxbc::Dest::OStencilRef(), dxbc::Src::LU(8), dxbc::Src::LU(0),
                        dxbc::Src::R(1, dxbc::Src::kXXXX));
             }
           }
-           
-
-
-
-
-
 
           if (rs & kTransferUsedRootParameterHostDepthSRVBit) {
-             
-
-
-
-
-             
-
-
-
 
             if (key.host_depth_source_is_copy) {
-               
-
-
-
-
-
 
               assert_true(key.host_depth_source_msaa_samples == xenos::MsaaSamples::k1X);
               if (key.dest_msaa_samples >= xenos::MsaaSamples::k2X) {
                 if (key.dest_msaa_samples >= xenos::MsaaSamples::k4X) {
-                   
                   a.OpBFI(dxbc::Dest::R(0, 0b0001), dxbc::Src::LU(31), dxbc::Src::LU(1),
                           dxbc::Src::R(0, dxbc::Src::kXXXX), dest_sample);
                 }
-                 
 
                 if (key.dest_msaa_samples == xenos::MsaaSamples::k2X && msaa_2x_supported_) {
                   a.OpBFI(dxbc::Dest::R(0, 0b0010), dxbc::Src::LU(31), dxbc::Src::LU(1),
@@ -3323,55 +2904,36 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                   a.OpXOr(dxbc::Dest::R(0, 0b0010), dxbc::Src::R(0, dxbc::Src::kYYYY),
                           dxbc::Src::LU(1));
                 } else {
-                   
                   a.OpUShR(dxbc::Dest::R(0, 0b1000), dest_sample, dxbc::Src::LU(1));
                   a.OpBFI(dxbc::Dest::R(0, 0b0010), dxbc::Src::LU(31), dxbc::Src::LU(1),
                           dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::R(0, dxbc::Src::kWWWW));
                 }
               }
-               
-
-
-
 
               a.OpUMAd(dxbc::Dest::R(0, 0b0001), dxbc::Src::LU(tile_width_samples),
                        dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::R(0, dxbc::Src::kXXXX));
               a.OpUMAd(dxbc::Dest::R(0, 0b0001),
                        dxbc::Src::LU(tile_width_samples * tile_height_samples),
                        dxbc::Src::R(0, dxbc::Src::kZZZZ), dxbc::Src::R(0, dxbc::Src::kXXXX));
-               
               a.OpLd(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(0, dxbc::Src::kXXXX), 0b0001,
                      dxbc::Src::T(srv_index_host_depth, kTransferSRVRegisterHostDepth,
                                   dxbc::Src::kXXXX));
             } else {
-               
-
 
               a.OpIBFE(dxbc::Dest::R(0, 0b1000), dxbc::Src::LU(xenos::kEdramBaseTilesBits + 1),
                        dxbc::Src::LU(xenos::kEdramPitchTilesBits * 2),
                        dxbc::Src::CB(cbuffer_index_host_depth_address,
                                      kTransferCBVRegisterHostDepthAddress, 0, dxbc::Src::kXXXX));
-               
-
-
-
 
               a.OpIAdd(dxbc::Dest::R(0, 0b0100), dxbc::Src::R(0, dxbc::Src::kZZZZ),
                        dxbc::Src::R(0, dxbc::Src::kWWWW));
-               
               a.OpAnd(dxbc::Dest::R(0, 0b0100), dxbc::Src::R(0, dxbc::Src::kZZZZ),
                       dxbc::Src::LU(xenos::kEdramTileCount - 1));
-               
-
 
               dxbc::Src host_depth_source_sample(dest_sample);
               if (key.host_depth_source_msaa_samples != key.dest_msaa_samples) {
                 if (key.host_depth_source_msaa_samples >= xenos::MsaaSamples::k4X) {
-                   
                   if (key.dest_msaa_samples == xenos::MsaaSamples::k2X) {
-                     
-
-
 
                     host_depth_source_sample = dxbc::Src::R(0, dxbc::Src::kWWWW);
                     if (msaa_2x_supported_) {
@@ -3386,7 +2948,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                     a.OpUShR(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(0, dxbc::Src::kXXXX),
                              dxbc::Src::LU(1));
                   } else {
-                     
 
                     a.OpAnd(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kXXXX),
                             dxbc::Src::LU(1));
@@ -3396,22 +2957,15 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                     a.OpUShR(dxbc::Dest::R(0, 0b0011), dxbc::Src::R(0), dxbc::Src::LU(1));
                   }
                 } else {
-                   
 
                   if (key.dest_msaa_samples >= xenos::MsaaSamples::k4X) {
-                     
                     a.OpBFI(dxbc::Dest::R(0, 0b0001), dxbc::Src::LU(31), dxbc::Src::LU(1),
                             dxbc::Src::R(0, dxbc::Src::kXXXX), dest_sample);
                   }
                 }
-                 
                 if (key.host_depth_source_msaa_samples < xenos::MsaaSamples::k4X) {
                   if (key.dest_msaa_samples >= xenos::MsaaSamples::k4X) {
-                     
                     if (key.host_depth_source_msaa_samples == xenos::MsaaSamples::k2X) {
-                       
-
-
 
                       a.OpUShR(dxbc::Dest::R(0, 0b1000), dest_sample, dxbc::Src::LU(1));
                       host_depth_source_sample = dxbc::Src::R(0, dxbc::Src::kWWWW);
@@ -3423,19 +2977,13 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                                 host_depth_source_sample, host_depth_source_sample);
                       }
                     } else {
-                       
-
 
                       a.OpUShR(dxbc::Dest::R(0, 0b1000), dest_sample, dxbc::Src::LU(1));
                       a.OpBFI(dxbc::Dest::R(0, 0b0010), dxbc::Src::LU(31), dxbc::Src::LU(1),
                               dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::R(0, dxbc::Src::kWWWW));
                     }
                   } else {
-                     
                     if (key.host_depth_source_msaa_samples == xenos::MsaaSamples::k2X) {
-                       
-
-
 
                       a.OpAnd(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kYYYY),
                               dxbc::Src::LU(1));
@@ -3450,11 +2998,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                       a.OpUShR(dxbc::Dest::R(0, 0b0010), dxbc::Src::R(0, dxbc::Src::kYYYY),
                                dxbc::Src::LU(1));
                     } else {
-                       
-
-
-
-
 
                       if (msaa_2x_supported_) {
                         a.OpBFI(dxbc::Dest::R(0, 0b0010), dxbc::Src::LU(31), dxbc::Src::LU(1),
@@ -3471,50 +3014,40 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                   }
                 }
               }
-               
               a.OpUBFE(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(xenos::kEdramPitchTilesBits),
                        dxbc::Src::LU(xenos::kEdramPitchTilesBits),
                        dxbc::Src::CB(cbuffer_index_host_depth_address,
                                      kTransferCBVRegisterHostDepthAddress, 0, dxbc::Src::kXXXX));
-               
 
               a.OpUDiv(dxbc::Dest::R(0, 0b0100), dxbc::Dest::R(1, 0b0001),
                        dxbc::Src::R(0, dxbc::Src::kZZZZ), dxbc::Src::R(1, dxbc::Src::kXXXX));
-               
 
               a.OpUMAd(
                   dxbc::Dest::R(0, 0b0001),
                   dxbc::Src::LU(tile_width_samples >> uint32_t(key.host_depth_source_msaa_samples >=
                                                                xenos::MsaaSamples::k4X)),
                   dxbc::Src::R(1, dxbc::Src::kXXXX), dxbc::Src::R(0, dxbc::Src::kXXXX));
-               
 
               a.OpUMAd(dxbc::Dest::R(0, 0b0010),
                        dxbc::Src::LU(
                            tile_height_samples >>
                            uint32_t(key.host_depth_source_msaa_samples >= xenos::MsaaSamples::k2X)),
                        dxbc::Src::R(0, dxbc::Src::kZZZZ), dxbc::Src::R(0, dxbc::Src::kYYYY));
-               
               if (key.host_depth_source_msaa_samples != xenos::MsaaSamples::k1X) {
                 a.OpLdMS(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(0), 0b0011,
                          dxbc::Src::T(srv_index_host_depth, kTransferSRVRegisterHostDepth,
                                       dxbc::Src::kXXXX),
                          host_depth_source_sample);
               } else {
-                 
                 a.OpMov(dxbc::Dest::R(0, 0b0100), dxbc::Src::LU(0));
                 a.OpLd(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(0, 0b10000100), 0b1011,
                        dxbc::Src::T(srv_index_host_depth, kTransferSRVRegisterHostDepth,
                                     dxbc::Src::kXXXX));
               }
             }
-             
-
 
             switch (dest_depth_format) {
               case xenos::DepthRenderTargetFormat::kD24S8: {
-                 
-
 
                 a.OpMul(dxbc::Dest::R(0, 0b0010), dxbc::Src::R(0, dxbc::Src::kXXXX),
                         dxbc::Src::LF(float(0xFFFFFF)));
@@ -3522,8 +3055,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                 a.OpFToU(dxbc::Dest::R(0, 0b0010), dxbc::Src::R(0, dxbc::Src::kYYYY));
               } break;
               case xenos::DepthRenderTargetFormat::kD24FS8: {
-                 
-
 
                 DxbcShaderTranslator::PreClampedDepthTo20e4(
                     a, 0, 1, 0, 0, 0, 2,
@@ -3533,19 +3064,12 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
             a.OpIEq(dxbc::Dest::R(0, 0b0010), dxbc::Src::R(0, dxbc::Src::kYYYY),
                     dxbc::Src::R(1, dxbc::Src::kWWWW));
             a.OpIf(true, dxbc::Src::R(0, dxbc::Src::kYYYY));
-             
 
             a.OpMov(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(0, dxbc::Src::kXXXX));
             a.OpElse();
           }
-           
           switch (dest_depth_format) {
             case xenos::DepthRenderTargetFormat::kD24S8: {
-               
-
-
-
-
 
               a.OpUShR(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(1, dxbc::Src::kWWWW),
                        dxbc::Src::LU(23));
@@ -3560,17 +3084,14 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                                                   true);
             } break;
           }
-           
 
           if (rs & kTransferUsedRootParameterHostDepthSRVBit) {
-             
             a.OpEndIf();
           }
         }
         a.OpMov(dxbc::Dest::ODepth(), dxbc::Src::R(1, dxbc::Src::kWWWW));
         break;
       case TransferOutput::kStencilBit:
-         
         assert_true(cbuffer_index_stencil_mask != UINT32_MAX);
         a.OpAnd(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(1, dxbc::Src::kXXXX),
                 dxbc::Src::CB(cbuffer_index_stencil_mask, kTransferCBVRegisterStencilMask, 0,
@@ -3581,7 +3102,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   }
 
   if (dest_is_color) {
-     
     uint32_t dest_color_component_count =
         xenos::GetColorRenderTargetFormatComponentCount(dest_color_format);
     uint32_t dest_color_unwritten_mask = 0b1111 & ~uint32_t((1 << dest_color_component_count) - 1);
@@ -3592,7 +3112,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
 
   a.OpRet();
 
-   
   built_shader_[shex_position_dwords + 1] = uint32_t(built_shader_.size()) - shex_position_dwords;
 
   {
@@ -3603,10 +3122,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     blob_header.size_bytes = (blob_position_dwords - kBlobHeaderSizeDwords) * sizeof(uint32_t) -
                              built_shader_[blob_offset_position_dwords++];
   }
-
-   
-
-
 
   if (shader_uses_stencil_reference_output) {
     built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
@@ -3625,10 +3140,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     }
   }
 
-   
-
-
-
   built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t stat_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
   built_shader_.resize(stat_position_dwords + sizeof(dxbc::Statistics) / sizeof(uint32_t));
@@ -3642,10 +3153,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                              built_shader_[blob_offset_position_dwords++];
   }
 
-   
-
-
-
   uint32_t built_shader_size_bytes = uint32_t(built_shader_.size() * sizeof(uint32_t));
   {
     auto& container_header = *reinterpret_cast<dxbc::ContainerHeader*>(built_shader_.data());
@@ -3656,10 +3163,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
                           static_cast<unsigned int>(built_shader_size_bytes),
                           reinterpret_cast<unsigned int*>(&container_header.hash));
   }
-
-   
-
-
 
   ID3D12PipelineState* const* pipelines;
   ID3D12Device* device = command_processor_.GetD3D12Provider().GetDevice();
@@ -3680,7 +3183,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
   pipeline_desc.PS.pShaderBytecode = built_shader_.data();
   pipeline_desc.PS.BytecodeLength = built_shader_size_bytes;
   if (key.dest_msaa_samples == xenos::MsaaSamples::k2X && !msaa_2x_supported_) {
-     
     pipeline_desc.SampleMask = 0b1001;
     pipeline_desc.SampleDesc.Count = 4;
   } else {
@@ -3701,7 +3203,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     pipeline_desc.DepthStencilState.FrontFace.StencilFunc = D3D12_COMPARISON_FUNC_ALWAYS;
     pipeline_desc.DepthStencilState.BackFace = pipeline_desc.DepthStencilState.FrontFace;
     pipeline_desc.DSVFormat = GetDepthDSVDXGIFormat(dest_depth_format);
-     
 
     std::array<ID3D12PipelineState*, 8>& stencil_bit_pipelines =
         transfer_stencil_bit_pipelines_
@@ -3741,7 +3242,6 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
             REXCVAR_GET(depth_transfer_not_equal_test) ? D3D12_STENCIL_OP_REPLACE
                                                        : D3D12_STENCIL_OP_KEEP;
         pipeline_desc.DepthStencilState.FrontFace.StencilPassOp = D3D12_STENCIL_OP_REPLACE;
-         
 
         pipeline_desc.DepthStencilState.FrontFace.StencilFunc = D3D12_COMPARISON_FUNC_ALWAYS;
         pipeline_desc.DepthStencilState.BackFace = pipeline_desc.DepthStencilState.FrontFace;
@@ -3752,19 +3252,13 @@ ID3D12PipelineState* const* D3D12RenderTargetCache::GetOrCreateTransferPipelines
     if (FAILED(device->CreateGraphicsPipelineState(&pipeline_desc, IID_PPV_ARGS(&pipeline)))) {
       pipeline = nullptr;
     }
-     
-
 
     ID3D12PipelineState*& inserted_pipeline =
         transfer_pipelines_.emplace(key, pipeline).first->second;
     pipelines = inserted_pipeline ? &inserted_pipeline : nullptr;
   }
-   
-
-
 
   if (!pipelines) {
-     
 
     const char* source_format_name =
         (rs & kTransferUsedRootParameterColorSRVBit)
@@ -3808,7 +3302,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
   bool resolve_clear_needed = render_target_resolve_clear_values && resolve_clear_rectangle;
   D3D12_RECT clear_rect;
   if (resolve_clear_needed) {
-     
 
     clear_rect.left = LONG(resolve_clear_rectangle->x_pixels * draw_resolution_scale_x());
     clear_rect.top = LONG(resolve_clear_rectangle->y_pixels * draw_resolution_scale_y());
@@ -3819,8 +3312,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
         LONG((resolve_clear_rectangle->y_pixels + resolve_clear_rectangle->height_pixels) *
              draw_resolution_scale_y());
   }
-
-   
 
   bool host_depth_store_set_up = false;
   for (uint32_t i = 0; i < render_target_count; ++i) {
@@ -3839,8 +3330,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
         continue;
       }
       if (!host_depth_store_set_up) {
-         
-
 
         ui::d3d12::util::DescriptorCpuGpuHandlePair host_depth_store_descriptors[2];
         if (!command_processor_.RequestOneUseSingleViewDescriptors(
@@ -3848,7 +3337,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
           continue;
         }
         command_list.D3DSetComputeRootSignature(host_depth_store_root_signature_);
-         
         if (bindless_resources_used_) {
           command_list.D3DSetComputeRootDescriptorTable(
               kHostDepthStoreRootParameterDest,
@@ -3860,7 +3348,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
           command_list.D3DSetComputeRootDescriptorTable(kHostDepthStoreRootParameterDest,
                                                         host_depth_store_descriptor_dest.second);
         }
-         
         const ui::d3d12::util::DescriptorCpuGpuHandlePair& host_depth_store_descriptor_source =
             host_depth_store_descriptors[0];
         device->CopyDescriptorsSimple(1, host_depth_store_descriptor_source.first,
@@ -3868,7 +3355,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
                                       D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
         command_list.D3DSetComputeRootDescriptorTable(kHostDepthStoreRootParameterSource,
                                                       host_depth_store_descriptor_source.second);
-         
         HostDepthStoreRenderTargetConstant host_depth_store_render_target_constant =
             GetHostDepthStoreRenderTargetConstant(dest_rt_key.pitch_tiles_at_32bpp,
                                                   msaa_2x_supported_);
@@ -3877,17 +3363,12 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
             sizeof(host_depth_store_render_target_constant) / sizeof(uint32_t),
             &host_depth_store_render_target_constant,
             offsetof(HostDepthStoreConstants, render_target) / sizeof(uint32_t));
-         
-
-
-
 
         TransitionEdramBuffer(D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
         command_processor_.PushTransitionBarrier(
             dest_d3d12_rt.resource(),
             dest_d3d12_rt.SetResourceState(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE),
             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
-         
         command_processor_.SetExternalPipeline(
             host_depth_store_pipelines_[size_t(dest_rt_key.msaa_samples)]);
         host_depth_store_set_up = true;
@@ -3916,13 +3397,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
     break;
   }
 
-   
-
-
-
-
-
-
   for (uint32_t i = 0; i < render_target_count; ++i) {
     RenderTarget* dest_rt = render_targets[i];
     if (!dest_rt) {
@@ -3933,7 +3407,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
     if (!resolve_clear_needed && dest_transfers.empty()) {
       continue;
     }
-     
 
     for (const Transfer& transfer : render_target_transfers[i]) {
       bool source_previously_used_as_dest = false;
@@ -3957,7 +3430,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
             source_d3d12_rt.SetResourceState(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE),
             D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
       }
-       
 
       if (transfer.host_depth_source && transfer.host_depth_source != dest_rt &&
           !host_depth_source_previously_used_as_dest) {
@@ -3969,7 +3441,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
             D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
       }
     }
-     
 
     bool dest_used_previously_as_source = false;
     for (uint32_t j = 0; j < i; ++j) {
@@ -3989,11 +3460,8 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
     }
   }
   if (host_depth_store_set_up) {
-     
     TransitionEdramBuffer(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
   }
-
-   
 
   for (uint32_t i = 0; i < render_target_count; ++i) {
     RenderTarget* dest_rt = render_targets[i];
@@ -4046,7 +3514,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
       bool source_is_depth = source_d3d12_rt.key().is_depth;
       auto* host_depth_source_d3d12_rt =
           static_cast<D3D12RenderTarget*>(transfer.host_depth_source);
-       
 
       if (host_depth_source_d3d12_rt && host_depth_source_d3d12_rt != dest_rt &&
           host_depth_source_d3d12_rt->temporary_srv_descriptor_index() == UINT32_MAX) {
@@ -4068,8 +3535,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
                                   current_temporary_descriptors_cpu_[i],
                                   D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
   }
-
-   
 
   bool transfer_viewport_set = false;
   float pixels_to_ndc_unscaled = 2.0f / float(D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION);
@@ -4101,8 +3566,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
     auto& dest_d3d12_rt = *static_cast<D3D12RenderTarget*>(dest_rt);
     RenderTargetKey dest_rt_key = dest_d3d12_rt.key();
 
-     
-
     D3D12_RESOURCE_STATES dest_state = dest_rt_key.is_depth ? D3D12_RESOURCE_STATE_DEPTH_WRITE
                                                             : D3D12_RESOURCE_STATE_RENDER_TARGET;
     command_processor_.PushTransitionBarrier(
@@ -4127,8 +3590,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
       uint32_t dest_pitch_tiles = dest_rt_key.GetPitchTiles();
       bool dest_is_64bpp = dest_rt_key.Is64bpp();
 
-       
-
       bool need_stencil_bit_draws = dest_rt_key.is_depth && !use_stencil_reference_output_;
       current_transfer_invocations_.clear();
       current_transfer_invocations_.reserve(current_transfers.size()
@@ -4139,10 +3600,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
       new_transfer_shader_key.dest_resource_format = dest_rt_key.resource_format;
       uint32_t stencil_clear_rectangle_count = 0;
       for (uint32_t j = 0; j <= uint32_t(need_stencil_bit_draws); ++j) {
-         
-
-
-
 
         for (const Transfer& transfer : current_transfers) {
           auto* host_depth_source_d3d12_rt =
@@ -4171,7 +3628,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
           new_transfer_shader_key.source_resource_format = source_rt_key.resource_format;
           bool host_depth_source_is_copy = host_depth_source_d3d12_rt == &dest_d3d12_rt;
           new_transfer_shader_key.host_depth_source_is_copy = host_depth_source_is_copy;
-           
           new_transfer_shader_key.host_depth_source_msaa_samples =
               (host_depth_source_d3d12_rt && !host_depth_source_is_copy)
                   ? host_depth_source_d3d12_rt->key().msaa_samples
@@ -4206,10 +3662,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
       }
       std::sort(current_transfer_invocations_.begin(), current_transfer_invocations_.end());
 
-       
-
-
-
       if (stencil_clear_rectangle_count) {
         command_processor_.SubmitBarriers();
         D3D12_RECT* stencil_clear_rect_write_ptr = command_list.ClearDepthStencilViewAllocatedRects(
@@ -4239,12 +3691,8 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
         }
       }
 
-       
-
       if (!transfer_viewport_set) {
         transfer_viewport_set = true;
-         
-
 
         D3D12_VIEWPORT transfer_viewport;
         transfer_viewport.TopLeftX = 0.0f;
@@ -4254,7 +3702,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
         transfer_viewport.MinDepth = 0.0f;
         transfer_viewport.MaxDepth = 1.0f;
         command_processor_.SetViewport(transfer_viewport);
-         
 
         D3D12_RECT transfer_scissor;
         transfer_scissor.left = 0;
@@ -4267,7 +3714,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
       for (auto it = current_transfer_invocations_.cbegin();
            it != current_transfer_invocations_.cend(); ++it) {
         const TransferInvocation& transfer_invocation_first = *it;
-         
         auto it_merged_first = it, it_merged_last = it;
         uint32_t transfer_rectangle_count = transfer_invocation_first.transfer.GetRectangles(
             dest_rt_key.base_tiles, dest_pitch_tiles, dest_rt_key.msaa_samples, dest_is_64bpp,
@@ -4283,7 +3729,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
           it_merged_last = it_merge;
         }
         assert_not_zero(transfer_rectangle_count);
-         
         it = it_merged_last;
 
         assert_not_null(it->transfer.source);
@@ -4301,18 +3746,14 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
         bool is_stencil_bit =
             (transfer_root_parameters_used & kTransferUsedRootParameterStencilMaskConstantBit) != 0;
 
-         
-
         command_processor_.PushTransitionBarrier(
             source_d3d12_rt.resource(),
             source_d3d12_rt.SetResourceState(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE),
             D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
         if (host_depth_source_d3d12_rt) {
           if (transfer_shader_key.host_depth_source_is_copy) {
-             
             TransitionEdramBuffer(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
           } else {
-             
             command_processor_.PushTransitionBarrier(
                 host_depth_source_d3d12_rt->resource(),
                 host_depth_source_d3d12_rt->SetResourceState(
@@ -4347,33 +3788,21 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
                 transfer_rectangle_x0 + transfer_rectangle.width_pixels * pixels_to_ndc_x;
             float transfer_rectangle_y1 =
                 transfer_rectangle_y0 - transfer_rectangle.height_pixels * pixels_to_ndc_y;
-             
-
 
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_x0;
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_y0;
-             
-
 
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_x1;
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_y0;
-             
-
 
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_x0;
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_y1;
-             
-
 
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_x0;
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_y1;
-             
-
 
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_x1;
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_y0;
-             
-
 
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_x1;
             *(transfer_rectangle_write_ptr++) = transfer_rectangle_y1;
@@ -4394,7 +3823,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
           transfer_root_parameters_set = 0;
         }
 
-         
         if (transfer_root_parameters_used & kTransferUsedRootParameterColorSRVBit) {
           uint32_t descriptor_index_color = source_d3d12_rt.temporary_srv_descriptor_index();
           assert_true(descriptor_index_color != UINT32_MAX);
@@ -4465,7 +3893,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
           }
         }
 
-         
         uint32_t transfer_root_parameters_unset =
             transfer_root_parameters_used & ~transfer_root_parameters_set;
         if (transfer_root_parameters_unset &
@@ -4535,7 +3962,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
           transfer_root_parameters_set |= kTransferUsedRootParameterColorSRVBit;
         }
 
-         
         command_processor_.SubmitBarriers();
         for (uint32_t j = 0; j <= uint32_t(is_stencil_bit) * 7; ++j) {
           if (is_stencil_bit) {
@@ -4551,7 +3977,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
       }
     }
 
-     
     if (resolve_clear_needed) {
       uint64_t clear_value = render_target_resolve_clear_values[i];
       if (dest_rt_key.is_depth) {
@@ -4562,7 +3987,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
             depth_host_clear_value = xenos::UNorm24To32(depth_guest_clear_value);
             break;
           case xenos::DepthRenderTargetFormat::kD24FS8:
-             
             depth_host_clear_value = xenos::Float20e4To32(depth_guest_clear_value) * 0.5f;
             break;
         }
@@ -4585,7 +4009,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
             }
           } break;
           case xenos::ColorRenderTargetFormat::k_8_8_8_8_GAMMA: {
-             
 
             for (uint32_t j = 0; j < 4; ++j) {
               color_clear_value[j] = ((clear_value >> (j * 8)) & 0xFF) * (1.0f / 0xFF);
@@ -4610,8 +4033,6 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
           } break;
           case xenos::ColorRenderTargetFormat::k_16_16:
           case xenos::ColorRenderTargetFormat::k_16_16_FLOAT: {
-             
-
 
             for (uint32_t j = 0; j < 2; ++j) {
               color_clear_value[j] = float((clear_value >> (j * 16)) & 0xFFFF);
@@ -4619,27 +4040,21 @@ void D3D12RenderTargetCache::PerformTransfersAndResolveClears(
           } break;
           case xenos::ColorRenderTargetFormat::k_16_16_16_16:
           case xenos::ColorRenderTargetFormat::k_16_16_16_16_FLOAT: {
-             
-
 
             for (uint32_t j = 0; j < 4; ++j) {
               color_clear_value[j] = float((clear_value >> (j * 16)) & 0xFFFF);
             }
           } break;
           case xenos::ColorRenderTargetFormat::k_32_FLOAT: {
-             
             color_clear_value[0] = float(uint32_t(clear_value));
-             
 
             if (uint64_t(color_clear_value[0]) != uint32_t(clear_value)) {
               clear_via_drawing = true;
             }
           } break;
           case xenos::ColorRenderTargetFormat::k_32_32_FLOAT: {
-             
             color_clear_value[0] = float(uint32_t(clear_value));
             color_clear_value[1] = float(uint32_t(clear_value >> 32));
-             
 
             if (uint64_t(color_clear_value[0]) != uint32_t(clear_value) ||
                 uint64_t(color_clear_value[1]) != uint32_t(clear_value >> 32)) {
@@ -4693,7 +4108,6 @@ void D3D12RenderTargetCache::SetCommandListRenderTargets(
     RenderTarget* const* depth_and_color_render_targets) {
   assert_true(GetPath() == Path::kHostRenderTargets);
 
-   
   if (depth_and_color_render_targets[0]) {
     auto& d3d12_rt = *static_cast<D3D12RenderTarget*>(depth_and_color_render_targets[0]);
     command_processor_.PushTransitionBarrier(
@@ -4711,7 +4125,6 @@ void D3D12RenderTargetCache::SetCommandListRenderTargets(
         D3D12_RESOURCE_STATE_RENDER_TARGET);
   }
 
-   
   if (are_current_command_list_render_targets_valid_ &&
       std::memcmp(current_command_list_render_targets_, depth_and_color_render_targets,
                   sizeof(current_command_list_render_targets_))) {
@@ -4733,7 +4146,6 @@ void D3D12RenderTargetCache::SetCommandListRenderTargets(
       if (!render_target) {
         continue;
       }
-       
       while (rtv_count < i) {
         rtv_handles[rtv_count++] = render_target->key().msaa_samples != xenos::MsaaSamples::k1X
                                        ? null_rtv_descriptor_ms_.GetHandle()
@@ -4754,15 +4166,10 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     return pipeline_it->second;
   }
 
-   
-
-
   built_shader_.clear();
 
-   
   constexpr uint32_t kBlobCount = 5;
 
-   
   built_shader_.resize(sizeof(dxbc::ContainerHeader) / sizeof(uint32_t) + kBlobCount);
   uint32_t blob_offset_position_dwords = sizeof(dxbc::ContainerHeader) / sizeof(uint32_t);
   uint32_t blob_position_dwords = uint32_t(built_shader_.size());
@@ -4770,27 +4177,15 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
 
   uint32_t name_ptr;
 
-   
-
-
-
   built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t rdef_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
-   
 
-
-
-   
   built_shader_.resize(rdef_position_dwords + sizeof(dxbc::RdefHeader) / sizeof(uint32_t));
-   
   dxbc::AppendAlignedString(built_shader_, "Xenia");
-
-   
 
   name_ptr = uint32_t((built_shader_.size() - rdef_position_dwords) * sizeof(uint32_t));
   uint32_t rdef_dword_name_ptr = name_ptr;
   name_ptr += dxbc::AppendAlignedString(built_shader_, "dword");
-   
   uint32_t rdef_type_uint_position_dwords = uint32_t(built_shader_.size());
   uint32_t rdef_type_uint_ptr =
       uint32_t((rdef_type_uint_position_dwords - rdef_position_dwords) * sizeof(uint32_t));
@@ -4805,21 +4200,16 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     rdef_type_uint.name_ptr = rdef_dword_name_ptr;
   }
 
-   
-
-
   enum Constant : uint32_t {
     kConstantOffsets,
     kConstantPitches,
     kConstantCount,
   };
-   
   name_ptr = uint32_t((built_shader_.size() - rdef_position_dwords) * sizeof(uint32_t));
   uint32_t rdef_xe_edram_dump_offsets_name_ptr = name_ptr;
   name_ptr += dxbc::AppendAlignedString(built_shader_, "xe_edram_dump_offsets");
   uint32_t rdef_xe_edram_dump_pitches_name_ptr = name_ptr;
   name_ptr += dxbc::AppendAlignedString(built_shader_, "xe_edram_dump_pitches");
-   
   uint32_t rdef_constants_position_dwords = uint32_t(built_shader_.size());
   uint32_t rdef_constants_ptr =
       uint32_t((rdef_constants_position_dwords - rdef_position_dwords) * sizeof(uint32_t));
@@ -4828,7 +4218,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
   {
     auto rdef_constants = reinterpret_cast<dxbc::RdefVariable*>(built_shader_.data() +
                                                                 rdef_constants_position_dwords);
-     
     dxbc::RdefVariable& rdef_constant_offsets = rdef_constants[kConstantOffsets];
     rdef_constant_offsets.name_ptr = rdef_xe_edram_dump_offsets_name_ptr;
     rdef_constant_offsets.size_bytes = sizeof(uint32_t);
@@ -4836,7 +4225,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     rdef_constant_offsets.type_ptr = rdef_type_uint_ptr;
     rdef_constant_offsets.start_texture = UINT32_MAX;
     rdef_constant_offsets.start_sampler = UINT32_MAX;
-     
     dxbc::RdefVariable& rdef_constant_pitches = rdef_constants[kConstantPitches];
     rdef_constant_pitches.name_ptr = rdef_xe_edram_dump_pitches_name_ptr;
     rdef_constant_pitches.size_bytes = sizeof(uint32_t);
@@ -4846,24 +4234,18 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     rdef_constant_pitches.start_sampler = UINT32_MAX;
   }
 
-   
-
-
-
   uint32_t rdef_cbuffer_position_dwords = uint32_t(built_shader_.size());
   built_shader_.resize(rdef_cbuffer_position_dwords +
                        sizeof(dxbc::RdefCbuffer) / sizeof(uint32_t) * kDumpCbufferCount);
   {
     auto rdef_cbuffers =
         reinterpret_cast<dxbc::RdefCbuffer*>(built_shader_.data() + rdef_cbuffer_position_dwords);
-     
     dxbc::RdefCbuffer& rdef_cbuffer_offsets = rdef_cbuffers[kDumpCbufferOffsets];
     rdef_cbuffer_offsets.name_ptr = rdef_xe_edram_dump_offsets_name_ptr;
     rdef_cbuffer_offsets.variable_count = 1;
     rdef_cbuffer_offsets.variables_ptr =
         uint32_t(rdef_constants_ptr + sizeof(dxbc::RdefVariable) * kConstantOffsets);
     rdef_cbuffer_offsets.size_vector_aligned_bytes = sizeof(uint32_t) * 4;
-     
     dxbc::RdefCbuffer& rdef_cbuffer_pitches = rdef_cbuffers[kDumpCbufferPitches];
     rdef_cbuffer_pitches.name_ptr = rdef_xe_edram_dump_pitches_name_ptr;
     rdef_cbuffer_pitches.variable_count = 1;
@@ -4872,13 +4254,7 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     rdef_cbuffer_pitches.size_vector_aligned_bytes = sizeof(uint32_t) * 4;
   }
 
-   
-
-
-
-
   uint32_t rdef_binding_count = 1 + key.is_depth + 1 + kDumpCbufferCount;
-   
   name_ptr = uint32_t((built_shader_.size() - rdef_position_dwords) * sizeof(uint32_t));
   uint32_t rdef_xe_edram_dump_source_name_ptr = name_ptr;
   name_ptr += dxbc::AppendAlignedString(built_shader_, "xe_edram_dump_source");
@@ -4888,7 +4264,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
   }
   uint32_t rdef_xe_edram_name_ptr = name_ptr;
   name_ptr += dxbc::AppendAlignedString(built_shader_, "xe_edram");
-   
   uint32_t rdef_binding_position_dwords = uint32_t(built_shader_.size());
   built_shader_.resize(rdef_binding_position_dwords +
                        sizeof(dxbc::RdefInputBind) / sizeof(uint32_t) * rdef_binding_count);
@@ -4908,14 +4283,12 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     auto rdef_bindings =
         reinterpret_cast<dxbc::RdefInputBind*>(built_shader_.data() + rdef_binding_position_dwords);
     uint32_t rdef_binding_index = 0;
-     
     dxbc::RdefInputBind& rdef_binding_source = rdef_bindings[rdef_binding_index++];
     rdef_binding_source.name_ptr = rdef_xe_edram_dump_source_name_ptr;
     rdef_binding_source.type = dxbc::RdefInputType::kTexture;
     rdef_binding_source.return_type = source_return_type;
     if (key.msaa_samples != xenos::MsaaSamples::k1X) {
       rdef_binding_source.dimension = dxbc::RdefDimension::kSRVTexture2DMS;
-       
     } else {
       rdef_binding_source.dimension = dxbc::RdefDimension::kSRVTexture2D;
       rdef_binding_source.sample_count = UINT32_MAX;
@@ -4923,7 +4296,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     rdef_binding_source.bind_count = 1;
     rdef_binding_source.flags = (source_component_count - 1)
                                 << dxbc::kRdefInputFlagsComponentsShift;
-     
     if (key.is_depth) {
       dxbc::RdefInputBind& rdef_binding_stencil = rdef_bindings[rdef_binding_index++];
       rdef_binding_stencil.name_ptr = rdef_xe_edram_dump_stencil_name_ptr;
@@ -4936,7 +4308,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
       rdef_binding_stencil.flags = dxbc::kRdefInputFlags2Component;
       rdef_binding_stencil.id = 1;
     }
-     
     dxbc::RdefInputBind& rdef_binding_edram = rdef_bindings[rdef_binding_index++];
     rdef_binding_edram.name_ptr = rdef_xe_edram_name_ptr;
     rdef_binding_edram.type = dxbc::RdefInputType::kUAVRWTyped;
@@ -4945,7 +4316,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     rdef_binding_edram.sample_count = UINT32_MAX;
     rdef_binding_edram.bind_count = 1;
     rdef_binding_edram.flags = format_is_64bpp ? dxbc::kRdefInputFlags2Component : 0;
-     
     dxbc::RdefInputBind& rdef_binding_offsets = rdef_bindings[rdef_binding_index++];
     rdef_binding_offsets.name_ptr = rdef_xe_edram_dump_offsets_name_ptr;
     rdef_binding_offsets.type = dxbc::RdefInputType::kCbuffer;
@@ -4953,7 +4323,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     rdef_binding_offsets.bind_count = 1;
     rdef_binding_offsets.flags = dxbc::kRdefInputFlagUserPacked;
     rdef_binding_offsets.id = kDumpCbufferOffsets;
-     
     dxbc::RdefInputBind& rdef_binding_pitches = rdef_bindings[rdef_binding_index++];
     rdef_binding_pitches.name_ptr = rdef_xe_edram_dump_pitches_name_ptr;
     rdef_binding_pitches.type = dxbc::RdefInputType::kCbuffer;
@@ -4963,7 +4332,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     rdef_binding_pitches.id = kDumpCbufferPitches;
   }
 
-   
   {
     auto& rdef_header =
         *reinterpret_cast<dxbc::RdefHeader*>(built_shader_.data() + rdef_position_dwords);
@@ -4977,7 +4345,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     rdef_header.compile_flags =
         dxbc::kCompileFlagNoPreshader | dxbc::kCompileFlagPreferFlowControl |
         dxbc::kCompileFlagIeeeStrictness | dxbc::kCompileFlagAllResourcesBound;
-     
     rdef_header.generator_name_ptr = sizeof(dxbc::RdefHeader);
     rdef_header.fourcc = dxbc::RdefHeader::FourCC::k5_1;
     rdef_header.InitializeSizes();
@@ -4992,10 +4359,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
                              built_shader_[blob_offset_position_dwords++];
   }
 
-   
-
-
-
   for (uint32_t i = 0; i < 2; ++i) {
     built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
     uint32_t signature_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
@@ -5003,7 +4366,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     {
       auto& signature =
           *reinterpret_cast<dxbc::Signature*>(built_shader_.data() + signature_position_dwords);
-       
       signature.parameter_info_ptr = sizeof(dxbc::Signature);
     }
     {
@@ -5017,16 +4379,11 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     }
   }
 
-   
-
-
-
   built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t shex_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
   built_shader_.resize(shex_position_dwords);
 
   built_shader_.push_back(dxbc::VersionToken(dxbc::ProgramType::kComputeShader, 5, 1));
-   
   built_shader_.push_back(0);
 
   dxbc::Statistics stat;
@@ -5040,7 +4397,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
   a.OpDclConstantBuffer(
       dxbc::Src::CB(dxbc::Src::Dcl, kDumpCbufferPitches, kDumpCbufferPitches, kDumpCbufferPitches),
       1);
-   
   dxbc::ResourceDimension source_dimension = key.msaa_samples != xenos::MsaaSamples::k1X
                                                  ? dxbc::ResourceDimension::kTexture2DMS
                                                  : dxbc::ResourceDimension::kTexture2D;
@@ -5049,296 +4405,132 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
       dxbc::ResourceReturnTypeX4Token(source_is_uint ? dxbc::ResourceReturnType::kUInt
                                                      : dxbc::ResourceReturnType::kFloat),
       dxbc::Src::T(dxbc::Src::Dcl, 0, 0, 0));
-   
   if (key.is_depth) {
     a.OpDclResource(source_dimension,
                     dxbc::ResourceReturnTypeX4Token(dxbc::ResourceReturnType::kUInt),
                     dxbc::Src::T(dxbc::Src::Dcl, 1, 1, 1));
   }
-   
   a.OpDclUnorderedAccessViewTyped(dxbc::ResourceDimension::kBuffer, 0,
                                   dxbc::ResourceReturnTypeX4Token(dxbc::ResourceReturnType::kUInt),
                                   dxbc::Src::U(dxbc::Src::Dcl, 0, 0, 0));
   a.OpDclInput(dxbc::Dest::VThreadID(0b0011));
-   
 
   stat.temp_register_count = 2;
   a.OpDclTemps(stat.temp_register_count);
-   
-
-
-
-
-
 
   a.OpDclThreadGroup(40, 16, 1);
 
   uint32_t draw_resolution_scale_x = this->draw_resolution_scale_x();
   uint32_t draw_resolution_scale_y = this->draw_resolution_scale_y();
 
-   
-
-
-
   uint32_t tile_width =
       (xenos::kEdramTileWidthSamples * draw_resolution_scale_x) >> uint32_t(format_is_64bpp);
   uint32_t tile_height = xenos::kEdramTileHeightSamples * draw_resolution_scale_y;
 
-   
-
-
-
-
-
   a.OpUDiv(dxbc::Dest::R(0, 0b1100), dxbc::Dest::R(0, 0b0011), dxbc::Src::VThreadID(0b01000100),
            dxbc::Src::LU(tile_width, tile_height, tile_width, tile_height));
 
-   
-
-
-
-
-
   a.OpUBFE(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(xenos::kEdramPitchTilesBits), dxbc::Src::LU(0),
            dxbc::Src::CB(kDumpCbufferPitches, kDumpCbufferPitches, 0, dxbc::Src::kXXXX));
-   
-
-
-
-
-
 
   a.OpUMAd(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kWWWW),
            dxbc::Src::R(1, dxbc::Src::kXXXX), dxbc::Src::R(0, dxbc::Src::kZZZZ));
 
-   
-
-
-
-
-
   a.OpUBFE(dxbc::Dest::R(0, 0b0100), dxbc::Src::LU(xenos::kEdramBaseTilesBits + 1),
            dxbc::Src::LU(0),
            dxbc::Src::CB(kDumpCbufferOffsets, kDumpCbufferOffsets, 0, dxbc::Src::kXXXX));
-   
-
-
-
-
-
 
   a.OpIAdd(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kWWWW),
            dxbc::Src::R(0, dxbc::Src::kZZZZ));
-   
-
-
-
 
   a.OpAnd(dxbc::Dest::R(0, 0b0100), dxbc::Src::R(0, dxbc::Src::kWWWW),
           dxbc::Src::LU(xenos::kEdramTileCount - 1));
-   
-
-
-
 
   a.OpUMAd(dxbc::Dest::R(0, 0b0100), dxbc::Src::R(0, dxbc::Src::kZZZZ),
            dxbc::Src::LU(draw_resolution_scale_x * draw_resolution_scale_y *
                          (xenos::kEdramTileWidthSamples >> uint32_t(format_is_64bpp)) *
                          xenos::kEdramTileHeightSamples),
            dxbc::Src::R(0, dxbc::Src::kXXXX));
-   
-
-
-
-
 
   a.OpUMAd(dxbc::Dest::R(0, 0b0100), dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::LU(tile_width),
            dxbc::Src::R(0, dxbc::Src::kZZZZ));
   if (key.is_depth) {
     uint32_t tile_width_half = tile_width >> 1;
-     
-
-
-
-
 
     a.OpUGE(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(0, dxbc::Src::kXXXX),
             dxbc::Src::LU(tile_width_half));
-     
-
-
-
-
 
     a.OpMovC(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(1, dxbc::Src::kXXXX),
              dxbc::Src::LI(-int32_t(tile_width_half)), dxbc::Src::LI(int32_t(tile_width_half)));
-     
-
-
-
-
-
 
     a.OpIAdd(dxbc::Dest::R(0, 0b0100), dxbc::Src::R(0, dxbc::Src::kZZZZ),
              dxbc::Src::R(1, dxbc::Src::kXXXX));
   }
 
-   
-
-
-
-
-
   a.OpUBFE(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(xenos::kEdramBaseTilesBits),
            dxbc::Src::LU(xenos::kEdramBaseTilesBits + 1),
            dxbc::Src::CB(kDumpCbufferOffsets, kDumpCbufferOffsets, 0, dxbc::Src::kXXXX));
-   
-
-
-
-
 
   a.OpIAdd(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kWWWW),
            -dxbc::Src::R(1, dxbc::Src::kXXXX));
-   
-
-
-
-
 
   a.OpUBFE(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(xenos::kEdramPitchTilesBits),
            dxbc::Src::LU(xenos::kEdramPitchTilesBits),
            dxbc::Src::CB(kDumpCbufferPitches, kDumpCbufferPitches, 0, dxbc::Src::kXXXX));
-   
-
-
-
-
 
   a.OpUDiv(dxbc::Dest::R(1, 0b0001), dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kWWWW),
            dxbc::Src::R(1, dxbc::Src::kXXXX));
-   
-
-
-
-
-
 
   a.OpUMAd(dxbc::Dest::R(0, 0b0001), dxbc::Src::R(0, dxbc::Src::kWWWW), dxbc::Src::LU(tile_width),
            dxbc::Src::R(0, dxbc::Src::kXXXX));
-   
-
-
-
-
 
   a.OpUMAd(dxbc::Dest::R(0, 0b0010), dxbc::Src::R(1, dxbc::Src::kXXXX),
            dxbc::Src::LU(xenos::kEdramTileHeightSamples * draw_resolution_scale_y),
            dxbc::Src::R(0, dxbc::Src::kYYYY));
-   
 
   dxbc::Src source_address_src(dxbc::Src::R(0, 0b11000100));
   if (key.msaa_samples >= xenos::MsaaSamples::k2X) {
     if (key.msaa_samples >= xenos::MsaaSamples::k4X) {
-       
-
-
-
-
-
 
       a.OpAnd(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::LU(1));
-       
-
-
-
 
       a.OpBFI(dxbc::Dest::R(0, 0b1000), dxbc::Src::LU(1), dxbc::Src::LU(1),
               dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::R(0, dxbc::Src::kWWWW));
-       
-
-
-
 
       a.OpUShR(dxbc::Dest::R(0, 0b0011), dxbc::Src::R(0), dxbc::Src::LU(1));
     } else {
-       
-
-
-
-
 
       a.OpAnd(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::LU(1));
-       
-
-
-
 
       a.OpMovC(dxbc::Dest::R(0, 0b1000), dxbc::Src::R(0, dxbc::Src::kWWWW),
                dxbc::Src::LU(draw_util::GetD3D10SampleIndexForGuest2xMSAA(1, msaa_2x_supported_)),
                dxbc::Src::LU(draw_util::GetD3D10SampleIndexForGuest2xMSAA(0, msaa_2x_supported_)));
-       
-
-
-
 
       a.OpUShR(dxbc::Dest::R(0, 0b0010), dxbc::Src::R(0, dxbc::Src::kYYYY), dxbc::Src::LU(1));
     }
-     
-
-
-
-
 
     a.OpLdMS(dxbc::Dest::R(1, (1 << source_component_count) - 1), source_address_src, 0b0011,
              dxbc::Src::T(0, 0), dxbc::Src::R(0, dxbc::Src::kWWWW));
     if (key.is_depth) {
-       
-
-
-
-
-
 
       a.OpLdMS(dxbc::Dest::R(1, 0b0010), source_address_src, 0b0011, dxbc::Src::T(1, 1),
                dxbc::Src::R(0, dxbc::Src::kWWWW));
     }
   } else {
-     
-
-
-
-
 
     a.OpMov(dxbc::Dest::R(0, 0b1000), dxbc::Src::LF(0.0f));
-     
-
-
-
-
 
     a.OpLd(dxbc::Dest::R(1, (1 << source_component_count) - 1), source_address_src, 0b1011,
            dxbc::Src::T(0, 0));
     if (key.is_depth) {
-       
-
-
-
-
-
 
       a.OpLd(dxbc::Dest::R(1, 0b0010), source_address_src, 0b1011, dxbc::Src::T(1, 1));
     }
   }
 
-   
-
-
   if (key.is_depth) {
     switch (key.GetDepthFormat()) {
       case xenos::DepthRenderTargetFormat::kD24S8:
-         
-
 
         a.OpMul(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(1, dxbc::Src::kXXXX),
                 dxbc::Src::LF(float(0xFFFFFF)));
@@ -5346,22 +4538,17 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
         a.OpFToU(dxbc::Dest::R(1, 0b0001), dxbc::Src::R(1, dxbc::Src::kXXXX));
         break;
       case xenos::DepthRenderTargetFormat::kD24FS8:
-         
-
-
 
         DxbcShaderTranslator::PreClampedDepthTo20e4(
             a, 1, 0, 1, 0, 0, 0, !depth_float24_convert_in_pixel_shader() && depth_float24_round(),
             true);
         break;
     }
-     
     a.OpBFI(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(24), dxbc::Src::LU(8),
             dxbc::Src::R(1, dxbc::Src::kXXXX), dxbc::Src::R(1, dxbc::Src::kYYYY));
   } else {
     switch (key.GetColorFormat()) {
       case xenos::ColorRenderTargetFormat::k_8_8_8_8_GAMMA:
-         
 
         assert_false(source_is_uint);
         for (uint32_t i = 0; i < 3; ++i) {
@@ -5398,20 +4585,14 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
         break;
       case xenos::ColorRenderTargetFormat::k_2_10_10_10_FLOAT:
       case xenos::ColorRenderTargetFormat::k_2_10_10_10_FLOAT_AS_16_16_16_16:
-         
-
-
 
         DxbcShaderTranslator::UnclampedFloat32To7e3(a, 1, 0, 1, 0, 0, 0);
         for (uint32_t i = 1; i < 3; ++i) {
-           
-
 
           DxbcShaderTranslator::UnclampedFloat32To7e3(a, 0, 0, 1, i, 0, 1);
           a.OpBFI(dxbc::Dest::R(1, 0b0001), dxbc::Src::LU(10), dxbc::Src::LU(i * 10),
                   dxbc::Src::R(0, dxbc::Src::kXXXX), dxbc::Src::R(1, dxbc::Src::kXXXX));
         }
-         
         a.OpMov(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(1, dxbc::Src::kWWWW), true);
         a.OpMAd(dxbc::Dest::R(1, 0b1000), dxbc::Src::R(1, dxbc::Src::kWWWW), dxbc::Src::LF(3.0f),
                 dxbc::Src::LF(0.5f));
@@ -5434,18 +4615,15 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
       case xenos::ColorRenderTargetFormat::k_32_FLOAT:
       case xenos::ColorRenderTargetFormat::k_32_32_FLOAT:
         assert_true(source_is_uint);
-         
         break;
     }
   }
 
-   
   a.OpStoreUAVTyped(dxbc::Dest::U(0, 0), dxbc::Src::R(0, dxbc::Src::kZZZZ), 1,
                     dxbc::Src::R(1, format_is_64bpp ? 0b0100 : dxbc::Src::kXXXX));
 
   a.OpRet();
 
-   
   built_shader_[shex_position_dwords + 1] = uint32_t(built_shader_.size()) - shex_position_dwords;
 
   {
@@ -5456,10 +4634,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
     blob_header.size_bytes = (blob_position_dwords - kBlobHeaderSizeDwords) * sizeof(uint32_t) -
                              built_shader_[blob_offset_position_dwords++];
   }
-
-   
-
-
 
   built_shader_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   uint32_t stat_position_dwords = blob_position_dwords + kBlobHeaderSizeDwords;
@@ -5474,10 +4648,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
                              built_shader_[blob_offset_position_dwords++];
   }
 
-   
-
-
-
   uint32_t built_shader_size_bytes = uint32_t(built_shader_.size() * sizeof(uint32_t));
   {
     auto& container_header = *reinterpret_cast<dxbc::ContainerHeader*>(built_shader_.data());
@@ -5488,9 +4658,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
                           static_cast<unsigned int>(built_shader_size_bytes),
                           reinterpret_cast<unsigned int*>(&container_header.hash));
   }
-
-   
-
 
   ID3D12PipelineState* pipeline = ui::d3d12::util::CreateComputePipeline(
       command_processor_.GetD3D12Provider().GetDevice(), built_shader_.data(),
@@ -5509,7 +4676,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDumpPipeline(DumpPipelin
         "pipeline for {}-sample render targets with format {}",
         uint32_t(1) << uint32_t(key.msaa_samples), format_name);
   }
-   
 
   dump_pipelines_.emplace(key, pipeline);
   return pipeline;
@@ -5522,8 +4688,6 @@ ID3D12PipelineState* D3D12RenderTargetCache::GetOrCreateDirectResolvePipeline(
     return pipeline_it->second;
   }
   ID3D12PipelineState* pipeline = nullptr;
-   
-
 
   size_t copy_shader_index = size_t(key.copy_shader);
   if (copy_shader_index < size_t(draw_util::ResolveCopyShaderIndex::kCount)) {
@@ -5575,8 +4739,6 @@ bool D3D12RenderTargetCache::TryResolveCopyDirectly(const draw_util::ResolveInfo
     }
   }
 
-   
-
   return DumpRenderTargets(dump_base, dump_row_length_used, dump_rows, dump_pitch);
 }
 
@@ -5590,14 +4752,12 @@ bool D3D12RenderTargetCache::DumpRenderTargets(uint32_t dump_base, uint32_t dump
     return true;
   }
 
-   
   for (const ResolveCopyDumpRectangle& rectangle : dump_rectangles_) {
     auto& d3d12_rt = *static_cast<D3D12RenderTarget*>(rectangle.render_target);
     d3d12_rt.SetTemporarySortIndex(UINT32_MAX);
     d3d12_rt.SetTemporarySRVDescriptorIndex(UINT32_MAX);
     d3d12_rt.SetTemporarySRVDescriptorIndexStencil(UINT32_MAX);
   }
-   
 
   TransitionEdramBuffer(D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
   dump_invocations_.clear();
@@ -5631,7 +4791,6 @@ bool D3D12RenderTargetCache::DumpRenderTargets(uint32_t dump_base, uint32_t dump
     pipeline_key.is_depth = rt_key.is_depth;
     dump_invocations_.emplace_back(rectangle, pipeline_key);
   }
-   
   size_t edram_uav_indices[2] = {SIZE_MAX, SIZE_MAX};
   const ui::d3d12::D3D12Provider& provider = command_processor_.GetD3D12Provider();
   if (!bindless_resources_used_) {
@@ -5648,7 +4807,6 @@ bool D3D12RenderTargetCache::DumpRenderTargets(uint32_t dump_base, uint32_t dump
     }
   }
 
-   
   ID3D12Device* device = provider.GetDevice();
   uint32_t descriptor_count = uint32_t(current_temporary_descriptors_cpu_.size());
   current_temporary_descriptors_gpu_.resize(descriptor_count);
@@ -5662,10 +4820,8 @@ bool D3D12RenderTargetCache::DumpRenderTargets(uint32_t dump_base, uint32_t dump
                                   D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
   }
 
-   
   std::sort(dump_invocations_.begin(), dump_invocations_.end());
 
-   
   DeferredCommandList& command_list = command_processor_.GetDeferredCommandList();
   ID3D12RootSignature* last_root_signature = nullptr;
   uint32_t root_parameters_set = 0;
@@ -5785,7 +4941,6 @@ bool D3D12RenderTargetCache::DumpRenderTargets(uint32_t dump_base, uint32_t dump
         root_parameters_set |= kDumpRootParameterOffsetsBit;
       }
       command_processor_.SubmitBarriers();
-       
 
       command_list.D3DDispatch((dispatch.width_tiles * draw_resolution_scale_x())
                                    << uint32_t(!format_is_64bpp),
@@ -5796,4 +4951,4 @@ bool D3D12RenderTargetCache::DumpRenderTargets(uint32_t dump_base, uint32_t dump
   return all_pipelines_available;
 }
 
-}   
+}

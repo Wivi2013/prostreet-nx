@@ -12,7 +12,7 @@
 static_assert(REX_PLATFORM_LINUX || REX_PLATFORM_MAC, "This file is POSIX-only");
 
 #include <signal.h>
-#include <cstdlib>   
+#include <cstdlib>
 
 #include <rex/platform/exceptions.h>
 
@@ -26,21 +26,16 @@ SehThreadState& seh_thread_state() {
 }
 
 int seh_filter(uint32_t  , void*  ) {
-   
   return 0;
 }
 
- 
 static void signal_handler(int sig, siginfo_t* info, void*  ) {
-   
   if (!tls_seh_active) {
-     
     signal(sig, SIG_DFL);
     raise(sig);
     return;
   }
 
-   
   SehException::Code code;
   switch (sig) {
     case SIGSEGV:
@@ -60,21 +55,16 @@ static void signal_handler(int sig, siginfo_t* info, void*  ) {
       break;
   }
 
-   
   uintptr_t address = info ? reinterpret_cast<uintptr_t>(info->si_addr) : 0;
 
-   
   tls_seh_state.code = static_cast<uint32_t>(code);
   tls_seh_state.info[0] = 0;
   tls_seh_state.info[1] = address;
-
-   
 
   throw SehException(code, address);
 }
 
 [[noreturn]] void seh_rethrow() {
-   
   uint32_t code = tls_seh_state.code;
   int sig;
   switch (code) {
@@ -94,21 +84,20 @@ static void signal_handler(int sig, siginfo_t* info, void*  ) {
     default:
       abort();
   }
-   
   signal(sig, SIG_DFL);
   raise(sig);
-  abort();   
+  abort();
 }
 
 void seh_initialize() {
   if (g_seh_initialized.exchange(true)) {
-    return;   
+    return;
   }
 
   struct sigaction sa;
   sa.sa_sigaction = signal_handler;
   sigemptyset(&sa.sa_mask);
-  sa.sa_flags = SA_SIGINFO | SA_NODEFER;   
+  sa.sa_flags = SA_SIGINFO | SA_NODEFER;
 
   sigaction(SIGSEGV, &sa, nullptr);
   sigaction(SIGBUS, &sa, nullptr);
@@ -120,4 +109,4 @@ bool& seh_active() {
   return tls_seh_active;
 }
 
-}   
+}

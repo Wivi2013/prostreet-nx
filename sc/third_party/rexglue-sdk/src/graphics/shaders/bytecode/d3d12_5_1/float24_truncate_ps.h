@@ -1,40 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
@@ -48,12 +12,11 @@ if_nz r0.y
   iadd [precise(y)] r0.y, -r0.y, l(116)
   imax [precise(y)] r0.y, r0.y, l(3)
   bfi [precise(x)] r0.x, r0.y, l(0), l(0), r0.x
-else 
+else
   mov [precise(x)] r0.x, l(0)
-endif 
+endif
 mul [precise(x)] oDepthLE, r0.x, l(0.500000)
-ret 
- 
+ret
 #endif
 
 const BYTE float24_truncate_ps[] = {

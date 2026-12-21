@@ -30,8 +30,6 @@ using namespace rex::system;
 using namespace rex::system::xam;
 
 u32 XamContentGetLicenseMask_entry(mapped_u32 mask_ptr, mapped_void overlapped_ptr) {
-   
-
 
   *mask_ptr = REXCVAR_GET(license_mask);
 
@@ -48,15 +46,10 @@ u32 XamContentResolve_entry(u32 user_index, mapped_void content_data_ptr, mapped
                             u32 buffer_size, u32 unk1, u32 unk2, u32 unk3) {
   auto content_data = content_data_ptr.as<XCONTENT_DATA*>();
 
-   
-
-
   assert_always();
   REXKRNL_WARN("XamContentResolve unimplemented!");
   return X_ERROR_NOT_FOUND;
 }
-
- 
 
 u32 XamContentCreateEnumerator_entry(u32 user_index, u32 device_id, u32 content_type,
                                      u32 content_flags, u32 items_per_enumerate,
@@ -84,7 +77,6 @@ u32 XamContentCreateEnumerator_entry(u32 user_index, u32 device_id, u32 content_
   }
 
   if (!device_info || device_info->device_id == DummyDeviceId::HDD) {
-     
     auto content_datas = REX_KERNEL_STATE()->content_manager()->ListContent(
         static_cast<uint32_t>(DummyDeviceId::HDD), xuid, XContentType(uint32_t(content_type)));
     for (const auto& content_data : content_datas) {
@@ -92,7 +84,6 @@ u32 XamContentCreateEnumerator_entry(u32 user_index, u32 device_id, u32 content_
       *item = content_data;
     }
 
-     
     if (xuid != 0) {
       auto common_datas = REX_KERNEL_STATE()->content_manager()->ListContent(
           static_cast<uint32_t>(DummyDeviceId::HDD), 0, XContentType(uint32_t(content_type)));
@@ -104,7 +95,6 @@ u32 XamContentCreateEnumerator_entry(u32 user_index, u32 device_id, u32 content_
   }
 
   if (!device_info || device_info->device_id == DummyDeviceId::ODD) {
-     
   }
 
   REXKRNL_DEBUG("XamContentCreateEnumerator: added {} items to enumerator", e->item_count());
@@ -147,7 +137,7 @@ u32 xeXamContentCreate(u32 user_index, mapped_string root_name, mapped_void cont
     X_RESULT result = X_ERROR_INVALID_PARAMETER;
     kDispositionState disposition = kDispositionState::Unknown;
     switch (flags & 0xF) {
-      case 1:   
+      case 1:
 
         if (content_manager->ContentExists(xuid, content_data)) {
           result = X_ERROR_ALREADY_EXISTS;
@@ -155,15 +145,12 @@ u32 xeXamContentCreate(u32 user_index, mapped_string root_name, mapped_void cont
           disposition = kDispositionState::Create;
         }
         break;
-      case 2:   
-
-
+      case 2:
 
         content_manager->CloseContent(root_name);
         if (content_manager->ContentExists(xuid, content_data)) {
           content_manager->DeleteContent(xuid, content_data);
         }
-         
 
         if (content_manager->ContentExists(xuid, content_data)) {
           disposition = kDispositionState::Open;
@@ -171,7 +158,7 @@ u32 xeXamContentCreate(u32 user_index, mapped_string root_name, mapped_void cont
           disposition = kDispositionState::Create;
         }
         break;
-      case 3:   
+      case 3:
 
         if (!content_manager->ContentExists(xuid, content_data)) {
           result = X_ERROR_PATH_NOT_FOUND;
@@ -179,7 +166,7 @@ u32 xeXamContentCreate(u32 user_index, mapped_string root_name, mapped_void cont
           disposition = kDispositionState::Open;
         }
         break;
-      case 4:   
+      case 4:
 
         if (!content_manager->ContentExists(xuid, content_data)) {
           disposition = kDispositionState::Create;
@@ -187,7 +174,7 @@ u32 xeXamContentCreate(u32 user_index, mapped_string root_name, mapped_void cont
           disposition = kDispositionState::Open;
         }
         break;
-      case 5:   
+      case 5:
 
         if (!content_manager->ContentExists(xuid, content_data)) {
           result = X_ERROR_PATH_NOT_FOUND;
@@ -223,9 +210,6 @@ u32 xeXamContentCreate(u32 user_index, mapped_string root_name, mapped_void cont
     if (disposition_ptr) {
       *disposition_ptr = static_cast<uint32_t>(disposition);
     }
-
-     
-
 
     REXKRNL_INFO("[guardado] XamContentCreate raiz «{}» contenido «{}» tipo {:08X} modo {} -> {} (resultado {:08X})",
                  root_name, content_data.file_name(), static_cast<uint32_t>(content_data.content_type.get()), flags & 0xF,
@@ -274,7 +258,6 @@ u32 XamContentCreateInternal_entry(mapped_string root_name, mapped_void content_
 u32 XamContentOpenFile_entry(u32 user_index, mapped_string root_name, mapped_string path, u32 flags,
                              mapped_u32 disposition_ptr, mapped_u32 license_mask_ptr,
                              mapped_void overlapped_ptr) {
-   
   return X_ERROR_FILE_NOT_FOUND;
 }
 
@@ -289,7 +272,6 @@ u32 XamContentFlush_entry(mapped_string root_name, mapped_void overlapped_ptr) {
 }
 
 u32 XamContentClose_entry(mapped_string root_name, mapped_void overlapped_ptr) {
-   
   auto result = REX_KERNEL_STATE()->content_manager()->CloseContent(root_name.value());
   if (result != X_ERROR_SUCCESS) {
     REXKRNL_WARN("[guardado] XamContentClose raiz «{}»: no estaba abierta (resultado {:08X})",
@@ -316,7 +298,6 @@ u32 XamContentGetCreator_entry(u32 user_index, mapped_void content_data_ptr,
 
   if (content_exists) {
     if (content_data.content_type == XContentType::kSavedGame) {
-       
       *is_creator_ptr = 1;
       if (creator_xuid_ptr) {
         *creator_xuid_ptr = xuid;
@@ -347,7 +328,6 @@ u32 XamContentGetThumbnail_entry(u32 user_index, mapped_void content_data_ptr,
   uint64_t xuid = REX_KERNEL_STATE()->user_profile()->xuid();
   XCONTENT_AGGREGATE_DATA content_data = *content_data_ptr.as<XCONTENT_DATA*>();
 
-   
   std::vector<uint8_t> buffer;
   auto result =
       REX_KERNEL_STATE()->content_manager()->GetContentThumbnail(xuid, content_data, &buffer);
@@ -355,14 +335,11 @@ u32 XamContentGetThumbnail_entry(u32 user_index, mapped_void content_data_ptr,
   *buffer_size_ptr = uint32_t(buffer.size());
 
   if (XSUCCEEDED(result)) {
-     
 
     if (buffer_ptr) {
       if (buffer_size < buffer.size()) {
-         
         result = X_ERROR_INSUFFICIENT_BUFFER;
       } else {
-         
         std::memcpy((uint8_t*)buffer_ptr, buffer.data(), buffer.size());
       }
     }
@@ -382,7 +359,6 @@ u32 XamContentSetThumbnail_entry(u32 user_index, mapped_void content_data_ptr,
   uint64_t xuid = REX_KERNEL_STATE()->user_profile()->xuid();
   XCONTENT_AGGREGATE_DATA content_data = *content_data_ptr.as<XCONTENT_DATA*>();
 
-   
   auto buffer = std::vector<uint8_t>((uint8_t*)buffer_ptr, (uint8_t*)buffer_ptr + buffer_size);
   auto result = REX_KERNEL_STATE()->content_manager()->SetContentThumbnail(xuid, content_data,
                                                                            std::move(buffer));
@@ -411,7 +387,6 @@ u32 XamContentDelete_entry(u32 user_index, mapped_void content_data_ptr,
 }
 
 u32 XamContentDeleteInternal_entry(mapped_void content_data_ptr, mapped_void overlapped_ptr) {
-   
 
   uint64_t xuid = REX_KERNEL_STATE()->user_profile()->xuid();
   XCONTENT_AGGREGATE_DATA content_data = *content_data_ptr.as<XCONTENT_AGGREGATE_DATA*>();
@@ -426,9 +401,9 @@ u32 XamContentDeleteInternal_entry(mapped_void content_data_ptr, mapped_void ove
   }
 }
 
-}   
-}   
-}   
+}
+}
+}
 
 REX_EXPORT(__imp__XamContentGetLicenseMask, rex::kernel::xam::XamContentGetLicenseMask_entry)
 REX_EXPORT(__imp__XamContentResolve, rex::kernel::xam::XamContentResolve_entry)

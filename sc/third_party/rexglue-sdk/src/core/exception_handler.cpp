@@ -86,4 +86,4 @@ bool IsArm64LoadPrefetchStore(uint32_t instruction, bool& is_store_out) {
   }
 }
 
-}   
+}

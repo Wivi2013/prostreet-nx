@@ -1,45 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -55,8 +14,8 @@ mov r1.y, vThreadID.y
 uge r0.yz, r1.xxyx, CB0[0][1].xxyx
 or r0.y, r0.z, r0.y
 if_nz r0.y
-  ret 
-endif 
+  ret
+endif
 ubfe r0.yz, l(0, 3, 3, 0), l(0, 4, 7, 0), CB0[0][0].xxxx
 imad r0.w, vThreadID.z, CB0[0][1].y, vThreadID.y
 imad r0.w, r0.w, CB0[0][2].x, r1.x
@@ -90,7 +49,7 @@ if_nz r0.x
   bfi r2.xy, l(1, 1, 0, 0), l(4, 7, 0, 0), r1.wwww, r2.xyxx
   bfi r0.x, l(9), l(3), r0.x, r2.y
   bfi r0.x, l(6), l(0), r2.x, r0.x
-else 
+else
   ibfe r2.xy, l(27, 29, 0, 0), l(2, 0, 0, 0), r1.zzzz
   ishr r2.zw, r1.wwww, l(0, 0, 5, 2)
   ushr r3.x, CB0[0][0].z, l(5)
@@ -114,7 +73,7 @@ else
   bfi r2.y, l(2), l(6), r2.y, l(0)
   iadd r2.x, r2.x, r2.y
   bfi r0.x, l(6), l(0), r3.z, r2.x
-endif 
+endif
 imad r1.yz, -r1.zzwz, r0.yyzy, r1.xxyx
 imul null, r1.w, r0.z, r0.y
 imad r1.y, r1.y, r0.z, r1.z
@@ -133,19 +92,18 @@ if_nz r1.y
     ishl r0.y, r0.y, l(6)
     ishl r1.x, r1.x, l(3)
     iadd r0.y, r0.y, -r1.x
-  else 
+  else
     mov r0.y, l(8)
-  endif 
-else 
+  endif
+else
   mov r0.y, l(64)
-endif 
+endif
 imul null, r0.y, r0.z, r0.y
 ushr r0.y, r0.y, l(3)
 iadd r0.x, r0.y, r0.x
 ld r2.zw, r0.xxxx, T0[0].zwxy
 store_uav_typed U0[0].xyzw, r0.wwww, r2.xyzw
-ret 
- 
+ret
 #endif
 
 const BYTE texture_load_8bpb_scaled_cs[] = {

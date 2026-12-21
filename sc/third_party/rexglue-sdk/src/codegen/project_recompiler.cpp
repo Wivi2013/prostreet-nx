@@ -121,7 +121,7 @@ void ReportBinaryInfo(ProgressReporter* reporter, std::string_view display_name,
   reporter->binaryInfo(info);
 }
 
-}   
+}
 
 ProjectRecompiler::ProjectRecompiler(ManifestConfig manifest) : manifest_(std::move(manifest)) {}
 
@@ -191,9 +191,6 @@ Result<void> ProjectRecompiler::Run(const ProjectRecompilerOptions& opts) {
     }
   }
 
-   
-
-
   std::unordered_map<std::string, std::string> outDirOwner;
   for (const auto& m : targeted) {
     const auto& outDir = m.config.outDirectoryPath;
@@ -217,8 +214,6 @@ Result<void> ProjectRecompiler::Run(const ProjectRecompilerOptions& opts) {
                      fmt::format("Entrypoint XEX not found: {}", entryXexPath.string()));
   }
   entryXexPath = fs::canonical(entryXexPath);
-
-   
 
   fs::path gameRoot;
   if (manifest_.gameRoot && !manifest_.gameRoot->empty()) {
@@ -262,8 +257,6 @@ Result<void> ProjectRecompiler::Run(const ProjectRecompilerOptions& opts) {
   auto entry_display_name = std::filesystem::path(targeted[0].config.filePath).filename().string();
   ReportBinaryInfo(opts.reporter, entry_display_name,
                    *runtime->kernel_state()->GetExecutableModule()->xex_module());
-
-   
 
   if (const char* volcar = std::getenv("REXGLUE_VOLCAR_IMAGEN")) {
     const auto* xex = runtime->kernel_state()->GetExecutableModule()->xex_module();
@@ -477,7 +470,6 @@ Result<void> ProjectRecompiler::Run(const ProjectRecompilerOptions& opts) {
       return Err<void>(ErrorCategory::IO,
                        fmt::format("Failed to write {}", (buildDir / kDepfileName).string()));
     }
-     
     if (!WriteFileBytes(buildStamp, fmt::format("{}\n", fmt::join(fingerprints, "\n")))) {
       return Err<void>(ErrorCategory::IO, fmt::format("Failed to write {}", buildStamp.string()));
     }
@@ -576,4 +568,4 @@ Result<void> ProjectRecompiler::Run(const ProjectRecompilerOptions& opts) {
   return Ok();
 }
 
-}   
+}

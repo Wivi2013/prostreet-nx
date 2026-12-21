@@ -52,15 +52,13 @@ class SDLAudioDriver : public AudioDriver {
   std::queue<float*> frames_queued_ = {};
   std::stack<float*> frames_unused_ = {};
   std::mutex frames_mutex_ = {};
-   
 
   std::vector<float> rafaga_ = {};
   size_t rafaga_leido_ = 0;
-   
 
   void Bomba();
   std::thread bomba_ = {};
   std::atomic<bool> bomba_activa_{false};
 };
 
-}   
+}

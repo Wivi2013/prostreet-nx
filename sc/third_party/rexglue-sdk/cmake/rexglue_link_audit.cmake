@@ -1,11 +1,3 @@
- 
- 
- 
- 
- 
- 
- 
-
 set(REXGLUE_CORE_OBJECT_LIBS rexcore rexfilesystem rexinput rexui rexaudio)
 
 function(_rexglue_collect_targets dir out_var)

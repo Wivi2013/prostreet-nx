@@ -25,17 +25,13 @@ ThreadState::ThreadState(uint32_t thread_id, uint32_t stack_base, uint32_t pcr_a
                          memory::Memory* memory)
     : memory_(memory), pcr_address_(pcr_address), thread_id_(thread_id) {
   if (thread_id_ == UINT_MAX) {
-     
 
     uint32_t system_thread_handle = rex::thread::current_thread_system_id();
     thread_id_ = 0x80000000 | system_thread_handle;
   }
 
-   
-  context_->r1.u64 = stack_base;     
-  context_->r13.u64 = pcr_address;   
-
-   
+  context_->r1.u64 = stack_base;
+  context_->r13.u64 = pcr_address;
 
 }
 
@@ -58,4 +54,4 @@ uint32_t ThreadState::GetThreadID() {
   return thread_state ? thread_state->thread_id_ : 0xFFFFFFFF;
 }
 
-}   
+}

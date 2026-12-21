@@ -19,17 +19,14 @@ namespace rex {
 namespace kernel {
 namespace xam {
 
- 
 void OutputDebugStringA_entry(mapped_string string) {
   if (string) {
     REXKRNL_INFO("OutputDebugStringA: {}", string.value());
   }
 }
 
- 
 void OutputDebugStringW_entry(mapped_wstring string) {
   if (string) {
-     
     std::u16string_view sv = string.value();
     std::string utf8;
     utf8.reserve(sv.size());
@@ -37,32 +34,29 @@ void OutputDebugStringW_entry(mapped_wstring string) {
       if (c < 0x80) {
         utf8.push_back(static_cast<char>(c));
       } else {
-        utf8.push_back('?');   
+        utf8.push_back('?');
       }
     }
     REXKRNL_INFO("OutputDebugStringW: {}", utf8);
   }
 }
 
- 
 void RtlOutputDebugString_entry(mapped_string string) {
   if (string) {
     REXKRNL_INFO("RtlOutputDebugString: {}", string.value());
   }
 }
 
- 
 void RtlDebugTrace_entry(mapped_string string) {
   if (string) {
     REXKRNL_INFO("RtlDebugTrace: {}", string.value());
   }
 }
 
-}   
-}   
-}   
+}
+}
+}
 
- 
 REX_EXPORT(__imp__OutputDebugStringA, rex::kernel::xam::OutputDebugStringA_entry)
 REX_EXPORT(__imp__OutputDebugStringW, rex::kernel::xam::OutputDebugStringW_entry)
 REX_EXPORT(__imp__RtlOutputDebugString, rex::kernel::xam::RtlOutputDebugString_entry)

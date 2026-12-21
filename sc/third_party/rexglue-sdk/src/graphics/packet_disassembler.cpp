@@ -110,34 +110,27 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
   bool result = true;
   switch (opcode) {
     case PM4_ME_INIT: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_ME_INIT"};
       out_info->type_info = &op_info;
       break;
     }
     case PM4_NOP: {
-       
 
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_NOP"};
       out_info->type_info = &op_info;
       break;
     }
     case PM4_INTERRUPT: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_INTERRUPT"};
       out_info->type_info = &op_info;
       uint32_t cpu_mask = memory::load_and_swap<uint32_t>(ptr + 0);
       for (int n = 0; n < 6; n++) {
         if (cpu_mask & (1 << n)) {
-           
         }
       }
       break;
     }
     case PM4_XE_SWAP: {
-       
-
-
 
       static const PacketTypeInfo op_info = {PacketCategory::kSwap, "PM4_XE_SWAP"};
       out_info->type_info = &op_info;
@@ -146,7 +139,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
     }
     case PM4_INDIRECT_BUFFER:
     case PM4_INDIRECT_BUFFER_PFD: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_INDIRECT_BUFFER"};
       out_info->type_info = &op_info;
       uint32_t list_ptr = memory::load_and_swap<uint32_t>(ptr + 0);
@@ -154,7 +146,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       break;
     }
     case PM4_WAIT_REG_MEM: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_WAIT_REG_MEM"};
       out_info->type_info = &op_info;
       uint32_t wait_info = memory::load_and_swap<uint32_t>(ptr + 0);
@@ -165,7 +156,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       break;
     }
     case PM4_REG_RMW: {
-       
 
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_REG_RMW"};
       out_info->type_info = &op_info;
@@ -175,7 +165,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       break;
     }
     case PM4_COND_WRITE: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_COND_WRITE"};
       out_info->type_info = &op_info;
       uint32_t wait_info = memory::load_and_swap<uint32_t>(ptr + 0);
@@ -187,14 +176,12 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       break;
     }
     case PM4_EVENT_WRITE: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_EVENT_WRITE"};
       out_info->type_info = &op_info;
       uint32_t initiator = memory::load_and_swap<uint32_t>(ptr + 0);
       break;
     }
     case PM4_EVENT_WRITE_SHD: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_EVENT_WRITE_SHD"};
       out_info->type_info = &op_info;
       uint32_t initiator = memory::load_and_swap<uint32_t>(ptr + 0);
@@ -203,7 +190,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       break;
     }
     case PM4_EVENT_WRITE_EXT: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_EVENT_WRITE_EXT"};
       out_info->type_info = &op_info;
       uint32_t unk0 = memory::load_and_swap<uint32_t>(ptr + 0);
@@ -211,7 +197,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       break;
     }
     case PM4_DRAW_INDX: {
-       
 
       static const PacketTypeInfo op_info = {PacketCategory::kDraw, "PM4_DRAW_INDX"};
       out_info->type_info = &op_info;
@@ -221,7 +206,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       auto prim_type = static_cast<xenos::PrimitiveType>(dword1 & 0x3F);
       uint32_t src_sel = (dword1 >> 6) & 0x3;
       if (src_sel == 0x0) {
-         
         uint32_t guest_base = memory::load_and_swap<uint32_t>(ptr + 8);
         uint32_t index_size = memory::load_and_swap<uint32_t>(ptr + 12);
         auto endianness = static_cast<xenos::Endian>(index_size >> 30);
@@ -229,30 +213,25 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
         bool index_32bit = (dword1 >> 11) & 0x1;
         index_size *= index_32bit ? 4 : 2;
       } else if (src_sel == 0x2) {
-         
       } else {
-         
         assert_always();
       }
       break;
     }
     case PM4_DRAW_INDX_2: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kDraw, "PM4_DRAW_INDX_2"};
       out_info->type_info = &op_info;
       uint32_t dword0 = memory::load_and_swap<uint32_t>(ptr + 0);
       uint32_t index_count = dword0 >> 16;
       auto prim_type = static_cast<xenos::PrimitiveType>(dword0 & 0x3F);
       uint32_t src_sel = (dword0 >> 6) & 0x3;
-      assert_true(src_sel == 0x2);   
+      assert_true(src_sel == 0x2);
       bool index_32bit = (dword0 >> 11) & 0x1;
       uint32_t indices_size = index_count * (index_32bit ? 4 : 2);
       auto index_ptr = ptr + 4;
       break;
     }
     case PM4_SET_CONSTANT: {
-       
-
 
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_SET_CONSTANT"};
       out_info->type_info = &op_info;
@@ -260,19 +239,19 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       uint32_t index = offset_type & 0x7FF;
       uint32_t type = (offset_type >> 16) & 0xFF;
       switch (type) {
-        case 0:   
+        case 0:
           index += 0x4000;
           break;
-        case 1:   
+        case 1:
           index += 0x4800;
           break;
-        case 2:   
+        case 2:
           index += 0x4900;
           break;
-        case 3:   
+        case 3:
           index += 0x4908;
           break;
-        case 4:   
+        case 4:
           index += 0x2000;
           break;
         default:
@@ -299,7 +278,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       break;
     }
     case PM4_LOAD_ALU_CONSTANT: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_LOAD_ALU_CONSTANT"};
       out_info->type_info = &op_info;
       uint32_t address = memory::load_and_swap<uint32_t>(ptr + 0);
@@ -310,19 +288,19 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       size_dwords &= 0xFFF;
       uint32_t type = (offset_type >> 16) & 0xFF;
       switch (type) {
-        case 0:   
+        case 0:
           index += 0x4000;
           break;
-        case 1:   
+        case 1:
           index += 0x4800;
           break;
-        case 2:   
+        case 2:
           index += 0x4900;
           break;
-        case 3:   
+        case 3:
           index += 0x4908;
           break;
-        case 4:   
+        case 4:
           index += 0x2000;
           break;
         default:
@@ -330,7 +308,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
           return true;
       }
       for (uint32_t n = 0; n < size_dwords; n++, index++) {
-         
 
         uint32_t data = 0xDEADBEEF;
         out_info->actions.emplace_back(PacketAction::RegisterWrite(index, data));
@@ -349,7 +326,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       return true;
     }
     case PM4_IM_LOAD: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_IM_LOAD"};
       out_info->type_info = &op_info;
       uint32_t addr_type = memory::load_and_swap<uint32_t>(ptr + 0);
@@ -357,12 +333,11 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       uint32_t addr = addr_type & ~0x3;
       uint32_t start_size = memory::load_and_swap<uint32_t>(ptr + 4);
       uint32_t start = start_size >> 16;
-      uint32_t size_dwords = start_size & 0xFFFF;   
+      uint32_t size_dwords = start_size & 0xFFFF;
       assert_true(start == 0);
       break;
     }
     case PM4_IM_LOAD_IMMEDIATE: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_IM_LOAD_IMMEDIATE"};
       out_info->type_info = &op_info;
       uint32_t dword0 = memory::load_and_swap<uint32_t>(ptr + 0);
@@ -370,12 +345,11 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       auto shader_type = static_cast<xenos::ShaderType>(dword0);
       uint32_t start_size = dword1;
       uint32_t start = start_size >> 16;
-      uint32_t size_dwords = start_size & 0xFFFF;   
+      uint32_t size_dwords = start_size & 0xFFFF;
       assert_true(start == 0);
       break;
     }
     case PM4_INVALIDATE_STATE: {
-       
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_INVALIDATE_STATE"};
       out_info->type_info = &op_info;
       uint32_t mask = memory::load_and_swap<uint32_t>(ptr + 0);
@@ -385,7 +359,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_SET_BIN_MASK_LO"};
       out_info->type_info = &op_info;
       uint32_t value = memory::load_and_swap<uint32_t>(ptr);
-       
       out_info->actions.emplace_back(PacketAction::SetBinMask(value));
       break;
     }
@@ -393,7 +366,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_SET_BIN_MASK_HI"};
       out_info->type_info = &op_info;
       uint32_t value = memory::load_and_swap<uint32_t>(ptr);
-       
 
       break;
     }
@@ -401,7 +373,6 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_SET_BIN_SELECT_LO"};
       out_info->type_info = &op_info;
       uint32_t value = memory::load_and_swap<uint32_t>(ptr);
-       
       out_info->actions.emplace_back(PacketAction::SetBinSelect(value));
       break;
     }
@@ -409,19 +380,16 @@ bool PacketDisassembler::DisasmPacketType3(const uint8_t* base_ptr, uint32_t pac
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_SET_BIN_SELECT_HI"};
       out_info->type_info = &op_info;
       uint32_t value = memory::load_and_swap<uint32_t>(ptr);
-       
-
 
       break;
     }
 
-     
-    case 0x50: {   
+    case 0x50: {
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_TYPE3_0x50"};
       out_info->type_info = &op_info;
       break;
     }
-    case 0x51: {   
+    case 0x51: {
       static const PacketTypeInfo op_info = {PacketCategory::kGeneric, "PM4_TYPE3_0x51"};
       out_info->type_info = &op_info;
       break;
@@ -453,4 +421,4 @@ bool PacketDisassembler::DisasmPacket(const uint8_t* base_ptr, PacketInfo* out_i
   }
 }
 
-}   
+}

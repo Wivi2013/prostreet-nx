@@ -26,14 +26,7 @@
 namespace rex {
 namespace memory {
 
- 
-
 #define REX_RESTRICT_VAR __restrict
-
- 
-
-
-
 
 template <typename Dst, typename Src>
 void Reinterpret(Dst& REX_RESTRICT_VAR dst, const Src& REX_RESTRICT_VAR src) {
@@ -55,11 +48,7 @@ void AndroidInitialize();
 void AndroidShutdown();
 #endif
 
- 
-
 size_t page_size();
-
- 
 
 size_t allocation_granularity();
 
@@ -82,39 +71,19 @@ enum class DeallocationType {
   kDecommit = 1 << 1,
 };
 
- 
-
-
 bool IsWritableExecutableMemorySupported();
 
- 
-
-
 bool IsWritableExecutableMemoryPreferred();
-
- 
-
 
 void* AllocFixed(void* base_address, size_t length, AllocationType allocation_type,
                  PageAccess access);
 
- 
-
-
 bool DeallocFixed(void* base_address, size_t length, DeallocationType deallocation_type);
-
- 
 
 bool Protect(void* base_address, size_t length, PageAccess access,
              PageAccess* out_old_access = nullptr);
 
- 
-
-
-
 bool QueryProtect(void* base_address, size_t& length, PageAccess& access_out);
-
- 
 
 template <typename T>
 inline T* AlignedAlloc(size_t alignment) {
@@ -129,7 +98,6 @@ inline T* AlignedAlloc(size_t alignment) {
 #endif
 }
 
- 
 template <typename T>
 void AlignedFree(T* ptr) {
 #if REX_PLATFORM_WIN32
@@ -138,9 +106,6 @@ void AlignedFree(T* ptr) {
   free(ptr);
 #endif
 }
-
- 
-
 
 using FileMappingHandle = intptr_t;
 constexpr FileMappingHandle kFileMappingHandleInvalid = -1;
@@ -152,10 +117,9 @@ void* MapFileView(FileMappingHandle handle, void* base_address, size_t length, P
                   size_t file_offset);
 bool UnmapFileView(FileMappingHandle handle, void* base_address, size_t length);
 #if REX_PLATFORM_SWITCH
- 
 
 void* GetFileMappingBase(FileMappingHandle handle);
-#endif   
+#endif
 
 inline size_t hash_combine(size_t seed) {
   return seed;
@@ -218,7 +182,6 @@ void copy_and_swap(T* dest, const T* src, size_t count) {
   }
 }
 
- 
 template <typename T>
 inline T load(const void* mem) {
   static_assert(std::is_trivially_copyable_v<T>, "T must be trivially copyable");
@@ -227,13 +190,11 @@ inline T load(const void* mem) {
   return result;
 }
 
- 
 template <typename T>
 inline T load_and_swap(const void* mem) {
   return byte_swap(load<T>(mem));
 }
 
- 
 template <>
 inline std::string load_and_swap<std::string>(const void* mem) {
   std::string value;
@@ -259,20 +220,17 @@ inline std::u16string load_and_swap<std::u16string>(const void* mem) {
   return value;
 }
 
- 
 template <typename T>
 inline void store(void* mem, const T& value) {
   static_assert(std::is_trivially_copyable_v<T>, "T must be trivially copyable");
   std::memcpy(mem, &value, sizeof(T));
 }
 
- 
 template <typename T>
 inline void store_and_swap(void* mem, const T& value) {
   store(mem, byte_swap(value));
 }
 
- 
 template <>
 inline void store_and_swap<std::string_view>(void* mem, const std::string_view& value) {
   for (size_t i = 0; i < value.size(); ++i) {
@@ -296,15 +254,10 @@ inline void store_and_swap<std::u16string>(void* mem, const std::u16string& valu
 
 using fourcc_t = uint32_t;
 
- 
-
 constexpr inline fourcc_t make_fourcc(char a, char b, char c, char d) {
   return fourcc_t((static_cast<fourcc_t>(a) << 24) | (static_cast<fourcc_t>(b) << 16) |
                   (static_cast<fourcc_t>(c) << 8) | static_cast<fourcc_t>(d));
 }
-
- 
-
 
 constexpr inline fourcc_t make_fourcc(const std::string_view fourcc) {
   if (fourcc.length() != 4) {
@@ -313,5 +266,5 @@ constexpr inline fourcc_t make_fourcc(const std::string_view fourcc) {
   return make_fourcc(fourcc[0], fourcc[1], fourcc[2], fourcc[3]);
 }
 
-}   
-}   
+}
+}

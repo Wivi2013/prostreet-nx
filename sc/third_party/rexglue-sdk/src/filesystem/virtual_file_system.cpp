@@ -25,7 +25,6 @@ namespace rex::filesystem {
 VirtualFileSystem::VirtualFileSystem() {}
 
 VirtualFileSystem::~VirtualFileSystem() {
-   
 
   devices_.clear();
   symlinks_.clear();
@@ -93,7 +92,6 @@ bool VirtualFileSystem::ResolveSymbolicLink(const std::string_view path, std::st
     if (it == symlinks_.cend()) {
       break;
     }
-     
     auto target_path = (*it).second;
     auto relative_path = result.substr((*it).first.size());
     result = target_path + relative_path;
@@ -105,23 +103,19 @@ bool VirtualFileSystem::ResolveSymbolicLink(const std::string_view path, std::st
 Entry* VirtualFileSystem::ResolvePath(const std::string_view path) {
   auto global_lock = global_critical_region_.Acquire();
 
-   
   auto normalized_path(rex::string::utf8_canonicalize_guest_path(path));
 
-   
   std::string resolved_path;
   bool had_symlink = ResolveSymbolicLink(normalized_path, resolved_path);
   if (had_symlink) {
     normalized_path = resolved_path;
   }
 
-   
   auto it = std::find_if(devices_.cbegin(), devices_.cend(), [&](const auto& d) {
     return rex::string::utf8_starts_with_case(normalized_path, d->mount_path());
   });
   if (it == devices_.cend()) {
     REXFS_WARN("VFS: '{}' -> [no device]", path);
-     
 
     if (path != "ShaderDumpxe:\\CompareBackEnds") {
       REXFS_ERROR("ResolvePath({}) failed - device not found", path);
@@ -154,7 +148,6 @@ Entry* VirtualFileSystem::ResolvePath(const std::string_view path) {
 }
 
 Entry* VirtualFileSystem::CreatePath(const std::string_view path, uint32_t attributes) {
-   
   auto path_parts = rex::string::utf8_split_path(path);
   if (path_parts.empty()) {
     return nullptr;
@@ -186,7 +179,6 @@ bool VirtualFileSystem::DeletePath(const std::string_view path) {
   }
   auto parent = entry->parent();
   if (!parent) {
-     
     return false;
   }
   return parent->Delete(entry);
@@ -196,10 +188,7 @@ X_STATUS VirtualFileSystem::OpenFile(Entry* root_entry, const std::string_view p
                                      FileDisposition creation_disposition, uint32_t desired_access,
                                      bool is_directory, bool is_non_directory, File** out_file,
                                      FileAction* out_action) {
-   
 
-
-   
   if (desired_access & FileAccess::kGenericRead) {
     desired_access |= FileAccess::kFileReadData;
   }
@@ -209,8 +198,6 @@ X_STATUS VirtualFileSystem::OpenFile(Entry* root_entry, const std::string_view p
   if (desired_access & FileAccess::kGenericAll) {
     desired_access |= FileAccess::kFileReadData | FileAccess::kFileWriteData;
   }
-
-   
 
   Entry* parent_entry = nullptr;
   Entry* entry = nullptr;
@@ -234,15 +221,6 @@ X_STATUS VirtualFileSystem::OpenFile(Entry* root_entry, const std::string_view p
       return X_STATUS_FILE_IS_A_DIRECTORY;
     }
 
-     
-
-
-
-
-
-
-
-
     if (parent_entry && !parent_entry->is_read_only()) {
       const auto* host_path_entry = dynamic_cast<const HostPathEntry*>(parent_entry);
       if (host_path_entry) {
@@ -255,52 +233,42 @@ X_STATUS VirtualFileSystem::OpenFile(Entry* root_entry, const std::string_view p
     }
   }
 
-   
   switch (creation_disposition) {
     case FileDisposition::kOpen:
     case FileDisposition::kOverwrite:
-       
       if (!entry) {
         *out_action = FileAction::kDoesNotExist;
         return X_STATUS_NO_SUCH_FILE;
       }
       break;
     case FileDisposition::kCreate:
-       
       if (entry) {
         *out_action = FileAction::kExists;
         return X_STATUS_OBJECT_NAME_COLLISION;
       }
       break;
     default:
-       
       break;
   }
 
-   
   bool wants_write =
       desired_access & FileAccess::kFileWriteData || desired_access & FileAccess::kFileAppendData;
   if (wants_write &&
       ((parent_entry && parent_entry->is_read_only()) || (entry && entry->is_read_only()))) {
-     
     REXFS_WARN("Attempted to open read-only file/dir for write: {}", path);
     desired_access = FileAccess::kGenericRead | FileAccess::kFileReadData;
   }
 
   bool created = false;
   if (!entry) {
-     
     created = true;
     *out_action = FileAction::kCreated;
   } else {
-     
     switch (creation_disposition) {
       case FileDisposition::kCreate:
-         
         assert_always();
         return X_STATUS_ACCESS_DENIED;
       case FileDisposition::kSuperscede:
-         
         if (!entry->Delete()) {
           return X_STATUS_ACCESS_DENIED;
         }
@@ -309,12 +277,10 @@ X_STATUS VirtualFileSystem::OpenFile(Entry* root_entry, const std::string_view p
         break;
       case FileDisposition::kOpen:
       case FileDisposition::kOpenIf:
-         
         *out_action = FileAction::kOpened;
         break;
       case FileDisposition::kOverwrite:
       case FileDisposition::kOverwriteIf:
-         
 
         if (entry->Delete()) {
           entry = nullptr;
@@ -326,14 +292,12 @@ X_STATUS VirtualFileSystem::OpenFile(Entry* root_entry, const std::string_view p
     }
   }
   if (!entry) {
-     
     entry = CreatePath(path, !is_directory ? kFileAttributeNormal : kFileAttributeDirectory);
     if (!entry) {
       return X_STATUS_ACCESS_DENIED;
     }
   }
 
-   
   auto result = entry->Open(desired_access, out_file);
   if (XFAILED(result)) {
     *out_action = FileAction::kDoesNotExist;
@@ -341,4 +305,4 @@ X_STATUS VirtualFileSystem::OpenFile(Entry* root_entry, const std::string_view p
   return result;
 }
 
-}   
+}

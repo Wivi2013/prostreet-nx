@@ -15,11 +15,9 @@
 #include <rex/platform.h>
 #include <rex/system/kernel_state.h>
 #include <rex/system/xsocket.h>
- 
 
 #include <rex/net/socket.h>
 
- 
 #if REX_PLATFORM_WIN32
 #include <WinSock2.h>
 
@@ -48,7 +46,6 @@ X_STATUS XSocket::Initialize(AddressFamily af, Type type, Protocol proto) {
   proto_ = proto;
 
   if (proto == Protocol::X_IPPROTO_VDP) {
-     
     proto = Protocol::X_IPPROTO_UDP;
   }
 
@@ -71,18 +68,15 @@ X_STATUS XSocket::Close() {
 
 X_STATUS XSocket::SetOption(uint32_t level, uint32_t optname, void* optval_ptr, uint32_t optlen) {
   if (level == 0xFFFF && (optname == 0x5801 || optname == 0x5802)) {
-     
     secure_ = false;
     return X_STATUS_SUCCESS;
   }
 
   int ret = setsockopt(native_handle_, level, optname, (char*)optval_ptr, optlen);
   if (ret < 0) {
-     
     return X_STATUS_UNSUCCESSFUL;
   }
 
-   
   if (level == 0xFFFF && optname == 0x0020) {
     broadcast_socket_ = true;
   }
@@ -93,7 +87,6 @@ X_STATUS XSocket::SetOption(uint32_t level, uint32_t optname, void* optval_ptr, 
 X_STATUS XSocket::IOControl(uint32_t cmd, uint8_t* arg_ptr) {
   int ret = rex::net::socket_ioctl(native_handle_, cmd, arg_ptr);
   if (ret < 0) {
-     
     return X_STATUS_UNSUCCESSFUL;
   }
 
@@ -143,8 +136,6 @@ object_ref<XSocket> XSocket::Accept(N_XSOCKADDR* name, int* name_len) {
   std::memcpy(name, &n_sockaddr, n_name_len);
   *name_len = n_name_len;
 
-   
-
   auto socket = object_ref<XSocket>(new XSocket(kernel_state_, ret));
   socket->af_ = af_;
   socket->type_ = type_;
@@ -163,28 +154,6 @@ int XSocket::Recv(uint8_t* buf, uint32_t buf_len, uint32_t flags) {
 
 int XSocket::RecvFrom(uint8_t* buf, uint32_t buf_len, uint32_t flags, N_XSOCKADDR_IN* from,
                       uint32_t* from_len) {
-   
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   sockaddr_in nfrom;
   socklen_t nfromlen = sizeof(sockaddr_in);
@@ -192,7 +161,7 @@ int XSocket::RecvFrom(uint8_t* buf, uint32_t buf_len, uint32_t flags, N_XSOCKADD
                      (sockaddr*)&nfrom, &nfromlen);
   if (from) {
     from->sin_family = nfrom.sin_family;
-    from->sin_addr = ntohl(nfrom.sin_addr.s_addr);   
+    from->sin_addr = ntohl(nfrom.sin_addr.s_addr);
     from->sin_port = nfrom.sin_port;
     std::memset(from->x_sin_zero, 0, sizeof(from->x_sin_zero));
   }
@@ -210,16 +179,6 @@ int XSocket::Send(const uint8_t* buf, uint32_t buf_len, uint32_t flags) {
 
 int XSocket::SendTo(uint8_t* buf, uint32_t buf_len, uint32_t flags, N_XSOCKADDR_IN* to,
                     uint32_t to_len) {
-   
-
-
-   
-
-
-
-
-
-
 
   sockaddr_in nto;
   if (to) {
@@ -243,8 +202,7 @@ bool XSocket::QueuePacket(uint32_t src_ip, uint16_t src_port, const uint8_t* buf
   std::lock_guard<std::mutex> lock(incoming_packet_mutex_);
   incoming_packets_.push((uint8_t*)pkt);
 
-   
   return true;
 }
 
-}   
+}

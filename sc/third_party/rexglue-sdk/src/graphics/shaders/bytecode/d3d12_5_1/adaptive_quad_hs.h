@@ -1,90 +1,7 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 hs_5_1
-hs_decls 
+hs_decls
 dcl_input_control_point_count 4
 dcl_output_control_point_count 1
 dcl_tessellator_domain domain_quad
@@ -92,7 +9,7 @@ dcl_tessellator_partitioning partitioning_fractional_even
 dcl_tessellator_output_primitive output_triangle_cw
 dcl_globalFlags refactoringAllowed
 dcl_constantbuffer CB0[0:0][2], immediateIndexed, space=0
-hs_control_point_phase 
+hs_control_point_phase
 dcl_input vPrim
 dcl_output o0.x
 dcl_temps 1
@@ -101,8 +18,8 @@ and r0.x, r0.x, l(0x00ffffff)
 umax r0.x, r0.x, CB0[0][1].z
 umin r0.x, r0.x, CB0[0][1].w
 utof o0.x, r0.x
-ret 
-hs_fork_phase 
+ret
+hs_fork_phase
 dcl_hs_fork_phase_instance_count 4
 dcl_input vForkInstanceID
 dcl_input vicp[4][0].x
@@ -116,8 +33,8 @@ iadd r0.x, vForkInstanceID.x, l(3)
 and r0.x, r0.x, l(3)
 mov r0.y, vForkInstanceID.x
 mov o[r0.y + 0].x, vicp[r0.x + 0][0].x
-ret 
-hs_fork_phase 
+ret
+hs_fork_phase
 dcl_hs_fork_phase_instance_count 2
 dcl_input vForkInstanceID
 dcl_input vicp[4][0].x
@@ -131,8 +48,7 @@ ineg r0.y, vForkInstanceID.x
 min r0.x, vicp[r0.y + 2][0].x, vicp[r0.x + 0][0].x
 mov r0.y, vForkInstanceID.x
 mov o[r0.y + 4].x, r0.x
-ret 
- 
+ret
 #endif
 
 const BYTE adaptive_quad_hs[] = {

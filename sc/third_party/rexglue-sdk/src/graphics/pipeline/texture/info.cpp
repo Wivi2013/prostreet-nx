@@ -24,8 +24,6 @@ namespace rex::graphics {
 using namespace rex::graphics::xenos;
 
 bool TextureInfo::Prepare(const xe_gpu_texture_fetch_t& fetch, TextureInfo* out_info) {
-   
-
 
   std::memset(out_info, 0, sizeof(TextureInfo));
 
@@ -39,7 +37,6 @@ bool TextureInfo::Prepare(const xe_gpu_texture_fetch_t& fetch, TextureInfo* out_
   info.is_stacked = false;
   switch (info.dimension) {
     case xenos::DataDimension::k1D:
-       
       info.dimension = DataDimension::k2DOrStacked;
       info.width = fetch.size_1d.width;
       assert_true(!fetch.stacked);
@@ -80,7 +77,6 @@ bool TextureInfo::Prepare(const xe_gpu_texture_fetch_t& fetch, TextureInfo* out_
   info.extent = TextureExtent::Calculate(out_info, true);
   info.SetupMemoryInfo(fetch.base_address << 12, fetch.mip_address << 12);
 
-   
   if (info.mip_max_level > 0 && !info.memory.mip_address) {
     info.mip_max_level = 0;
   }
@@ -156,7 +152,6 @@ void TextureInfo::GetMipSize(uint32_t mip, uint32_t* out_width, uint32_t* out_he
 uint32_t TextureInfo::GetMipLocation(uint32_t mip, uint32_t* offset_x, uint32_t* offset_y,
                                      bool is_guest) const {
   if (mip == 0) {
-     
     if (!has_packed_mips) {
       *offset_x = 0;
       *offset_y = 0;
@@ -167,7 +162,6 @@ uint32_t TextureInfo::GetMipLocation(uint32_t mip, uint32_t* offset_x, uint32_t*
   }
 
   if (!memory.mip_address) {
-     
     *offset_x = 0;
     *offset_y = 0;
     return 0;
@@ -191,19 +185,16 @@ uint32_t TextureInfo::GetMipLocation(uint32_t mip, uint32_t* offset_x, uint32_t*
   uint32_t width_pow2 = rex::next_pow2(width + 1);
   uint32_t height_pow2 = rex::next_pow2(height + 1);
 
-   
   uint32_t packed_mip_base = 1;
   for (uint32_t i = packed_mip_base; i < mip; i++, packed_mip_base++) {
     uint32_t mip_width = std::max(width_pow2 >> i, 1u);
     uint32_t mip_height = std::max(height_pow2 >> i, 1u);
     if (std::min(mip_width, mip_height) <= 16) {
-       
       break;
     }
     address_offset += GetMipExtent(i, is_guest).all_blocks() * bytes_per_block;
   }
 
-   
   GetPackedTileOffset(width_pow2 >> mip, height_pow2 >> mip, format_info(), mip - packed_mip_base,
                       offset_x, offset_y);
   return address_base + address_offset;
@@ -212,68 +203,28 @@ uint32_t TextureInfo::GetMipLocation(uint32_t mip, uint32_t* offset_x, uint32_t*
 bool TextureInfo::GetPackedTileOffset(uint32_t width, uint32_t height,
                                       const FormatInfo* format_info, int packed_tile,
                                       uint32_t* offset_x, uint32_t* offset_y) {
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   uint32_t log2_width = rex::log2_ceil(width);
   uint32_t log2_height = rex::log2_ceil(height);
   if (std::min(log2_width, log2_height) > 4) {
-     
     *offset_x = 0;
     *offset_y = 0;
     return false;
   }
 
-   
   if (packed_tile < 3) {
     if (log2_width > log2_height) {
-       
       *offset_x = 0;
       *offset_y = 16 >> packed_tile;
     } else {
-       
       *offset_x = 16 >> packed_tile;
       *offset_y = 0;
     }
   } else {
     if (log2_width > log2_height) {
-       
       *offset_x = 16 >> (packed_tile - 2);
       *offset_y = 0;
     } else {
-       
       *offset_x = 0;
       *offset_y = 16 >> (packed_tile - 2);
     }
@@ -308,31 +259,25 @@ void TextureInfo::SetupMemoryInfo(uint32_t base_address, uint32_t mip_address) {
   memory.mip_size = 0;
 
   if (mip_min_level == 0 && base_address) {
-     
     memory.base_address = base_address;
     memory.base_size = GetMipExtent(0, true).visible_blocks() * bytes_per_block;
   }
 
   if (mip_min_level == 0 && mip_max_level == 0) {
-     
     return;
   }
 
   if (mip_min_level == 0 && base_address == mip_address) {
-     
 
     return;
   }
 
   if (mip_min_level > 0) {
     if ((base_address && !mip_address) || (base_address == mip_address)) {
-       
       mip_address = base_address;
       base_address = 0;
     } else if (!base_address && mip_address) {
-       
     } else {
-       
       assert_always();
     }
   }
@@ -350,17 +295,15 @@ void TextureInfo::SetupMemoryInfo(uint32_t base_address, uint32_t mip_address) {
   uint32_t width_pow2 = rex::next_pow2(width + 1);
   uint32_t height_pow2 = rex::next_pow2(height + 1);
 
-   
   uint32_t packed_mip_base = std::max(1u, mip_min_level);
   for (uint32_t mip = packed_mip_base; mip < mip_max_level; mip++, packed_mip_base++) {
     uint32_t mip_width = std::max(width_pow2 >> mip, 1u);
     uint32_t mip_height = std::max(height_pow2 >> mip, 1u);
     if (std::min(mip_width, mip_height) <= 16) {
-       
       break;
     }
     memory.mip_size += GetMipExtent(mip, true).all_blocks() * bytes_per_block;
   }
 }
 
-}   
+}

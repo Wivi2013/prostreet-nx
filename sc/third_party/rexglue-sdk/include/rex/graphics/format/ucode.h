@@ -18,46 +18,6 @@
 #include <rex/math.h>
 #include <rex/platform.h>
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
 /*
  * Copyright (c) 2012 Rob Clark <robdclark@gmail.com>
  *
@@ -81,89 +41,35 @@
  * SOFTWARE.
  */
 
- 
-
-
-
 namespace rex::graphics::ucode {
 
- 
 enum class ControlFlowOpcode : uint32_t {
-   
   kNop = 0,
-   
   kExec = 1,
-   
   kExecEnd = 2,
-   
 
   kCondExec = 3,
-   
-
-
-
-
-
-
-
-
-
 
   kCondExecEnd = 4,
-   
-
-
-
-
-
-
-
-
 
   kCondExecPred = 5,
-   
-
-
-
 
   kCondExecPredEnd = 6,
-   
   kLoopStart = 7,
-   
-
 
   kLoopEnd = 8,
-   
 
   kCondCall = 9,
-   
 
   kReturn = 10,
-   
   kCondJmp = 11,
-   
   kAlloc = 12,
-   
-
-
-
-
-
-
-
-
-
-
 
   kCondExecPredClean = 13,
-   
 
   kCondExecPredCleanEnd = 14,
-   
   kMarkVsFetchDone = 15,
 };
-
- 
 
 constexpr bool IsControlFlowOpcodeExec(ControlFlowOpcode opcode) {
   return opcode == ControlFlowOpcode::kExec || opcode == ControlFlowOpcode::kExecEnd ||
@@ -174,79 +80,51 @@ constexpr bool IsControlFlowOpcodeExec(ControlFlowOpcode opcode) {
          opcode == ControlFlowOpcode::kCondExecPredCleanEnd;
 }
 
- 
-
 constexpr bool DoesControlFlowOpcodeEndShader(ControlFlowOpcode opcode) {
   return opcode == ControlFlowOpcode::kExecEnd || opcode == ControlFlowOpcode::kCondExecEnd ||
          opcode == ControlFlowOpcode::kCondExecPredEnd ||
          opcode == ControlFlowOpcode::kCondExecPredCleanEnd;
 }
 
- 
 constexpr bool DoesControlFlowCondExecHaveCleanPredicate(ControlFlowOpcode opcode) {
   return opcode == ControlFlowOpcode::kCondExecPredClean ||
          opcode == ControlFlowOpcode::kCondExecPredCleanEnd;
 }
 
- 
 enum class AddressingMode : uint32_t {
-   
 
   kRelative = 0,
-   
 
   kAbsolute = 1,
 };
 
- 
-
-
 enum class AllocType : uint32_t {
-   
   kNone = 0,
-   
   kVsPosition = 1,
-   
   kVsInterpolators = 2,
-   
   kPsColors = 2,
-   
   kMemory = 3,
 };
 
- 
 struct ControlFlowExecInstruction {
   ControlFlowOpcode opcode() const { return opcode_; }
   AddressingMode addressing_mode() const { return address_mode_; }
-   
   uint32_t address() const { return address_; }
-   
   uint32_t count() const { return count_; }
-   
 
   uint32_t sequence() const { return sequence_; }
   bool is_predicate_clean() const { return is_predicate_clean_ == 1; }
-   
   bool is_yield() const { return is_yield_ == 1; }
 
  private:
-   
   uint32_t address_ : 12;
   uint32_t count_ : 3;
   uint32_t is_yield_ : 1;
   uint32_t sequence_ : 12;
-  [[maybe_unused]] uint32_t vc_hi_ : 4;   
+  [[maybe_unused]] uint32_t vc_hi_ : 4;
 
-   
   [[maybe_unused]] uint32_t vc_lo_ : 2;
   uint32_t : 7;
-   
-
-
-
-
-
-
 
   uint32_t is_predicate_clean_ : 1;
   uint32_t : 1;
@@ -255,34 +133,24 @@ struct ControlFlowExecInstruction {
 };
 static_assert_size(ControlFlowExecInstruction, sizeof(uint32_t) * 2);
 
- 
-
 struct ControlFlowCondExecInstruction {
   ControlFlowOpcode opcode() const { return opcode_; }
   AddressingMode addressing_mode() const { return address_mode_; }
-   
   uint32_t address() const { return address_; }
-   
   uint32_t count() const { return count_; }
-   
 
   uint32_t sequence() const { return sequence_; }
-   
   uint32_t bool_address() const { return bool_address_; }
-   
   bool condition() const { return condition_ == 1; }
-   
   bool is_yield() const { return is_yield_ == 1; }
 
  private:
-   
   uint32_t address_ : 12;
   uint32_t count_ : 3;
   uint32_t is_yield_ : 1;
   uint32_t sequence_ : 12;
-  [[maybe_unused]] uint32_t vc_hi_ : 4;   
+  [[maybe_unused]] uint32_t vc_hi_ : 4;
 
-   
   [[maybe_unused]] uint32_t vc_lo_ : 2;
   uint32_t bool_address_ : 8;
   uint32_t condition_ : 1;
@@ -291,32 +159,24 @@ struct ControlFlowCondExecInstruction {
 };
 static_assert_size(ControlFlowCondExecInstruction, sizeof(uint32_t) * 2);
 
- 
 struct ControlFlowCondExecPredInstruction {
   ControlFlowOpcode opcode() const { return opcode_; }
   AddressingMode addressing_mode() const { return address_mode_; }
-   
   uint32_t address() const { return address_; }
-   
   uint32_t count() const { return count_; }
-   
 
   uint32_t sequence() const { return sequence_; }
   bool is_predicate_clean() const { return is_predicate_clean_ == 1; }
-   
   bool condition() const { return condition_ == 1; }
-   
   bool is_yield() const { return is_yield_ == 1; }
 
  private:
-   
   uint32_t address_ : 12;
   uint32_t count_ : 3;
   uint32_t is_yield_ : 1;
   uint32_t sequence_ : 12;
-  [[maybe_unused]] uint32_t vc_hi_ : 4;   
+  [[maybe_unused]] uint32_t vc_hi_ : 4;
 
-   
   [[maybe_unused]] uint32_t vc_lo_ : 2;
   uint32_t : 7;
   uint32_t is_predicate_clean_ : 1;
@@ -326,59 +186,46 @@ struct ControlFlowCondExecPredInstruction {
 };
 static_assert_size(ControlFlowCondExecPredInstruction, sizeof(uint32_t) * 2);
 
- 
 struct ControlFlowLoopStartInstruction {
   ControlFlowOpcode opcode() const { return opcode_; }
   AddressingMode addressing_mode() const { return address_mode_; }
-   
 
   uint32_t address() const { return address_; }
-   
   bool is_repeat() const { return is_repeat_; }
-   
 
   uint32_t loop_id() const { return loop_id_; }
 
  private:
-   
   uint32_t address_ : 13;
   uint32_t is_repeat_ : 1;
   uint32_t : 2;
   uint32_t loop_id_ : 5;
   uint32_t : 11;
 
-   
   uint32_t : 11;
   AddressingMode address_mode_ : 1;
   ControlFlowOpcode opcode_ : 4;
 };
 static_assert_size(ControlFlowLoopStartInstruction, sizeof(uint32_t) * 2);
 
- 
 struct ControlFlowLoopEndInstruction {
   ControlFlowOpcode opcode() const { return opcode_; }
   AddressingMode addressing_mode() const { return address_mode_; }
-   
 
   uint32_t address() const { return address_; }
-   
 
   uint32_t loop_id() const { return loop_id_; }
-   
 
   bool is_predicated_break() const { return is_predicated_break_; }
-   
   bool condition() const { return condition_ == 1; }
 
  private:
-   
   uint32_t address_ : 13;
   uint32_t : 3;
   uint32_t loop_id_ : 5;
   uint32_t is_predicated_break_ : 1;
   uint32_t : 10;
 
-   
   uint32_t : 10;
   uint32_t condition_ : 1;
   AddressingMode address_mode_ : 1;
@@ -386,29 +233,21 @@ struct ControlFlowLoopEndInstruction {
 };
 static_assert_size(ControlFlowLoopEndInstruction, sizeof(uint32_t) * 2);
 
- 
 struct ControlFlowCondCallInstruction {
   ControlFlowOpcode opcode() const { return opcode_; }
   AddressingMode addressing_mode() const { return address_mode_; }
-   
   uint32_t address() const { return address_; }
-   
   bool is_unconditional() const { return is_unconditional_; }
-   
   bool is_predicated() const { return is_predicated_; }
-   
   uint32_t bool_address() const { return bool_address_; }
-   
   bool condition() const { return condition_ == 1; }
 
  private:
-   
   uint32_t address_ : 13;
   uint32_t is_unconditional_ : 1;
   uint32_t is_predicated_ : 1;
   uint32_t : 17;
 
-   
   uint32_t : 2;
   uint32_t bool_address_ : 8;
   uint32_t condition_ : 1;
@@ -417,45 +256,34 @@ struct ControlFlowCondCallInstruction {
 };
 static_assert_size(ControlFlowCondCallInstruction, sizeof(uint32_t) * 2);
 
- 
 struct ControlFlowReturnInstruction {
   ControlFlowOpcode opcode() const { return opcode_; }
   AddressingMode addressing_mode() const { return address_mode_; }
 
  private:
-   
   uint32_t : 32;
 
-   
   uint32_t : 11;
   AddressingMode address_mode_ : 1;
   ControlFlowOpcode opcode_ : 4;
 };
 static_assert_size(ControlFlowReturnInstruction, sizeof(uint32_t) * 2);
 
- 
 struct ControlFlowCondJmpInstruction {
   ControlFlowOpcode opcode() const { return opcode_; }
   AddressingMode addressing_mode() const { return address_mode_; }
-   
   uint32_t address() const { return address_; }
-   
   bool is_unconditional() const { return is_unconditional_; }
-   
   bool is_predicated() const { return is_predicated_; }
-   
   uint32_t bool_address() const { return bool_address_; }
-   
   bool condition() const { return condition_ == 1; }
 
  private:
-   
   uint32_t address_ : 13;
   uint32_t is_unconditional_ : 1;
   uint32_t is_predicated_ : 1;
   uint32_t : 17;
 
-   
   uint32_t : 1;
   [[maybe_unused]] uint32_t direction_ : 1;
   uint32_t bool_address_ : 8;
@@ -465,22 +293,17 @@ struct ControlFlowCondJmpInstruction {
 };
 static_assert_size(ControlFlowCondJmpInstruction, sizeof(uint32_t) * 2);
 
- 
 struct ControlFlowAllocInstruction {
   ControlFlowOpcode opcode() const { return opcode_; }
-   
   uint32_t size() const { return size_; }
-   
   AllocType alloc_type() const { return alloc_type_; }
 
  private:
-   
   uint32_t size_ : 3;
   uint32_t : 29;
 
-   
   uint32_t : 8;
-  uint32_t : 1;   
+  uint32_t : 1;
   AllocType alloc_type_ : 2;
   uint32_t : 1;
   ControlFlowOpcode opcode_ : 4;
@@ -490,15 +313,15 @@ static_assert_size(ControlFlowAllocInstruction, sizeof(uint32_t) * 2);
 union ControlFlowInstruction {
   ControlFlowOpcode opcode() const { return opcode_value; }
 
-  ControlFlowExecInstruction exec;                     
-  ControlFlowCondExecInstruction cond_exec;            
-  ControlFlowCondExecPredInstruction cond_exec_pred;   
-  ControlFlowLoopStartInstruction loop_start;          
-  ControlFlowLoopEndInstruction loop_end;              
-  ControlFlowCondCallInstruction cond_call;            
-  ControlFlowReturnInstruction ret;                    
-  ControlFlowCondJmpInstruction cond_jmp;              
-  ControlFlowAllocInstruction alloc;                   
+  ControlFlowExecInstruction exec;
+  ControlFlowCondExecInstruction cond_exec;
+  ControlFlowCondExecPredInstruction cond_exec_pred;
+  ControlFlowLoopStartInstruction loop_start;
+  ControlFlowLoopEndInstruction loop_end;
+  ControlFlowCondCallInstruction cond_call;
+  ControlFlowReturnInstruction ret;
+  ControlFlowCondJmpInstruction cond_jmp;
+  ControlFlowAllocInstruction alloc;
 
   struct {
     uint32_t dword_0;
@@ -525,151 +348,22 @@ inline void UnpackControlFlowInstructions(const uint32_t* dwords, ControlFlowIns
 enum class FetchOpcode : uint32_t {
   kVertexFetch = 0,
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   kTextureFetch = 1,
-
-   
-
-
-
 
   kGetTextureBorderColorFrac = 16,
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   kGetTextureComputedLod = 17,
-
-   
-
-
-
-
-
 
   kGetTextureGradients = 18,
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   kGetTextureWeights = 19,
 
-   
   kSetTextureLod = 24,
-   
   kSetTextureGradientsHorz = 25,
-   
   kSetTextureGradientsVert = 26,
 };
 
 enum class FetchDestinationSwizzle {
-   
 
   kX = 0,
   kY = 1,
@@ -677,7 +371,6 @@ enum class FetchDestinationSwizzle {
   kW = 3,
   k0 = 4,
   k1 = 5,
-   
   kKeep = 7,
 };
 
@@ -689,19 +382,14 @@ constexpr FetchDestinationSwizzle GetFetchDestinationComponentSwizzle(uint32_t s
 struct alignas(uint32_t) VertexFetchInstruction {
   FetchOpcode opcode() const { return data_.opcode_value; }
 
-   
   bool is_predicated() const { return data_.is_predicated; }
-   
   bool predicate_condition() const { return data_.pred_condition == 1; }
-   
-
 
   uint32_t fetch_constant_index() const { return data_.const_index * 3 + data_.const_index_sel; }
 
   uint32_t dest() const { return data_.dst_reg; }
   uint32_t dest_swizzle() const { return data_.dst_swiz; }
   bool is_dest_relative() const { return data_.dst_reg_am; }
-   
 
   uint32_t src() const { return data_.src_reg; }
   uint32_t src_swizzle() const { return data_.src_swiz; }
@@ -711,24 +399,14 @@ struct alignas(uint32_t) VertexFetchInstruction {
   bool is_mini_fetch() const { return data_.is_mini_fetch == 1; }
 
   xenos::VertexFormat data_format() const { return data_.format; }
-   
   int exp_adjust() const { return data_.exp_adjust; }
   bool is_signed() const { return data_.fomat_comp_all == 1; }
   bool is_normalized() const { return data_.num_format_all == 0; }
   xenos::SignedRepeatingFractionMode signed_rf_mode() const { return data_.signed_rf_mode_all; }
-   
-
-
-
-
-
 
   bool is_index_rounded() const { return data_.is_index_rounded == 1; }
-   
-
 
   uint32_t stride() const { return data_.stride; }
-   
   int32_t offset() const { return data_.offset; }
 
  private:
@@ -742,9 +420,7 @@ struct alignas(uint32_t) VertexFetchInstruction {
       uint32_t must_be_one : 1;
       uint32_t const_index : 5;
       uint32_t const_index_sel : 2;
-       
       uint32_t prefetch_count : 3;
-       
       uint32_t src_swiz : 2;
     };
     struct {
@@ -772,11 +448,8 @@ static_assert_size(VertexFetchInstruction, sizeof(uint32_t) * 3);
 struct alignas(uint32_t) TextureFetchInstruction {
   FetchOpcode opcode() const { return data_.opcode_value; }
 
-   
   bool is_predicated() const { return data_.is_predicated; }
-   
   bool predicate_condition() const { return data_.pred_condition == 1; }
-   
   uint32_t fetch_constant_index() const { return data_.const_index; }
 
   uint32_t dest() const { return data_.dst_reg; }
@@ -810,7 +483,6 @@ struct alignas(uint32_t) TextureFetchInstruction {
   bool use_register_gradients() const { return data_.use_reg_gradients == 1; }
   xenos::SampleLocation sample_location() const { return data_.sample_location; }
   float lod_bias() const {
-     
     return data_.lod_bias * (1.0f / 16.0f);
   }
   float offset_x() const { return data_.offset_x * 0.5f; }
@@ -828,7 +500,6 @@ struct alignas(uint32_t) TextureFetchInstruction {
       uint32_t fetch_valid_only : 1;
       uint32_t const_index : 5;
       uint32_t tx_coord_denorm : 1;
-       
       uint32_t src_swiz : 6;
     };
     struct {
@@ -865,9 +536,7 @@ union alignas(uint32_t) FetchInstruction {
  public:
   FetchOpcode opcode() const { return data_.opcode_value; }
 
-   
   bool is_predicated() const { return data_.is_predicated; }
-   
   bool predicate_condition() const { return data_.pred_condition == 1; }
 
   uint32_t dest() const { return data_.dst_reg; }
@@ -876,9 +545,7 @@ union alignas(uint32_t) FetchInstruction {
   uint32_t src() const { return data_.src_reg; }
   bool is_src_relative() const { return data_.src_reg_am; }
 
-   
   const VertexFetchInstruction& vertex_fetch() const { return vertex_fetch_; }
-   
   const TextureFetchInstruction& texture_fetch() const { return texture_fetch_; }
 
  private:
@@ -889,21 +556,16 @@ union alignas(uint32_t) FetchInstruction {
       uint32_t src_reg_am : 1;
       uint32_t dst_reg : 6;
       uint32_t dst_reg_am : 1;
-       
       uint32_t : 1;
-       
       uint32_t const_index : 5;
-       
       uint32_t : 7;
     };
     struct {
       uint32_t dst_swiz : 12;
-       
       uint32_t : 19;
       uint32_t is_predicated : 1;
     };
     struct {
-       
       uint32_t : 31;
       uint32_t pred_condition : 1;
     };
@@ -914,66 +576,6 @@ union alignas(uint32_t) FetchInstruction {
 };
 static_assert_size(FetchInstruction, sizeof(uint32_t) * 3);
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
 enum AluOpChangedState {
   kAluOpChangedStateNone = 0,
   kAluOpChangedStateAddressRegister = 1 << 0,
@@ -982,350 +584,113 @@ enum AluOpChangedState {
 };
 
 enum class AluScalarOpcode : uint32_t {
-   
-
 
   kAdds = 0,
 
-   
-
-
   kAddsPrev = 1,
-
-   
-
 
   kMuls = 2,
 
-   
-
-
   kMulsPrev = 3,
-
-   
-
-
-
 
   kMulsPrev2 = 4,
 
-   
-
-
   kMaxs = 5,
-
-   
-
 
   kMins = 6,
 
-   
-
-
   kSeqs = 7,
-
-   
-
 
   kSgts = 8,
 
-   
-
-
   kSges = 9,
-
-   
-
 
   kSnes = 10,
 
-   
-
-
   kFrcs = 11,
-
-   
-
 
   kTruncs = 12,
 
-   
-
-
   kFloors = 13,
-
-   
-
 
   kExp = 14,
 
-   
-
-
-
   kLogc = 15,
-
-   
-
 
   kLog = 16,
 
-   
-
-
-
-
-
   kRcpc = 17,
-
-   
-
-
-
-
-
 
   kRcpf = 18,
 
-   
-
-
   kRcp = 19,
-
-   
-
-
-
-
 
   kRsqc = 20,
 
-   
-
-
-
-
-
   kRsqf = 21,
-
-   
-
 
   kRsq = 22,
 
-   
-
-
-
-
   kMaxAs = 23,
-
-   
-
-
-
 
   kMaxAsf = 24,
 
-   
-
-
   kSubs = 25,
-
-   
-
 
   kSubsPrev = 26,
 
-   
-
-
-
-
-
-
-
-
   kSetpEq = 27,
-
-   
-
-
-
-
-
-
-
 
   kSetpNe = 28,
 
-   
-
-
-
-
-
-
-
-
   kSetpGt = 29,
-
-   
-
-
-
-
-
-
-
 
   kSetpGe = 30,
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
   kSetpInv = 31,
-
-   
-
-
-
-
-
-
-
 
   kSetpPop = 32,
 
-   
-
-
-
   kSetpClr = 33,
-
-   
-
-
-
-
-
-
-
 
   kSetpRstr = 34,
 
-   
-
-
-
-
-
-
-
   kKillsEq = 35,
-
-   
-
-
-
-
-
-
 
   kKillsGt = 36,
 
-   
-
-
-
-
-
-
-
   kKillsGe = 37,
-
-   
-
-
-
-
-
-
 
   kKillsNe = 38,
 
-   
-
-
-
-
-
-
-
   kKillsOne = 39,
-
-   
-
 
   kSqrt = 40,
 
-   
-
-
-   
   kMulsc0 = 42,
-   
   kMulsc1 = 43,
-   
   kAddsc0 = 44,
-   
   kAddsc1 = 45,
-   
   kSubsc0 = 46,
-   
   kSubsc1 = 47,
-
-   
-
 
   kSin = 48,
 
-   
-
-
   kCos = 49,
-
-   
 
   kRetainPrev = 50,
 };
 
 struct AluScalarOpcodeInfo {
   const char* name;
-   
-
 
   uint32_t operand_count;
-   
 
   bool single_operand_is_two_component;
-   
-
 
   AluOpChangedState changed_state;
 };
 
- 
 extern const AluScalarOpcodeInfo kAluScalarOpcodeInfos[64];
 
 inline const AluScalarOpcodeInfo& GetAluScalarOpcodeInfo(AluScalarOpcode opcode) {
@@ -1334,352 +699,64 @@ inline const AluScalarOpcodeInfo& GetAluScalarOpcodeInfo(AluScalarOpcode opcode)
 }
 
 enum class AluVectorOpcode : uint32_t {
-   
-
-
-
-
 
   kAdd = 0,
 
-   
-
-
-
-
-
   kMul = 1,
-
-   
-
-
-
-
 
   kMax = 2,
 
-   
-
-
-
-
-
   kMin = 3,
-
-   
-
-
-
-
 
   kSeq = 4,
 
-   
-
-
-
-
-
   kSgt = 5,
-
-   
-
-
-
-
 
   kSge = 6,
 
-   
-
-
-
-
-
   kSne = 7,
-
-   
-
-
-
-
 
   kFrc = 8,
 
-   
-
-
-
-
-
   kTrunc = 9,
-
-   
-
-
-
-
 
   kFloor = 10,
 
-   
-
-
-
-
-
-
-
-
   kMad = 11,
-
-   
-
-
-
-
 
   kCndEq = 12,
 
-   
-
-
-
-
-
   kCndGe = 13,
-
-   
-
-
-
-
 
   kCndGt = 14,
 
-   
-
-
-
   kDp4 = 15,
-
-   
-
 
   kDp3 = 16,
 
-   
-
-
-
-
-
-
-
-
-
-
   kDp2Add = 17,
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   kCube = 18,
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   kMax4 = 19,
-
-   
-
-
-
-
-
-
-
-
-
-
 
   kSetpEqPush = 20,
 
-   
-
-
-
-
-
-
-
-
-
-
-
   kSetpNePush = 21,
-
-   
-
-
-
-
-
-
-
-
-
-
 
   kSetpGtPush = 22,
 
-   
-
-
-
-
-
-
-
-
-
-
-
   kSetpGePush = 23,
-
-   
-
-
-
-
-
-
-
-
-
 
   kKillEq = 24,
 
-   
-
-
-
-
-
-
-
-
-
-
   kKillGt = 25,
-
-   
-
-
-
-
-
-
-
-
-
 
   kKillGe = 26,
 
-   
-
-
-
-
-
-
-
-
-
-
   kKillNe = 27,
 
-   
-
-
-
-
   kDst = 28,
-
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   kMaxA = 29,
 };
@@ -1703,18 +780,12 @@ struct AluVectorOpcodeInfo {
   }
 };
 
- 
 extern const AluVectorOpcodeInfo kAluVectorOpcodeInfos[32];
 
 inline const AluVectorOpcodeInfo& GetAluVectorOpcodeInfo(AluVectorOpcode opcode) {
   assert_true(uint32_t(opcode) < rex::countof(kAluVectorOpcodeInfos));
   return kAluVectorOpcodeInfos[uint32_t(opcode)];
 }
-
- 
-
-
-
 
 inline uint32_t GetAluVectorOpNeededSourceComponents(AluVectorOpcode vector_opcode,
                                                      uint32_t src_index,
@@ -1748,7 +819,6 @@ inline uint32_t GetAluVectorOpNeededSourceComponents(AluVectorOpcode vector_opco
     case AluVectorOpcode::kKillNe:
       components = 0b1111;
       break;
-     
 
     case AluVectorOpcode::kMaxA:
       if (src_index == 1) {
@@ -1761,7 +831,6 @@ inline uint32_t GetAluVectorOpNeededSourceComponents(AluVectorOpcode vector_opco
   return components & GetAluVectorOpcodeInfo(vector_opcode).operand_components_used[src_index - 1];
 }
 
- 
 constexpr uint32_t kMaxMemExportElementCount = 5;
 
 enum class ExportRegister : uint32_t {
@@ -1784,27 +853,6 @@ enum class ExportRegister : uint32_t {
 
   kVSPosition = 62,
 
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   kVSPointSizeEdgeFlagKillVertex = 63,
 
   kPSColor0 = 0,
@@ -1812,12 +860,9 @@ enum class ExportRegister : uint32_t {
   kPSColor2,
   kPSColor3,
 
-   
   kPSDepth = 61,
 
-   
   kExportAddress = 32,
-   
   kExportData0 = 33,
   kExportData1,
   kExportData2,
@@ -1826,14 +871,10 @@ enum class ExportRegister : uint32_t {
 };
 
 struct alignas(uint32_t) AluInstruction {
-   
 
-   
   bool is_export() const { return data_.export_data == 1; }
 
-   
   bool is_predicated() const { return data_.is_predicated; }
-   
   bool predicate_condition() const { return data_.pred_condition == 1; }
 
   bool abs_constants() const { return data_.abs_constants == 1; }
@@ -1860,8 +901,6 @@ struct alignas(uint32_t) AluInstruction {
   static constexpr bool is_src_temp_value_absolute(uint32_t src_reg) {
     return (src_reg & 0x80) != 0;
   }
-   
-
 
   uint32_t src_reg(size_t i) const {
     switch (i) {
@@ -1889,34 +928,8 @@ struct alignas(uint32_t) AluInstruction {
         return 0;
     }
   }
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   bool src_const_is_addressed(size_t i) const {
-     
-
-
-
 
     switch (i) {
       case 1:
@@ -1962,18 +975,9 @@ struct alignas(uint32_t) AluInstruction {
     return (uint32_t(data_.scalar_opc) & 1) | (data_.src3_sel << 1) | (data_.src3_swiz & 0x3C);
   }
 
-   
-
-   
-
   static constexpr uint32_t GetSwizzledComponentIndex(uint32_t swizzle, uint32_t component_index) {
     return ((swizzle >> (2 * component_index)) + component_index) & 3;
   }
-
-   
-
-
-
 
   uint32_t GetVectorOpResultWriteMask() const {
     uint32_t mask = vector_write_mask();
@@ -2005,24 +1009,12 @@ struct alignas(uint32_t) AluInstruction {
  private:
   struct Data {
     struct {
-       
-
-
-
 
       uint32_t vector_dest : 6;
       uint32_t vector_dest_rel : 1;
       uint32_t abs_constants : 1;
       uint32_t scalar_dest : 6;
       uint32_t scalar_dest_rel : 1;
-       
-
-
-
-
-
-
-
 
       uint32_t export_data : 1;
       uint32_t vector_write_mask : 4;
@@ -2032,7 +1024,6 @@ struct alignas(uint32_t) AluInstruction {
       AluScalarOpcode scalar_opc : 6;
     };
     struct {
-       
       uint32_t src3_swiz : 8;
       uint32_t src2_swiz : 8;
       uint32_t src1_swiz : 8;
@@ -2041,7 +1032,6 @@ struct alignas(uint32_t) AluInstruction {
       uint32_t src1_reg_negate : 1;
       uint32_t pred_condition : 1;
       uint32_t is_predicated : 1;
-       
 
       uint32_t const_address_register_relative : 1;
       uint32_t const_1_rel_abs : 1;
@@ -2061,4 +1051,4 @@ struct alignas(uint32_t) AluInstruction {
 };
 static_assert_size(AluInstruction, sizeof(uint32_t) * 3);
 
-}   
+}

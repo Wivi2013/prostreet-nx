@@ -21,15 +21,12 @@
 namespace rex::codegen {
 
 struct ProjectRecompilerOptions {
-  std::vector<std::string> targets;   
+  std::vector<std::string> targets;
   bool force = false;
   bool enableExceptionHandlers = false;
   ProgressReporter* reporter = nullptr;
 
-   
   bool ignoreStamp = false;
-
-   
 
   std::string sdkVersion;
 };
@@ -39,22 +36,12 @@ class ProjectRecompiler {
   explicit ProjectRecompiler(ManifestConfig manifest);
   Result<void> Run(const ProjectRecompilerOptions& opts);
 
-   
-
-
-
   const std::vector<std::string>& deletedFiles() const { return deletedFiles_; }
-
-   
-
-
 
   const std::vector<std::string>& writtenFiles() const { return writtenFiles_; }
 
-   
   const std::vector<std::string>& unchangedFiles() const { return unchangedFiles_; }
 
-   
   const std::vector<std::string>& skippedModules() const { return skippedModules_; }
 
  private:
@@ -65,4 +52,4 @@ class ProjectRecompiler {
   std::vector<std::string> skippedModules_;
 };
 
-}   
+}

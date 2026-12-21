@@ -27,8 +27,8 @@ namespace rex {
 class Runtime;
 namespace stream {
 class ByteStream;
-}   
-}   
+}
+}
 
 namespace rex::system {
 
@@ -39,7 +39,6 @@ class KernelState;
 template <typename T>
 class object_ref;
 
- 
 typedef struct {
   struct {
     uint8_t type;
@@ -68,7 +67,6 @@ typedef struct {
 } X_DISPATCH_HEADER;
 static_assert_size(X_DISPATCH_HEADER, 0x10);
 
- 
 struct X_OBJECT_HEADER {
   rex::be<uint32_t> pointer_count;
   union {
@@ -80,47 +78,39 @@ struct X_OBJECT_HEADER {
   uint8_t quota_info_offset;
   uint8_t flags;
   union {
-    rex::be<uint32_t> object_create_info;   
+    rex::be<uint32_t> object_create_info;
     rex::be<uint32_t> quota_block_charged;
   };
-  rex::be<uint32_t> object_type_ptr;   
-  rex::be<uint32_t> unk_04;            
-
-   
+  rex::be<uint32_t> object_type_ptr;
+  rex::be<uint32_t> unk_04;
 
 };
 
- 
 struct X_OBJECT_CREATE_INFORMATION {
-  rex::be<uint32_t> attributes;                   
-  rex::be<uint32_t> root_directory_ptr;           
-  rex::be<uint32_t> parse_context_ptr;            
-  rex::be<uint32_t> probe_mode;                   
-  rex::be<uint32_t> paged_pool_charge;            
-  rex::be<uint32_t> non_paged_pool_charge;        
-  rex::be<uint32_t> security_descriptor_charge;   
-  rex::be<uint32_t> security_descriptor;          
-  rex::be<uint32_t> security_qos_ptr;             
+  rex::be<uint32_t> attributes;
+  rex::be<uint32_t> root_directory_ptr;
+  rex::be<uint32_t> parse_context_ptr;
+  rex::be<uint32_t> probe_mode;
+  rex::be<uint32_t> paged_pool_charge;
+  rex::be<uint32_t> non_paged_pool_charge;
+  rex::be<uint32_t> security_descriptor_charge;
+  rex::be<uint32_t> security_descriptor;
+  rex::be<uint32_t> security_qos_ptr;
 
-   
 };
 
 struct X_OBJECT_TYPE {
-  rex::be<uint32_t> constructor;   
-  rex::be<uint32_t> destructor;    
-  rex::be<uint32_t> unk_08;        
-  rex::be<uint32_t> unk_0C;        
-  rex::be<uint32_t> unk_10;        
-  rex::be<uint32_t> unk_14;        
-  rex::be<uint32_t> pool_tag;      
+  rex::be<uint32_t> constructor;
+  rex::be<uint32_t> destructor;
+  rex::be<uint32_t> unk_08;
+  rex::be<uint32_t> unk_0C;
+  rex::be<uint32_t> unk_10;
+  rex::be<uint32_t> unk_14;
+  rex::be<uint32_t> pool_tag;
 };
 
 class XObject {
  public:
-   
-
-
-
 
   static constexpr uint32_t kHandleBase = 0xF8000000;
 
@@ -151,17 +141,13 @@ class XObject {
 
   Type type() const;
 
-   
   X_HANDLE handle() const { return handles_[0]; }
 
-   
   std::vector<X_HANDLE> handles() const { return handles_; }
   std::vector<X_HANDLE>& handles() { return handles_; }
 
   const std::string& name() const { return name_; }
   uint32_t guest_object() const { return guest_object_ptr_; }
-
-   
 
   bool is_host_object() const { return host_object_; }
   void set_host_object(bool host_object) { host_object_ = host_object; }
@@ -184,9 +170,6 @@ class XObject {
   static object_ref<XObject> Restore(KernelState* kernel_state, Type type,
                                      stream::ByteStream* stream);
 
-   
-
-
   void SetAttributes(uint32_t obj_attributes_ptr);
 
   X_STATUS Wait(uint32_t wait_reason, uint32_t processor_mode, uint32_t alertable,
@@ -207,11 +190,9 @@ class XObject {
   bool SaveObject(stream::ByteStream* stream);
   bool RestoreObject(stream::ByteStream* stream);
 
-   
   virtual void WaitCallback() {}
   virtual rex::thread::WaitHandle* GetWaitHandle() { return nullptr; }
 
-   
   uint8_t* CreateNative(uint32_t size);
   void SetNativePointer(uint32_t native_ptr, bool uninitialized = false);
 
@@ -220,7 +201,6 @@ class XObject {
     return reinterpret_cast<T*>(CreateNative(sizeof(T)));
   }
 
-   
   static void StashHandle(X_DISPATCH_HEADER* header, uint32_t handle) {
     header->wait_list_flink = kXObjSignature;
     header->wait_list_blink = handle;
@@ -230,7 +210,6 @@ class XObject {
 
   KernelState* kernel_state_;
 
-   
   bool host_object_ = false;
 
  private:
@@ -238,9 +217,7 @@ class XObject {
 
   Type type_;
   std::vector<X_HANDLE> handles_;
-  std::string name_;   
-
-   
+  std::string name_;
 
   uint32_t guest_object_ptr_ = 0;
   bool allocated_guest_object_ = false;
@@ -250,7 +227,7 @@ template <typename T>
 class object_ref {
  public:
   object_ref() noexcept : value_(nullptr) {}
-  object_ref(std::nullptr_t) noexcept   
+  object_ref(std::nullptr_t) noexcept
       : value_(nullptr) {}
   object_ref& operator=(std::nullptr_t) noexcept {
     reset();
@@ -258,7 +235,6 @@ class object_ref {
   }
 
   explicit object_ref(T* value) noexcept : value_(value) {
-     
   }
   explicit object_ref(const object_ref& right) noexcept {
     reset(right.get());
@@ -285,12 +261,12 @@ class object_ref {
   }
 
   object_ref& operator=(const object_ref& right) noexcept {
-    object_ref(right).swap(*this);   
+    object_ref(right).swap(*this);
     return (*this);
   }
   template <typename V>
   object_ref& operator=(const object_ref<V>& right) noexcept {
-    object_ref(right).swap(*this);   
+    object_ref(right).swap(*this);
     return (*this);
   }
 
@@ -329,7 +305,6 @@ class object_ref {
   inline bool operator==(const T* right) const noexcept { return value_ == right; }
   inline bool operator!=(const T* right) const noexcept { return value_ != right; }
 
-   
   inline bool operator==(std::nullptr_t) const noexcept { return value_ == nullptr; }
   inline bool operator!=(std::nullptr_t) const noexcept { return value_ != nullptr; }
 
@@ -377,9 +352,8 @@ object_ref<T> XObject::GetNativeObject(KernelState* kernel_state, void* native_p
       reinterpret_cast<T*>(GetNativeObject(kernel_state, native_ptr, as_type).release()));
 }
 
-}   
+}
 
- 
 template <>
 struct fmt::formatter<rex::system::XObject::Type> : fmt::formatter<uint32_t> {
   template <typename FormatContext>

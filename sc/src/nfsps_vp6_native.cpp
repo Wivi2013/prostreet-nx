@@ -1,40 +1,3 @@
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #include "nfsps_vp6_native.h"
 
 #include <algorithm>
@@ -57,8 +20,8 @@ REXCVAR_DEFINE_BOOL(nfsps_vp6_native, true, "Video",
                     "6 Mbit/s attract movie at ~0.6x speed and cuts its sound). false = the game's decoder");
 
 REX_EXTERN(__imp__sub_8285D410);
-REX_EXTERN(sub_8285EC30);   
-REX_EXTERN(sub_8285E838);   
+REX_EXTERN(sub_8285EC30);
+REX_EXTERN(sub_8285E838);
 
 namespace {
 
@@ -81,7 +44,6 @@ inline uint8_t* Guest(uint8_t* base, uint32_t address) {
   return base + address + (kPhysicalOffset && address >= 0xE0000000u ? 0x1000u : 0u);
 }
 
- 
 inline bool Contiguous(uint32_t address, uint64_t bytes) {
   const uint64_t end = uint64_t(address) + bytes;
   if (address == 0 || end > 0x100000000ull) return false;
@@ -109,7 +71,7 @@ struct Stream {
   AVCodecContext* codec = nullptr;
   AVPacket* packet = nullptr;
   AVFrame* frame = nullptr;
-  bool game_only = false;   
+  bool game_only = false;
   bool warned = false;
   uint64_t last_use = 0;
   std::mutex mutex;
@@ -132,7 +94,6 @@ struct Stream {
     return packet && frame;
   }
 
-   
   int Decode(const uint8_t* data, uint32_t bytes, bool key) {
     av_packet_unref(packet);
     if (av_new_packet(packet, int(bytes)) < 0) return AVERROR(ENOMEM);
@@ -149,7 +110,6 @@ std::shared_ptr<Stream> g_streams[kMaxStreams];
 uint64_t g_use_counter = 0;
 bool g_no_decoder_logged = false;
 
- 
 std::shared_ptr<Stream> Acquire(uint32_t decoder, bool key) {
   std::lock_guard<std::mutex> lock(g_streams_mutex);
   for (auto& s : g_streams) {
@@ -227,14 +187,13 @@ void Report(int64_t now) {
               g_stats.header_failed.exchange(0, std::memory_order_relaxed));
 }
 
- 
 void CopyPlane(uint8_t* dst, uint32_t dst_stride, const uint8_t* src, int src_stride, uint32_t width,
                uint32_t height) {
   const uint8_t* s = src + ptrdiff_t(height - 1) * src_stride;
   for (uint32_t r = 0; r < height; ++r, dst += dst_stride, s -= src_stride) std::memcpy(dst, s, width);
 }
 
-}   
+}
 
 namespace nfsps_vp6 {
 
@@ -242,7 +201,7 @@ bool Decode(PPCContext& ctx, uint8_t* base) {
   if (!REXCVAR_GET(nfsps_vp6_native)) return false;
   const uint32_t decoder = ctx.r3.u32;
   const uint32_t packet = ctx.r4.u32;
-  const uint32_t demuxer_size = ctx.r5.u32;   
+  const uint32_t demuxer_size = ctx.r5.u32;
   const int64_t start = NowUs();
   Report(start);
   if (packet == 0 || !Contiguous(decoder, kIntraFlag + 1)) {
@@ -250,7 +209,6 @@ bool Decode(PPCContext& ctx, uint8_t* base) {
     return false;
   }
 
-   
   uint32_t bytes = 0;
   if (packet >= 8 && Contiguous(packet - 8, 8)) {
     const uint8_t* chunk = Guest(base, packet - 8);
@@ -299,7 +257,6 @@ bool Decode(PPCContext& ctx, uint8_t* base) {
     stream->game_only = false;
   }
 
-   
   uint32_t first;
   std::memcpy(&first, data, 4);
   Store32(base, decoder + kPacket, packet);
@@ -342,13 +299,11 @@ bool Decode(PPCContext& ctx, uint8_t* base) {
                       : "FFmpeg keeps the stream and the game the previous picture");
     }
     if (!key) {
-       
 
       g_stats.inter_rejected.fetch_add(1, std::memory_order_relaxed);
       ctx.r3.s64 = -1;
       return true;
     }
-     
     g_stats.failed.fetch_add(1, std::memory_order_relaxed);
     stream->game_only = true;
     ctx.r3.u64 = decoder;
@@ -361,7 +316,6 @@ bool Decode(PPCContext& ctx, uint8_t* base) {
   CopyPlane(Guest(base, u_plane + 24 * c_stride + 24), c_stride, f->data[1], f->linesize[1], width / 2, height / 2);
   CopyPlane(Guest(base, v_plane + 24 * c_stride + 24), c_stride, f->data[2], f->linesize[2], width / 2, height / 2);
 
-   
   const uint32_t spare = Load32(base, decoder + kSpare);
   const uint32_t current = Load32(base, decoder + kCurrent);
   Store32(base, decoder + kCurrent, next);
@@ -385,4 +339,4 @@ bool Decode(PPCContext& ctx, uint8_t* base) {
   return true;
 }
 
-}   
+}

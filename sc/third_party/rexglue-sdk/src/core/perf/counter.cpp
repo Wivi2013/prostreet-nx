@@ -52,35 +52,32 @@ constexpr const char* kCounterNames[] = {
 };
 static_assert(std::size(kCounterNames) == kNumCounters, "kCounterNames must match CounterId enum");
 
- 
-
 constexpr bool kIsGauge[] = {
-    false,   
-    false,   
-    false,   
-    false,   
-    false,   
-    false,   
-    false,   
-    false,   
-    false,   
-    false,   
-    true,    
-    false,   
-    true,    
-    false,   
-    false,   
-    false,   
-    false,   
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
 };
 static_assert(std::size(kIsGauge) == kNumCounters, "kIsGauge must match CounterId enum");
 
- 
 std::FILE* g_csv_file = nullptr;
 std::string g_csv_path;
 int g_csv_frame_count = 0;
 
-}   
+}
 
 const char* CounterName(CounterId id) {
   auto idx = static_cast<size_t>(id);
@@ -104,10 +101,8 @@ int64_t GetCounter(CounterId id) {
 void ResetFrameCounters() {
   for (size_t i = 0; i < kNumCounters; ++i) {
     if (kIsGauge[i]) {
-       
       g_snapshot[i].store(g_counters[i].load(std::memory_order_relaxed), std::memory_order_relaxed);
     } else {
-       
       g_snapshot[i].store(g_counters[i].exchange(0, std::memory_order_relaxed),
                           std::memory_order_relaxed);
     }
@@ -144,7 +139,6 @@ void SetCsvLogPath(const std::string& path) {
     return;
   }
 
-   
   for (size_t i = 0; i < kNumCounters; ++i) {
     if (i > 0)
       std::fputc(',', g_csv_file);
@@ -179,4 +173,4 @@ void FlushCsv() {
   g_csv_path.clear();
 }
 
-}   
+}

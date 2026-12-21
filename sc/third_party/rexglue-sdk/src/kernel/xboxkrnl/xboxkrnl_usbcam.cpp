@@ -19,24 +19,17 @@
 namespace rex::kernel::xboxkrnl {
 
 u32 XUsbcamCreate_entry(u32 buffer,
-                        u32 buffer_size,   
+                        u32 buffer_size,
                         mapped_void unk3_ptr) {
-   
-
-
-
-
-
 
   return X_STATUS_SUCCESS;
 }
 
 u32 XUsbcamGetState_entry() {
-   
   return 0;
 }
 
-}   
+}
 
 REX_EXPORT(__imp__XUsbcamCreate, rex::kernel::xboxkrnl::XUsbcamCreate_entry)
 REX_EXPORT(__imp__XUsbcamGetState, rex::kernel::xboxkrnl::XUsbcamGetState_entry)

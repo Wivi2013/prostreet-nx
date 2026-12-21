@@ -23,14 +23,6 @@ namespace rex::filesystem {
 
 class HostPathEntry;
 
- 
-
-
-
-
-
-
-
 struct EstadisticasVentana {
   uint64_t aciertos = 0;
   uint64_t rellenos = 0;
@@ -40,21 +32,6 @@ struct EstadisticasVentana {
 };
 EstadisticasVentana LeerEstadisticasVentana();
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 struct EstadisticasRangos {
   uint64_t aciertos = 0;
   uint64_t fallos = 0;
@@ -63,11 +40,11 @@ struct EstadisticasRangos {
   uint64_t entradas = 0;
   uint64_t bytes_vivos = 0;
   uint64_t expulsiones = 0;
-  uint64_t tope_mb = 0;   
+  uint64_t tope_mb = 0;
 
-  uint64_t bajo_suelo = 0;           
-  uint64_t sobre_techo = 0;          
-  uint64_t secuenciales = 0;         
+  uint64_t bajo_suelo = 0;
+  uint64_t sobre_techo = 0;
+  uint64_t secuenciales = 0;
   uint64_t secuenciales_bytes = 0;
   uint64_t suelo_kb = 0;
   bool sin_memoria = false;
@@ -89,45 +66,10 @@ class HostPathFile : public File {
   X_STATUS Flush() override;
 
  private:
-   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   bool RellenarVentana(size_t byte_offset, size_t pedido, std::span<uint8_t> buffer,
                        size_t* out_bytes_read, X_STATUS* out_status);
 
-   
   X_STATUS LeerDirecta(std::span<uint8_t> buffer, size_t byte_offset, size_t* out_bytes_read);
 
   std::unique_ptr<rex::filesystem::FileHandle> file_handle_;
@@ -137,14 +79,12 @@ class HostPathFile : public File {
   size_t ventana_bytes_ = 0;
   size_t ventana_tam_ = 0;
   uint32_t ventana_cortas_ = 0;
-   
   uint32_t ventana_rellenos_ = 0;
   uint32_t ventana_aciertos_ = 0;
   bool ventana_activa_ = false;
   bool ventana_contada_ = false;
-   
 
   uint32_t cache_id_ = 0;
 };
 
-}   
+}

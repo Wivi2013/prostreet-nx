@@ -31,30 +31,6 @@ REXCVAR_DEFINE_BOOL(dxbc_source_map, false, "GPU/Shader", "Generate source maps 
 namespace rex::graphics {
 using namespace ucode;
 
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 DxbcShaderTranslator::DxbcShaderTranslator(ui::GraphicsProvider::GpuVendorID vendor_id,
                                            bool bindless_resources_used, bool edram_rov_used,
                                            bool gamma_render_target_as_unorm8,
@@ -73,7 +49,6 @@ DxbcShaderTranslator::DxbcShaderTranslator(ui::GraphicsProvider::GpuVendorID ven
       emit_source_map_(force_emit_source_map || REXCVAR_GET(dxbc_source_map)) {
   assert_not_zero(draw_resolution_scale_x);
   assert_not_zero(draw_resolution_scale_y);
-   
   shader_code_.reserve(8192);
   shader_object_.reserve(16384);
 }
@@ -81,7 +56,6 @@ DxbcShaderTranslator::~DxbcShaderTranslator() = default;
 
 std::vector<uint8_t> DxbcShaderTranslator::CreateDepthOnlyPixelShader() {
   is_depth_only_pixel_shader_ = true;
-   
 
   Shader shader(xenos::ShaderType::kPixel, 0, nullptr, 0);
   shader.AnalyzeUcode(instruction_disassembly_buffer_);
@@ -117,7 +91,6 @@ void DxbcShaderTranslator::Reset() {
   shader_code_.clear();
 
   cbuffer_count_ = 0;
-   
   cbuffer_index_system_constants_ = cbuffer_count_++;
   cbuffer_index_float_constants_ = kBindingIndexUnallocated;
   cbuffer_index_bool_loop_constants_ = kBindingIndexUnallocated;
@@ -174,16 +147,12 @@ uint32_t DxbcShaderTranslator::GetModificationRegisterCount() const {
 }
 
 bool DxbcShaderTranslator::UseSwitchForControlFlow() const {
-   
   return REXCVAR_GET(dxbc_switch) && vendor_id_ != ui::GraphicsProvider::GpuVendorID::kIntel;
 }
 
 uint32_t DxbcShaderTranslator::PushSystemTemp(uint32_t zero_mask, uint32_t count) {
   uint32_t register_index = system_temp_count_current_;
   if (!is_depth_only_pixel_shader_ && !current_shader().uses_register_dynamic_addressing()) {
-     
-
-
 
     register_index += register_count();
   }
@@ -209,7 +178,6 @@ void DxbcShaderTranslator::PWLGammaToLinear(dxbc::Assembler& a, uint32_t target_
                                             bool source_pre_saturated, uint32_t temp1,
                                             uint32_t temp1_component, uint32_t temp2,
                                             uint32_t temp2_component) {
-   
 
   assert_true(temp1 != target_temp || temp1_component != target_temp_component);
   assert_true(temp1 != source_temp || temp1_component != source_temp_component);
@@ -224,42 +192,27 @@ void DxbcShaderTranslator::PWLGammaToLinear(dxbc::Assembler& a, uint32_t target_
   dxbc::Dest temp2_dest(dxbc::Dest::R(temp2, UINT32_C(1) << temp2_component));
   dxbc::Src temp2_src(dxbc::Src::R(temp2).Select(temp2_component));
 
-   
-
-
-
   a.OpGE(temp2_dest, source_src, dxbc::Src::LF(96.0f / 255.0f));
   a.OpIf(true, temp2_src);
-   
   a.OpGE(temp2_dest, source_src, dxbc::Src::LF(192.0f / 255.0f));
   a.OpMovC(temp1_dest, temp2_src, dxbc::Src::LF(8.0f / 1024.0f), dxbc::Src::LF(4.0f / 1024.0f));
   a.OpMovC(temp2_dest, temp2_src, dxbc::Src::LF(-1024.0f), dxbc::Src::LF(-256.0f));
   a.OpElse();
-   
   a.OpGE(temp2_dest, source_src, dxbc::Src::LF(64.0f / 255.0f));
   a.OpMovC(temp1_dest, temp2_src, dxbc::Src::LF(2.0f / 1024.0f), dxbc::Src::LF(1.0f / 1024.0f));
   a.OpMovC(temp2_dest, temp2_src, dxbc::Src::LF(-64.0f), dxbc::Src::LF(0.0f));
   a.OpEndIf();
 
   if (!source_pre_saturated) {
-     
     a.OpMov(target_dest, source_src, true);
   }
-   
-
-
-
-
-
 
   a.OpMul(target_dest, source_pre_saturated ? source_src : target_src,
           dxbc::Src::LF(255.0f * 1024.0f));
   a.OpMAd(target_dest, target_src, temp1_src, temp2_src);
-   
   a.OpMul(temp1_dest, target_src, temp1_src);
   a.OpRoundZ(temp1_dest, temp1_src);
   a.OpAdd(target_dest, target_src, temp1_src);
-   
   a.OpMul(target_dest, target_src, dxbc::Src::LF(1.0f / 1023.0f));
 }
 
@@ -267,7 +220,6 @@ void DxbcShaderTranslator::PreSaturatedLinearToPWLGamma(
     dxbc::Assembler& a, uint32_t target_temp, uint32_t target_temp_component, uint32_t source_temp,
     uint32_t source_temp_component, uint32_t temp_or_target, uint32_t temp_or_target_component,
     uint32_t temp_non_target, uint32_t temp_non_target_component) {
-   
 
   assert_true(target_temp != source_temp || target_temp_component != source_temp_component ||
               target_temp != temp_or_target || target_temp_component != temp_or_target_component);
@@ -286,18 +238,14 @@ void DxbcShaderTranslator::PreSaturatedLinearToPWLGamma(
       dxbc::Dest::R(temp_non_target, UINT32_C(1) << temp_non_target_component));
   dxbc::Src temp_non_target_src(dxbc::Src::R(temp_non_target).Select(temp_non_target_component));
 
-   
-
   a.OpGE(temp_non_target_dest, source_src, dxbc::Src::LF(128.0f / 1023.0f));
   a.OpIf(true, temp_non_target_src);
-   
   a.OpGE(temp_non_target_dest, source_src, dxbc::Src::LF(512.0f / 1023.0f));
   a.OpMovC(temp_or_target_dest, temp_non_target_src, dxbc::Src::LF(1023.0f / 8.0f),
            dxbc::Src::LF(1023.0f / 4.0f));
   a.OpMovC(temp_non_target_dest, temp_non_target_src, dxbc::Src::LF(128.0f / 255.0f),
            dxbc::Src::LF(64.0f / 255.0f));
   a.OpElse();
-   
   a.OpGE(temp_non_target_dest, source_src, dxbc::Src::LF(64.0f / 1023.0f));
   a.OpMovC(temp_or_target_dest, temp_non_target_src, dxbc::Src::LF(1023.0f / 2.0f),
            dxbc::Src::LF(1023.0f));
@@ -305,7 +253,6 @@ void DxbcShaderTranslator::PreSaturatedLinearToPWLGamma(
            dxbc::Src::LF(0.0f));
   a.OpEndIf();
 
-   
   a.OpMul(target_dest, source_src, temp_or_target_src);
   a.OpRoundZ(target_dest, target_src);
   a.OpMAd(target_dest, target_src, dxbc::Src::LF(1.0f / 255.0f), temp_non_target_src);
@@ -317,17 +264,12 @@ void DxbcShaderTranslator::RemapAndConvertVertexIndices(uint32_t dest_temp,
   dxbc::Dest dest(dxbc::Dest::R(dest_temp, dest_temp_components));
   dxbc::Src dest_src(dxbc::Src::R(dest_temp));
 
-   
   a_.OpIAdd(dest, src,
             LoadSystemConstant(SystemConstants::Index::kVertexIndexOffset,
                                offsetof(SystemConstants, vertex_index_offset), dxbc::Src::kXXXX));
 
-   
-
-
   a_.OpAnd(dest, dest_src, dxbc::Src::LU(xenos::kVertexIndexMask));
 
-   
   a_.OpUMax(dest, dest_src,
             LoadSystemConstant(SystemConstants::Index::kVertexIndexMinMax,
                                offsetof(SystemConstants, vertex_index_min), dxbc::Src::kXXXX));
@@ -335,7 +277,6 @@ void DxbcShaderTranslator::RemapAndConvertVertexIndices(uint32_t dest_temp,
             LoadSystemConstant(SystemConstants::Index::kVertexIndexMinMax,
                                offsetof(SystemConstants, vertex_index_max), dxbc::Src::kXXXX));
 
-   
   a_.OpUToF(dest, dest_src);
 }
 
@@ -345,8 +286,6 @@ void DxbcShaderTranslator::StartVertexShader_LoadVertexIndex() {
   }
 
   bool uses_register_dynamic_addressing = current_shader().uses_register_dynamic_addressing();
-
-   
 
   uint32_t reg;
   if (uses_register_dynamic_addressing) {
@@ -358,60 +297,46 @@ void DxbcShaderTranslator::StartVertexShader_LoadVertexIndex() {
   dxbc::Dest index_dest(dxbc::Dest::R(reg, 0b0001));
   dxbc::Src index_src(dxbc::Src::R(reg, dxbc::Src::kXXXX));
 
-   
   a_.OpINE(
       index_dest, dxbc::Src::V1D(kInRegisterVSVertexIndex, dxbc::Src::kXXXX),
       LoadSystemConstant(SystemConstants::Index::kLineLoopClosingIndex,
                          offsetof(SystemConstants, line_loop_closing_index), dxbc::Src::kXXXX));
-   
 
   a_.OpAnd(index_dest, dxbc::Src::V1D(kInRegisterVSVertexIndex, dxbc::Src::kXXXX), index_src);
 
   {
-     
     dxbc::Src endian_src(LoadSystemConstant(SystemConstants::Index::kVertexIndexEndian,
                                             offsetof(SystemConstants, vertex_index_endian),
                                             dxbc::Src::kXXXX));
     dxbc::Dest swap_temp_dest(dxbc::Dest::R(reg, 0b0010));
     dxbc::Src swap_temp_src(dxbc::Src::R(reg, dxbc::Src::kYYYY));
 
-     
     a_.OpSwitch(endian_src);
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian::k8in16)));
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian::k8in32)));
-     
     a_.OpAnd(swap_temp_dest, index_src, dxbc::Src::LU(0x00FF00FF));
-     
     a_.OpUShR(index_dest, index_src, dxbc::Src::LU(8));
-     
     a_.OpAnd(index_dest, index_src, dxbc::Src::LU(0x00FF00FF));
-     
     a_.OpUMAd(index_dest, swap_temp_src, dxbc::Src::LU(256), index_src);
     a_.OpBreak();
     a_.OpEndSwitch();
 
-     
     a_.OpSwitch(endian_src);
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian::k8in32)));
     a_.OpCase(dxbc::Src::LU(uint32_t(xenos::Endian::k16in32)));
-     
     a_.OpUShR(swap_temp_dest, index_src, dxbc::Src::LU(16));
-     
     a_.OpBFI(index_dest, dxbc::Src::LU(16), dxbc::Src::LU(16), index_src, swap_temp_src);
     a_.OpBreak();
     a_.OpEndSwitch();
 
     if (!uses_register_dynamic_addressing) {
-       
       a_.OpMov(swap_temp_dest, dxbc::Src::LF(0.0f));
     }
   }
 
-   
   RemapAndConvertVertexIndices(index_dest.index_1d_.index_, index_dest.write_mask_, index_src);
 
   if (uses_register_dynamic_addressing) {
-     
     a_.OpMov(dxbc::Dest::X(0, 0, 0b0001), index_src);
     PopSystemTemp();
   }
@@ -420,20 +345,15 @@ void DxbcShaderTranslator::StartVertexShader_LoadVertexIndex() {
 void DxbcShaderTranslator::StartVertexOrDomainShader() {
   bool uses_register_dynamic_addressing = current_shader().uses_register_dynamic_addressing();
 
-   
-
   for (uint32_t i = 0; i < register_count(); ++i) {
     a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, i) : dxbc::Dest::R(i),
              dxbc::Src::LF(0.0f));
   }
 
-   
   uint32_t interpolator_count = rex::bit_count(GetModificationInterpolatorMask());
   for (uint32_t i = 0; i < interpolator_count; ++i) {
     a_.OpMov(dxbc::Dest::O(out_reg_vs_interpolators_ + i), dxbc::Src::LF(0.0f));
   }
-
-   
 
   Shader::HostVertexShaderType host_vertex_shader_type =
       GetDxbcShaderModification().vertex.host_vertex_shader_type;
@@ -445,14 +365,12 @@ void DxbcShaderTranslator::StartVertexOrDomainShader() {
     case Shader::HostVertexShaderType::kTriangleDomainCPIndexed:
       assert_true(register_count() >= 2);
       if (register_count() >= 1) {
-         
 
         in_domain_location_used_ |= 0b0111;
         a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 0, 0b0111)
                                                   : dxbc::Dest::R(0, 0b0111),
                  dxbc::Src::VDomain(0b000110));
         if (register_count() >= 2) {
-           
 
           dxbc::Dest control_point_index_dest(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 1)
                                                                                : dxbc::Dest::R(1));
@@ -468,38 +386,17 @@ void DxbcShaderTranslator::StartVertexOrDomainShader() {
     case Shader::HostVertexShaderType::kTriangleDomainPatchIndexed:
       assert_true(register_count() >= 2);
       if (register_count() >= 1) {
-         
-
 
         in_domain_location_used_ |= 0b0111;
         a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 0, 0b0111)
                                                   : dxbc::Dest::R(0, 0b0111),
                  dxbc::Src::VDomain(0b000110));
         if (register_count() >= 2) {
-           
 
           in_control_point_index_used_ = true;
           a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 1, 0b0001)
                                                     : dxbc::Dest::R(1, 0b0001),
                    dxbc::Src::VICP(0, kInRegisterDSControlPointIndex, dxbc::Src::kXXXX));
-           
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
           a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 1, 0b0010)
                                                     : dxbc::Dest::R(1, 0b0010),
@@ -511,17 +408,10 @@ void DxbcShaderTranslator::StartVertexOrDomainShader() {
     case Shader::HostVertexShaderType::kQuadDomainCPIndexed:
       assert_true(register_count() >= 2);
       if (register_count() >= 1) {
-         
         in_domain_location_used_ |= 0b0011;
         a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 0, 0b0011)
                                                   : dxbc::Dest::R(0, 0b0011),
                  dxbc::Src::VDomain());
-         
-
-
-
-
-
 
         in_control_point_index_used_ = true;
         a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 0, 0b0100)
@@ -541,31 +431,17 @@ void DxbcShaderTranslator::StartVertexOrDomainShader() {
     case Shader::HostVertexShaderType::kQuadDomainPatchIndexed:
       assert_true(register_count() >= 2);
       if (register_count() >= 1) {
-         
 
         in_domain_location_used_ |= 0b0011;
         a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 0, 0b0110)
                                                   : dxbc::Dest::R(0, 0b0110),
                  dxbc::Src::VDomain(0b010000));
-         
 
         in_control_point_index_used_ = true;
         a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 0, 0b0001)
                                                   : dxbc::Dest::R(0, 0b0001),
                  dxbc::Src::VICP(0, kInRegisterDSControlPointIndex, dxbc::Src::kXXXX));
         if (register_count() >= 2) {
-           
-
-
-
-
-
-
-
-
-
-
-
 
           a_.OpMov(uses_register_dynamic_addressing ? dxbc::Dest::X(0, 1, 0b0001)
                                                     : dxbc::Dest::R(1, 0b0001),
@@ -575,7 +451,6 @@ void DxbcShaderTranslator::StartVertexOrDomainShader() {
       break;
 
     default:
-       
       assert_unhandled_case(host_vertex_shader_type);
       EmitTranslationError("Unsupported host vertex shader type in StartVertexOrDomainShader");
       break;
@@ -584,20 +459,12 @@ void DxbcShaderTranslator::StartVertexOrDomainShader() {
 
 void DxbcShaderTranslator::StartPixelShader() {
   if (edram_rov_used_) {
-     
     StartPixelShader_LoadROVParameters();
 
     if (ROV_IsDepthStencilEarly()) {
-       
       ROV_DepthStencilTest();
     } else {
       if (!current_shader().writes_depth()) {
-         
-
-
-
-
-
 
         assert_true(system_temp_depth_stencil_ != UINT32_MAX);
         dxbc::Src in_position_z(dxbc::Src::V1D(in_reg_ps_position_, dxbc::Src::kZZZZ));
@@ -608,7 +475,6 @@ void DxbcShaderTranslator::StartPixelShader() {
     }
   }
 
-   
   if (is_depth_only_pixel_shader_) {
     return;
   }
@@ -616,16 +482,11 @@ void DxbcShaderTranslator::StartPixelShader() {
   bool uses_register_dynamic_addressing = current_shader().uses_register_dynamic_addressing();
   Modification shader_modification = GetDxbcShaderModification();
 
-   
-
   uint32_t param_gen_interpolator =
       (shader_modification.pixel.param_gen_enable &&
        shader_modification.pixel.param_gen_interpolator < register_count())
           ? shader_modification.pixel.param_gen_interpolator
           : UINT32_MAX;
-
-   
-
 
   uint32_t interpolator_mask = GetModificationInterpolatorMask();
   for (uint32_t i = 0; i < register_count(); ++i) {
@@ -639,59 +500,37 @@ void DxbcShaderTranslator::StartPixelShader() {
                  : dxbc::Src::LF(0.0f));
   }
 
-   
-
-
   if (param_gen_interpolator != UINT32_MAX) {
     uint32_t param_gen_temp =
         uses_register_dynamic_addressing ? PushSystemTemp() : param_gen_interpolator;
-     
-
-
-
-
-
-
-
-
 
     in_position_used_ |= 0b0011;
     a_.OpRoundNI(dxbc::Dest::R(param_gen_temp, 0b0011), dxbc::Src::V1D(in_reg_ps_position_));
     uint32_t resolution_scaled_axes =
         uint32_t(draw_resolution_scale_x_ > 1) | (uint32_t(draw_resolution_scale_y_ > 1) << 1);
     if (resolution_scaled_axes) {
-       
-
 
       a_.OpMul(dxbc::Dest::R(param_gen_temp, resolution_scaled_axes), dxbc::Src::R(param_gen_temp),
                dxbc::Src::LF(1.0f / draw_resolution_scale_x_, 1.0f / draw_resolution_scale_y_, 1.0f,
                              1.0f));
     }
     if (shader_modification.pixel.param_gen_point) {
-       
-
 
       a_.OpMov(dxbc::Dest::R(param_gen_temp, 0b0001),
                dxbc::Src::R(param_gen_temp, dxbc::Src::kXXXX).Abs());
       a_.OpMov(dxbc::Dest::R(param_gen_temp, 0b0010),
                -(dxbc::Src::R(param_gen_temp, dxbc::Src::kYYYY).Abs()));
-       
-
 
       assert_true(in_reg_ps_point_coordinates_ != UINT32_MAX);
       a_.OpMov(dxbc::Dest::R(param_gen_temp, 0b1100),
                dxbc::Src::V1D(in_reg_ps_point_coordinates_, 0b0100 << 4), true);
     } else {
-       
       a_.OpMov(dxbc::Dest::R(param_gen_temp, 0b0011), dxbc::Src::R(param_gen_temp).Abs());
-       
-
 
       a_.OpAnd(dxbc::Dest::R(param_gen_temp, 0b0100), LoadFlagsSystemConstant(),
                dxbc::Src::LU(kSysFlag_PrimitivePolygonal));
       a_.OpIf(true, dxbc::Src::R(param_gen_temp, dxbc::Src::kZZZZ));
       {
-         
 
         in_front_face_used_ = true;
         a_.OpMovC(dxbc::Dest::R(param_gen_temp, 0b0001),
@@ -700,8 +539,6 @@ void DxbcShaderTranslator::StartPixelShader() {
                   -dxbc::Src::R(param_gen_temp, dxbc::Src::kXXXX));
       }
       a_.OpEndIf();
-       
-
 
       a_.OpUBFE(dxbc::Dest::R(param_gen_temp, 0b0100), dxbc::Src::LU(1),
                 dxbc::Src::LU(kSysFlag_PrimitiveLine_Shift), LoadFlagsSystemConstant());
@@ -709,16 +546,13 @@ void DxbcShaderTranslator::StartPixelShader() {
                 dxbc::Src::R(param_gen_temp, dxbc::Src::kZZZZ), dxbc::Src::LU(31));
       a_.OpMov(dxbc::Dest::R(param_gen_temp, 0b1000), dxbc::Src::LF(0.0f));
     }
-     
     if (uses_register_dynamic_addressing) {
       a_.OpMov(dxbc::Dest::X(0, param_gen_interpolator), dxbc::Src::R(param_gen_temp));
-       
       PopSystemTemp();
     }
   }
 
   if (current_shader().memexport_eM_written()) {
-     
     dxbc::Dest memexport_enabled_dest(
         dxbc::Dest::R(system_temp_memexport_enabled_and_eM_written_, 0b0001));
     dxbc::Src memexport_enabled_src(
@@ -727,10 +561,6 @@ void DxbcShaderTranslator::StartPixelShader() {
         uint32_t(draw_resolution_scale_x_ > 1) | (uint32_t(draw_resolution_scale_y_ > 1) << 1);
     if (resolution_scaled_axes) {
       uint32_t memexport_condition_temp = PushSystemTemp();
-       
-
-
-
 
       in_position_used_ |= resolution_scaled_axes;
       a_.OpFToU(dxbc::Dest::R(memexport_condition_temp, resolution_scaled_axes),
@@ -748,12 +578,8 @@ void DxbcShaderTranslator::StartPixelShader() {
         a_.OpAnd(memexport_enabled_dest, memexport_enabled_src,
                  dxbc::Src::R(memexport_condition_temp).Select(i));
       }
-       
       PopSystemTemp();
     }
-     
-
-
 
     if (IsSampleRate()) {
       uint32_t memexport_condition_temp = PushSystemTemp();
@@ -763,89 +589,70 @@ void DxbcShaderTranslator::StartPixelShader() {
                dxbc::Src::R(memexport_condition_temp, dxbc::Src::kXXXX));
       a_.OpAnd(memexport_enabled_dest, memexport_enabled_src,
                dxbc::Src::R(memexport_condition_temp, dxbc::Src::kXXXX));
-       
       PopSystemTemp();
     }
   }
 }
 
 void DxbcShaderTranslator::StartTranslation() {
-   
   Modification shader_modification = GetDxbcShaderModification();
   uint32_t interpolator_register_mask = GetModificationInterpolatorMask();
   uint32_t interpolator_register_count = rex::bit_count(interpolator_register_mask);
   if (is_vertex_shader()) {
     uint32_t out_reg_index = 0;
-     
     if (interpolator_register_count) {
       out_reg_vs_interpolators_ = out_reg_index;
       out_reg_index += interpolator_register_count;
     }
-     
     out_reg_vs_position_ = out_reg_index;
     ++out_reg_index;
-     
     uint32_t clip_and_cull_distance_count = shader_modification.GetVertexClipDistanceCount() +
                                             shader_modification.GetVertexCullDistanceCount();
     if (clip_and_cull_distance_count) {
       out_reg_vs_clip_cull_distances_ = out_reg_index;
       out_reg_index += (clip_and_cull_distance_count + 3) >> 2;
     }
-     
     if (shader_modification.vertex.output_point_size) {
       out_reg_vs_point_size_ = out_reg_index;
       ++out_reg_index;
     }
   } else if (is_pixel_shader()) {
     uint32_t in_reg_index = 0;
-     
     if (interpolator_register_count) {
       in_reg_ps_interpolators_ = in_reg_index;
       in_reg_index += interpolator_register_count;
     }
-     
     if (shader_modification.pixel.param_gen_point) {
       in_reg_ps_point_coordinates_ = in_reg_index;
       ++in_reg_index;
     }
-     
     in_reg_ps_position_ = in_reg_index;
     ++in_reg_index;
-     
     in_reg_ps_front_face_sample_index_ = in_reg_index;
     ++in_reg_index;
   }
 
-   
-
   if (is_vertex_shader()) {
     system_temp_position_ = PushSystemTemp(0b1111);
     system_temp_point_size_edge_flag_kill_vertex_ = PushSystemTemp(0b0100);
-     
-
 
     a_.OpMov(dxbc::Dest::R(system_temp_point_size_edge_flag_kill_vertex_, 0b0001),
              dxbc::Src::LF(-1.0f));
   } else if (is_pixel_shader()) {
     if (edram_rov_used_) {
-       
       system_temp_rov_params_ = PushSystemTemp();
     }
     if (IsDepthStencilSystemTempUsed()) {
       uint32_t depth_stencil_temp_zero_mask;
       if (current_shader().writes_depth()) {
-         
 
         depth_stencil_temp_zero_mask = 0b0001;
       } else {
         assert_true(edram_rov_used_);
         if (ROV_IsDepthStencilEarly()) {
-           
-
 
           depth_stencil_temp_zero_mask = 0b1111;
         } else {
-           
           depth_stencil_temp_zero_mask = 0b0000;
         }
       }
@@ -859,12 +666,9 @@ void DxbcShaderTranslator::StartTranslation() {
     }
   }
 
-   
   uint8_t memexport_eM_written = current_shader().memexport_eM_written();
   if (memexport_eM_written) {
     system_temp_memexport_enabled_and_eM_written_ = PushSystemTemp(0b0010);
-     
-
 
     a_.OpIBFE(dxbc::Dest::R(system_temp_memexport_enabled_and_eM_written_, 0b0001),
               dxbc::Src::LU(1), dxbc::Src::LU(kSysFlag_SharedMemoryIsUAV_Shift),
@@ -879,9 +683,6 @@ void DxbcShaderTranslator::StartTranslation() {
   }
 
   if (!is_depth_only_pixel_shader_) {
-     
-
-
 
     system_temp_result_ = PushSystemTemp();
     system_temp_ps_pc_p0_a0_ = PushSystemTemp(0b1111);
@@ -891,21 +692,17 @@ void DxbcShaderTranslator::StartTranslation() {
     system_temp_grad_v_vfetch_address_ = PushSystemTemp(0b1111);
   }
 
-   
   if (is_vertex_shader()) {
     StartVertexOrDomainShader();
   } else if (is_pixel_shader()) {
     StartPixelShader();
   }
 
-   
   if (is_depth_only_pixel_shader_) {
     return;
   }
 
-   
   a_.OpLoop();
-   
   if (UseSwitchForControlFlow()) {
     a_.OpSwitch(dxbc::Src::R(system_temp_ps_pc_p0_a0_, dxbc::Src::kYYYY));
     a_.OpCase(dxbc::Src::LU(0));
@@ -921,15 +718,11 @@ void DxbcShaderTranslator::CompleteVertexOrDomainShader() {
 
   dxbc::Src flags_src(LoadFlagsSystemConstant());
 
-   
-
   a_.OpAnd(temp_x_dest, flags_src, dxbc::Src::LU(kSysFlag_WNotReciprocal));
   a_.OpIf(false, temp_x_src);
   a_.OpDiv(dxbc::Dest::R(system_temp_position_, 0b1000), dxbc::Src::LF(1.0f),
            dxbc::Src::R(system_temp_position_, dxbc::Src::kWWWW));
   a_.OpEndIf();
-
-   
 
   a_.OpAnd(temp_x_dest, flags_src, dxbc::Src::LU(kSysFlag_XYDividedByW));
   a_.OpIf(true, temp_x_src);
@@ -937,7 +730,6 @@ void DxbcShaderTranslator::CompleteVertexOrDomainShader() {
            dxbc::Src::R(system_temp_position_, dxbc::Src::kWWWW));
   a_.OpEndIf();
 
-   
   a_.OpAnd(temp_x_dest, flags_src, dxbc::Src::LU(kSysFlag_ZDividedByW));
   a_.OpIf(true, temp_x_src);
   a_.OpMul(dxbc::Dest::R(system_temp_position_, 0b0100),
@@ -949,7 +741,6 @@ void DxbcShaderTranslator::CompleteVertexOrDomainShader() {
   uint32_t clip_distance_next_component = 0;
   uint32_t cull_distance_next_component = shader_modification.GetVertexClipDistanceCount();
 
-   
   uint32_t& ucp_clip_cull_distance_next_component_ref =
       shader_modification.vertex.user_clip_plane_cull ? cull_distance_next_component
                                                       : clip_distance_next_component;
@@ -964,22 +755,15 @@ void DxbcShaderTranslator::CompleteVertexOrDomainShader() {
     ++ucp_clip_cull_distance_next_component_ref;
   }
 
-   
-
-
   a_.OpMul(dxbc::Dest::R(system_temp_position_, 0b0111), dxbc::Src::R(system_temp_position_),
            LoadSystemConstant(SystemConstants::Index::kNDCScale,
                               offsetof(SystemConstants, ndc_scale), 0b100100));
 
-   
   a_.OpMAd(dxbc::Dest::R(system_temp_position_, 0b0111),
            LoadSystemConstant(SystemConstants::Index::kNDCOffset,
                               offsetof(SystemConstants, ndc_offset), 0b100100),
            dxbc::Src::R(system_temp_position_, dxbc::Src::kWWWW),
            dxbc::Src::R(system_temp_position_));
-
-   
-
 
   bool shader_writes_vertex_kill =
       (current_shader().writes_point_size_edge_flag_kill_vertex() & 0b100) != 0;
@@ -989,7 +773,6 @@ void DxbcShaderTranslator::CompleteVertexOrDomainShader() {
              dxbc::Src::LU(UINT32_C(0x7FFFFFFF)));
   }
   if (shader_modification.vertex.vertex_kill_and) {
-     
     dxbc::Dest vertex_kill_dest(
         dxbc::Dest::O(out_reg_vs_clip_cull_distances_ + (cull_distance_next_component >> 2),
                       UINT32_C(1) << (cull_distance_next_component & 3)));
@@ -1000,7 +783,6 @@ void DxbcShaderTranslator::CompleteVertexOrDomainShader() {
     }
     ++cull_distance_next_component;
   } else {
-     
     if (shader_writes_vertex_kill) {
       a_.OpMovC(dxbc::Dest::R(system_temp_position_, 0b1000), temp_x_src,
                 dxbc::Src::LF(std::nanf("")),
@@ -1008,73 +790,51 @@ void DxbcShaderTranslator::CompleteVertexOrDomainShader() {
     }
   }
 
-   
   a_.OpMov(dxbc::Dest::O(out_reg_vs_position_), dxbc::Src::R(system_temp_position_));
 
-   
   if (out_reg_vs_point_size_ != UINT32_MAX) {
     a_.OpMov(dxbc::Dest::O(out_reg_vs_point_size_, 0b0001),
              dxbc::Src::R(system_temp_point_size_edge_flag_kill_vertex_, dxbc::Src::kXXXX));
   }
 
-   
   PopSystemTemp();
 }
 
 void DxbcShaderTranslator::CompleteShaderCode() {
   if (!is_depth_only_pixel_shader_) {
-     
 
     CloseExecConditionals();
-     
     if (UseSwitchForControlFlow()) {
       a_.OpBreak();
       a_.OpEndSwitch();
     } else {
       a_.OpEndIf();
     }
-     
     a_.OpBreak();
     a_.OpEndLoop();
-
-     
-
-
-
-
-
 
     PopSystemTemp(6);
   }
 
   uint8_t memexport_eM_written = current_shader().memexport_eM_written();
   if (memexport_eM_written) {
-     
     ExportToMemory(current_shader().memexport_eM_potentially_written_before_end());
-
-     
-
-
 
     PopSystemTemp(rex::bit_count(uint32_t(memexport_eM_written)) + 2);
   }
 
-   
   if (is_vertex_shader()) {
     CompleteVertexOrDomainShader();
   } else if (is_pixel_shader()) {
     CompletePixelShader();
   }
 
-   
   a_.OpRet();
 
   if (is_vertex_shader()) {
-     
 
     PopSystemTemp(2);
   } else if (is_pixel_shader()) {
-     
     uint32_t shader_writes_color_targets = current_shader().writes_color_targets();
     for (int32_t i = 3; i >= 0; --i) {
       if (shader_writes_color_targets & (1 << i)) {
@@ -1082,36 +842,27 @@ void DxbcShaderTranslator::CompleteShaderCode() {
       }
     }
     if (IsDepthStencilSystemTempUsed()) {
-       
       PopSystemTemp();
     }
     if (edram_rov_used_) {
-       
       PopSystemTemp();
     }
   }
 }
 
 std::vector<uint8_t> DxbcShaderTranslator::CompleteTranslation() {
-   
 
-
-   
   CompleteShaderCode();
 
   shader_object_.clear();
 
-   
-
   uint32_t blob_count = 6 + uint32_t(IsDxbcDomainShader());
-   
   shader_object_.resize(sizeof(dxbc::ContainerHeader) / sizeof(uint32_t) + blob_count);
 
   uint32_t blob_offset_position_dwords = sizeof(dxbc::ContainerHeader) / sizeof(uint32_t);
   uint32_t blob_position_dwords = uint32_t(shader_object_.size());
   constexpr uint32_t kBlobHeaderSizeDwords = sizeof(dxbc::BlobHeader) / sizeof(uint32_t);
 
-   
   shader_object_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   shader_object_.resize(blob_position_dwords + kBlobHeaderSizeDwords);
   WriteResourceDefinition();
@@ -1124,7 +875,6 @@ std::vector<uint8_t> DxbcShaderTranslator::CompleteTranslation() {
                              shader_object_[blob_offset_position_dwords++];
   }
 
-   
   shader_object_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   shader_object_.resize(blob_position_dwords + kBlobHeaderSizeDwords);
   WriteInputSignature();
@@ -1137,7 +887,6 @@ std::vector<uint8_t> DxbcShaderTranslator::CompleteTranslation() {
                              shader_object_[blob_offset_position_dwords++];
   }
 
-   
   if (IsDxbcDomainShader()) {
     shader_object_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
     shader_object_.resize(blob_position_dwords + kBlobHeaderSizeDwords);
@@ -1152,7 +901,6 @@ std::vector<uint8_t> DxbcShaderTranslator::CompleteTranslation() {
     }
   }
 
-   
   shader_object_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   shader_object_.resize(blob_position_dwords + kBlobHeaderSizeDwords);
   WriteOutputSignature();
@@ -1165,7 +913,6 @@ std::vector<uint8_t> DxbcShaderTranslator::CompleteTranslation() {
                              shader_object_[blob_offset_position_dwords++];
   }
 
-   
   shader_object_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   shader_object_.resize(blob_position_dwords + kBlobHeaderSizeDwords);
   WriteShaderCode();
@@ -1178,7 +925,6 @@ std::vector<uint8_t> DxbcShaderTranslator::CompleteTranslation() {
                              shader_object_[blob_offset_position_dwords++];
   }
 
-   
   shader_object_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   shader_object_.resize(blob_position_dwords + kBlobHeaderSizeDwords +
                         sizeof(dxbc::ShaderFeatureInfo) / sizeof(uint32_t));
@@ -1193,7 +939,6 @@ std::vector<uint8_t> DxbcShaderTranslator::CompleteTranslation() {
                              shader_object_[blob_offset_position_dwords++];
   }
 
-   
   shader_object_[blob_offset_position_dwords] = uint32_t(blob_position_dwords * sizeof(uint32_t));
   shader_object_.resize(blob_position_dwords + kBlobHeaderSizeDwords +
                         sizeof(dxbc::Statistics) / sizeof(uint32_t));
@@ -1208,7 +953,6 @@ std::vector<uint8_t> DxbcShaderTranslator::CompleteTranslation() {
                              shader_object_[blob_offset_position_dwords++];
   }
 
-   
   uint32_t shader_object_size_bytes = uint32_t(shader_object_.size() * sizeof(uint32_t));
   {
     auto& container_header = *reinterpret_cast<dxbc::ContainerHeader*>(shader_object_.data());
@@ -1220,7 +964,6 @@ std::vector<uint8_t> DxbcShaderTranslator::CompleteTranslation() {
                           reinterpret_cast<unsigned int*>(&container_header.hash));
   }
 
-   
   std::vector<uint8_t> shader_object_bytes;
   shader_object_bytes.resize(shader_object_size_bytes);
   std::memcpy(shader_object_bytes.data(), shader_object_.data(), shader_object_size_bytes);
@@ -1240,7 +983,6 @@ void DxbcShaderTranslator::PostTranslation() {
     dxbc_shader->used_texture_mask_ = 0;
     for (const TextureBinding& translator_binding : texture_bindings_) {
       DxbcShader::TextureBinding& shader_binding = dxbc_shader->texture_bindings_.emplace_back();
-       
       std::memset(&shader_binding, 0, sizeof(shader_binding));
       shader_binding.bindless_descriptor_index = translator_binding.bindless_descriptor_index;
       shader_binding.fetch_constant = translator_binding.fetch_constant;
@@ -1268,7 +1010,6 @@ void DxbcShaderTranslator::EmitInstructionDisassembly() {
   }
   const char* source = instruction_disassembly_buffer_.buffer();
   uint32_t length = uint32_t(instruction_disassembly_buffer_.length());
-   
   while (length != 0 && source[0] == ' ') {
     ++source;
     --length;
@@ -1310,7 +1051,6 @@ dxbc::Src DxbcShaderTranslator::LoadOperand(const InstructionOperand& operand,
   switch (operand.storage_source) {
     case InstructionStorageSource::kRegister: {
       if (current_shader().uses_register_dynamic_addressing()) {
-         
         uint32_t temp = PushSystemTemp();
         temp_pushed_out = true;
         uint32_t used_swizzle_components = 0;
@@ -1355,8 +1095,6 @@ dxbc::Src DxbcShaderTranslator::LoadOperand(const InstructionOperand& operand,
       return dxbc::Src::LF(0.0f);
   }
 
-   
-
   uint32_t swizzle = 0;
   for (uint32_t i = 0; i < 4; ++i) {
     SwizzleSource component =
@@ -1376,7 +1114,6 @@ void DxbcShaderTranslator::StoreResult(const InstructionResult& result, const dx
     return;
   }
 
-   
   dxbc::Dest dest(dxbc::Dest::Null());
   bool is_clamped = result.is_clamped;
   switch (result.storage_target) {
@@ -1429,7 +1166,6 @@ void DxbcShaderTranslator::StoreResult(const InstructionResult& result, const dx
       assert_not_zero(current_shader().memexport_eM_written() &
                       (uint8_t(1) << result.storage_index));
       dest = dxbc::Dest::R(system_temps_memexport_data_[result.storage_index]);
-       
       assert_not_zero(used_write_mask);
       a_.OpOr(dxbc::Dest::R(system_temp_memexport_enabled_and_eM_written_, 0b0010),
               dxbc::Src::R(system_temp_memexport_enabled_and_eM_written_, dxbc::Src::kYYYY),
@@ -1440,13 +1176,6 @@ void DxbcShaderTranslator::StoreResult(const InstructionResult& result, const dx
       assert_true(current_shader().writes_color_target(result.storage_index));
       dest = dxbc::Dest::R(system_temps_color_[result.storage_index]);
       if (edram_rov_used_) {
-         
-
-
-
-
-
-
 
         a_.OpOr(dxbc::Dest::R(system_temp_rov_params_, 0b0001),
                 dxbc::Src::R(system_temp_rov_params_, dxbc::Src::kXXXX),
@@ -1454,7 +1183,6 @@ void DxbcShaderTranslator::StoreResult(const InstructionResult& result, const dx
       }
       break;
     case InstructionStorageTarget::kDepth:
-       
 
       assert_true(used_write_mask == 0b0001);
       assert_true(current_shader().writes_depth());
@@ -1463,10 +1191,6 @@ void DxbcShaderTranslator::StoreResult(const InstructionResult& result, const dx
       } else {
         dest = dxbc::Dest::ODepth();
       }
-       
-
-
-
 
       is_clamped = true;
       break;
@@ -1475,7 +1199,6 @@ void DxbcShaderTranslator::StoreResult(const InstructionResult& result, const dx
     return;
   }
 
-   
   uint32_t src_additional_swizzle = 0;
   uint32_t constant_mask = 0, constant_1_mask = 0;
   for (uint32_t i = 0; i < 4; ++i) {
@@ -1502,11 +1225,6 @@ void DxbcShaderTranslator::StoreResult(const InstructionResult& result, const dx
                            float((constant_1_mask >> 2) & 1), float((constant_1_mask >> 3) & 1)));
   }
 
-   
-
-
-
-
   if (result.storage_target == InstructionStorageTarget::kPointSizeEdgeFlagKillVertex &&
       (used_write_mask & 0b0001)) {
     a_.OpIMax(
@@ -1524,45 +1242,37 @@ void DxbcShaderTranslator::StoreResult(const InstructionResult& result, const dx
 
 void DxbcShaderTranslator::UpdateExecConditionalsAndEmitDisassembly(
     ParsedExecInstruction::Type type, uint32_t bool_constant_index, bool condition) {
-   
-
 
   bool merge = false;
   if (type == ParsedExecInstruction::Type::kConditional) {
-     
 
     if (cf_exec_bool_constant_ == bool_constant_index &&
         cf_exec_bool_constant_condition_ == condition) {
       merge = true;
     }
   } else if (type == ParsedExecInstruction::Type::kPredicated) {
-     
 
     if (!cf_exec_predicate_written_ && cf_exec_predicated_ &&
         cf_exec_predicate_condition_ == condition) {
       merge = true;
     }
   } else {
-     
     if (cf_exec_bool_constant_ == kCfExecBoolConstantNone && !cf_exec_predicated_) {
       merge = true;
     }
   }
 
   if (merge) {
-     
     EmitInstructionDisassembly();
     return;
   }
 
   CloseExecConditionals();
 
-   
   EmitInstructionDisassembly();
 
   if (type == ParsedExecInstruction::Type::kConditional) {
     uint32_t bool_constant_test_temp = PushSystemTemp();
-     
     if (cbuffer_index_bool_loop_constants_ == kBindingIndexUnallocated) {
       cbuffer_index_bool_loop_constants_ = cbuffer_count_++;
     }
@@ -1571,9 +1281,7 @@ void DxbcShaderTranslator::UpdateExecConditionalsAndEmitDisassembly(
                            uint32_t(CbufferRegister::kBoolLoopConstants), bool_constant_index >> 7)
                  .Select((bool_constant_index >> 5) & 3),
              dxbc::Src::LU(uint32_t(1) << (bool_constant_index & 31)));
-     
     a_.OpIf(condition, dxbc::Src::R(bool_constant_test_temp, dxbc::Src::kXXXX));
-     
     PopSystemTemp();
     cf_exec_bool_constant_ = bool_constant_index;
     cf_exec_bool_constant_condition_ = condition;
@@ -1585,15 +1293,12 @@ void DxbcShaderTranslator::UpdateExecConditionalsAndEmitDisassembly(
 }
 
 void DxbcShaderTranslator::CloseExecConditionals() {
-   
   CloseInstructionPredication();
-   
   if (cf_exec_bool_constant_ != kCfExecBoolConstantNone || cf_exec_predicated_) {
     a_.OpEndIf();
     cf_exec_bool_constant_ = kCfExecBoolConstantNone;
     cf_exec_predicated_ = false;
   }
-   
   cf_exec_predicate_written_ = false;
 }
 
@@ -1607,19 +1312,13 @@ void DxbcShaderTranslator::UpdateInstructionPredicationAndEmitDisassembly(bool p
 
   if (cf_instruction_predicate_if_open_) {
     if (cf_instruction_predicate_condition_ == condition) {
-       
       EmitInstructionDisassembly();
       return;
     }
     CloseInstructionPredication();
   }
 
-   
   EmitInstructionDisassembly();
-
-   
-
-
 
   if (!cf_exec_predicate_written_ && cf_exec_predicated_ &&
       cf_exec_predicate_condition_ == condition) {
@@ -1645,30 +1344,21 @@ void DxbcShaderTranslator::JumpToLabel(uint32_t address) {
 
 void DxbcShaderTranslator::ProcessLabel(uint32_t cf_index) {
   if (cf_index == 0) {
-     
     return;
   }
-   
 
   CloseExecConditionals();
   if (UseSwitchForControlFlow()) {
-     
-
 
     JumpToLabel(cf_index);
-     
     a_.OpBreak();
-     
     a_.OpCase(dxbc::Src::LU(cf_index));
   } else {
-     
     a_.OpEndIf();
-     
     uint32_t test_temp = PushSystemTemp();
     a_.OpUGE(dxbc::Dest::R(test_temp, 0b0001), dxbc::Src::LU(cf_index),
              dxbc::Src::R(system_temp_ps_pc_p0_a0_, dxbc::Src::kYYYY));
     a_.OpIf(true, dxbc::Src::R(test_temp, dxbc::Src::kXXXX));
-     
     PopSystemTemp();
   }
 }
@@ -1683,12 +1373,9 @@ void DxbcShaderTranslator::ProcessExecInstructionBegin(const ParsedExecInstructi
 
 void DxbcShaderTranslator::ProcessExecInstructionEnd(const ParsedExecInstruction& instr) {
   if (instr.is_end) {
-     
     CloseInstructionPredication();
     if (UseSwitchForControlFlow()) {
-       
       a_.OpMov(dxbc::Dest::R(system_temp_ps_pc_p0_a0_, 0b0010), dxbc::Src::LU(UINT32_MAX));
-       
       a_.OpContinue();
     } else {
       a_.OpBreak();
@@ -1697,9 +1384,7 @@ void DxbcShaderTranslator::ProcessExecInstructionEnd(const ParsedExecInstruction
 }
 
 void DxbcShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartInstruction& instr) {
-   
 
-   
   CloseExecConditionals();
 
   if (emit_source_map_) {
@@ -1707,8 +1392,6 @@ void DxbcShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartInst
     instr.Disassemble(&instruction_disassembly_buffer_);
     EmitInstructionDisassembly();
   }
-
-   
 
   if (cbuffer_index_bool_loop_constants_ == kBindingIndexUnallocated) {
     cbuffer_index_bool_loop_constants_ = cbuffer_count_++;
@@ -1722,23 +1405,17 @@ void DxbcShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartInst
     uint32_t loop_count_temp = PushSystemTemp();
     a_.OpAnd(dxbc::Dest::R(loop_count_temp, 0b0001), loop_constant_src, dxbc::Src::LU(UINT8_MAX));
 
-     
     a_.OpIf(false, dxbc::Src::R(loop_count_temp, dxbc::Src::kXXXX));
     JumpToLabel(instr.loop_skip_address);
     a_.OpEndIf();
-
-     
 
     a_.OpMov(dxbc::Dest::R(system_temp_loop_count_, 0b1110),
              dxbc::Src::R(system_temp_loop_count_, 0b10010000));
     a_.OpMov(dxbc::Dest::R(system_temp_loop_count_, 0b0001),
              dxbc::Src::R(loop_count_temp, dxbc::Src::kXXXX));
 
-     
     PopSystemTemp();
   }
-
-   
 
   a_.OpMov(dxbc::Dest::R(system_temp_aL_, instr.is_repeat ? 0b1111 : 0b1110),
            dxbc::Src::R(system_temp_aL_, 0b10010000));
@@ -1749,9 +1426,7 @@ void DxbcShaderTranslator::ProcessLoopStartInstruction(const ParsedLoopStartInst
 }
 
 void DxbcShaderTranslator::ProcessLoopEndInstruction(const ParsedLoopEndInstruction& instr) {
-   
 
-   
   CloseExecConditionals();
 
   if (emit_source_map_) {
@@ -1760,49 +1435,38 @@ void DxbcShaderTranslator::ProcessLoopEndInstruction(const ParsedLoopEndInstruct
     EmitInstructionDisassembly();
   }
 
-   
   a_.OpIAdd(dxbc::Dest::R(system_temp_loop_count_, 0b0001),
             dxbc::Src::R(system_temp_loop_count_, dxbc::Src::kXXXX), dxbc::Src::LI(-1));
 
   if (instr.is_predicated_break) {
-     
     uint32_t break_case_temp = PushSystemTemp();
     if (instr.predicate_condition) {
-       
 
       a_.OpMovC(dxbc::Dest::R(break_case_temp, 0b0001),
                 dxbc::Src::R(system_temp_ps_pc_p0_a0_, dxbc::Src::kZZZZ), dxbc::Src::LU(0),
                 dxbc::Src::R(system_temp_loop_count_, dxbc::Src::kXXXX));
     } else {
-       
 
       a_.OpMovC(dxbc::Dest::R(break_case_temp, 0b0001),
                 dxbc::Src::R(system_temp_ps_pc_p0_a0_, dxbc::Src::kZZZZ),
                 dxbc::Src::R(system_temp_loop_count_, dxbc::Src::kXXXX), dxbc::Src::LU(0));
     }
     a_.OpIf(false, dxbc::Src::R(break_case_temp, dxbc::Src::kXXXX));
-     
     PopSystemTemp();
   } else {
-     
     a_.OpIf(false, dxbc::Src::R(system_temp_loop_count_, dxbc::Src::kXXXX));
   }
   {
-     
-
 
     a_.OpMov(dxbc::Dest::R(system_temp_loop_count_, 0b0111),
              dxbc::Src::R(system_temp_loop_count_, 0b111001));
     a_.OpMov(dxbc::Dest::R(system_temp_loop_count_, 0b1000), dxbc::Src::LU(0));
     a_.OpMov(dxbc::Dest::R(system_temp_aL_, 0b0111), dxbc::Src::R(system_temp_aL_, 0b111001));
     a_.OpMov(dxbc::Dest::R(system_temp_aL_, 0b1000), dxbc::Src::LI(0));
-     
   }
   a_.OpElse();
   {
-     
     uint32_t aL_add_temp = PushSystemTemp();
-     
 
     if (cbuffer_index_bool_loop_constants_ == kBindingIndexUnallocated) {
       cbuffer_index_bool_loop_constants_ = cbuffer_count_++;
@@ -1812,13 +1476,10 @@ void DxbcShaderTranslator::ProcessLoopEndInstruction(const ParsedLoopEndInstruct
                             uint32_t(CbufferRegister::kBoolLoopConstants),
                             2 + (instr.loop_constant_index >> 2))
                   .Select(instr.loop_constant_index & 3));
-     
     a_.OpIAdd(dxbc::Dest::R(system_temp_aL_, 0b0001),
               dxbc::Src::R(system_temp_aL_, dxbc::Src::kXXXX),
               dxbc::Src::R(aL_add_temp, dxbc::Src::kXXXX));
-     
     PopSystemTemp();
-     
     JumpToLabel(instr.loop_body_address);
   }
   a_.OpEndIf();
@@ -1830,7 +1491,6 @@ void DxbcShaderTranslator::ProcessJumpInstruction(const ParsedJumpInstruction& i
     instr.Disassemble(&instruction_disassembly_buffer_);
   }
 
-   
   ParsedExecInstruction::Type type;
   if (instr.type == ParsedJumpInstruction::Type::kConditional) {
     type = ParsedExecInstruction::Type::kConditional;
@@ -1840,10 +1500,6 @@ void DxbcShaderTranslator::ProcessJumpInstruction(const ParsedJumpInstruction& i
     type = ParsedExecInstruction::Type::kUnconditional;
   }
   UpdateExecConditionalsAndEmitDisassembly(type, instr.bool_constant_index, instr.condition);
-
-   
-
-
 
   CloseInstructionPredication();
 
@@ -1866,10 +1522,8 @@ void DxbcShaderTranslator::ProcessAllocInstruction(const ParsedAllocInstruction&
 
   if (export_eM) {
     ExportToMemory(export_eM);
-     
     a_.OpMov(dxbc::Dest::R(system_temp_memexport_enabled_and_eM_written_, 0b0010),
              dxbc::Src::LU(0));
-     
     uint8_t export_eM_remaining = export_eM;
     uint32_t eM_index;
     while (rex::bit_scan_forward(export_eM_remaining, &eM_index)) {
@@ -1879,54 +1533,38 @@ void DxbcShaderTranslator::ProcessAllocInstruction(const ParsedAllocInstruction&
   }
 
   if (start_memexport) {
-     
     a_.OpMov(dxbc::Dest::R(system_temp_memexport_address_), dxbc::Src::LU(0));
   }
 }
 
 const DxbcShaderTranslator::ShaderRdefType
     DxbcShaderTranslator::rdef_types_[size_t(DxbcShaderTranslator::ShaderRdefTypeIndex::kCount)] = {
-         
         {"float", dxbc::RdefVariableClass::kScalar, dxbc::RdefVariableType::kFloat, 1, 1, 0,
          ShaderRdefTypeIndex::kUnknown},
-         
         {"float2", dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kFloat, 1, 2, 0,
          ShaderRdefTypeIndex::kUnknown},
-         
         {"float3", dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kFloat, 1, 3, 0,
          ShaderRdefTypeIndex::kUnknown},
-         
         {"float4", dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kFloat, 1, 4, 0,
          ShaderRdefTypeIndex::kUnknown},
-         
         {"dword", dxbc::RdefVariableClass::kScalar, dxbc::RdefVariableType::kUInt, 1, 1, 0,
          ShaderRdefTypeIndex::kUnknown},
-         
         {"uint2", dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kUInt, 1, 2, 0,
          ShaderRdefTypeIndex::kUnknown},
-         
         {"uint4", dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kUInt, 1, 4, 0,
          ShaderRdefTypeIndex::kUnknown},
-         
         {nullptr, dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kFloat, 1, 4, 4,
          ShaderRdefTypeIndex::kFloat4},
-         
         {nullptr, dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kFloat, 1, 4, 6,
          ShaderRdefTypeIndex::kFloat4},
-         
         {nullptr, dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kFloat, 1, 4, 0,
          ShaderRdefTypeIndex::kFloat4},
-         
         {nullptr, dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kUInt, 1, 4, 2,
          ShaderRdefTypeIndex::kUint4},
-         
         {nullptr, dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kUInt, 1, 4, 8,
          ShaderRdefTypeIndex::kUint4},
-         
         {nullptr, dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kUInt, 1, 4, 48,
          ShaderRdefTypeIndex::kUint4},
-         
-
 
         {nullptr, dxbc::RdefVariableClass::kVector, dxbc::RdefVariableType::kUInt, 1, 4, 0,
          ShaderRdefTypeIndex::kUint4},
@@ -1985,8 +1623,6 @@ const DxbcShaderTranslator::SystemConstantRdef DxbcShaderTranslator::system_cons
 };
 
 void DxbcShaderTranslator::WriteResourceDefinition() {
-   
-
 
   uint32_t blob_position_dwords = uint32_t(shader_object_.size());
   uint32_t name_ptr;
@@ -1994,23 +1630,14 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
   const Shader::ConstantRegisterMap& constant_register_map =
       current_shader().constant_register_map();
 
-   
-
   shader_object_.resize(shader_object_.size() + sizeof(dxbc::RdefHeader) / sizeof(uint32_t));
-   
   dxbc::AppendAlignedString(shader_object_, "Xenia");
 
-   
-
-
-
-   
   name_ptr = (uint32_t(shader_object_.size()) - blob_position_dwords) * sizeof(uint32_t);
   uint32_t type_name_ptrs[size_t(ShaderRdefTypeIndex::kCount)];
   for (uint32_t i = 0; i < uint32_t(ShaderRdefTypeIndex::kCount); ++i) {
     const ShaderRdefType& type = rdef_types_[i];
     if (type.name == nullptr) {
-       
       assert_true(uint32_t(type.array_element_type) < i);
       type_name_ptrs[i] = type_name_ptrs[uint32_t(type.array_element_type)];
       continue;
@@ -2018,7 +1645,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     type_name_ptrs[i] = name_ptr;
     name_ptr += dxbc::AppendAlignedString(shader_object_, type.name);
   }
-   
   uint32_t types_position_dwords = uint32_t(shader_object_.size());
   uint32_t types_ptr = (types_position_dwords - blob_position_dwords) * sizeof(uint32_t);
   shader_object_.resize(types_position_dwords + sizeof(dxbc::RdefType) / sizeof(uint32_t) *
@@ -2034,7 +1660,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
       type.column_count = translator_type.column_count;
       switch (ShaderRdefTypeIndex(i)) {
         case ShaderRdefTypeIndex::kFloat4ConstantArray:
-           
 
           type.element_count = std::max(uint16_t(constant_register_map.float_count), uint16_t(1));
           break;
@@ -2049,11 +1674,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     }
   }
 
-   
-
-
-
-   
   name_ptr = (uint32_t(shader_object_.size()) - blob_position_dwords) * sizeof(uint32_t);
   uint32_t constant_name_ptrs_system[size_t(SystemConstants::Index::kCount)];
   if (cbuffer_index_system_constants_ != kBindingIndexUnallocated) {
@@ -2082,7 +1702,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     name_ptr += dxbc::AppendAlignedString(shader_object_, "xe_descriptor_indices");
   }
 
-   
   uint32_t constant_position_dwords_system = uint32_t(shader_object_.size());
   if (cbuffer_index_system_constants_ != kBindingIndexUnallocated) {
     shader_object_.resize(constant_position_dwords_system +
@@ -2108,7 +1727,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     }
   }
 
-   
   uint32_t constant_position_dwords_float = uint32_t(shader_object_.size());
   if (cbuffer_index_float_constants_ != kBindingIndexUnallocated) {
     assert_not_zero(constant_register_map.float_count);
@@ -2125,7 +1743,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     constant_float.start_sampler = UINT32_MAX;
   }
 
-   
   uint32_t constant_position_dwords_bool_loop = uint32_t(shader_object_.size());
   if (cbuffer_index_bool_loop_constants_ != kBindingIndexUnallocated) {
     shader_object_.resize(constant_position_dwords_bool_loop +
@@ -2157,7 +1774,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     constants_bool_loop[1].start_sampler = UINT32_MAX;
   }
 
-   
   uint32_t constant_position_dwords_fetch = uint32_t(shader_object_.size());
   if (cbuffer_index_fetch_constants_ != kBindingIndexUnallocated) {
     shader_object_.resize(constant_position_dwords_fetch +
@@ -2173,7 +1789,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     constant_fetch.start_sampler = UINT32_MAX;
   }
 
-   
   uint32_t constant_position_dwords_descriptor_indices = uint32_t(shader_object_.size());
   if (cbuffer_index_descriptor_indices_ != kBindingIndexUnallocated) {
     assert_not_zero(GetBindlessResourceCount());
@@ -2192,11 +1807,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     constant_descriptor_indices.start_sampler = UINT32_MAX;
   }
 
-   
-
-
-
-   
   name_ptr = (uint32_t(shader_object_.size()) - blob_position_dwords) * sizeof(uint32_t);
   uint32_t cbuffer_name_ptr_system = name_ptr;
   if (cbuffer_index_system_constants_ != kBindingIndexUnallocated) {
@@ -2219,7 +1829,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     name_ptr += dxbc::AppendAlignedString(shader_object_, "xe_descriptor_indices_cbuffer");
   }
 
-   
   uint32_t cbuffers_position_dwords = uint32_t(shader_object_.size());
   shader_object_.resize(cbuffers_position_dwords +
                         sizeof(dxbc::RdefCbuffer) / sizeof(uint32_t) * cbuffer_count_);
@@ -2269,11 +1878,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     }
   }
 
-   
-
-
-
-   
   name_ptr = (uint32_t(shader_object_.size()) - blob_position_dwords) * sizeof(uint32_t);
   uint32_t sampler_name_ptr = name_ptr;
   if (!sampler_bindings_.empty()) {
@@ -2323,7 +1927,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
 
   uint32_t bindings_position_dwords = uint32_t(shader_object_.size());
 
-   
   if (!sampler_bindings_.empty()) {
     uint32_t samplers_position_dwords = uint32_t(shader_object_.size());
     shader_object_.resize(samplers_position_dwords +
@@ -2332,11 +1935,9 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     auto samplers =
         reinterpret_cast<dxbc::RdefInputBind*>(shader_object_.data() + samplers_position_dwords);
     if (bindless_resources_used_) {
-       
       samplers[0].name_ptr = sampler_name_ptr;
       samplers[0].type = dxbc::RdefInputType::kSampler;
     } else {
-       
       uint32_t sampler_current_name_ptr = sampler_name_ptr;
       for (size_t i = 0; i < sampler_bindings_.size(); ++i) {
         dxbc::RdefInputBind& sampler = samplers[i];
@@ -2351,7 +1952,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     }
   }
 
-   
   uint32_t srvs_position_dwords = uint32_t(shader_object_.size());
   shader_object_.resize(srvs_position_dwords +
                         sizeof(dxbc::RdefInputBind) / sizeof(uint32_t) * srv_count_);
@@ -2362,7 +1962,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
       dxbc::RdefInputBind& srv = srvs[i];
       srv.id = i;
       if (i == srv_index_shared_memory_) {
-         
         srv.name_ptr = shared_memory_srv_name_ptr;
         srv.type = dxbc::RdefInputType::kByteAddress;
         srv.return_type = dxbc::ResourceReturnType::kMixed;
@@ -2371,13 +1970,11 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
         srv.bind_count = 1;
         srv.bind_point_space = uint32_t(SRVSpace::kMain);
       } else {
-         
         srv.type = dxbc::RdefInputType::kTexture;
         srv.return_type = dxbc::ResourceReturnType::kFloat;
         srv.sample_count = UINT32_MAX;
         srv.flags = dxbc::kRdefInputFlags4Component;
         if (bindless_resources_used_) {
-           
           if (i == srv_index_bindless_textures_3d_) {
             srv.name_ptr = bindless_textures_3d_name_ptr;
             srv.dimension = dxbc::RdefDimension::kSRVTexture3D;
@@ -2393,7 +1990,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
             srv.bind_point_space = uint32_t(SRVSpace::kBindlessTextures2DArray);
           }
         } else {
-           
           auto it = texture_bindings_for_bindful_srv_indices_.find(i);
           assert_true(it != texture_bindings_for_bindful_srv_indices_.end());
           uint32_t texture_binding_index = it->second;
@@ -2418,7 +2014,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     }
   }
 
-   
   uint32_t uavs_position_dwords = uint32_t(shader_object_.size());
   shader_object_.resize(uavs_position_dwords +
                         sizeof(dxbc::RdefInputBind) / sizeof(uint32_t) * uav_count_);
@@ -2430,14 +2025,12 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
       uav.bind_count = 1;
       uav.id = i;
       if (i == uav_index_shared_memory_) {
-         
         uav.name_ptr = shared_memory_uav_name_ptr;
         uav.type = dxbc::RdefInputType::kUAVRWByteAddress;
         uav.return_type = dxbc::ResourceReturnType::kMixed;
         uav.dimension = dxbc::RdefDimension::kUAVBuffer;
         uav.bind_point = uint32_t(UAVRegister::kSharedMemory);
       } else if (i == uav_index_edram_) {
-         
         uav.name_ptr = edram_name_ptr;
         uav.type = dxbc::RdefInputType::kUAVRWTyped;
         uav.return_type = dxbc::ResourceReturnType::kUInt;
@@ -2450,7 +2043,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     }
   }
 
-   
   uint32_t cbuffer_binding_position_dwords = uint32_t(shader_object_.size());
   shader_object_.resize(cbuffer_binding_position_dwords +
                         sizeof(dxbc::RdefInputBind) / sizeof(uint32_t) * cbuffer_count_);
@@ -2461,7 +2053,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
       dxbc::RdefInputBind& cbuffer = cbuffers[i];
       cbuffer.type = dxbc::RdefInputType::kCbuffer;
       cbuffer.bind_count = 1;
-       
       cbuffer.flags = dxbc::kRdefInputFlagUserPacked;
       cbuffer.id = i;
       if (i == cbuffer_index_system_constants_) {
@@ -2487,10 +2078,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
 
   uint32_t bindings_end_position_dwords = uint32_t(shader_object_.size());
 
-   
-
-
-
   {
     auto& header =
         *reinterpret_cast<dxbc::RdefHeader*>(shader_object_.data() + blob_position_dwords);
@@ -2512,7 +2099,6 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
     if (bindless_resources_used_) {
       header.compile_flags |= dxbc::kCompileFlagEnableUnboundedDescriptorTables;
     }
-     
     header.generator_name_ptr = sizeof(dxbc::RdefHeader);
     header.fourcc = dxbc::RdefHeader::FourCC::k5_1;
     header.InitializeSizes();
@@ -2520,16 +2106,13 @@ void DxbcShaderTranslator::WriteResourceDefinition() {
 }
 
 void DxbcShaderTranslator::WriteInputSignature() {
-   
 
   uint32_t blob_position = uint32_t(shader_object_.size());
-   
   shader_object_.resize(shader_object_.size() + sizeof(dxbc::Signature) / sizeof(uint32_t));
   uint32_t parameter_count = 0;
   constexpr size_t kParameterDwords = sizeof(dxbc::SignatureParameter) / sizeof(uint32_t);
 
   if (IsDxbcVertexShader()) {
-     
     size_t vertex_id_position = shader_object_.size();
     shader_object_.resize(shader_object_.size() + kParameterDwords);
     ++parameter_count;
@@ -2543,7 +2126,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
       vertex_id.always_reads_mask = (register_count() >= 1) ? 0b0001 : 0b0000;
     }
 
-     
     uint32_t semantic_offset = uint32_t((shader_object_.size() - blob_position) * sizeof(uint32_t));
     {
       auto& vertex_id =
@@ -2552,8 +2134,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
     }
     semantic_offset += dxbc::AppendAlignedString(shader_object_, "SV_VertexID");
   } else if (IsDxbcDomainShader()) {
-     
-
 
     size_t control_point_index_position = shader_object_.size();
     shader_object_.resize(shader_object_.size() + kParameterDwords);
@@ -2567,7 +2147,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
       control_point_index.always_reads_mask = in_control_point_index_used_ ? 0b0001 : 0b0000;
     }
 
-     
     uint32_t semantic_offset = uint32_t((shader_object_.size() - blob_position) * sizeof(uint32_t));
     {
       auto& control_point_index = *reinterpret_cast<dxbc::SignatureParameter*>(
@@ -2576,7 +2155,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
     }
     semantic_offset += dxbc::AppendAlignedString(shader_object_, "XEVERTEXID");
   } else if (is_pixel_shader()) {
-     
     size_t interpolator_position = shader_object_.size();
     uint32_t interpolator_mask = GetModificationInterpolatorMask();
     uint32_t interpolator_count = rex::bit_count(interpolator_mask);
@@ -2600,7 +2178,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
       }
     }
 
-     
     size_t point_coordinates_position = shader_object_.size();
     if (in_reg_ps_point_coordinates_ != UINT32_MAX) {
       shader_object_.resize(shader_object_.size() + kParameterDwords);
@@ -2615,7 +2192,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
       }
     }
 
-     
     size_t position_position = shader_object_.size();
     shader_object_.resize(shader_object_.size() + kParameterDwords);
     ++parameter_count;
@@ -2629,7 +2205,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
       position.always_reads_mask = in_position_used_;
     }
 
-     
     size_t is_front_face_position = shader_object_.size();
     shader_object_.resize(shader_object_.size() + kParameterDwords);
     ++parameter_count;
@@ -2642,8 +2217,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
       is_front_face.mask = 0b0001;
       is_front_face.always_reads_mask = in_front_face_used_ ? 0b0001 : 0b0000;
     }
-
-     
 
     size_t sample_index_position = SIZE_MAX;
     if (current_shader().memexport_eM_written() && IsSampleRate()) {
@@ -2661,7 +2234,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
       }
     }
 
-     
     uint32_t semantic_offset = uint32_t((shader_object_.size() - blob_position) * sizeof(uint32_t));
     if (interpolator_count) {
       auto interpolators = reinterpret_cast<dxbc::SignatureParameter*>(shader_object_.data() +
@@ -2699,7 +2271,6 @@ void DxbcShaderTranslator::WriteInputSignature() {
     }
   }
 
-   
   {
     auto& header = *reinterpret_cast<dxbc::Signature*>(shader_object_.data() + blob_position);
     header.parameter_count = parameter_count;
@@ -2709,17 +2280,11 @@ void DxbcShaderTranslator::WriteInputSignature() {
 
 void DxbcShaderTranslator::WritePatchConstantSignature() {
   assert_true(IsDxbcDomainShader());
-   
 
   uint32_t blob_position = uint32_t(shader_object_.size());
-   
   shader_object_.resize(shader_object_.size() + sizeof(dxbc::Signature) / sizeof(uint32_t));
   uint32_t parameter_count = 0;
   constexpr size_t kParameterDwords = sizeof(dxbc::SignatureParameter) / sizeof(uint32_t);
-
-   
-
-
 
   uint32_t tess_factor_edge_count = 0;
   dxbc::Name tess_factor_edge_system_value = dxbc::Name::kUndefined;
@@ -2743,12 +2308,10 @@ void DxbcShaderTranslator::WritePatchConstantSignature() {
       tess_factor_inside_system_value = dxbc::Name::kFinalQuadInsideTessFactor;
       break;
     default:
-       
       assert_unhandled_case(host_vertex_shader_type);
       EmitTranslationError("Unsupported host vertex shader type in WritePatchConstantSignature");
   }
 
-   
   size_t tess_factor_edge_position = shader_object_.size();
   shader_object_.resize(shader_object_.size() + tess_factor_edge_count * kParameterDwords);
   parameter_count += tess_factor_edge_count;
@@ -2760,13 +2323,11 @@ void DxbcShaderTranslator::WritePatchConstantSignature() {
       tess_factor_edge.semantic_index = i;
       tess_factor_edge.system_value = tess_factor_edge_system_value;
       tess_factor_edge.component_type = dxbc::SignatureRegisterComponentType::kFloat32;
-       
       tess_factor_edge.register_index = i;
       tess_factor_edge.mask = 0b0001;
     }
   }
 
-   
   size_t tess_factor_inside_position = shader_object_.size();
   shader_object_.resize(shader_object_.size() + tess_factor_inside_count * kParameterDwords);
   parameter_count += tess_factor_inside_count;
@@ -2778,13 +2339,11 @@ void DxbcShaderTranslator::WritePatchConstantSignature() {
       tess_factor_inside.semantic_index = i;
       tess_factor_inside.system_value = tess_factor_inside_system_value;
       tess_factor_inside.component_type = dxbc::SignatureRegisterComponentType::kFloat32;
-       
       tess_factor_inside.register_index = tess_factor_edge_count + i;
       tess_factor_inside.mask = 0b0001;
     }
   }
 
-   
   uint32_t semantic_offset = uint32_t((shader_object_.size() - blob_position) * sizeof(uint32_t));
   {
     auto tess_factors_edge = reinterpret_cast<dxbc::SignatureParameter*>(shader_object_.data() +
@@ -2803,7 +2362,6 @@ void DxbcShaderTranslator::WritePatchConstantSignature() {
   }
   semantic_offset += dxbc::AppendAlignedString(shader_object_, "SV_InsideTessFactor");
 
-   
   {
     auto& header = *reinterpret_cast<dxbc::Signature*>(shader_object_.data() + blob_position);
     header.parameter_count = parameter_count;
@@ -2812,10 +2370,8 @@ void DxbcShaderTranslator::WritePatchConstantSignature() {
 }
 
 void DxbcShaderTranslator::WriteOutputSignature() {
-   
 
   uint32_t blob_position = uint32_t(shader_object_.size());
-   
   shader_object_.resize(shader_object_.size() + sizeof(dxbc::Signature) / sizeof(uint32_t));
   uint32_t parameter_count = 0;
   constexpr size_t kParameterDwords = sizeof(dxbc::SignatureParameter) / sizeof(uint32_t);
@@ -2823,7 +2379,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
   Modification shader_modification = GetDxbcShaderModification();
 
   if (is_vertex_shader()) {
-     
     size_t interpolator_position = shader_object_.size();
     uint32_t interpolator_count = rex::bit_count(GetModificationInterpolatorMask());
     shader_object_.resize(shader_object_.size() + interpolator_count * kParameterDwords);
@@ -2840,7 +2395,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
       }
     }
 
-     
     size_t position_position = shader_object_.size();
     shader_object_.resize(shader_object_.size() + kParameterDwords);
     ++parameter_count;
@@ -2853,7 +2407,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
       position.mask = 0b1111;
     }
 
-     
     size_t clip_and_cull_distance_position = shader_object_.size();
     uint32_t clip_distance_count = shader_modification.GetVertexClipDistanceCount();
     uint32_t cull_distance_count = shader_modification.GetVertexCullDistanceCount();
@@ -2901,7 +2454,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
       }
     }
 
-     
     size_t point_size_position = shader_object_.size();
     if (out_reg_vs_point_size_ != UINT32_MAX) {
       shader_object_.resize(shader_object_.size() + kParameterDwords);
@@ -2916,7 +2468,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
       }
     }
 
-     
     uint32_t semantic_offset = uint32_t((shader_object_.size() - blob_position) * sizeof(uint32_t));
     if (interpolator_count) {
       {
@@ -2967,7 +2518,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
     if (!edram_rov_used_) {
       uint32_t color_targets_written = current_shader().writes_color_targets();
 
-       
       size_t target_position = SIZE_MAX;
       uint32_t color_targets_written_count = rex::bit_count(color_targets_written);
       if (color_targets_written) {
@@ -2990,7 +2540,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
         }
       }
 
-       
       size_t coverage_position = SIZE_MAX;
       if ((color_targets_written & 0b1) && !IsForceEarlyDepthStencilGlobalFlagEnabled()) {
         coverage_position = shader_object_.size();
@@ -3004,7 +2553,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
         coverage.never_writes_mask = 0b1110;
       }
 
-       
       size_t depth_position = SIZE_MAX;
       if (current_shader().writes_depth() || DSV_IsWritingFloat24Depth()) {
         depth_position = shader_object_.size();
@@ -3018,7 +2566,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
         depth.never_writes_mask = 0b1110;
       }
 
-       
       uint32_t semantic_offset =
           uint32_t((shader_object_.size() - blob_position) * sizeof(uint32_t));
       if (target_position != SIZE_MAX) {
@@ -3058,7 +2605,6 @@ void DxbcShaderTranslator::WriteOutputSignature() {
     }
   }
 
-   
   {
     auto& header = *reinterpret_cast<dxbc::Signature*>(shader_object_.data() + blob_position);
     header.parameter_count = parameter_count;
@@ -3079,7 +2625,6 @@ void DxbcShaderTranslator::WriteShaderCode() {
     program_type = dxbc::ProgramType::kPixelShader;
   }
   shader_object_.push_back(dxbc::VersionToken(program_type, 5, 1));
-   
   shader_object_.push_back(0);
 
   Modification shader_modification = GetDxbcShaderModification();
@@ -3105,7 +2650,6 @@ void DxbcShaderTranslator::WriteShaderCode() {
         tessellator_domain = dxbc::TessellatorDomain::kQuad;
         break;
       default:
-         
         assert_unhandled_case(shader_modification.vertex.host_vertex_shader_type);
         EmitTranslationError("Unsupported host vertex shader type in WriteShaderCode");
     }
@@ -3113,13 +2657,9 @@ void DxbcShaderTranslator::WriteShaderCode() {
     ao_.OpDclTessDomain(tessellator_domain);
   }
 
-   
-
   bool global_flag_force_early_depth_stencil = IsForceEarlyDepthStencilGlobalFlagEnabled();
   ao_.OpDclGlobalFlags(
       global_flag_force_early_depth_stencil ? dxbc::kGlobalFlagForceEarlyDepthStencil : 0);
-
-   
 
   if (cbuffer_index_float_constants_ != kBindingIndexUnallocated) {
     const Shader::ConstantRegisterMap& constant_register_map =
@@ -3159,13 +2699,10 @@ void DxbcShaderTranslator::WriteShaderCode() {
                             2 + 8);
   }
 
-   
   if (!sampler_bindings_.empty()) {
     if (bindless_resources_used_) {
-       
       ao_.OpDclSampler(dxbc::Src::S(dxbc::Src::Dcl, 0, 0, UINT32_MAX));
     } else {
-       
       for (uint32_t i = 0; i < uint32_t(sampler_bindings_.size()); ++i) {
         const SamplerBinding& sampler_binding = sampler_bindings_[i];
         ao_.OpDclSampler(dxbc::Src::S(dxbc::Src::Dcl, i, i, i));
@@ -3173,21 +2710,17 @@ void DxbcShaderTranslator::WriteShaderCode() {
     }
   }
 
-   
   for (uint32_t i = 0; i < srv_count_; ++i) {
     if (i == srv_index_shared_memory_) {
-       
       ao_.OpDclResourceRaw(dxbc::Src::T(dxbc::Src::Dcl, srv_index_shared_memory_,
                                         uint32_t(SRVMainRegister::kSharedMemory),
                                         uint32_t(SRVMainRegister::kSharedMemory)),
                            uint32_t(SRVSpace::kMain));
     } else {
-       
       dxbc::ResourceDimension texture_dimension;
       uint32_t texture_register_lower_bound, texture_register_upper_bound;
       SRVSpace texture_register_space;
       if (bindless_resources_used_) {
-         
         texture_register_lower_bound = 0;
         texture_register_upper_bound = UINT32_MAX;
         if (i == srv_index_bindless_textures_3d_) {
@@ -3202,7 +2735,6 @@ void DxbcShaderTranslator::WriteShaderCode() {
           texture_register_space = SRVSpace::kBindlessTextures2DArray;
         }
       } else {
-         
         auto it = texture_bindings_for_bindful_srv_indices_.find(i);
         assert_true(it != texture_bindings_for_bindful_srv_indices_.end());
         uint32_t texture_binding_index = it->second;
@@ -3231,10 +2763,8 @@ void DxbcShaderTranslator::WriteShaderCode() {
     }
   }
 
-   
   for (uint32_t i = 0; i < uav_count_; ++i) {
     if (i == uav_index_shared_memory_) {
-       
       if (!is_pixel_shader()) {
         shader_feature_info_.feature_flags[0] |= dxbc::kShaderFeature0_UAVsAtEveryStage;
       }
@@ -3242,7 +2772,6 @@ void DxbcShaderTranslator::WriteShaderCode() {
                                                       uint32_t(UAVRegister::kSharedMemory),
                                                       uint32_t(UAVRegister::kSharedMemory)));
     } else if (i == uav_index_edram_) {
-       
       shader_feature_info_.feature_flags[0] |= dxbc::kShaderFeature0_ROVs;
       ao_.OpDclUnorderedAccessViewTyped(
           dxbc::ResourceDimension::kBuffer, dxbc::kUAVFlagRasterizerOrderedAccess,
@@ -3254,11 +2783,9 @@ void DxbcShaderTranslator::WriteShaderCode() {
     }
   }
 
-   
   if (is_vertex_shader()) {
     if (IsDxbcDomainShader()) {
       if (in_domain_location_used_) {
-         
         ao_.OpDclInput(dxbc::Dest::VDomain(in_domain_location_used_));
       }
       if (in_control_point_index_used_) {
@@ -3267,18 +2794,14 @@ void DxbcShaderTranslator::WriteShaderCode() {
       }
     } else {
       if (register_count()) {
-         
         ao_.OpDclInputSGV(dxbc::Dest::V1D(kInRegisterVSVertexIndex, 0b0001), dxbc::Name::kVertexID);
       }
     }
-     
     uint32_t interpolator_count = rex::bit_count(GetModificationInterpolatorMask());
     for (uint32_t i = 0; i < interpolator_count; ++i) {
       ao_.OpDclOutput(dxbc::Dest::O(out_reg_vs_interpolators_ + i));
     }
-     
     ao_.OpDclOutputSIV(dxbc::Dest::O(out_reg_vs_position_), dxbc::Name::kPosition);
-     
     uint32_t clip_distance_count = shader_modification.GetVertexClipDistanceCount();
     uint32_t cull_distance_count = shader_modification.GetVertexCullDistanceCount();
     uint32_t clip_and_cull_distance_count = clip_distance_count + cull_distance_count;
@@ -3300,14 +2823,12 @@ void DxbcShaderTranslator::WriteShaderCode() {
             dxbc::Name::kCullDistance);
       }
     }
-     
     if (out_reg_vs_point_size_ != UINT32_MAX) {
       ao_.OpDclOutput(dxbc::Dest::O(out_reg_vs_point_size_, 0b0001));
     }
   } else if (is_pixel_shader()) {
     bool is_writing_float24_depth = DSV_IsWritingFloat24Depth();
     bool shader_writes_depth = current_shader().writes_depth();
-     
     uint32_t interpolator_register_index = in_reg_ps_interpolators_;
     uint32_t interpolators_remaining = GetModificationInterpolatorMask();
     uint32_t interpolator_index;
@@ -3324,18 +2845,10 @@ void DxbcShaderTranslator::WriteShaderCode() {
       ++interpolator_register_index;
     }
     if (in_reg_ps_point_coordinates_ != UINT32_MAX) {
-       
       ao_.OpDclInputPS(dxbc::InterpolationMode::kLinear,
                        dxbc::Dest::V1D(in_reg_ps_point_coordinates_, 0b0011));
     }
     if (in_position_used_) {
-       
-
-
-
-
-
-
 
       ao_.OpDclInputPSSIV((is_writing_float24_depth && !shader_writes_depth)
                               ? dxbc::InterpolationMode::kLinearNoPerspectiveSample
@@ -3344,38 +2857,30 @@ void DxbcShaderTranslator::WriteShaderCode() {
                           dxbc::Name::kPosition);
     }
     bool sample_rate_memexport = current_shader().memexport_eM_written() && IsSampleRate();
-     
-
 
     assert_false(sample_rate_memexport && edram_rov_used_);
     uint32_t front_face_and_sample_index_mask =
         uint32_t(in_front_face_used_) | (uint32_t(sample_rate_memexport) << 1);
     if (front_face_and_sample_index_mask) {
-       
       ao_.OpDclInputPSSGV(
           dxbc::Dest::V1D(in_reg_ps_front_face_sample_index_, front_face_and_sample_index_mask),
           dxbc::Name::kIsFrontFace);
     }
     if (edram_rov_used_) {
-       
       ao_.OpDclInput(dxbc::Dest::VCoverage());
     } else {
       if (sample_rate_memexport) {
-         
         ao_.OpDclInput(dxbc::Dest::VCoverage());
       }
-       
       uint32_t color_targets_written = current_shader().writes_color_targets();
       for (uint32_t i = 0; i < xenos::kMaxColorRenderTargets; ++i) {
         if (color_targets_written & (uint32_t(1) << i)) {
           ao_.OpDclOutput(dxbc::Dest::O(i));
         }
       }
-       
       if ((color_targets_written & 0b1) && !global_flag_force_early_depth_stencil) {
         ao_.OpDclOutput(dxbc::Dest::OMask());
       }
-       
       if (is_writing_float24_depth || shader_writes_depth) {
         if (!shader_writes_depth && GetDxbcShaderModification().pixel.depth_stencil_mode ==
                                         Modification::DepthStencilMode::kFloat24Truncating) {
@@ -3387,8 +2892,6 @@ void DxbcShaderTranslator::WriteShaderCode() {
     }
   }
 
-   
-
   uint32_t temp_register_count = system_temp_count_max_;
   if (!is_depth_only_pixel_shader_ && !current_shader().uses_register_dynamic_addressing()) {
     temp_register_count += register_count();
@@ -3396,13 +2899,11 @@ void DxbcShaderTranslator::WriteShaderCode() {
   if (temp_register_count) {
     ao_.OpDclTemps(temp_register_count);
   }
-   
   if (!is_depth_only_pixel_shader_ && current_shader().uses_register_dynamic_addressing()) {
     assert_not_zero(register_count());
     ao_.OpDclIndexableTemp(0, register_count(), 4);
   }
 
-   
   size_t code_size_dwords = shader_code_.size();
   if (code_size_dwords) {
     shader_object_.resize(shader_object_.size() + code_size_dwords);
@@ -3410,8 +2911,7 @@ void DxbcShaderTranslator::WriteShaderCode() {
                 shader_code_.data(), code_size_dwords * sizeof(uint32_t));
   }
 
-   
   shader_object_[blob_position_dwords + 1] = uint32_t(shader_object_.size()) - blob_position_dwords;
 }
 
-}   
+}

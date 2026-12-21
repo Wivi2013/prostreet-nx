@@ -29,7 +29,6 @@ namespace rex::debug {
 
 bool IsDebuggerAttached() {
 #if defined(__APPLE__)
-   
   int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()};
   kinfo_proc process_info = {};
   size_t process_info_size = sizeof(process_info);
@@ -61,9 +60,7 @@ bool IsDebuggerAttached() {
 void Break() {
   static std::once_flag flag;
   std::call_once(flag, []() {
-     
     std::signal(SIGTRAP, [](int) {
-       
       std::signal(SIGTRAP, SIG_DFL);
     });
   });
@@ -74,6 +71,6 @@ namespace detail {
 void DebugPrint(const char* s) {
   std::clog << s << std::endl;
 }
-}   
+}
 
-}   
+}

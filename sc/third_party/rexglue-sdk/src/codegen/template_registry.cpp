@@ -15,7 +15,6 @@
 
 #include "codegen_logging.h"
 
- 
 #include "embedded_templates.h"
 
 #include <algorithm>
@@ -25,19 +24,11 @@
 
 namespace rex::codegen {
 
- 
-
-
-
 TemplateError::TemplateError(const std::string& templateId, const std::string& message,
                              const std::string& source)
     : std::runtime_error("[" + source + "] template '" + templateId + "': " + message),
       templateId_(templateId),
       source_(source) {}
-
- 
-
-
 
 struct TemplateRegistry::Impl {
   inja::Environment env_;
@@ -48,21 +39,16 @@ struct TemplateRegistry::Impl {
   Impl() {
     embedded_ = embeddedTemplates();
 
-     
     env_.add_callback("cmake_var", 1, [](inja::Arguments& args) {
       return "${" + args.at(0)->get<std::string>() + "}";
     });
 
-     
     env_.add_callback("hex", 1, [](inja::Arguments& args) {
       auto val = args.at(0)->get<uint64_t>();
       std::ostringstream oss;
       oss << "0x" << std::hex << std::uppercase << val;
       return oss.str();
     });
-
-     
-
 
     env_.set_search_included_templates_in_files(false);
     env_.set_include_callback(
@@ -80,43 +66,31 @@ struct TemplateRegistry::Impl {
   }
 
   std::string renderImpl(const std::string& id, const nlohmann::json& data) {
-     
     auto ovIt = overrides_.find(id);
     if (ovIt != overrides_.end()) {
       return env_.render(ovIt->second, data);
     }
 
-     
     auto cacheIt = parsedCache_.find(id);
     if (cacheIt != parsedCache_.end()) {
       return env_.render(cacheIt->second, data);
     }
 
-     
     auto embIt = embedded_.find(id);
     if (embIt == embedded_.end()) {
       throw TemplateError(id, "no template registered with this ID");
     }
 
-     
     auto tmpl = env_.parse(std::string(embIt->second));
     auto [it, _] = parsedCache_.emplace(id, std::move(tmpl));
     return env_.render(it->second, data);
   }
 };
 
- 
-
-
-
 TemplateRegistry::TemplateRegistry() : impl_(std::make_unique<Impl>()) {}
 TemplateRegistry::~TemplateRegistry() = default;
 TemplateRegistry::TemplateRegistry(TemplateRegistry&&) noexcept = default;
 TemplateRegistry& TemplateRegistry::operator=(TemplateRegistry&&) noexcept = default;
-
- 
-
-
 
 void TemplateRegistry::loadOverrides(const std::filesystem::path& dir) {
   if (!std::filesystem::exists(dir)) {
@@ -130,12 +104,9 @@ void TemplateRegistry::loadOverrides(const std::filesystem::path& dir) {
     if (entry.path().extension() != ".inja")
       continue;
 
-     
     auto relPath = std::filesystem::relative(entry.path(), dir).string();
-     
     std::replace(relPath.begin(), relPath.end(), '\\', '/');
-     
-    auto id = relPath.substr(0, relPath.size() - 5);   
+    auto id = relPath.substr(0, relPath.size() - 5);
 
     if (impl_->embedded_.find(id) == impl_->embedded_.end()) {
       REXCODEGEN_WARN("Override file does not match a known template ID: {} (from {})", id,
@@ -162,7 +133,7 @@ std::string TemplateRegistry::render(const std::string& id, const std::string& j
     auto data = nlohmann::json::parse(jsonData);
     return impl_->renderImpl(id, data);
   } catch (const TemplateError&) {
-    throw;   
+    throw;
   } catch (const nlohmann::json::exception& e) {
     throw TemplateError(id, std::string("JSON parse error: ") + e.what());
   } catch (const inja::InjaError& e) {
@@ -216,13 +187,9 @@ std::string EmbeddedTemplatesHash() {
   return hash;
 }
 
- 
-
-
-
 std::string renderWithJson(TemplateRegistry& registry, const std::string& id,
                            const nlohmann::json& data) {
   return registry.render(id, data.dump());
 }
 
-}   
+}

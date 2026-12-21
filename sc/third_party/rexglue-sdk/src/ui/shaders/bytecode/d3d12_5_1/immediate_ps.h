@@ -1,30 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ps_5_1
 dcl_globalFlags refactoringAllowed
@@ -36,8 +10,7 @@ dcl_output o0.xyzw
 dcl_temps 1
 sample_l r0.xyzw, v0.xyxx, T0[0].xyzw, S0[0], l(0.000000)
 mul o0.xyzw, r0.xyzw, v1.xyzw
-ret 
- 
+ret
 #endif
 
 const BYTE immediate_ps[] = {

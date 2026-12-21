@@ -18,7 +18,7 @@
 
 namespace rex::system {
 class KernelState;
-}   
+}
 
 namespace rex::runtime {
 
@@ -72,11 +72,9 @@ class XexModule : public Module {
   uint32_t image_size() const override {
     assert_not_zero(base_address_);
 
-     
     auto heap = memory()->LookupHeap(base_address_);
     uint32_t total_size = 0;
     for (uint32_t i = 0; i < xex_security_info()->page_descriptor_count; i++) {
-       
       xex2_page_descriptor desc;
       desc.value = rex::byte_swap(xex_security_info()->page_descriptors[i].value);
 
@@ -104,17 +102,10 @@ class XexModule : public Module {
   uint32_t base_address() const override { return base_address_; }
   bool is_dev_kit() const { return is_dev_kit_; }
 
-   
   uint32_t pe_time_date_stamp() const { return pe_time_date_stamp_; }
-
-   
-
 
   static bool GetOptHeader(const xex2_header* header, xex2_header_keys key, void** out_ptr);
   bool GetOptHeader(xex2_header_keys key, void** out_ptr) const;
-
-   
-
 
   template <typename T>
   static bool GetOptHeader(const xex2_header* header, xex2_header_keys key, T* out_ptr) {
@@ -140,16 +131,12 @@ class XexModule : public Module {
 
   uint32_t export_table_address() const override { return xex_security_info()->export_table; }
 
-   
-
-
   uint32_t exception_directory_rva() const override { return exception_dir_rva_; }
   uint32_t exception_directory_size() const override { return exception_dir_size_; }
   uint32_t exception_directory_address() const override {
     return base_address_ + exception_dir_rva_;
   }
 
-   
   std::span<const BinarySection> binary_sections() const override;
   const BinarySection* FindSectionByName(std::string_view name) const override;
   std::span<const BinarySymbol> binary_symbols() const override;
@@ -205,35 +192,31 @@ class XexModule : public Module {
   system::KernelState* kernel_state_ = nullptr;
   std::string name_;
   std::string path_;
-  std::vector<uint8_t> xex_header_mem_;   
-  std::vector<uint8_t> xexp_data_mem_;    
+  std::vector<uint8_t> xex_header_mem_;
+  std::vector<uint8_t> xexp_data_mem_;
 
-  std::vector<ImportLibrary> import_libs_;   
+  std::vector<ImportLibrary> import_libs_;
   std::vector<PESection> pe_sections_;
 
-   
   std::vector<uint32_t> opt_alternate_title_ids_;
 
   uint8_t session_key_[0x10];
   bool is_dev_kit_ = false;
 
-  bool loaded_ = false;          
-  bool finished_load_ = false;   
+  bool loaded_ = false;
+  bool finished_load_ = false;
 
   uint32_t base_address_ = 0;
   uint32_t low_address_ = 0;
   uint32_t high_address_ = 0;
 
-   
   uint32_t exception_dir_rva_ = 0;
   uint32_t exception_dir_size_ = 0;
 
-   
   uint32_t pe_time_date_stamp_ = 0;
 
   XexFormat xex_format_ = kFormatUnknown;
   SecurityInfoContext security_info_ = {};
 };
 
-}   
-
+}

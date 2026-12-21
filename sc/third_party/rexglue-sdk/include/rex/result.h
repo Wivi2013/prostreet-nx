@@ -17,49 +17,38 @@
 
 namespace rex {
 
- 
-
-
-
 enum class ErrorCategory {
-  NoError,          
-  IO,               
-  Memory,           
-  Format,           
-  Crypto,           
-  Compression,      
-  Runtime,          
-  Platform,         
-  Config,           
-  Validation,       
-  NotFound,         
-  NotImplemented,   
-  UserAbort,        
+  NoError,
+  IO,
+  Memory,
+  Format,
+  Crypto,
+  Compression,
+  Runtime,
+  Platform,
+  Config,
+  Validation,
+  NotFound,
+  NotImplemented,
+  UserAbort,
 };
-
- 
-
-
 
 struct Error {
   ErrorCategory category = ErrorCategory::NoError;
   std::string message;
-  int code = 0;   
+  int code = 0;
 
   Error() = default;
 
   Error(ErrorCategory cat, std::string msg, int err_code = 0)
       : category(cat), message(std::move(msg)), code(err_code) {}
 
-   
   static Error from_errno(ErrorCategory cat, std::string msg, int errno_value) {
     return Error(cat, std::move(msg), errno_value);
   }
 
-   
   [[nodiscard]] bool is_success() const noexcept { return category == ErrorCategory::NoError; }
 
-   
   [[nodiscard]] std::string what() const {
     if (is_success()) {
       return "Success";
@@ -72,49 +61,19 @@ struct Error {
   }
 };
 
- 
-
-
-
- 
-
-
-
-
-
-
-
-
-
 template <typename T>
 using Result = std::expected<T, Error>;
 
- 
-
-
 using VoidResult = std::expected<void, Error>;
-
- 
-
-
-
- 
-
 
 template <typename T>
 inline Result<T> Ok(T&& value) {
   return Result<T>(std::forward<T>(value));
 }
 
- 
-
-
 inline VoidResult Ok() {
   return VoidResult();
 }
-
- 
-
 
 template <typename T = void>
 inline auto Err(Error error) {
@@ -125,37 +84,12 @@ inline auto Err(Error error) {
   }
 }
 
- 
-
-
 template <typename T = void>
 inline auto Err(ErrorCategory category, std::string message, int code = 0) {
   return Err<T>(Error(category, std::move(message), code));
 }
 
-}   
-
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 #define REX_TRY_CONCAT_IMPL(x, y) x##y
 #define REX_TRY_CONCAT(x, y) REX_TRY_CONCAT_IMPL(x, y)

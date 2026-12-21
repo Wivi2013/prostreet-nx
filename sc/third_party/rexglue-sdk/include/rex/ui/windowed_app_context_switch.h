@@ -17,15 +17,10 @@ namespace rex::ui {
 
 class WindowSwitch;
 
- 
-
-
 class SwitchWindowedAppContext final : public WindowedAppContext {
  public:
   SwitchWindowedAppContext();
   ~SwitchWindowedAppContext() override;
-
-   
 
   bool Initialize();
 
@@ -34,18 +29,14 @@ class SwitchWindowedAppContext final : public WindowedAppContext {
 
   int RunMainMessageLoop();
 
-   
   void WakeUILoop() { NotifyUILoopOfPendingFunctions(); }
 
-   
   void RegisterWindow(WindowSwitch* window);
   void UnregisterWindow(WindowSwitch* window);
 
-   
   void OnAppletHook(int hook_type);
 
  private:
-   
   struct Impl;
 
   bool IsRegistered(const WindowSwitch* window) const;
@@ -58,4 +49,4 @@ class SwitchWindowedAppContext final : public WindowedAppContext {
   bool quit_requested_ = false;
 };
 
-}   
+}

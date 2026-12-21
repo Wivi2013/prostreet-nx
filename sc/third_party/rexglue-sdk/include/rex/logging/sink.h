@@ -24,36 +24,28 @@ namespace rex {
 
 struct LogEntry {
   spdlog::level::level_enum level = spdlog::level::info;
-  std::string category;   
-  std::string text;       
+  std::string category;
+  std::string text;
 };
-
- 
 
 class LogCaptureSink : public spdlog::sinks::base_sink<std::mutex> {
  public:
   static constexpr size_t kCapacity = 2048;
-
-   
 
   void CopyEntries(std::vector<LogEntry>& out) const {
     std::lock_guard lock(mutable_mutex_);
     out.clear();
     out.reserve(count_);
     if (count_ < kCapacity) {
-       
       for (size_t i = 0; i < count_; ++i) {
         out.push_back(buf_[i]);
       }
     } else {
-       
       for (size_t i = 0; i < kCapacity; ++i) {
         out.push_back(buf_[(write_pos_ + i) % kCapacity]);
       }
     }
   }
-
-   
 
   uint64_t generation() const {
     std::lock_guard lock(mutable_mutex_);
@@ -64,17 +56,12 @@ class LogCaptureSink : public spdlog::sinks::base_sink<std::mutex> {
   void sink_it_(const spdlog::details::log_msg& msg) override {
     std::string cat(msg.logger_name.begin(), msg.logger_name.end());
 
-     
     spdlog::memory_buf_t formatted;
     formatter_->format(msg, formatted);
-     
     std::string text(formatted.begin(), formatted.end());
     while (!text.empty() && (text.back() == '\n' || text.back() == '\r')) {
       text.pop_back();
     }
-
-     
-
 
     std::lock_guard lock(mutable_mutex_);
     buf_[write_pos_] = LogEntry{msg.level, std::move(cat), std::move(text)};
@@ -94,4 +81,4 @@ class LogCaptureSink : public spdlog::sinks::base_sink<std::mutex> {
   mutable std::mutex mutable_mutex_;
 };
 
-}   
+}

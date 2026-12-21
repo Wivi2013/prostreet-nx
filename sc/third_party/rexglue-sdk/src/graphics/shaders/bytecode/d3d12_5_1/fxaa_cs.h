@@ -1,40 +1,4 @@
 #if 0
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 cs_5_1
 dcl_globalFlags refactoringAllowed
@@ -48,8 +12,8 @@ dcl_thread_group 16, 8, 1
 uge r0.xy, vThreadID.xyxx, CB0[0][0].xyxx
 or r0.x, r0.y, r0.x
 if_nz r0.x
-  ret 
-endif 
+  ret
+endif
 utof r0.xy, vThreadID.xyxx
 add r0.xy, r0.xyxx, l(0.500000, 0.500000, 0.000000, 0.000000)
 mul r0.zw, r0.xxxy, CB0[0][0].zzzw
@@ -69,7 +33,7 @@ add r2.w, r2.w, -r3.w
 max r3.w, r4.x, l(0.083300)
 lt r3.w, r2.w, r3.w
 if_z r3.w
-endif 
+endif
 if_z r3.w
   sample_l_aoffimmi(1,-1,0) r3.w, r0.zwzz, T0[0].xyzw, S0[0], l(0.000000)
   sample_l_aoffimmi(-1,1,0) r4.x, r0.zwzz, T0[0].wxyz, S0[0], l(0.000000)
@@ -95,12 +59,12 @@ if_z r3.w
   if_z r2.y
     mov r3.x, r3.y
     mov r2.x, r2.z
-  endif 
+  endif
   if_nz r2.y
     mov r2.z, CB0[0][0].w
-  else 
+  else
     mov r2.z, CB0[0][0].z
-  endif 
+  endif
   mad r3.y, r3.z, l(0.083333), -r1.w
   add r3.z, -r1.w, r3.x
   add r3.w, -r1.w, r2.x
@@ -108,20 +72,20 @@ if_z r3.w
   max r3.z, |r3.w|, |r3.z|
   if_nz r4.x
     mov r2.z, -r2.z
-  endif 
+  endif
   mul_sat r2.w, r2.w, |r3.y|
   and r3.y, r2.y, CB0[0][0].z
   movc r3.w, r2.y, l(0), CB0[0][0].w
   if_z r2.y
     mad r4.y, r2.z, l(0.500000), r0.z
-  else 
+  else
     mov r4.y, r0.z
-  endif 
+  endif
   if_nz r2.y
     mad r4.z, r2.z, l(0.500000), r0.w
-  else 
+  else
     mov r4.z, r0.w
-  endif 
+  endif
   add r5.xy, -r3.ywyy, r4.yzyy
   add r4.yw, r3.yyyw, r4.yyyz
   mad r4.z, r2.w, l(-2.000000), l(3.000000)
@@ -130,9 +94,9 @@ if_z r3.w
   sample_l r5.w, r4.ywyy, T0[0].xyzw, S0[0], l(0.000000)
   if_z r4.x
     add r3.x, r1.w, r2.x
-  else 
+  else
     add r3.x, r1.w, r3.x
-  endif 
+  endif
   mul r2.x, r3.z, l(0.250000)
   mad r3.z, -r3.x, l(0.500000), r1.w
   mul r2.w, r2.w, r4.z
@@ -143,90 +107,90 @@ if_z r3.w
   if_nz r4.x
     mad r5.x, -r3.y, l(1.500000), r5.x
     mad r5.y, -r3.w, l(1.500000), r5.y
-  endif 
+  endif
   or r5.z, r4.z, r4.x
   if_nz r4.z
     mad r4.y, r3.y, l(1.500000), r4.y
     mad r4.w, r3.w, l(1.500000), r4.w
-  endif 
+  endif
   if_nz r5.z
     if_nz r4.x
       sample_l r6.x, r5.xyxx, T0[0].wxyz, S0[0], l(0.000000)
-    endif 
+    endif
     if_nz r4.z
       sample_l r6.y, r4.ywyy, T0[0].xwyz, S0[0], l(0.000000)
-    endif 
+    endif
     if_nz r4.x
       mad r6.x, -r3.x, l(0.500000), r6.x
-    endif 
+    endif
     if_nz r4.z
       mad r6.y, -r3.x, l(0.500000), r6.y
-    endif 
+    endif
     lt r4.xz, |r6.xxyx|, r2.xxxx
     if_nz r4.x
       mad r5.x, -r3.y, l(2.000000), r5.x
       mad r5.y, -r3.w, l(2.000000), r5.y
-    endif 
+    endif
     or r5.z, r4.z, r4.x
     if_nz r4.z
       mad r4.y, r3.y, l(2.000000), r4.y
       mad r4.w, r3.w, l(2.000000), r4.w
-    endif 
+    endif
     if_nz r5.z
       if_nz r4.x
         sample_l r6.x, r5.xyxx, T0[0].wxyz, S0[0], l(0.000000)
-      endif 
+      endif
       if_nz r4.z
         sample_l r6.y, r4.ywyy, T0[0].xwyz, S0[0], l(0.000000)
-      endif 
+      endif
       if_nz r4.x
         mad r6.x, -r3.x, l(0.500000), r6.x
-      endif 
+      endif
       if_nz r4.z
         mad r6.y, -r3.x, l(0.500000), r6.y
-      endif 
+      endif
       lt r4.xz, |r6.xxyx|, r2.xxxx
       if_nz r4.x
         mad r5.x, -r3.y, l(4.000000), r5.x
         mad r5.y, -r3.w, l(4.000000), r5.y
-      endif 
+      endif
       or r5.z, r4.z, r4.x
       if_nz r4.z
         mad r4.y, r3.y, l(4.000000), r4.y
         mad r4.w, r3.w, l(4.000000), r4.w
-      endif 
+      endif
       if_nz r5.z
         if_nz r4.x
           sample_l r6.x, r5.xyxx, T0[0].wxyz, S0[0], l(0.000000)
-        endif 
+        endif
         if_nz r4.z
           sample_l r6.y, r4.ywyy, T0[0].xwyz, S0[0], l(0.000000)
-        endif 
+        endif
         if_nz r4.x
           mad r6.x, -r3.x, l(0.500000), r6.x
-        endif 
+        endif
         if_nz r4.z
           mad r6.y, -r3.x, l(0.500000), r6.y
-        endif 
+        endif
         lt r4.xz, |r6.xxyx|, r2.xxxx
         if_nz r4.x
           mad r5.x, -r3.y, l(12.000000), r5.x
           mad r5.y, -r3.w, l(12.000000), r5.y
-        endif 
+        endif
         if_nz r4.z
           mad r4.y, r3.y, l(12.000000), r4.y
           mad r4.w, r3.w, l(12.000000), r4.w
-        endif 
-      endif 
-    endif 
-  endif 
+        endif
+      endif
+    endif
+  endif
   if_z r2.y
     mad r2.x, r0.y, CB0[0][0].w, -r5.y
     mad r0.x, -r0.y, CB0[0][0].w, r4.w
-  else 
+  else
     mad r2.x, r0.x, CB0[0][0].z, -r5.x
     mad r0.x, -r0.x, CB0[0][0].z, r4.y
-  endif 
+  endif
   lt r3.xy, r6.xyxx, l(0.000000, 0.000000, 0.000000, 0.000000)
   add r0.y, r2.x, r0.x
   ine r3.xy, r3.zzzz, r3.xyxx
@@ -241,16 +205,15 @@ if_z r3.w
   max r0.x, r0.y, r0.x
   if_z r2.y
     mad r0.z, r0.x, r2.z, r0.z
-  endif 
+  endif
   if_nz r2.y
     mad r0.w, r0.x, r2.z, r0.w
-  endif 
+  endif
   sample_l r1.xyz, r0.zwzz, T0[0].xyzw, S0[0], l(0.000000)
-endif 
+endif
 mov r1.w, l(1.000000)
 store_uav_typed U0[0].xyzw, vThreadID.xyyy, r1.xyzw
-ret 
- 
+ret
 #endif
 
 const BYTE fxaa_cs[] = {
