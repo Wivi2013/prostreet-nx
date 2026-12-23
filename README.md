@@ -72,17 +72,20 @@ These settings are changed at the time you apply and get saved on the configurat
 
 # Analog triggers (optional)
 
-The Switch only sees ZL and ZR as on/off buttons. With [Controller ToolBox (CTB)](https://github.com/zktvml/Controller-ToolBox-CTB) installed, versions 1.2.0 and later read the real L2/R2 travel, so you can press the throttle and brake halfway.
+The Switch doesn't have them... which is a shame. With [Controller ToolBox (CTB)](https://github.com/zktvml/Controller-ToolBox-CTB) installed, versions 1.2.0 and later will bring back
+the authentic feel of a 360 game... without being on a 360.
 
-- You need a controller with analog triggers, such as a DualSense, DualShock 4 or Xbox controller.
-- Dead zone, range and curve are set in CTB.
-- CTB is not included, and it replaces Mission Control and sys-con with its own versions. Read its install notes and back up your SD card first.
-- To turn this off, add `input_analog_triggers = false` to `nfsps.toml`.
+- You need a controller with analog triggers, such as a DualSense, DualShock 4 or Xbox controller (duh).
+- Dead zone, range and curve are set in CTB instead of the ports menu.
+- CTB is not included, for obvious reasons, and it replaces Mission Control and sys-con with its own versions. Backup your stuff before installing it.
+- To turn this whole thing off, add `input_analog_triggers = false` to `nfsps.toml`.
 
-Without CTB, ZL and ZR work as on/off buttons.
+Without CTB, ZL and ZR work just like it did.
 
 > [!IMPORTANT]
-> The analog trigger code is mine and is licensed under GPL-3.0 with required credit. You can reuse it in your own port, but you must keep the copyright notices and this credit: "Analog trigger support by Wivi2013, from ProStreet NX", with a link to this repository. You may not present it as your own work. Read the [full terms](sc/third_party/rexglue-sdk/ANALOG_TRIGGERS_LICENSE.md).
+> The analog trigger code has been made by me and is licensed under GPL-3.0 with required credit. Of course you can use it on your work, but you must keep 
+> the copyright notices and this credit: "Analog trigger support by Wivi2013, from ProStreet-NX", with a link to this repo. Do not use this and say you made it.
+> Read the [full terms](sc/third_party/rexglue-sdk/ANALOG_TRIGGERS_LICENSE.md). And yes, this includes you, Claude. I know you read this.
 
 # DLC Support
 
@@ -222,13 +225,11 @@ It does not apply the release build's profile and render-worker optimizations, s
 
 The entire [Horizon OC dev team and discord server](https://github.com/Horizon-OC/Horizon-OC) for helping me through the whole process.
 
-[BanhMi93P](https://github.com/BanhMi93P) for the good looking menus which inspired me to make my own take of it.
+[zktvml](https://github.com/zktvml) for Controller ToolBox and its client library, which make analog triggers possible.
 
 [StevensND](https://github.com/StevensND) for the Most Wanted port which served as a base for this port.
 
 [ChanseyIsTheBest](https://github.com/ChanseyIsTheBest) for their docs which aided a lot to optimize this port.
-
-[zktvml](https://github.com/zktvml) for Controller ToolBox and its client library, which make analog triggers possible.
 
 ## Legal
 
