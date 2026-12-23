@@ -4,8 +4,12 @@
  *
  * @license     BSD 3-Clause License
  *              See LICENSE file in the project root for full license text.
+ *
+ * Analog trigger additions: Copyright (C) 2026 Wivi2013, GNU General Public License
+ * version 3 with required author credit. See ANALOG_TRIGGERS_LICENSE.md in the SDK root.
  */
 
+#include <rex/input/switch/analog_trigger.h>
 #include <rex/input/switch/switch_input_driver.h>
 
 #include <algorithm>
@@ -28,6 +32,12 @@
 #include <rex/ui/virtual_key.h>
 
 #include <switch.h>
+
+#define MCTRIG_PUBLIC_ONLY
+#include <mctrig.h>
+
+REXCVAR_DEFINE_BOOL(input_analog_triggers, true, "Input",
+                    "Read analog L2/R2 from Controller ToolBox (CTB) when it is installed. Restart to apply.");
 
 namespace rex::input {
 namespace {
@@ -349,6 +359,8 @@ struct SwitchInputDriver::Slot {
   uint16_t preview_restore_left = 0;
   uint16_t preview_restore_right = 0;
   bool preview_restore_pending = false;
+  AnalogTrigger left_trigger;
+  AnalogTrigger right_trigger;
 };
 
 SwitchInputDriver::SwitchInputDriver(rex::ui::Window* window, size_t window_z_order)
@@ -363,6 +375,10 @@ SwitchInputDriver::~SwitchInputDriver() {
   }
 
   std::lock_guard<std::mutex> lock(mutex_);
+  if (analog_triggers_) {
+    mctrigExit();
+    analog_triggers_ = false;
+  }
   for (auto& slot : slots_) {
     if (slot && slot->vibration_count) {
       std::array<HidVibrationValue, 2> stop{};
@@ -397,6 +413,11 @@ X_STATUS SwitchInputDriver::Setup() {
     slots_[i] = std::move(slot);
   }
   hidPermitVibration(true);
+  if (REXCVAR_GET(input_analog_triggers)) {
+    analog_triggers_ = R_SUCCEEDED(mctrigInitialize());
+    REXLOG_INFO("SwitchInputDriver: CTB analog triggers {}",
+                analog_triggers_ ? "available" : "not available");
+  }
   initialized_ = true;
   return X_STATUS_SUCCESS;
 }
@@ -503,8 +524,18 @@ void SwitchInputDriver::Poll(size_t index, PollMode mode) {
     }
   }
   gamepad.buttons = buttons;
-  gamepad.left_trigger = (held & HidNpadButton_ZL) ? 0xFF : 0;
-  gamepad.right_trigger = (held & HidNpadButton_ZR) ? 0xFF : 0;
+  McTrigStateEx analog{};
+  const bool has_analog = analog_triggers_ && padIsNpadActive(&slot.pad, slot.npad_id) &&
+                          R_SUCCEEDED(mctrigGetForNpadEx(slot.npad_id, &analog)) &&
+                          analog.state.connected;
+  const uint64_t now = armGetSystemTick();
+  const uint64_t grace = armGetSystemTickFreq() / 20;
+  gamepad.left_trigger =
+      slot.left_trigger.Resolve((held & HidNpadButton_ZL) != 0, has_analog, analog.state.left,
+                                analog.raw_left, now, grace);
+  gamepad.right_trigger =
+      slot.right_trigger.Resolve((held & HidNpadButton_ZR) != 0, has_analog, analog.state.right,
+                                 analog.raw_right, now, grace);
   const HidAnalogStickState left = padGetStickPos(&slot.pad, 0);
   const HidAnalogStickState right = padGetStickPos(&slot.pad, 1);
   int16_t left_x = ClampStickAxis(left.x);

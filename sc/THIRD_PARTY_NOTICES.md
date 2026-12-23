@@ -6,5 +6,7 @@ The native Vulkan renderer and Horizon integration incorporate work from [Steven
 
 The SDK builds FFmpeg's VP6 decoder from the pinned LGPL source with the accompanying configuration overlays. The restored FFmpeg and libmspack trees contain their license notices and source. The build links those libraries from source.
 
+The analog trigger support is by Wivi2013, under GPL-3.0 with required author credit. See [its license terms](third_party/rexglue-sdk/ANALOG_TRIGGERS_LICENSE.md). It uses the unmodified client library of [Controller ToolBox](https://github.com/zktvml/Controller-ToolBox-CTB) 0.6.23 by zktvml, under GPL-2.0-or-later. Its source and license are in [third\_party/rexglue-sdk/thirdparty/ctb-client](third_party/rexglue-sdk/thirdparty/ctb-client).
+
 Need for Speed and Need for Speed ProStreet are Electronic Arts trademarks. This fan project is unaffiliated with Electronic Arts, Microsoft, and Nintendo.
 

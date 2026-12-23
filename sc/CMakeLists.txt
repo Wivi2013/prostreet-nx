@@ -103,7 +103,7 @@ if(REXGLUE_PLATFORM_SWITCH)
     target_compile_definitions(nfsps PRIVATE NFSPS_TU2=1)
     set(NFSPS_NRO_ICON "" CACHE FILEPATH "NRO icon (256x256 JPEG); empty uses the libnx default")
     rexglue_switch_add_nro(nfsps NAME "Need For Speed: ProStreet"
-        AUTHOR "Wivi2013" VERSION "1.1.0" ICON "${NFSPS_NRO_ICON}")
+        AUTHOR "Wivi2013" VERSION "1.2.0" ICON "${NFSPS_NRO_ICON}")
 endif()
 
 if(WIN32)

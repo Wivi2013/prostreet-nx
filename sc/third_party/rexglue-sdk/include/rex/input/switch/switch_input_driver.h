@@ -4,6 +4,9 @@
  *
  * @license     BSD 3-Clause License
  *              See LICENSE file in the project root for full license text.
+ *
+ * Analog trigger additions: Copyright (C) 2026 Wivi2013, GNU General Public License
+ * version 3 with required author credit. See ANALOG_TRIGGERS_LICENSE.md in the SDK root.
  */
 
 #pragma once
@@ -66,6 +69,7 @@ class SwitchInputDriver final : public InputDriver {
   std::weak_ptr<rex::thread::TimerQueueWaitItem> preview_timer_;
   uint32_t connection_counter_ = 0;
   bool initialized_ = false;
+  bool analog_triggers_ = false;
   std::atomic<rex::ui::Window*> ventana_ui_{nullptr};
 };
 
