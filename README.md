@@ -11,7 +11,7 @@ The game the runs directly with shaders compiled specifically for the Switch, us
 ## How to install
 
 > [!NOTE]
-> All four retail discs are supported in .iso format, each with its own Title Update 2. The installer recognizes your disc and picks the right build. Files from different discs can't be mixed.
+> Five retail discs are supported in .iso format, each with its own Title Update 2. The installer recognizes your disc and picks the right build. Files from different discs can't be mixed.
 >
 > | Disc | Media ID | Title Update 2 | Languages |
 > | --- | --- | --- | --- |
@@ -19,8 +19,9 @@ The game the runs directly with shaders compiled specifically for the Switch, us
 > | Europe and Australia | `46F1D9DD` | `TU_12K2212_000001S000000.00000000000GF` | English, Czech, Danish, Dutch, Finnish, Hungarian, Norwegian, Polish, Swedish |
 > | Europe (Spanish, Italian) | `38D3AD82` | `TU_12K2212_000001O000000.00000000000GE` | Spanish, Italian |
 > | Europe (French, German) | `7BA60C38` | `TU_12K2212_000001K000000.00000000000GD` | French, German |
+> | Russia | `711A72AA` | `TU_12K2212_0000020000000.00000000000GG` | Russian |
 >
-> Choose the language in quick settings (**General > Language**), save, and restart the game. The menu lists only the languages on your disc. **Automatic** follows the system language of your Switch on the European discs; if the disc does not have it, the game uses English, Italian or German, depending on the disc. On the USA disc, Automatic is English. The quick settings use the same language.
+> Choose the language in quick settings (**General > Language**), save, and restart the game. The menu lists only the languages on your disc. **Automatic** follows the system language of your Switch on the European discs; if the disc does not have it, the game uses English, Italian or German, depending on the disc. On the USA disc, Automatic is English. The Russian disc is always in Russian. The quick settings use the same language.
 
 1: Open the [installer page](https://wivi2013.github.io/prostreet-nx/) made specifically for this port.
 
@@ -234,6 +235,7 @@ The sources are written for the USA disc. The script recognizes the other discs 
 | `eu-en`, Europe and Australia | `a318e0b58d1d2304691f31e44de8743267cf76543436d8ff83ffae8aebd37729` |
 | `eu-esit`, Europe (Spanish, Italian) | `c2c49aa95fe7f19144c6eae3b4f608feb906ae4f42c3f740724c8efcae375012` |
 | `eu-frde`, Europe (French, German) | `e4c81706650abe44636be425226d7862d1edb096abeb142a3218a9794cd46884` |
+| `ru`, Russia | `3ef1301e781b19b4881fd29aff85ffcdccfdca30f81189994b30b0050183f7c4` |
 
 Use `--lto` for optional link-time optimization. The public workflow builds from fresh codegen and does not require a preexisting ProStreet ELF.
 It does not apply the release build's profile and render-worker optimizations, so it can run slower than the release `nfsps.nro`.

@@ -283,15 +283,17 @@ bool IsAscii(std::string_view text) {
 }
 
 void AddQuickSettingsFonts(ImFontAtlas* atlas) {
-  const auto add = [&](const void* data, int bytes, float size, const ImWchar* ranges, const char* name) {
+  const auto add = [&](const void* data, int bytes, float size, const ImWchar* ranges, const char* name,
+                       bool merge = false) {
     ImFontConfig config;
+    config.MergeMode = merge;
     config.FontDataOwnedByAtlas = false;
     config.OversampleH = config.OversampleV = 1;
     config.PixelSnapH = true;
     std::snprintf(config.Name, sizeof(config.Name), "%s", name);
     return atlas->AddFontFromMemoryTTF(const_cast<void*>(data), bytes, size, &config, ranges);
   };
-
+  const bool russian = std::ranges::contains(LanguageChoices(), std::string_view("russian"), &Choice::value);
   static ImVector<ImWchar> letters;
   if (letters.empty()) {
     ImFontGlyphRangesBuilder builder;
@@ -304,7 +306,9 @@ void AddQuickSettingsFonts(ImFontAtlas* atlas) {
       }
     };
     for (const MenuText& text : MenuTexts()) {
-      for (const char* translated : text.translated) add_text(translated);
+      for (std::size_t i = 0; i < kMenuTranslations; ++i) {
+        if ((i == kRussianColumn) == russian) add_text(text.translated[i]);
+      }
     }
     for (const Choice& choice : LanguageChoices()) add_text(choice.label);
     builder.BuildRanges(&letters);
@@ -312,9 +316,17 @@ void AddQuickSettingsFonts(ImFontAtlas* atlas) {
   for (int i = 0; i < kMenuStyleCount; ++i) {
     const MenuStyle& style = GetMenuStyle(i);
     const auto data = MenuStyleFont(i);
+    const RussianFont extra = russian ? MenuStyleRussianFont(i) : RussianFont{};
+    const auto add_style = [&](float size) {
+      ImFont* const font = add(data.data(), int(data.size()), size, letters.Data, style.label);
+      if (!extra.data.empty()) {
+        add(extra.data.data(), int(extra.data.size()), size * extra.size, letters.Data, style.label, true);
+      }
+      return font;
+    };
     const float size = kRowText * style.scale * style.line;
-    g_style_fonts[i].handheld = add(data.data(), int(data.size()), std::round(size), letters.Data, style.label);
-    g_style_fonts[i].docked = add(data.data(), int(data.size()), std::round(size * 1.5f), letters.Data, style.label);
+    g_style_fonts[i].handheld = add_style(std::round(size));
+    g_style_fonts[i].docked = add_style(std::round(size * 1.5f));
   }
 
   static const bool pl_ready = R_SUCCEEDED(plInitialize(PlServiceType_User));
@@ -327,8 +339,11 @@ void AddQuickSettingsFonts(ImFontAtlas* atlas) {
 
   static const ImWchar kRanges[] = {0x0020, 0x017F, 0x2013, 0x2014, 0x2018, 0x201D,
                                     0x2022, 0x2022, 0x2026, 0x2026, 0x2122, 0x2122, 0};
-  g_system_font.handheld = add(font.address, int(font.size), 24.0f, kRanges, "Switch system font 24");
-  g_system_font.docked = add(font.address, int(font.size), 36.0f, kRanges, "Switch system font 36");
+  static const ImWchar kRussianRanges[] = {0x0020, 0x017F, 0x0400, 0x045F, 0x2013, 0x2014, 0x2018, 0x201D,
+                                           0x2022, 0x2022, 0x2026, 0x2026, 0x2122, 0x2122, 0};
+  const ImWchar* const ranges = russian ? kRussianRanges : kRanges;
+  g_system_font.handheld = add(font.address, int(font.size), 24.0f, ranges, "Switch system font 24");
+  g_system_font.docked = add(font.address, int(font.size), 36.0f, ranges, "Switch system font 36");
   REXLOG_INFO("Quick settings: {} style fonts and the system font loaded ({} bytes)", kMenuStyleCount, font.size);
 }
 

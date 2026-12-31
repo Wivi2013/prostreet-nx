@@ -8,7 +8,7 @@ The SDK builds FFmpeg's VP6 decoder from the pinned LGPL source with the accompa
 
 The analog trigger support is by Wivi2013, under GPL-3.0 with required author credit. See [its license terms](third_party/rexglue-sdk/ANALOG_TRIGGERS_LICENSE.md). It uses the unmodified client library of [Controller ToolBox](https://github.com/zktvml/Controller-ToolBox-CTB) 0.6.23 by zktvml, under GPL-2.0-or-later. Its source and license are in [third\_party/rexglue-sdk/thirdparty/ctb-client](third_party/rexglue-sdk/thirdparty/ctb-client).
 
-The quick settings menu embeds the fonts Barlow, Teko, Saira Condensed, IBM Plex Mono and Rajdhani, unmodified and under the SIL Open Font License 1.1. The font files and their licenses are in [src/menu\_fonts](src/menu_fonts).
+The quick settings menu embeds the fonts Barlow, Teko, Saira Condensed, IBM Plex Mono and Rajdhani, plus Exo 2, Oswald and Play for Russian text, unmodified and under the SIL Open Font License 1.1. The font files and their licenses are in [src/menu\_fonts](src/menu_fonts).
 
 The installer's shader compiler contains XenosRecomp by hedge-dev (MIT, with GPL-3.0 changes) and Microsoft's DirectXShaderCompiler. Its source is in [shader-compiler](../shader-compiler), and the license texts are in [dist/shader-compiler-licenses.txt](../dist/shader-compiler-licenses.txt).
 

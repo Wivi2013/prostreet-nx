@@ -30,6 +30,13 @@ const MenuStyle& GetMenuStyle(int index);
 int MenuStyleIndex(std::string_view key);
 std::span<const unsigned char> MenuStyleFont(int index);
 
+// Supplies the Russian letters of a style whose font has none; `data` is empty if the font has them.
+struct RussianFont {
+  std::span<const unsigned char> data;
+  float size;  // relative to the style's font, for capitals of the same height
+};
+RussianFont MenuStyleRussianFont(int index);
+
 inline constexpr float kPanelWidth = 1100.0f;
 inline constexpr float kPanelHeight = 616.0f;
 inline constexpr float kRowHeight = 42.0f;

@@ -28,7 +28,7 @@ struct Language {
 constexpr Language kLanguages[] = {
     {"english", 0, 1}, {"french", 1, 4},     {"german", 2, 3}, {"italian", 3, 6},  {"spanish", 4, 5},
     {"dutch", 5, 1},   {"swedish", 6, 1},    {"danish", 7, 1}, {"hungarian", 8, 1}, {"czech", 9, 1},
-    {"polish", 17, 11}, {"finnish", 18, 1},  {"norwegian", 19, 1},
+    {"polish", 17, 11}, {"finnish", 18, 1},  {"norwegian", 19, 1}, {"russian", 15, 12},
 };
 constexpr int kLatinAmericanSpanish = 10;
 
@@ -40,6 +40,7 @@ constexpr Choice kEurope[] = {
     {"dutch", "Nederlands"}, {"finnish", "Suomi"},  {"hungarian", "Magyar"}, {"norwegian", "Norsk"},
     {"polish", "Polski"},  {"swedish", "Svenska"},
 };
+constexpr Choice kRussian[] = {{"auto", "Automatic"}, {"russian", "Русский"}};
 
 struct Disc {
   uint32_t version;
@@ -60,6 +61,7 @@ constexpr Disc kDiscs[] = {
     {0x20F, kEurope, true, "english",
      "The languages on your disc. Automatic follows the console, or uses English. Save, then restart the game to "
      "apply it."},
+    {0x210, kRussian, true, "russian", "Your disc has Russian only."},
 };
 const Disc* g_disc = &kDiscs[0];
 int g_detected_xbox = kNone;
@@ -83,7 +85,7 @@ const rex::cvar::FlagRegistrar g_language_flag({
     .type = rex::cvar::FlagType::String,
     .category = "Game",
     .description = "Game language: auto, or one that your disc has (english, french, german, italian, spanish, dutch, "
-                   "swedish, danish, norwegian, finnish, polish, czech, hungarian). Applied at start.",
+                   "swedish, danish, norwegian, finnish, polish, czech, hungarian, russian). Applied at start.",
     .setter = [](std::string_view value) {
       if (value != "auto" && !FindLanguage(value)) {
         return false;

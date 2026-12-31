@@ -51,6 +51,16 @@ const EDITIONS = {
       'ZDIR.BIN': '5ba684782dd407654c2ec0709c5d2e12e4635a0e6133261374c7930bd4798caf',
     },
   },
+  '3ef1301e781b19b4881fd29aff85ffcdccfdca30f81189994b30b0050183f7c4': {
+    name: 'Russia',
+    nro: 'nfsps-ru.nro',
+    titleUpdate: {
+      'default.xexp': 'fc50b9d717f9895779cdad4a5d604d0114b08eecf85ac97045301d6924d82ad5',
+      '50BOOST.BIN': '55d9f35db14ce9ef0ccd0040c1729eecc5b4026bc286de51a487001fd7625d21',
+      'NAMES.HOO': '96b18aa72ef84533c621f1e813fced9ecab04faf82a51880057bac8d9318e184',
+      'ZDIR.BIN': '74fb81b86123a89bfab60e91a39ec68bb94eb7b19192593abf98508362dc2144',
+    },
+  },
 };
 const nro = 'nfsps.nro';
 const config = 'nfsps.toml';
@@ -92,7 +102,7 @@ export async function checkExecutable(bytes) {
   const edition = EDITIONS[await sha256(bytes)];
   if (!edition) {
     throw new Error('This ProStreet executable (media ID ' + header.mediaId + ') is not from a known retail disc. ' +
-      'Use an unmodified USA or European disc image.');
+      'Use an unmodified USA, European or Russian disc image.');
   }
   return { edition, mediaId: header.mediaId, bytes };
 }

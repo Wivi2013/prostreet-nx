@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 FILES = ("nfsps.nro", "nfsps.toml")
 # Builds for the other disc editions. Older releases do not have them.
-EDITIONS = ("nfsps-eu-en.nro", "nfsps-eu-es-it.nro", "nfsps-eu-fr-de.nro")
+EDITIONS = ("nfsps-eu-en.nro", "nfsps-eu-es-it.nro", "nfsps-eu-fr-de.nro", "nfsps-ru.nro")
 
 def directory_files(source):
     return {name: source / name for name in FILES + EDITIONS
